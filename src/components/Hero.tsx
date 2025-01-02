@@ -1,6 +1,9 @@
+import { useTranslation } from "react-i18next";
 import SearchBar from "./SearchBar";
 
 const Hero = () => {
+  const { t } = useTranslation();
+
   return (
     <div className="relative h-screen min-h-[600px] flex items-center justify-center">
       <div
@@ -13,10 +16,10 @@ const Hero = () => {
       </div>
       <div className="relative z-10 container mx-auto px-8 text-center">
         <h1 className="text-6xl md:text-8xl font-display text-white mb-8 leading-tight max-w-3xl mx-auto">
-          Share Joy Through Toys
+          {t("welcome")}
         </h1>
         <p className="text-xl text-white/90 mb-12 max-w-2xl mx-auto">
-          Join our community where kids can swap, share, and spread happiness through toy exchanges.
+          {t("subtitle")}
         </p>
         <div className="max-w-2xl mx-auto">
           <SearchBar />

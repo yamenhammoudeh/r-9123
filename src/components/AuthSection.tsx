@@ -1,25 +1,39 @@
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import { useToast } from "@/hooks/use-toast";
 import { User, Lock, Mail } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 
 const AuthSection = () => {
   const [isLogin, setIsLogin] = useState(true);
-  const { toast } = useToast();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const { login, user, logout } = useAuth();
+  const { t } = useTranslation();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: isLogin ? "Welcome back!" : "Account created!",
-      description: isLogin ? "Successfully logged in" : "Please check your email to verify your account",
-    });
+    if (isLogin) {
+      await login(email, password);
+    }
   };
+
+  if (user) {
+    return (
+      <div className="max-w-md mx-auto text-center">
+        <h2 className="text-3xl font-display text-estate-800 mb-4">
+          Welcome, {user.name}!
+        </h2>
+        <Button onClick={logout}>Logout</Button>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-md mx-auto">
       <h2 className="text-3xl font-display text-estate-800 mb-8 text-center">
-        {isLogin ? "Welcome Back" : "Create Account"}
+        {isLogin ? t("login") : t("signup")}
       </h2>
       <form onSubmit={handleSubmit} className="space-y-4">
         {!isLogin && (
@@ -40,6 +54,8 @@ const AuthSection = () => {
             placeholder="Email"
             className="pl-10"
             required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
           />
         </div>
         <div className="relative">
@@ -49,10 +65,12 @@ const AuthSection = () => {
             placeholder="Password"
             className="pl-10"
             required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
         </div>
         <Button type="submit" className="w-full">
-          {isLogin ? "Login" : "Sign Up"}
+          {isLogin ? t("login") : t("signup")}
         </Button>
       </form>
       <p className="mt-4 text-center text-estate-600">
@@ -61,7 +79,7 @@ const AuthSection = () => {
           onClick={() => setIsLogin(!isLogin)}
           className="text-blue-600 hover:underline"
         >
-          {isLogin ? "Sign Up" : "Login"}
+          {isLogin ? t("signup") : t("login")}
         </button>
       </p>
     </div>
