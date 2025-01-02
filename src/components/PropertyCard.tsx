@@ -1,14 +1,15 @@
-import { MapPin } from "lucide-react";
+import { MapPin, Gift } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 
-interface PropertyCardProps {
+interface ToyCardProps {
   image: string;
   title: string;
   location: string;
-  price: string;
+  type: "swap" | "sell" | "giveaway";
+  price?: string;
 }
 
-const PropertyCard = ({ image, title, location }: PropertyCardProps) => {
+const ToyCard = ({ image, title, location, type, price }: ToyCardProps) => {
   return (
     <Card className="overflow-hidden group cursor-pointer border-none">
       <CardContent className="p-0">
@@ -18,6 +19,9 @@ const PropertyCard = ({ image, title, location }: PropertyCardProps) => {
             alt={title}
             className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
           />
+          <div className="absolute top-4 right-4 bg-white px-3 py-1 rounded-full text-sm font-medium">
+            {type === "swap" ? "Swap" : type === "sell" ? `$${price}` : "Giveaway"}
+          </div>
         </div>
         <div className="pt-4">
           <h3 className="text-lg font-medium text-estate-800">{title}</h3>
@@ -31,4 +35,4 @@ const PropertyCard = ({ image, title, location }: PropertyCardProps) => {
   );
 };
 
-export default PropertyCard;
+export default ToyCard;
