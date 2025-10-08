@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ArrowLeft, Camera, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AvatarSelector } from "@/components/AvatarSelector";
 
 const SettingsPage = () => {
   const navigate = useNavigate();
@@ -18,6 +19,7 @@ const SettingsPage = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
+  const [showAvatarSelector, setShowAvatarSelector] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [bio, setBio] = useState("");
@@ -109,48 +111,6 @@ const SettingsPage = () => {
     }
   };
 
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !user) return;
-
-    setIsLoading(true);
-    try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}/${Math.random()}.${fileExt}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('avatars')
-        .upload(fileName, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data } = supabase.storage
-        .from('avatars')
-        .getPublicUrl(fileName);
-
-      const { error: updateError } = await supabase
-        .from('profiles')
-        .update({ avatar_url: data.publicUrl })
-        .eq('id', user.id);
-
-      if (updateError) throw updateError;
-
-      queryClient.invalidateQueries({ queryKey: ['profile'] });
-      toast({
-        title: "Profilbilde oppdatert!",
-        description: "Ditt nye profilbilde er lastet opp"
-      });
-    } catch (error) {
-      toast({
-        title: "Feil",
-        description: "Kunne ikke laste opp bilde",
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleDeleteAccount = async () => {
     if (!confirm("Er du sikker på at du vil slette kontoen din? Dette kan ikke angres.")) {
       return;
@@ -179,7 +139,7 @@ const SettingsPage = () => {
         <Card>
           <CardHeader>
             <CardTitle>Profilbilde</CardTitle>
-            <CardDescription>Oppdater ditt profilbilde</CardDescription>
+            <CardDescription>Velg en avatar fra maler eller last opp ditt eget bilde</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-4">
@@ -188,28 +148,20 @@ const SettingsPage = () => {
                 <AvatarFallback>{profile?.full_name?.[0] || user?.email?.[0]}</AvatarFallback>
               </Avatar>
               <div>
-                <Label htmlFor="avatar-upload" className="cursor-pointer">
-                  <div className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90">
-                    {isLoading ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Camera className="h-4 w-4" />
-                    )}
-                    Last opp bilde
-                  </div>
-                </Label>
-                <Input
-                  id="avatar-upload"
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleAvatarUpload}
-                  disabled={isLoading}
-                />
+                <Button onClick={() => setShowAvatarSelector(true)}>
+                  <Camera className="h-4 w-4 mr-2" />
+                  Endre profilbilde
+                </Button>
               </div>
             </div>
           </CardContent>
         </Card>
+
+        <AvatarSelector
+          open={showAvatarSelector}
+          onOpenChange={setShowAvatarSelector}
+          currentAvatar={profile?.avatar_url}
+        />
 
         {/* Profile Information */}
         <Card>
