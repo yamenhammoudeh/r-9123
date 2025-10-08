@@ -25,6 +25,8 @@ import OffersPage from "./pages/OffersPage";
 import OfferDetailPage from "./pages/OfferDetailPage";
 import ArrangeMeetingPage from "./pages/ArrangeMeetingPage";
 import ParentDashboardPage from "./pages/ParentDashboardPage";
+import LinkParentPage from "./pages/LinkParentPage";
+import ScanChildQRPage from "./pages/ScanChildQRPage";
 import "./i18n";
 
 const queryClient = new QueryClient();
@@ -59,7 +61,9 @@ const App = () => (
               <Route path="/offers" element={<OffersPage />} />
               <Route path="/offers/:offerId" element={<OfferDetailPage />} />
               <Route path="/arrange-meeting/:offerId" element={<ArrangeMeetingPage />} />
-              <Route path="/parent-dashboard" element={<ParentDashboardPage />} />
+          <Route path="/parent-dashboard" element={<ParentDashboardPage />} />
+          <Route path="/link-parent" element={<LinkParentPage />} />
+          <Route path="/scan-child-qr" element={<ScanChildQRPage />} />
             </Route>
           </Routes>
         </BrowserRouter>

@@ -85,6 +85,7 @@ export type Database = {
           meeting_date: string | null
           meeting_time: string | null
           offer_id: string
+          parent_approved: boolean | null
           shipping_note: string | null
           status: string
           updated_at: string
@@ -97,6 +98,7 @@ export type Database = {
           meeting_date?: string | null
           meeting_time?: string | null
           offer_id: string
+          parent_approved?: boolean | null
           shipping_note?: string | null
           status?: string
           updated_at?: string
@@ -109,6 +111,7 @@ export type Database = {
           meeting_date?: string | null
           meeting_time?: string | null
           offer_id?: string
+          parent_approved?: boolean | null
           shipping_note?: string | null
           status?: string
           updated_at?: string
@@ -351,6 +354,7 @@ export type Database = {
           listing_id: string | null
           message: string | null
           offer_type: string
+          parent_approved: boolean | null
           status: string
           swap_listing_id: string | null
           to_user_id: string
@@ -365,6 +369,7 @@ export type Database = {
           listing_id?: string | null
           message?: string | null
           offer_type: string
+          parent_approved?: boolean | null
           status?: string
           swap_listing_id?: string | null
           to_user_id: string
@@ -379,6 +384,7 @@ export type Database = {
           listing_id?: string | null
           message?: string | null
           offer_type?: string
+          parent_approved?: boolean | null
           status?: string
           swap_listing_id?: string | null
           to_user_id?: string
@@ -415,6 +421,48 @@ export type Database = {
           {
             foreignKeyName: "offers_to_user_id_fkey"
             columns: ["to_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      parent_child_links: {
+        Row: {
+          child_id: string
+          id: string
+          link_token: string
+          linked_at: string
+          parent_id: string
+          status: string
+        }
+        Insert: {
+          child_id: string
+          id?: string
+          link_token: string
+          linked_at?: string
+          parent_id: string
+          status?: string
+        }
+        Update: {
+          child_id?: string
+          id?: string
+          link_token?: string
+          linked_at?: string
+          parent_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parent_child_links_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "parent_child_links_parent_id_fkey"
+            columns: ["parent_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
