@@ -4,34 +4,59 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import ToyCard from "@/components/ToyCard";
-import { demoListings } from "@/data/demoListings";
+import { Card } from "@/components/ui/card";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "react-router-dom";
 
 const SearchPage = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const filters = [
-    { id: "near", label: t("nearMe") },
-    { id: "new", label: t("newToday") },
-    { id: "swap", label: t("swapOnly") },
-    { id: "cheap", label: "Under 100 mynter" },
+    { id: "swap", label: "Bytte" },
+    { id: "sell", label: "Kjøp" },
+    { id: "giveaway", label: "Gis bort" },
   ];
 
-  const filteredListings = demoListings.filter((listing) => {
-    if (searchQuery) {
-      return listing.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-             listing.description.toLowerCase().includes(searchQuery.toLowerCase());
-    }
-    if (activeFilter === "swap") {
-      return listing.type === "swap";
-    }
-    if (activeFilter === "cheap") {
-      return listing.coins !== null && listing.coins < 100;
-    }
-    return true;
+  const categories = [
+    { id: "toy", label: "Leker" },
+    { id: "book", label: "Bøker" },
+    { id: "game", label: "Spill" },
+    { id: "sport", label: "Sport" },
+    { id: "craft", label: "Hobby" },
+    { id: "other", label: "Annet" },
+  ];
+
+  const { data: listings = [], isLoading } = useQuery({
+    queryKey: ['search-listings', searchQuery, activeFilter, selectedCategory],
+    queryFn: async () => {
+      let query = supabase
+        .from('listings')
+        .select('*, profiles:user_id(full_name, location)')
+        .eq('status', 'active');
+
+      if (searchQuery) {
+        query = query.or(`title.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%`);
+      }
+
+      if (activeFilter) {
+        query = query.eq('listing_type', activeFilter);
+      }
+
+      if (selectedCategory) {
+        query = query.eq('category', selectedCategory);
+      }
+
+      const { data, error } = await query.order('created_at', { ascending: false });
+
+      if (error) throw error;
+      return data;
+    },
   });
 
   return (
@@ -75,23 +100,85 @@ const SearchPage = () => {
           </div>
           <ScrollBar orientation="horizontal" />
         </ScrollArea>
+
+        {/* Category Filters */}
+        <ScrollArea className="w-full mt-2">
+          <div className="flex gap-2 pb-2">
+            {categories.map((category) => (
+              <Badge
+                key={category.id}
+                variant={selectedCategory === category.id ? "default" : "outline"}
+                className="px-3 py-1 cursor-pointer whitespace-nowrap"
+                onClick={() => setSelectedCategory(selectedCategory === category.id ? null : category.id)}
+              >
+                {category.label}
+              </Badge>
+            ))}
+          </div>
+          <ScrollBar orientation="horizontal" />
+        </ScrollArea>
       </div>
 
       {/* Results */}
       <div className="p-6">
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm text-muted-foreground">
-            {filteredListings.length} resultater
+            {listings.length} resultater
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          {filteredListings.map((listing) => (
-            <ToyCard key={listing.id} listing={listing} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="grid grid-cols-2 gap-4">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="animate-pulse">
+                <div className="aspect-square bg-muted rounded-lg mb-2"></div>
+                <div className="h-4 bg-muted rounded mb-1"></div>
+                <div className="h-3 bg-muted rounded w-2/3"></div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4">
+            {listings.map((listing) => (
+              <div
+                key={listing.id}
+                onClick={() => navigate(`/listing/${listing.id}`)}
+                className="cursor-pointer"
+              >
+                <Card className="overflow-hidden hover:shadow-lg transition-shadow">
+                  <div className="aspect-square relative">
+                    <img
+                      src={listing.images?.[0] || '/placeholder.svg'}
+                      alt={listing.title}
+                      className="w-full h-full object-cover"
+                    />
+                    {listing.listing_type === 'giveaway' && (
+                      <Badge className="absolute top-2 right-2" variant="secondary">
+                        Gratis
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="p-3">
+                    <h3 className="font-semibold text-sm line-clamp-1">{listing.title}</h3>
+                    <p className="text-xs text-muted-foreground line-clamp-1">
+                      {listing.profiles?.location || 'Unknown location'}
+                    </p>
+                    {listing.listing_type === 'sell' && listing.price && (
+                      <p className="text-sm font-bold text-primary mt-1">
+                        {listing.price} kr
+                      </p>
+                    )}
+                    {listing.listing_type === 'swap' && (
+                      <p className="text-sm font-bold text-primary mt-1">Bytte</p>
+                    )}
+                  </div>
+                </Card>
+              </div>
+            ))}
+          </div>
+        )}
 
-        {filteredListings.length === 0 && (
+        {!isLoading && listings.length === 0 && (
           <div className="text-center py-12">
             <p className="text-muted-foreground">Ingen resultater funnet</p>
             <Button
@@ -100,6 +187,7 @@ const SearchPage = () => {
               onClick={() => {
                 setSearchQuery("");
                 setActiveFilter(null);
+                setSelectedCategory(null);
               }}
             >
               Nullstill søk

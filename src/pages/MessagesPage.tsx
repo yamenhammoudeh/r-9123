@@ -1,50 +1,152 @@
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Send } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 const MessagesPage = () => {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
 
-  const conversations = [
-    {
-      id: "1",
-      userName: "Noah",
-      userAvatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Noah",
-      lastMessage: "Hei! Er Monopol-spillet fortsatt tilgjengelig?",
-      time: "5 min",
-      unread: 2,
-      listingImage: "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=100",
+  // Fetch conversations
+  const { data: conversations = [] } = useQuery({
+    queryKey: ['conversations', user?.id],
+    queryFn: async () => {
+      if (!user) return [];
+      
+      const { data, error } = await supabase
+        .from('conversation_participants')
+        .select(`
+          conversation_id,
+          conversations (id, created_at, listing_id)
+        `)
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+
+      const conversationsWithDetails = await Promise.all(
+        data.map(async (cp) => {
+          const { data: otherParticipant } = await supabase
+            .from('conversation_participants')
+            .select('user_id, profiles(full_name, avatar_url)')
+            .eq('conversation_id', cp.conversation_id)
+            .neq('user_id', user.id)
+            .single();
+
+          const { data: lastMessage } = await supabase
+            .from('messages')
+            .select('content, created_at')
+            .eq('conversation_id', cp.conversation_id)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          const { data: listing } = await supabase
+            .from('listings')
+            .select('images')
+            .eq('id', cp.conversations.listing_id)
+            .maybeSingle();
+
+          return {
+            id: cp.conversation_id,
+            otherUser: otherParticipant?.profiles,
+            lastMessage: lastMessage?.content,
+            lastMessageTime: lastMessage?.created_at,
+            listingImage: listing?.images?.[0],
+          };
+        })
+      );
+
+      return conversationsWithDetails;
     },
-    {
-      id: "2",
-      userName: "Sofie",
-      userAvatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Sofie",
-      lastMessage: "Takk for byttet! Datteren min elsker teddybjørnene 🧸",
-      time: "1 time",
-      unread: 0,
-      listingImage: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=100",
+    enabled: !!user,
+  });
+
+  // Fetch messages for selected conversation
+  const { data: messages = [] } = useQuery({
+    queryKey: ['messages', selectedConversation],
+    queryFn: async () => {
+      if (!selectedConversation) return [];
+      
+      const { data, error } = await supabase
+        .from('messages')
+        .select('*')
+        .eq('conversation_id', selectedConversation)
+        .order('created_at', { ascending: true });
+
+      if (error) throw error;
+      return data;
     },
-    {
-      id: "3",
-      userName: "Lucas",
-      userAvatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Lucas",
-      lastMessage: "Kan vi møtes ved parken i morgen?",
-      time: "3 timer",
-      unread: 1,
-      listingImage: "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=100",
+    enabled: !!selectedConversation,
+  });
+
+  // Send message mutation
+  const sendMessageMutation = useMutation({
+    mutationFn: async (content: string) => {
+      if (!user || !selectedConversation) return;
+
+      const { error } = await supabase
+        .from('messages')
+        .insert({
+          conversation_id: selectedConversation,
+          sender_id: user.id,
+          content,
+        });
+
+      if (error) throw error;
     },
-    {
-      id: "4",
-      userName: "Ella",
-      userAvatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Ella",
-      lastMessage: "Perfekt! Gleder meg til å få puslespillet 🧩",
-      time: "I går",
-      unread: 0,
-      listingImage: "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=100",
+    onSuccess: () => {
+      setMessage("");
+      queryClient.invalidateQueries({ queryKey: ['messages', selectedConversation] });
+      queryClient.invalidateQueries({ queryKey: ['conversations'] });
     },
-  ];
+    onError: () => {
+      toast.error("Failed to send message");
+    },
+  });
+
+  const handleSendMessage = () => {
+    if (message.trim()) {
+      sendMessageMutation.mutate(message);
+    }
+  };
+
+  // Real-time subscription
+  useEffect(() => {
+    if (!selectedConversation) return;
+
+    const channel = supabase
+      .channel(`messages:${selectedConversation}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `conversation_id=eq.${selectedConversation}`,
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['messages', selectedConversation] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [selectedConversation, queryClient]);
+
+  const selectedConvDetails = conversations.find(c => c.id === selectedConversation);
 
   return (
     <div className="min-h-screen bg-background pb-20">
@@ -59,36 +161,36 @@ const MessagesPage = () => {
           conversations.map((conversation) => (
             <Card
               key={conversation.id}
-              className="p-4 cursor-pointer hover:shadow-md transition-all border-none"
+              className={`p-4 cursor-pointer hover:shadow-md transition-all border-none ${
+                selectedConversation === conversation.id ? 'bg-muted' : ''
+              }`}
+              onClick={() => setSelectedConversation(conversation.id)}
             >
               <div className="flex gap-3">
                 <Avatar className="w-12 h-12 flex-shrink-0">
-                  <AvatarImage src={conversation.userAvatar} />
-                  <AvatarFallback>{conversation.userName[0]}</AvatarFallback>
+                  <AvatarImage src={conversation.otherUser?.avatar_url} />
+                  <AvatarFallback>{conversation.otherUser?.full_name?.[0] || '?'}</AvatarFallback>
                 </Avatar>
                 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between mb-1">
-                    <h3 className="font-semibold text-sm">{conversation.userName}</h3>
+                    <h3 className="font-semibold text-sm">{conversation.otherUser?.full_name || 'Unknown'}</h3>
                     <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
-                      {conversation.time}
+                      {conversation.lastMessageTime ? new Date(conversation.lastMessageTime).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' }) : ''}
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground line-clamp-1 mb-2">
-                    {conversation.lastMessage}
+                    {conversation.lastMessage || 'No messages yet'}
                   </p>
-                  {conversation.unread > 0 && (
-                    <Badge variant="default" className="text-xs">
-                      {conversation.unread} ny{conversation.unread > 1 ? 'e' : ''}
-                    </Badge>
-                  )}
                 </div>
 
-                <img
-                  src={conversation.listingImage}
-                  alt="Listing"
-                  className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
-                />
+                {conversation.listingImage && (
+                  <img
+                    src={conversation.listingImage}
+                    alt="Listing"
+                    className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
+                  />
+                )}
               </div>
             </Card>
           ))
@@ -102,6 +204,64 @@ const MessagesPage = () => {
           </div>
         )}
       </div>
+
+      {/* Chat Modal for Mobile */}
+      {selectedConversation && (
+        <div className="fixed inset-0 bg-background z-50 flex flex-col">
+          <div className="bg-primary text-primary-foreground p-4 flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSelectedConversation(null)}
+              className="text-primary-foreground"
+            >
+              <MessageCircle className="h-5 w-5" />
+            </Button>
+            <Avatar className="w-10 h-10">
+              <AvatarImage src={selectedConvDetails?.otherUser?.avatar_url} />
+              <AvatarFallback>{selectedConvDetails?.otherUser?.full_name?.[0] || '?'}</AvatarFallback>
+            </Avatar>
+            <h3 className="font-semibold">{selectedConvDetails?.otherUser?.full_name || 'Unknown'}</h3>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex ${msg.sender_id === user?.id ? "justify-end" : "justify-start"}`}
+              >
+                <div
+                  className={`max-w-[75%] rounded-2xl px-4 py-2 ${
+                    msg.sender_id === user?.id
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted"
+                  }`}
+                >
+                  <p className="text-sm">{msg.content}</p>
+                  <span className="text-xs opacity-70 mt-1 block">
+                    {new Date(msg.created_at).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="p-4 border-t bg-background">
+            <div className="flex gap-2">
+              <Input
+                placeholder="Skriv en melding..."
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                className="flex-1"
+              />
+              <Button onClick={handleSendMessage} disabled={!message.trim() || sendMessageMutation.isPending} size="icon">
+                <Send className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
