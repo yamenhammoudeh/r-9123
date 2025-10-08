@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Camera, ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { Camera, ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,20 +10,25 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { categories } from "@/data/demoListings";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 
 const AddListingPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [step, setStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [formData, setFormData] = useState({
     image: null as string | null,
     title: "",
     description: "",
     category: "",
     condition: "",
-    coins: "",
-    swapOnly: false,
+    listingType: "swap" as "swap" | "sell" | "giveaway",
+    price: "",
     location: "",
   });
 
@@ -35,6 +40,7 @@ const AddListingPage = () => {
     { id: "veldig god", label: "Veldig god", emoji: "😊" },
     { id: "god", label: "God", emoji: "👍" },
     { id: "ok", label: "OK", emoji: "👌" },
+    { id: "defekt", label: "Defekt", emoji: "🔧" },
   ];
 
   const handleNext = () => {
@@ -76,6 +82,7 @@ const AddListingPage = () => {
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setImageFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setFormData({ ...formData, image: reader.result as string });
@@ -84,12 +91,98 @@ const AddListingPage = () => {
     }
   };
 
-  const handleSubmit = () => {
-    toast({
-      title: "Suksess! 🎉",
-      description: "Din annonse er publisert og venter på foreldregodkjenning.",
-    });
-    navigate("/");
+  const handleSubmit = async () => {
+    if (!user) {
+      toast({
+        title: "Ikke logget inn",
+        description: "Du må logge inn for å legge ut annonser",
+        variant: "destructive",
+      });
+      navigate("/auth");
+      return;
+    }
+
+    if (!imageFile) {
+      toast({
+        title: "Mangler bilde",
+        description: "Vennligst last opp et bilde",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.listingType === "sell" && !formData.price) {
+      toast({
+        title: "Mangler pris",
+        description: "Vennligst angi en pris",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // Upload image to Supabase Storage
+      const fileExt = imageFile.name.split('.').pop();
+      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+      
+      const { error: uploadError } = await supabase.storage
+        .from('listing-images')
+        .upload(fileName, imageFile);
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('listing-images')
+        .getPublicUrl(fileName);
+
+      // Get user role to determine listing status
+      const { data: roleData } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+        .single();
+
+      const status = roleData?.role === 'child' ? 'pending' : 'active';
+
+      // Insert listing into database
+      const { error: insertError } = await supabase
+        .from('listings')
+        .insert({
+          user_id: user.id,
+          title: formData.title,
+          description: formData.description,
+          category: formData.category,
+          condition: formData.condition,
+          listing_type: formData.listingType,
+          price: formData.listingType === "sell" ? parseFloat(formData.price) : null,
+          location: formData.location,
+          images: [publicUrl],
+          status: status,
+        });
+
+      if (insertError) throw insertError;
+
+      toast({
+        title: "Suksess! 🎉",
+        description: status === 'pending' 
+          ? "Din annonse er publisert og venter på foreldregodkjenning."
+          : "Din annonse er publisert!",
+      });
+      
+      navigate("/my-listings");
+    } catch (error) {
+      console.error("Error creating listing:", error);
+      toast({
+        title: "Feil",
+        description: "Kunne ikke publisere annonsen. Prøv igjen.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -269,33 +362,43 @@ const AddListingPage = () => {
 
             <div>
               <label className="block text-sm font-semibold mb-3">
-                Vil du bytte eller selge?
+                Hva vil du gjøre?
               </label>
-              <div className="flex gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 <Badge
-                  className={`px-4 py-2 cursor-pointer text-sm ${
-                    formData.swapOnly
+                  className={`px-4 py-3 cursor-pointer text-sm text-center ${
+                    formData.listingType === "swap"
                       ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground"
+                      : "bg-muted text-muted-foreground hover:bg-muted/80"
                   }`}
-                  onClick={() => setFormData({ ...formData, swapOnly: true })}
+                  onClick={() => setFormData({ ...formData, listingType: "swap" })}
                 >
-                  Kun bytte
+                  Bytte
                 </Badge>
                 <Badge
-                  className={`px-4 py-2 cursor-pointer text-sm ${
-                    !formData.swapOnly
+                  className={`px-4 py-3 cursor-pointer text-sm text-center ${
+                    formData.listingType === "sell"
                       ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground"
+                      : "bg-muted text-muted-foreground hover:bg-muted/80"
                   }`}
-                  onClick={() => setFormData({ ...formData, swapOnly: false })}
+                  onClick={() => setFormData({ ...formData, listingType: "sell" })}
                 >
-                  Selge for mynter
+                  Selge
+                </Badge>
+                <Badge
+                  className={`px-4 py-3 cursor-pointer text-sm text-center ${
+                    formData.listingType === "giveaway"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground hover:bg-muted/80"
+                  }`}
+                  onClick={() => setFormData({ ...formData, listingType: "giveaway" })}
+                >
+                  Gis bort
                 </Badge>
               </div>
             </div>
 
-            {!formData.swapOnly && (
+            {formData.listingType === "sell" && (
               <div>
                 <label className="block text-sm font-semibold mb-2">
                   Pris i mynter
@@ -303,9 +406,9 @@ const AddListingPage = () => {
                 <Input
                   type="number"
                   placeholder="F.eks. 75"
-                  value={formData.coins}
+                  value={formData.price}
                   onChange={(e) =>
-                    setFormData({ ...formData, coins: e.target.value })
+                    setFormData({ ...formData, price: e.target.value })
                   }
                   className="h-12"
                 />
@@ -348,8 +451,14 @@ const AddListingPage = () => {
           <Button
             onClick={step === totalSteps ? handleSubmit : handleNext}
             className="flex-1 h-14 text-base"
+            disabled={isSubmitting}
           >
-            {step === totalSteps ? (
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                Publiserer...
+              </>
+            ) : step === totalSteps ? (
               <>
                 <Check className="w-5 h-5 mr-2" />
                 Publiser
