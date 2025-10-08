@@ -183,20 +183,20 @@ const ListingDetailPage = () => {
         {/* Overlay Controls */}
         <div className="absolute top-4 left-4 right-4 flex justify-between items-start z-10">
           <Button 
-            variant="secondary" 
+            variant="outline" 
             size="icon" 
-            onClick={() => navigate(-1)}
-            className="bg-white hover:bg-white/90 shadow-lg rounded-full h-10 w-10"
+            onClick={() => navigate('/')}
+            className="bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-12 w-12 backdrop-blur-sm"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-6 w-6 text-gray-800" />
           </Button>
           <Button 
-            variant="secondary" 
+            variant="outline" 
             size="icon" 
             onClick={handleFavorite}
-            className="bg-white hover:bg-white/90 shadow-lg rounded-full h-10 w-10"
+            className="bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-12 w-12 backdrop-blur-sm"
           >
-            <Heart className="h-5 w-5" />
+            <Heart className="h-6 w-6 text-red-500" />
           </Button>
         </div>
       </div>
