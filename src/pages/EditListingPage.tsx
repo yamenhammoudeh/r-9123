@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Camera, ArrowLeft, Check, Loader2, MapPin, Home, School, Users } from "lucide-react";
+import { Camera, ArrowLeft, Check, Loader2, MapPin, Home, School, Users, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,6 +23,7 @@ const EditListingPage = () => {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [locationInputMode, setLocationInputMode] = useState<'manual' | 'saved'>('saved');
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [formData, setFormData] = useState({
@@ -225,6 +226,54 @@ const EditListingPage = () => {
     }
   };
 
+  const handleAIAnalysis = async () => {
+    if (!formData.image) {
+      toast({
+        title: "Mangler bilde",
+        description: "Last opp et bilde først for å bruke AI-analyse",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsAnalyzing(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('analyze-toy-image', {
+        body: { imageData: formData.image }
+      });
+
+      if (error) throw error;
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      if (data?.title && data?.description) {
+        setFormData({
+          ...formData,
+          title: data.title,
+          description: data.description,
+        });
+        
+        toast({
+          title: "✨ AI-analyse fullført!",
+          description: "Tittel og beskrivelse er generert. Du kan redigere dem hvis du vil.",
+        });
+      } else {
+        throw new Error('Ugyldig respons fra AI');
+      }
+    } catch (error) {
+      console.error('AI analysis error:', error);
+      toast({
+        title: "Kunne ikke analysere bildet",
+        description: error instanceof Error ? error.message : "Prøv igjen senere",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
   const handleSubmit = async () => {
     if (!user || !listing) return;
 
@@ -367,6 +416,30 @@ const EditListingPage = () => {
               <h2 className="text-xl font-bold mb-2">Beskriv leken din</h2>
               <p className="text-muted-foreground">
                 Gi en god beskrivelse
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center gap-3 mb-2">
+              <Button
+                type="button"
+                onClick={handleAIAnalysis}
+                disabled={!formData.image || isAnalyzing}
+                className="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+              >
+                {isAnalyzing ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Analyserer bilde...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    ✨ Hjelp av AI
+                  </>
+                )}
+              </Button>
+              <p className="text-sm text-muted-foreground text-center">
+                La AI lage tittel og beskrivelse basert på bildet
               </p>
             </div>
 
