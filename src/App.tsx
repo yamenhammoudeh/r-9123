@@ -8,6 +8,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import MobileLayout from "./components/MobileLayout";
 import Home from "./pages/Home";
 import SearchPage from "./pages/SearchPage";
+import AddListingPage from "./pages/AddListingPage";
 import MessagesPage from "./pages/MessagesPage";
 import ProfilePage from "./pages/ProfilePage";
 import "./i18n";
@@ -25,7 +26,7 @@ const App = () => (
             <Route element={<MobileLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/search" element={<SearchPage />} />
-              <Route path="/add" element={<Home />} />
+              <Route path="/add" element={<AddListingPage />} />
               <Route path="/messages" element={<MessagesPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
