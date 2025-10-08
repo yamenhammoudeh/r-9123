@@ -1,11 +1,10 @@
 import { MapPin, Coins } from "lucide-react";
 import { Card } from "./ui/card";
 import { Badge } from "./ui/badge";
-import { DemoListing } from "@/data/demoListings";
 import { useTranslation } from "react-i18next";
 
 interface ToyCardProps {
-  listing: DemoListing;
+  listing: any;
   onClick?: () => void;
 }
 
@@ -32,25 +31,33 @@ const ToyCard = ({ listing, onClick }: ToyCardProps) => {
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-muted">
         <img
-          src={listing.image}
+          src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}
           alt={listing.title}
           className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            target.src = 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400';
+          }}
         />
         <div className="absolute top-3 right-3 flex gap-2">
           <Badge className={getCategoryColor(listing.category)}>
             {listing.category}
           </Badge>
         </div>
-        {listing.coins !== null ? (
+        {listing.price !== null && listing.price !== undefined ? (
           <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
             <Coins className="w-4 h-4 text-yellow-600" />
-            <span className="font-bold text-sm">{listing.coins}</span>
+            <span className="font-bold text-sm">{listing.price} kr</span>
           </div>
-        ) : (
+        ) : listing.listing_type === 'swap' ? (
           <div className="absolute bottom-3 right-3 bg-green-500 text-white px-3 py-1.5 rounded-full shadow-md">
             <span className="font-bold text-sm">{t("swap")}</span>
           </div>
-        )}
+        ) : listing.listing_type === 'giveaway' ? (
+          <div className="absolute bottom-3 right-3 bg-blue-500 text-white px-3 py-1.5 rounded-full shadow-md">
+            <span className="font-bold text-sm">Gis bort</span>
+          </div>
+        ) : null}
       </div>
       <div className="p-4">
         <h3 className="font-semibold text-base mb-2 line-clamp-1">{listing.title}</h3>
@@ -58,7 +65,9 @@ const ToyCard = ({ listing, onClick }: ToyCardProps) => {
           <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
           <span className="line-clamp-1">{listing.location}</span>
         </div>
-        <p className="text-xs text-muted-foreground">{listing.distance}</p>
+        {listing.distance && (
+          <p className="text-xs text-muted-foreground">{listing.distance}</p>
+        )}
       </div>
     </Card>
   );
