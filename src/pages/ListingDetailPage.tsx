@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,12 +10,14 @@ import { ArrowLeft, MapPin, Heart, Flag, Share2, MessageSquare } from "lucide-re
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import MakeOfferDialog from "@/components/MakeOfferDialog";
 
 const ListingDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
+  const [showOfferDialog, setShowOfferDialog] = useState(false);
 
   const { data: listing, isLoading } = useQuery({
     queryKey: ['listing', id],
@@ -201,9 +204,13 @@ const ListingDetailPage = () => {
 
         {/* Actions */}
         <div className="flex gap-2">
-          <Button className="flex-1" onClick={handleMessage} disabled={user?.id === listing.user_id}>
+          <Button 
+            className="flex-1" 
+            onClick={() => setShowOfferDialog(true)} 
+            disabled={user?.id === listing.user_id}
+          >
             <MessageSquare className="h-4 w-4 mr-2" />
-            {listing.listing_type === 'swap' ? 'Foreslå bytte' : listing.listing_type === 'sell' ? 'Kjøp nå' : 'Be om leke'}
+            {listing.listing_type === 'swap' ? 'Foreslå bytte' : listing.listing_type === 'sell' ? 'Gi tilbud' : 'Be om leke'}
           </Button>
           <Button variant="outline" size="icon" onClick={handleFavorite}>
             <Heart className="h-4 w-4" />
@@ -216,6 +223,16 @@ const ListingDetailPage = () => {
           </Button>
         </div>
       </div>
+
+      {listing && (
+        <MakeOfferDialog
+          open={showOfferDialog}
+          onOpenChange={setShowOfferDialog}
+          listingId={listing.id}
+          sellerId={listing.user_id}
+          listingTitle={listing.title}
+        />
+      )}
     </div>
   );
 };

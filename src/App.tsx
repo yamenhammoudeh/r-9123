@@ -18,6 +18,9 @@ import MapPage from "./pages/MapPage";
 import ChatPage from "./pages/ChatPage";
 import MyListingsPage from "./pages/MyListingsPage";
 import FavoritesPage from "./pages/FavoritesPage";
+import NotificationsPage from "./pages/NotificationsPage";
+import SettingsPage from "./pages/SettingsPage";
+import OffersPage from "./pages/OffersPage";
 import "./i18n";
 
 const queryClient = new QueryClient();
@@ -43,6 +46,9 @@ const App = () => (
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/profile/listings" element={<MyListingsPage />} />
               <Route path="/profile/favorites" element={<FavoritesPage />} />
+              <Route path="/profile/settings" element={<SettingsPage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/offers" element={<OffersPage />} />
             </Route>
           </Routes>
         </BrowserRouter>
