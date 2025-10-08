@@ -153,15 +153,15 @@ const ListingDetailPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 to-background pb-20">
-      {/* Image Section with Gradient Background */}
-      <div className="relative bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
+    <div className="min-h-screen bg-background pb-20">
+      {/* Full Width Image Section */}
+      <div className="relative w-full bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
         {listing.images && listing.images.length > 0 && (
           <Carousel className="w-full">
             <CarouselContent>
               {listing.images.map((image, index) => (
                 <CarouselItem key={index}>
-                  <div className="aspect-square overflow-hidden">
+                  <div className="aspect-square w-full overflow-hidden">
                     <img
                       src={image}
                       alt={`${listing.title} - bilde ${index + 1}`}
@@ -186,7 +186,7 @@ const ListingDetailPage = () => {
             variant="secondary" 
             size="icon" 
             onClick={() => navigate(-1)}
-            className="bg-white/90 hover:bg-white shadow-lg"
+            className="bg-white/90 hover:bg-white shadow-lg rounded-full"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
@@ -194,23 +194,23 @@ const ListingDetailPage = () => {
             variant="secondary" 
             size="icon" 
             onClick={handleFavorite}
-            className="bg-white/90 hover:bg-white shadow-lg"
+            className="bg-white/90 hover:bg-white shadow-lg rounded-full"
           >
             <Heart className="h-5 w-5" />
           </Button>
         </div>
       </div>
 
-      <div className="px-4 -mt-6 space-y-4 pb-6">
-        {/* Title and Badges */}
-        <Card className="shadow-lg">
+      <div className="px-4 space-y-4 py-6">
+        {/* Title and Badges - Combined Card */}
+        <Card className="shadow-md">
           <CardContent className="p-5">
-            <h1 className="text-2xl font-bold mb-3">{listing.title}</h1>
+            <h1 className="text-2xl font-bold mb-3 text-[#1e3a5f]">{listing.title}</h1>
             <div className="flex items-center gap-2 flex-wrap">
               <Badge 
                 className={`px-3 py-1 text-sm ${
                   listing.listing_type === 'swap' 
-                    ? 'bg-orange-100 text-orange-700 border-orange-200' 
+                    ? 'bg-blue-100 text-blue-700 border-blue-200' 
                     : listing.listing_type === 'sell' 
                     ? 'bg-blue-100 text-blue-700 border-blue-200' 
                     : 'bg-green-100 text-green-700 border-green-200'
@@ -228,29 +228,22 @@ const ListingDetailPage = () => {
           </CardContent>
         </Card>
 
-        {/* Seller Info Card */}
-        <Card className="shadow-lg">
+        {/* Seller Info Card with Melding button */}
+        <Card className="shadow-md">
           <CardContent className="p-5">
-            <div className="flex items-start gap-3">
-              <Avatar className="h-14 w-14">
+            <div className="flex items-center gap-3">
+              <Avatar className="h-12 w-12">
                 <AvatarImage src={listing.profiles?.avatar_url} />
-                <AvatarFallback className="bg-primary text-primary-foreground text-lg">
+                <AvatarFallback className="bg-primary text-primary-foreground">
                   {listing.profiles?.full_name?.[0]}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-lg">{listing.profiles?.full_name}</p>
-                <p className="text-sm text-muted-foreground flex items-center gap-1 mt-0.5">
+                <p className="font-semibold text-base">{listing.profiles?.full_name}</p>
+                <p className="text-sm text-muted-foreground flex items-center gap-1">
                   <MapPin className="h-3.5 w-3.5" />
                   {listing.location}
                 </p>
-                {averageRating && (
-                  <div className="flex items-center gap-1 mt-1.5">
-                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                    <span className="text-sm font-semibold">{averageRating}</span>
-                    <span className="text-xs text-muted-foreground">({sellerReviews?.length})</span>
-                  </div>
-                )}
               </div>
               <Button 
                 onClick={handleMessage} 
@@ -266,59 +259,31 @@ const ListingDetailPage = () => {
         </Card>
 
         {/* Description Card */}
-        <Card className="shadow-lg">
+        <Card className="shadow-md">
           <CardContent className="p-5">
-            <h3 className="font-bold text-lg mb-3">Beskrivelse</h3>
-            <p className="text-foreground/80 whitespace-pre-wrap leading-relaxed">
+            <h3 className="font-bold text-base mb-3">Beskrivelse</h3>
+            <p className="text-foreground/80 whitespace-pre-wrap leading-relaxed text-sm">
               {listing.description}
             </p>
           </CardContent>
         </Card>
 
-        {/* Review Section */}
-        {sellerReviews && sellerReviews.length > 0 && (
-          <Card className="shadow-lg">
-            <CardContent className="p-5">
-              <h4 className="font-bold text-lg mb-3">Nylige vurderinger</h4>
-              <div className="space-y-3">
-                {sellerReviews.slice(0, 3).map((review, idx) => (
-                  <div key={idx} className="pb-3 border-b last:border-b-0 last:pb-0">
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <div className="flex">
-                        {[...Array(review.rating)].map((_, i) => (
-                          <Star key={i} className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
-                        ))}
-                      </div>
-                      <span className="text-sm font-medium">
-                        {review.reviewer?.full_name}
-                      </span>
-                    </div>
-                    {review.comment && (
-                      <p className="text-sm text-muted-foreground">{review.comment}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
         {/* Action Buttons */}
-        <div className="space-y-3 pt-2">
+        <div className="space-y-3">
           <Button 
-            className="w-full h-12 text-base font-semibold shadow-lg" 
+            className="w-full h-12 text-base font-semibold shadow-md" 
             onClick={() => setShowOfferDialog(true)} 
             disabled={user?.id === listing.user_id}
             variant={listing.listing_type === 'swap' ? 'secondary' : 'default'}
           >
-            {listing.listing_type === 'swap' ? '🔄 Foreslå bytte' : listing.listing_type === 'sell' ? '💰 Kjøp nå' : '🎁 Be om leke'}
+            {listing.listing_type === 'swap' ? '🔄 Foreslå bytte' : listing.listing_type === 'sell' ? 'Kjøp nå' : '🎁 Be om leke'}
           </Button>
 
-          <div className="flex gap-2 justify-center">
+          <div className="flex gap-3 justify-center">
             <Button 
               variant="outline" 
               size="icon" 
-              className="h-12 w-12 rounded-full bg-white shadow-md"
+              className="h-12 w-12 rounded-full bg-card shadow-sm"
               onClick={handleFavorite}
             >
               <Heart className="h-5 w-5" />
@@ -326,14 +291,14 @@ const ListingDetailPage = () => {
             <Button 
               variant="outline" 
               size="icon"
-              className="h-12 w-12 rounded-full bg-white shadow-md"
+              className="h-12 w-12 rounded-full bg-card shadow-sm"
             >
               <Share2 className="h-5 w-5" />
             </Button>
             <Button 
               variant="outline" 
               size="icon"
-              className="h-12 w-12 rounded-full bg-white shadow-md"
+              className="h-12 w-12 rounded-full bg-card shadow-sm"
               onClick={() => setShowReportDialog(true)}
             >
               <Flag className="h-5 w-5" />
@@ -343,7 +308,7 @@ const ListingDetailPage = () => {
           {user && user.id !== listing.user_id && (
             <Button 
               variant="outline" 
-              className="w-full h-12"
+              className="w-full h-11"
               onClick={() => setShowReviewDialog(true)}
             >
               <Star className="h-4 w-4 mr-2" />
