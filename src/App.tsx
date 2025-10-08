@@ -47,6 +47,7 @@ const App = () => (
               <Route path="/add" element={<AddListingPage />} />
               <Route path="/messages" element={<MessagesPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/my-listings" element={<MyListingsPage />} />
               <Route path="/profile/listings" element={<MyListingsPage />} />
               <Route path="/profile/favorites" element={<FavoritesPage />} />
               <Route path="/profile/settings" element={<SettingsPage />} />
