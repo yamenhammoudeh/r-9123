@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Camera, ArrowLeft, Check, Loader2 } from "lucide-react";
+import { Camera, ArrowLeft, Check, Loader2, MapPin, Home, School, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,6 +12,8 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
+import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const EditListingPage = () => {
   const { id } = useParams();
@@ -20,6 +22,8 @@ const EditListingPage = () => {
   const { user } = useAuth();
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGettingLocation, setIsGettingLocation] = useState(false);
+  const [locationInputMode, setLocationInputMode] = useState<'manual' | 'saved'>('saved');
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [formData, setFormData] = useState({
     image: null as string | null,
@@ -56,6 +60,22 @@ const EditListingPage = () => {
       return data;
     },
     enabled: !!id
+  });
+
+  const { data: profile } = useQuery({
+    queryKey: ['profile', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return null;
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('home_address, school_address, meeting_address')
+        .eq('id', user.id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user?.id
   });
 
   useEffect(() => {
@@ -122,6 +142,86 @@ const EditListingPage = () => {
         setFormData({ ...formData, image: reader.result as string });
       };
       reader.readAsDataURL(file);
+    }
+  };
+
+  const handleGetCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      toast({
+        title: "GPS ikke støttet",
+        description: "Din nettleser støtter ikke GPS-lokasjon",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsGettingLocation(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        
+        try {
+          // Use reverse geocoding to get address from coordinates
+          const response = await fetch(
+            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=YOUR_GOOGLE_MAPS_API_KEY`
+          );
+          const data = await response.json();
+          
+          if (data.results && data.results[0]) {
+            const address = data.results[0].formatted_address;
+            setFormData({ ...formData, location: address });
+            toast({
+              title: "Lokasjon funnet! 📍",
+              description: "Adressen er hentet fra GPS",
+            });
+          } else {
+            throw new Error('Kunne ikke finne adresse');
+          }
+        } catch (error) {
+          console.error('Geocoding error:', error);
+          // Fallback to coordinates if geocoding fails
+          setFormData({ 
+            ...formData, 
+            location: `${latitude.toFixed(4)}, ${longitude.toFixed(4)}` 
+          });
+          toast({
+            title: "Koordinater hentet",
+            description: "Kunne ikke konvertere til adresse, bruker koordinater",
+          });
+        } finally {
+          setIsGettingLocation(false);
+        }
+      },
+      (error) => {
+        console.error('Location error:', error);
+        setIsGettingLocation(false);
+        toast({
+          title: "Kunne ikke hente lokasjon",
+          description: "Sjekk at du har gitt tillatelse til lokasjonstilgang",
+          variant: "destructive",
+        });
+      }
+    );
+  };
+
+  const handleSavedAddressSelect = (value: string) => {
+    if (value === 'manual') {
+      setLocationInputMode('manual');
+      setFormData({ ...formData, location: '' });
+    } else {
+      let address = '';
+      if (value === 'home' && profile?.home_address) {
+        address = profile.home_address;
+      } else if (value === 'school' && profile?.school_address) {
+        address = profile.school_address;
+      } else if (value === 'meeting' && profile?.meeting_address) {
+        address = profile.meeting_address;
+      }
+      
+      if (address) {
+        setFormData({ ...formData, location: address });
+        setLocationInputMode('saved');
+      }
     }
   };
 
@@ -428,18 +528,87 @@ const EditListingPage = () => {
               </div>
             )}
 
-            <div>
+            <div className="space-y-4">
               <label className="block text-sm font-semibold mb-2">
                 Hvor er du? (ca. område)
               </label>
-              <Input
-                placeholder="F.eks. Majorstuen, Oslo"
-                value={formData.location}
-                onChange={(e) =>
-                  setFormData({ ...formData, location: e.target.value })
-                }
-                className="h-12"
-              />
+
+              {/* Saved addresses selector */}
+              <div>
+                <label className="block text-xs text-muted-foreground mb-2">
+                  Velg en lagret adresse eller skriv manuelt
+                </label>
+                <Select onValueChange={handleSavedAddressSelect} defaultValue="manual">
+                  <SelectTrigger className="h-12">
+                    <SelectValue placeholder="Velg adresse..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {profile?.home_address && (
+                      <SelectItem value="home">
+                        <div className="flex items-center gap-2">
+                          <Home className="w-4 h-4" />
+                          Hjemmeadresse
+                        </div>
+                      </SelectItem>
+                    )}
+                    {profile?.school_address && (
+                      <SelectItem value="school">
+                        <div className="flex items-center gap-2">
+                          <School className="w-4 h-4" />
+                          Skoleadresse
+                        </div>
+                      </SelectItem>
+                    )}
+                    {profile?.meeting_address && (
+                      <SelectItem value="meeting">
+                        <div className="flex items-center gap-2">
+                          <Users className="w-4 h-4" />
+                          Møteadresse
+                        </div>
+                      </SelectItem>
+                    )}
+                    <SelectItem value="manual">Skriv selv...</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Manual input or autocomplete */}
+              {locationInputMode === 'manual' && (
+                <div className="space-y-3">
+                  <GooglePlacesAutocomplete
+                    value={formData.location}
+                    onChange={(value) => setFormData({ ...formData, location: value })}
+                    placeholder="F.eks. Majorstuen, Oslo"
+                  />
+                  
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleGetCurrentLocation}
+                    disabled={isGettingLocation}
+                    className="w-full h-12"
+                  >
+                    {isGettingLocation ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Henter lokasjon...
+                      </>
+                    ) : (
+                      <>
+                        <MapPin className="mr-2 h-4 w-4" />
+                        Bruk min GPS-lokasjon
+                      </>
+                    )}
+                  </Button>
+                </div>
+              )}
+
+              {/* Display selected saved address */}
+              {locationInputMode === 'saved' && formData.location && (
+                <div className="p-4 bg-muted rounded-lg">
+                  <p className="text-sm font-medium">{formData.location}</p>
+                </div>
+              )}
             </div>
           </Card>
         )}
