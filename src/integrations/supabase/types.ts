@@ -257,14 +257,51 @@ export type Database = {
           },
         ]
       }
+      offer_items: {
+        Row: {
+          created_at: string
+          id: string
+          listing_id: string
+          offer_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          listing_id: string
+          offer_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          listing_id?: string
+          offer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offer_items_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offer_items_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       offers: {
         Row: {
           coin_amount: number | null
+          counter_offer_id: string | null
           created_at: string
           expires_at: string
           from_user_id: string
           id: string
-          listing_id: string
+          listing_id: string | null
           message: string | null
           offer_type: string
           status: string
@@ -273,11 +310,12 @@ export type Database = {
         }
         Insert: {
           coin_amount?: number | null
+          counter_offer_id?: string | null
           created_at?: string
           expires_at?: string
           from_user_id: string
           id?: string
-          listing_id: string
+          listing_id?: string | null
           message?: string | null
           offer_type: string
           status?: string
@@ -286,11 +324,12 @@ export type Database = {
         }
         Update: {
           coin_amount?: number | null
+          counter_offer_id?: string | null
           created_at?: string
           expires_at?: string
           from_user_id?: string
           id?: string
-          listing_id?: string
+          listing_id?: string | null
           message?: string | null
           offer_type?: string
           status?: string
@@ -298,6 +337,13 @@ export type Database = {
           to_user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "offers_counter_offer_id_fkey"
+            columns: ["counter_offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "offers_from_user_id_fkey"
             columns: ["from_user_id"]

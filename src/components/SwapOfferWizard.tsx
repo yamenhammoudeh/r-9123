@@ -1,0 +1,332 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ArrowRight, ArrowLeft, Plus, Minus, ArrowRightLeft } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
+
+interface SwapOfferWizardProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  targetListingId: string;
+  sellerId: string;
+  listingTitle: string;
+}
+
+const SwapOfferWizard = ({
+  open,
+  onOpenChange,
+  targetListingId,
+  sellerId,
+  listingTitle,
+}: SwapOfferWizardProps) => {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const [step, setStep] = useState(1);
+  const [selectedListings, setSelectedListings] = useState<string[]>([]);
+  const [coinAmount, setCoinAmount] = useState(0);
+  const [message, setMessage] = useState("");
+
+  // Fetch user's active listings
+  const { data: userListings = [] } = useQuery({
+    queryKey: ['user-listings', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('listings')
+        .select('*')
+        .eq('user_id', user?.id)
+        .eq('status', 'active')
+        .neq('id', targetListingId);
+      
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!user?.id && open,
+  });
+
+  // Fetch user's coins
+  const { data: profile } = useQuery({
+    queryKey: ['profile', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('coins')
+        .eq('id', user?.id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user?.id && open,
+  });
+
+  const createOfferMutation = useMutation({
+    mutationFn: async () => {
+      if (!user?.id) throw new Error("User not authenticated");
+      if (selectedListings.length === 0) throw new Error("Please select at least one toy");
+
+      // Create the offer
+      const { data: offer, error: offerError } = await supabase
+        .from('offers')
+        .insert({
+          from_user_id: user.id,
+          to_user_id: sellerId,
+          listing_id: targetListingId,
+          offer_type: 'swap',
+          coin_amount: coinAmount > 0 ? coinAmount : null,
+          message: message || null,
+        })
+        .select()
+        .single();
+
+      if (offerError) throw offerError;
+
+      // Create offer items for each selected listing
+      const offerItems = selectedListings.map(listingId => ({
+        offer_id: offer.id,
+        listing_id: listingId,
+      }));
+
+      const { error: itemsError } = await supabase
+        .from('offer_items')
+        .insert(offerItems);
+
+      if (itemsError) throw itemsError;
+
+      // Create notification
+      await supabase
+        .from('notifications')
+        .insert({
+          user_id: sellerId,
+          type: 'offer',
+          title: 'Nytt bytteforslag',
+          message: `Du har mottatt et bytteforslag på "${listingTitle}"`,
+          link_url: `/offers`,
+        });
+
+      return offer;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['offers-sent'] });
+      toast({
+        title: "Bytteforslag sendt!",
+        description: "Selgeren vil bli varslet om ditt forslag.",
+      });
+      handleClose();
+      navigate('/offers');
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Feil",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleClose = () => {
+    setStep(1);
+    setSelectedListings([]);
+    setCoinAmount(0);
+    setMessage("");
+    onOpenChange(false);
+  };
+
+  const toggleListing = (listingId: string) => {
+    setSelectedListings(prev =>
+      prev.includes(listingId)
+        ? prev.filter(id => id !== listingId)
+        : [...prev, listingId]
+    );
+  };
+
+  const handleSubmit = () => {
+    if (selectedListings.length === 0) {
+      toast({
+        title: "Feil",
+        description: "Velg minst en leke",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (coinAmount > (profile?.coins || 0)) {
+      toast({
+        title: "Ikke nok coins",
+        description: "Du har ikke nok coins for dette tilbudet",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createOfferMutation.mutate();
+  };
+
+  const selectedListingsData = userListings.filter(l => selectedListings.includes(l.id));
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-xl">Foreslå bytte</DialogTitle>
+          
+          {/* Progress Bar */}
+          <div className="flex items-center gap-2 mt-4">
+            <div className={`flex-1 h-2 rounded-full ${step >= 1 ? 'bg-primary' : 'bg-gray-200'}`} />
+            <div className={`flex-1 h-2 rounded-full ${step >= 2 ? 'bg-primary' : 'bg-gray-200'}`} />
+          </div>
+          <div className="flex justify-between text-xs text-muted-foreground mt-1">
+            <span>Velg leker</span>
+            <span>Detaljer</span>
+          </div>
+        </DialogHeader>
+
+        {step === 1 && (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Velg en eller flere leker du vil bytte med "{listingTitle}"
+            </p>
+
+            {userListings.length === 0 ? (
+              <p className="text-center text-muted-foreground py-8">
+                Du har ingen aktive leker å bytte med
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 gap-3 max-h-96 overflow-y-auto">
+                {userListings.map((listing) => (
+                  <div
+                    key={listing.id}
+                    onClick={() => toggleListing(listing.id)}
+                    className={`relative rounded-lg border-2 cursor-pointer transition-all ${
+                      selectedListings.includes(listing.id)
+                        ? 'border-primary bg-primary/5'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    <div className="p-2">
+                      <img
+                        src={listing.images[0] || '/placeholder.svg'}
+                        alt={listing.title}
+                        className="w-full h-32 object-cover rounded-md"
+                      />
+                      <p className="mt-2 text-sm font-medium truncate">{listing.title}</p>
+                    </div>
+                    <Checkbox
+                      checked={selectedListings.includes(listing.id)}
+                      className="absolute top-3 right-3 bg-white"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={handleClose}>
+                Avbryt
+              </Button>
+              <Button
+                onClick={() => setStep(2)}
+                disabled={selectedListings.length === 0}
+              >
+                Neste <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="space-y-4">
+            {/* Swap Preview */}
+            <div className="bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg p-4">
+              <p className="text-sm font-medium mb-3">Ditt tilbud:</p>
+              <div className="flex items-center gap-3">
+                <div className="flex-1">
+                  <div className="text-xs text-muted-foreground mb-1">Du gir:</div>
+                  <div className="space-y-1">
+                    {selectedListingsData.map(l => (
+                      <div key={l.id} className="flex items-center gap-2 bg-white rounded p-2">
+                        <img src={l.images[0]} alt={l.title} className="w-10 h-10 object-cover rounded" />
+                        <span className="text-xs font-medium truncate flex-1">{l.title}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                
+                <ArrowRightLeft className="h-6 w-6 text-primary flex-shrink-0" />
+                
+                <div className="flex-1">
+                  <div className="text-xs text-muted-foreground mb-1">Du får:</div>
+                  <div className="bg-white rounded p-2">
+                    <span className="text-xs font-medium">{listingTitle}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Coins */}
+            <div>
+              <label className="text-sm font-medium">Legg til coins (valgfritt)</label>
+              <div className="flex items-center gap-3 mt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setCoinAmount(Math.max(0, coinAmount - 10))}
+                >
+                  <Minus className="h-4 w-4" />
+                </Button>
+                <div className="flex-1 text-center">
+                  <div className="text-2xl font-bold">{coinAmount}</div>
+                  <div className="text-xs text-muted-foreground">
+                    Tilgjengelig: {profile?.coins || 0} coins
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setCoinAmount(Math.min(profile?.coins || 0, coinAmount + 10))}
+                  disabled={coinAmount >= (profile?.coins || 0)}
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
+            {/* Message */}
+            <div>
+              <label className="text-sm font-medium">Melding (valgfritt)</label>
+              <Textarea
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Skriv en melding til selgeren..."
+                className="mt-2"
+                rows={3}
+              />
+            </div>
+
+            <div className="flex justify-between gap-2 pt-4">
+              <Button variant="outline" onClick={() => setStep(1)}>
+                <ArrowLeft className="mr-2 h-4 w-4" /> Tilbake
+              </Button>
+              <Button
+                onClick={handleSubmit}
+                disabled={createOfferMutation.isPending}
+              >
+                {createOfferMutation.isPending ? "Sender..." : "Send tilbud"}
+              </Button>
+            </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default SwapOfferWizard;

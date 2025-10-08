@@ -10,7 +10,7 @@ import { ArrowLeft, MapPin, Heart, Flag, Share2, MessageSquare, Star } from "luc
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import MakeOfferDialog from "@/components/MakeOfferDialog";
+import SwapOfferWizard from "@/components/SwapOfferWizard";
 import ReportDialog from "@/components/ReportDialog";
 import ReviewDialog from "@/components/ReviewDialog";
 
@@ -326,13 +326,13 @@ const ListingDetailPage = () => {
 
       {listing && (
         <>
-          <MakeOfferDialog
-            open={showOfferDialog}
-            onOpenChange={setShowOfferDialog}
-            listingId={listing.id}
-            sellerId={listing.user_id}
-            listingTitle={listing.title}
-          />
+      <SwapOfferWizard
+        open={showOfferDialog}
+        onOpenChange={setShowOfferDialog}
+        targetListingId={listing.id}
+        sellerId={listing.user_id}
+        listingTitle={listing.title}
+      />
           
           <ReportDialog
             open={showReportDialog}

@@ -22,6 +22,7 @@ import FavoritesPage from "./pages/FavoritesPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import SettingsPage from "./pages/SettingsPage";
 import OffersPage from "./pages/OffersPage";
+import OfferDetailPage from "./pages/OfferDetailPage";
 import ParentDashboardPage from "./pages/ParentDashboardPage";
 import "./i18n";
 
@@ -55,6 +56,7 @@ const App = () => (
               <Route path="/profile/settings" element={<SettingsPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
               <Route path="/offers" element={<OffersPage />} />
+              <Route path="/offers/:offerId" element={<OfferDetailPage />} />
               <Route path="/parent-dashboard" element={<ParentDashboardPage />} />
             </Route>
           </Routes>
