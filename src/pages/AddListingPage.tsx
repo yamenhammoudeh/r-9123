@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Camera, ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
+import { Camera, ArrowLeft, ArrowRight, Check, Loader2, Sparkles, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,6 +12,8 @@ import { categories } from "@/data/demoListings";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { removeBackground, loadImage } from "@/lib/backgroundRemoval";
+import { ImageVersionSelector } from "@/components/ImageVersionSelector";
 
 const AddListingPage = () => {
   const { t } = useTranslation();
@@ -21,7 +23,14 @@ const AddListingPage = () => {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isEnhancing, setIsEnhancing] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [processedImages, setProcessedImages] = useState({
+    original: null as string | null,
+    backgroundRemoved: null as string | null,
+    enhanced: null as string | null,
+  });
+  const [selectedImageVersion, setSelectedImageVersion] = useState<'original' | 'background-removed' | 'enhanced'>('original');
   const [formData, setFormData] = useState({
     image: null as string | null,
     title: "",
@@ -86,9 +95,98 @@ const AddListingPage = () => {
       setImageFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
-        setFormData({ ...formData, image: reader.result as string });
+        const imageData = reader.result as string;
+        setFormData({ ...formData, image: imageData });
+        setProcessedImages({
+          original: imageData,
+          backgroundRemoved: null,
+          enhanced: null,
+        });
+        setSelectedImageVersion('original');
       };
       reader.readAsDataURL(file);
+    }
+  };
+
+  const handleEnhanceImage = async () => {
+    if (!formData.image || !imageFile) {
+      toast({
+        title: "Mangler bilde",
+        description: "Last opp et bilde først",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsEnhancing(true);
+    try {
+      // Step 1: Remove background
+      toast({
+        title: "Fjerner bakgrunn...",
+        description: "Dette kan ta noen sekunder",
+      });
+
+      const img = await loadImage(imageFile);
+      const backgroundRemovedBlob = await removeBackground(img);
+      
+      // Convert blob to base64
+      const reader = new FileReader();
+      const backgroundRemovedImage = await new Promise<string>((resolve) => {
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.readAsDataURL(backgroundRemovedBlob);
+      });
+
+      setProcessedImages(prev => ({
+        ...prev,
+        backgroundRemoved: backgroundRemovedImage,
+      }));
+
+      // Step 2: Enhance with AI
+      toast({
+        title: "Lager studio-versjon...",
+        description: "AI jobber med bildet ditt",
+      });
+
+      const { data, error } = await supabase.functions.invoke('enhance-toy-image', {
+        body: { imageData: backgroundRemovedImage }
+      });
+
+      if (error) throw error;
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      if (data?.enhancedImage) {
+        setProcessedImages(prev => ({
+          ...prev,
+          enhanced: data.enhancedImage,
+        }));
+        
+        toast({
+          title: "✨ Bildeforbedring fullført!",
+          description: "Velg hvilken versjon du vil bruke",
+        });
+      } else {
+        throw new Error('Ugyldig respons fra AI');
+      }
+    } catch (error) {
+      console.error('Image enhancement error:', error);
+      toast({
+        title: "Kunne ikke forbedre bildet",
+        description: error instanceof Error ? error.message : "Prøv igjen senere",
+        variant: "destructive",
+      });
+    } finally {
+      setIsEnhancing(false);
+    }
+  };
+
+  const handleSelectImageVersion = (version: 'original' | 'background-removed' | 'enhanced') => {
+    setSelectedImageVersion(version);
+    const selectedImage = processedImages[version];
+    if (selectedImage) {
+      setFormData({ ...formData, image: selectedImage });
     }
   };
 
@@ -259,11 +357,13 @@ const AddListingPage = () => {
       <div className="p-6">
         {/* Step 1: Photo Upload */}
         {step === 1 && (
-          <Card className="p-8 border-none shadow-lg">
-            <h2 className="text-xl font-bold mb-2">Last opp bilde</h2>
-            <p className="text-muted-foreground mb-6">
-              Ta et godt bilde av leken din
-            </p>
+          <Card className="p-8 border-none shadow-lg space-y-6">
+            <div>
+              <h2 className="text-xl font-bold mb-2">Last opp bilde</h2>
+              <p className="text-muted-foreground">
+                Ta et godt bilde av leken din
+              </p>
+            </div>
             
             <label className="block">
               <input
@@ -293,6 +393,42 @@ const AddListingPage = () => {
                 )}
               </div>
             </label>
+
+            {formData.image && (
+              <div className="space-y-4">
+                <Button
+                  type="button"
+                  onClick={handleEnhanceImage}
+                  disabled={isEnhancing}
+                  className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                >
+                  {isEnhancing ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Forbedrer bilde...
+                    </>
+                  ) : (
+                    <>
+                      <Wand2 className="mr-2 h-4 w-4" />
+                      🎨 Forbedre med AI
+                    </>
+                  )}
+                </Button>
+                <p className="text-sm text-muted-foreground text-center">
+                  Fjern bakgrunn og få en profesjonell studio-versjon
+                </p>
+              </div>
+            )}
+
+            {(processedImages.backgroundRemoved || processedImages.enhanced) && (
+              <ImageVersionSelector
+                originalImage={processedImages.original!}
+                backgroundRemovedImage={processedImages.backgroundRemoved}
+                enhancedImage={processedImages.enhanced}
+                selectedVersion={selectedImageVersion}
+                onSelectVersion={handleSelectImageVersion}
+              />
+            )}
           </Card>
         )}
 

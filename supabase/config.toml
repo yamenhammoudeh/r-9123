@@ -2,3 +2,6 @@ project_id = "wkptmulshgxjbmnmujnq"
 
 [functions.analyze-toy-image]
 verify_jwt = false
+
+[functions.enhance-toy-image]
+verify_jwt = false
