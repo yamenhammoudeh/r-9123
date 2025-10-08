@@ -10,6 +10,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import SearchPage from "./pages/SearchPage";
 import AddListingPage from "./pages/AddListingPage";
+import EditListingPage from "./pages/EditListingPage";
 import MessagesPage from "./pages/MessagesPage";
 import ProfilePage from "./pages/ProfilePage";
 import AuthPage from "./pages/AuthPage";
@@ -21,6 +22,7 @@ import FavoritesPage from "./pages/FavoritesPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import SettingsPage from "./pages/SettingsPage";
 import OffersPage from "./pages/OffersPage";
+import ParentDashboardPage from "./pages/ParentDashboardPage";
 import "./i18n";
 
 const queryClient = new QueryClient();
@@ -35,6 +37,7 @@ const App = () => (
           <Routes>
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/listing/:id" element={<ListingDetailPage />} />
+            <Route path="/listing/:id/edit" element={<ProtectedRoute><EditListingPage /></ProtectedRoute>} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/messages/:conversationId" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
             
@@ -49,6 +52,7 @@ const App = () => (
               <Route path="/profile/settings" element={<SettingsPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
               <Route path="/offers" element={<OffersPage />} />
+              <Route path="/parent-dashboard" element={<ParentDashboardPage />} />
             </Route>
           </Routes>
         </BrowserRouter>

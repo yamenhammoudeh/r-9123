@@ -1,0 +1,213 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, Check, X } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { Textarea } from "@/components/ui/textarea";
+import { useState } from "react";
+
+const ParentDashboardPage = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [rejectionReason, setRejectionReason] = useState<{ [key: string]: string }>({});
+
+  // Get child's pending listings
+  const { data: listings, isLoading } = useQuery({
+    queryKey: ['parent-dashboard', user?.id],
+    queryFn: async () => {
+      // First, get children linked to this parent
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('parent_email', user!.email);
+
+      if (!profiles || profiles.length === 0) return [];
+
+      const childIds = profiles.map(p => p.id);
+
+      // Get pending listings from children
+      const { data, error } = await supabase
+        .from('listings')
+        .select(`
+          *,
+          profiles:user_id (full_name)
+        `)
+        .in('user_id', childIds)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user
+  });
+
+  const approveMutation = useMutation({
+    mutationFn: async (listingId: string) => {
+      const { error } = await supabase
+        .from('listings')
+        .update({ status: 'active' })
+        .eq('id', listingId);
+
+      if (error) throw error;
+
+      // Get listing to send notification
+      const { data: listing } = await supabase
+        .from('listings')
+        .select('user_id, title')
+        .eq('id', listingId)
+        .single();
+
+      if (listing) {
+        await supabase.from('notifications').insert({
+          user_id: listing.user_id,
+          type: 'listing_approved',
+          title: 'Annonse godkjent! ✓',
+          message: `Din annonse "${listing.title}" er godkjent og publisert`,
+          link_url: `/listing/${listingId}`,
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['parent-dashboard'] });
+      toast({
+        title: "Godkjent!",
+        description: "Annonsen er nå publisert",
+      });
+    },
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: async ({ listingId, reason }: { listingId: string; reason: string }) => {
+      const { error } = await supabase
+        .from('listings')
+        .update({ status: 'rejected' })
+        .eq('id', listingId);
+
+      if (error) throw error;
+
+      // Get listing to send notification
+      const { data: listing } = await supabase
+        .from('listings')
+        .select('user_id, title')
+        .eq('id', listingId)
+        .single();
+
+      if (listing) {
+        await supabase.from('notifications').insert({
+          user_id: listing.user_id,
+          type: 'listing_rejected',
+          title: 'Annonse trenger endringer',
+          message: `Din annonse "${listing.title}" trenger endringer: ${reason}`,
+          link_url: `/listing/${listingId}/edit`,
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['parent-dashboard'] });
+      setRejectionReason({});
+      toast({
+        title: "Avvist",
+        description: "Barnet ditt har fått beskjed",
+      });
+    },
+  });
+
+  return (
+    <div className="min-h-screen bg-background pb-20">
+      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
+        <div className="container flex items-center gap-4 py-3">
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <h1 className="font-semibold">Foreldreoversikt</h1>
+        </div>
+      </div>
+
+      <div className="container py-6 space-y-4">
+        {isLoading ? (
+          <p className="text-center text-muted-foreground">Laster...</p>
+        ) : listings && listings.length === 0 ? (
+          <Card>
+            <CardContent className="py-8 text-center">
+              <p className="text-muted-foreground">Ingen ventende annonser</p>
+            </CardContent>
+          </Card>
+        ) : (
+          listings?.map((listing: any) => (
+            <Card key={listing.id}>
+              <CardHeader>
+                <div className="flex items-start gap-4">
+                  {listing.images?.[0] && (
+                    <img
+                      src={listing.images[0]}
+                      alt={listing.title}
+                      className="w-24 h-24 object-cover rounded"
+                    />
+                  )}
+                  <div className="flex-1">
+                    <CardTitle className="mb-2">{listing.title}</CardTitle>
+                    <p className="text-sm text-muted-foreground mb-2">
+                      Fra: {listing.profiles?.full_name}
+                    </p>
+                    <div className="flex gap-2 flex-wrap">
+                      <Badge variant="outline">{listing.category}</Badge>
+                      <Badge variant="outline">{listing.condition}</Badge>
+                      <Badge>
+                        {listing.listing_type === 'swap' ? 'Bytte' : listing.listing_type === 'sell' ? 'Selges' : 'Gis bort'}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-sm">{listing.description}</p>
+                
+                <Textarea
+                  placeholder="Årsak til avvisning (valgfritt)"
+                  value={rejectionReason[listing.id] || ''}
+                  onChange={(e) => setRejectionReason({ 
+                    ...rejectionReason, 
+                    [listing.id]: e.target.value 
+                  })}
+                  className="min-h-20"
+                />
+
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => approveMutation.mutate(listing.id)}
+                    disabled={approveMutation.isPending}
+                    className="flex-1"
+                  >
+                    <Check className="h-4 w-4 mr-2" />
+                    Godkjenn
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onClick={() => rejectMutation.mutate({
+                      listingId: listing.id,
+                      reason: rejectionReason[listing.id] || 'Trenger endringer'
+                    })}
+                    disabled={rejectMutation.isPending}
+                    className="flex-1"
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    Avvis
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ParentDashboardPage;

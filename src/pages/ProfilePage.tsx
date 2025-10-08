@@ -1,12 +1,32 @@
 import { useTranslation } from "react-i18next";
-import { Settings, Star, Package, Heart, Shield } from "lucide-react";
+import { Settings, Star, Package, Heart, Shield, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
 
 const ProfilePage = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const { data: role } = useQuery({
+    queryKey: ['user-role', user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user!.id)
+        .single();
+      return data?.role;
+    },
+    enabled: !!user
+  });
 
   const stats = [
     { label: t("swaps"), value: "12", icon: Package },
@@ -67,17 +87,43 @@ const ProfilePage = () => {
 
       {/* Actions */}
       <div className="px-6 mt-6 space-y-3">
-        <Button variant="outline" className="w-full justify-start h-14 text-base" size="lg">
+        {role === 'parent' && (
+          <Button 
+            variant="outline" 
+            className="w-full justify-start h-14 text-base bg-yellow-50 border-yellow-300 hover:bg-yellow-100" 
+            size="lg"
+            onClick={() => navigate('/parent-dashboard')}
+          >
+            <Users className="w-5 h-5 mr-3 text-yellow-600" />
+            <span>Foreldreoversikt</span>
+          </Button>
+        )}
+        <Button 
+          variant="outline" 
+          className="w-full justify-start h-14 text-base" 
+          size="lg"
+          onClick={() => navigate('/profile/listings')}
+        >
           <Package className="w-5 h-5 mr-3" />
           {t("myListings")}
         </Button>
-        <Button variant="outline" className="w-full justify-start h-14 text-base" size="lg">
+        <Button 
+          variant="outline" 
+          className="w-full justify-start h-14 text-base" 
+          size="lg"
+          onClick={() => navigate('/profile/favorites')}
+        >
           <Heart className="w-5 h-5 mr-3" />
           {t("favorites")}
         </Button>
-        <Button variant="outline" className="w-full justify-start h-14 text-base" size="lg">
-          <Star className="w-5 h-5 mr-3" />
-          {t("reviews")}
+        <Button 
+          variant="outline" 
+          className="w-full justify-start h-14 text-base" 
+          size="lg"
+          onClick={() => navigate('/profile/settings')}
+        >
+          <Settings className="w-5 h-5 mr-3" />
+          Innstillinger
         </Button>
       </div>
 
