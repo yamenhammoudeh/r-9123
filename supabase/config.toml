@@ -1,1 +1,4 @@
 project_id = "wkptmulshgxjbmnmujnq"
+
+[functions.analyze-toy-image]
+verify_jwt = false
