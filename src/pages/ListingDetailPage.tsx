@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeft, MapPin, Heart, Flag, Share2, MessageSquare } from "lucide-react";
+import { ArrowLeft, MapPin, Heart, Flag, Share2, MessageSquare, Star } from "lucide-react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import MakeOfferDialog from "@/components/MakeOfferDialog";
+import ReportDialog from "@/components/ReportDialog";
+import ReviewDialog from "@/components/ReviewDialog";
 
 const ListingDetailPage = () => {
   const { id } = useParams();
@@ -18,6 +20,8 @@ const ListingDetailPage = () => {
   const { toast } = useToast();
   const { user } = useAuth();
   const [showOfferDialog, setShowOfferDialog] = useState(false);
+  const [showReportDialog, setShowReportDialog] = useState(false);
+  const [showReviewDialog, setShowReviewDialog] = useState(false);
 
   const { data: listing, isLoading } = useQuery({
     queryKey: ['listing', id],
@@ -41,6 +45,32 @@ const ListingDetailPage = () => {
     },
     enabled: !!id
   });
+
+  // Get reviews for seller
+  const { data: sellerReviews } = useQuery({
+    queryKey: ['seller-reviews', listing?.user_id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('reviews')
+        .select(`
+          rating, 
+          comment, 
+          created_at, 
+          reviewer:profiles!reviews_reviewer_id_fkey(full_name)
+        `)
+        .eq('reviewed_id', listing!.user_id)
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!listing?.user_id
+  });
+
+  const averageRating = sellerReviews?.length
+    ? (sellerReviews.reduce((sum, r) => sum + r.rating, 0) / sellerReviews.length).toFixed(1)
+    : null;
 
   const handleMessage = async () => {
     if (!user || !listing) return;
@@ -175,22 +205,54 @@ const ListingDetailPage = () => {
 
         {/* Seller Info */}
         <Card>
-          <CardContent className="flex items-center gap-4 p-4">
-            <Avatar className="h-12 w-12">
-              <AvatarImage src={listing.profiles?.avatar_url} />
-              <AvatarFallback>{listing.profiles?.full_name?.[0]}</AvatarFallback>
-            </Avatar>
-            <div className="flex-1">
-              <p className="font-semibold">{listing.profiles?.full_name}</p>
-              <p className="text-sm text-muted-foreground flex items-center gap-1">
-                <MapPin className="h-3 w-3" />
-                {listing.location}
-              </p>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-4 mb-3">
+              <Avatar className="h-12 w-12">
+                <AvatarImage src={listing.profiles?.avatar_url} />
+                <AvatarFallback>{listing.profiles?.full_name?.[0]}</AvatarFallback>
+              </Avatar>
+              <div className="flex-1">
+                <p className="font-semibold">{listing.profiles?.full_name}</p>
+                <p className="text-sm text-muted-foreground flex items-center gap-1">
+                  <MapPin className="h-3 w-3" />
+                  {listing.location}
+                </p>
+                {averageRating && (
+                  <div className="flex items-center gap-1 mt-1">
+                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                    <span className="text-sm font-semibold">{averageRating}</span>
+                    <span className="text-xs text-muted-foreground">({sellerReviews?.length} vurderinger)</span>
+                  </div>
+                )}
+              </div>
+              <Button onClick={handleMessage} disabled={user?.id === listing.user_id}>
+                <MessageSquare className="h-4 w-4 mr-2" />
+                Melding
+              </Button>
             </div>
-            <Button onClick={handleMessage} disabled={user?.id === listing.user_id}>
-              <MessageSquare className="h-4 w-4 mr-2" />
-              Melding
-            </Button>
+            
+            {sellerReviews && sellerReviews.length > 0 && (
+              <div className="border-t pt-3 space-y-2">
+                <h4 className="text-sm font-semibold">Nylige vurderinger</h4>
+                {sellerReviews.slice(0, 3).map((review, idx) => (
+                  <div key={idx} className="text-sm">
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="flex">
+                        {[...Array(review.rating)].map((_, i) => (
+                          <Star key={i} className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                        ))}
+                      </div>
+                      <span className="text-xs text-muted-foreground">
+                        {review.reviewer?.full_name}
+                      </span>
+                    </div>
+                    {review.comment && (
+                      <p className="text-xs text-muted-foreground">{review.comment}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -218,20 +280,49 @@ const ListingDetailPage = () => {
           <Button variant="outline" size="icon">
             <Share2 className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="icon">
+          <Button variant="outline" size="icon" onClick={() => setShowReportDialog(true)}>
             <Flag className="h-4 w-4" />
           </Button>
         </div>
+
+        {/* Review button for previous buyers */}
+        {user && user.id !== listing.user_id && (
+          <Button 
+            variant="outline" 
+            className="w-full"
+            onClick={() => setShowReviewDialog(true)}
+          >
+            <Star className="h-4 w-4 mr-2" />
+            Gi vurdering til selger
+          </Button>
+        )}
       </div>
 
+
       {listing && (
-        <MakeOfferDialog
-          open={showOfferDialog}
-          onOpenChange={setShowOfferDialog}
-          listingId={listing.id}
-          sellerId={listing.user_id}
-          listingTitle={listing.title}
-        />
+        <>
+          <MakeOfferDialog
+            open={showOfferDialog}
+            onOpenChange={setShowOfferDialog}
+            listingId={listing.id}
+            sellerId={listing.user_id}
+            listingTitle={listing.title}
+          />
+          
+          <ReportDialog
+            open={showReportDialog}
+            onOpenChange={setShowReportDialog}
+            reportedUserId={listing.user_id}
+            reportedListingId={listing.id}
+          />
+
+          <ReviewDialog
+            open={showReviewDialog}
+            onOpenChange={setShowReviewDialog}
+            reviewedUserId={listing.user_id}
+            listingId={listing.id}
+          />
+        </>
       )}
     </div>
   );
