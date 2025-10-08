@@ -1,96 +1,113 @@
-import { Avatar } from "@/components/ui/avatar";
+import { useTranslation } from "react-i18next";
+import { Settings, Star, Package, Heart, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Settings, Heart, Package, Star, Shield } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 
 const ProfilePage = () => {
-  return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 bg-card border-b border-border px-4 py-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-foreground">Profile</h1>
-        <Button variant="ghost" size="icon">
-          <Settings className="w-5 h-5" />
-        </Button>
-      </header>
+  const { t } = useTranslation();
 
-      {/* Profile Header */}
-      <section className="px-4 py-8 bg-gradient-to-b from-primary/5 to-background">
-        <div className="flex flex-col items-center">
-          <Avatar className="w-24 h-24 border-4 border-primary/20 bg-primary/10">
-            <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-primary">
-              A
-            </div>
-          </Avatar>
-          <h2 className="text-xl font-bold mt-4">Alex</h2>
-          <p className="text-sm text-muted-foreground">Oslo, Norway</p>
-          
-          <div className="flex items-center gap-2 mt-3">
-            <div className="flex items-center gap-1 px-3 py-1 bg-amber-100 dark:bg-amber-900/30 rounded-full">
-              <Star className="w-4 h-4 text-amber-600 fill-amber-600" />
-              <span className="text-sm font-semibold text-amber-700 dark:text-amber-400">
-                5 Star Swapper
-              </span>
+  const stats = [
+    { label: t("swaps"), value: "12", icon: Package },
+    { label: t("listings"), value: "8", icon: Package },
+    { label: t("rating"), value: "5.0", icon: Star },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white pb-20">
+      {/* Header */}
+      <div className="bg-primary text-primary-foreground p-6 pb-8 rounded-b-3xl shadow-lg">
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold">{t("profile")}</h1>
+          <Button size="icon" variant="ghost" className="text-primary-foreground">
+            <Settings className="w-5 h-5" />
+          </Button>
+        </div>
+
+        {/* Profile Card */}
+        <Card className="bg-white p-6 border-none shadow-lg">
+          <div className="flex items-start gap-4 mb-4">
+            <Avatar className="w-20 h-20 border-4 border-purple-200">
+              <AvatarImage src="https://api.dicebear.com/7.x/avataaars/svg?seed=Emma" />
+              <AvatarFallback>E</AvatarFallback>
+            </Avatar>
+            <div className="flex-1">
+              <h2 className="text-xl font-bold text-foreground mb-1">Emma</h2>
+              <p className="text-sm text-muted-foreground mb-2">📍 Majorstuen, Oslo</p>
+              <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200">
+                ⭐ 5 Stjerne Bytter
+              </Badge>
             </div>
           </div>
 
-          {/* Parent Status */}
-          <Card className="mt-4 p-4 w-full bg-success/10 border-success/20">
-            <div className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-success" />
-              <div>
-                <p className="text-sm font-semibold text-success">Parent Approved</p>
-                <p className="text-xs text-muted-foreground">Linked to parent account</p>
-              </div>
+          {/* Parent Approved Badge */}
+          <div className="bg-green-50 border-2 border-green-200 rounded-xl p-3 flex items-center gap-2">
+            <Shield className="w-5 h-5 text-green-600 flex-shrink-0" />
+            <div>
+              <p className="text-sm font-semibold text-green-900">Foreldre Godkjent ✓</p>
+              <p className="text-xs text-green-700">Koblet til mamma@email.com</p>
             </div>
-          </Card>
-        </div>
-      </section>
+          </div>
+        </Card>
+      </div>
 
-      {/* Stats */}
-      <section className="px-4 py-4">
+      {/* Stats Section */}
+      <div className="px-6 -mt-4">
         <div className="grid grid-cols-3 gap-3">
-          <Card className="p-4 text-center">
-            <div className="text-2xl font-bold text-foreground">12</div>
-            <div className="text-xs text-muted-foreground">Swaps</div>
-          </Card>
-          <Card className="p-4 text-center">
-            <div className="text-2xl font-bold text-foreground">8</div>
-            <div className="text-xs text-muted-foreground">Listings</div>
-          </Card>
-          <Card className="p-4 text-center">
-            <div className="text-2xl font-bold text-foreground">4.9</div>
-            <div className="text-xs text-muted-foreground">Rating</div>
-          </Card>
+          {stats.map((stat) => (
+            <Card key={stat.label} className="p-4 text-center border-none shadow-md">
+              <stat.icon className="w-5 h-5 mx-auto mb-2 text-primary" />
+              <p className="text-2xl font-bold text-foreground mb-1">{stat.value}</p>
+              <p className="text-xs text-muted-foreground">{stat.label}</p>
+            </Card>
+          ))}
         </div>
-      </section>
+      </div>
 
       {/* Actions */}
-      <section className="px-4 py-4 space-y-3">
-        <Button variant="outline" className="w-full justify-start gap-3 h-14 rounded-2xl">
-          <Package className="w-5 h-5" />
-          <span>My Listings</span>
+      <div className="px-6 mt-6 space-y-3">
+        <Button variant="outline" className="w-full justify-start h-14 text-base" size="lg">
+          <Package className="w-5 h-5 mr-3" />
+          {t("myListings")}
         </Button>
-        <Button variant="outline" className="w-full justify-start gap-3 h-14 rounded-2xl">
-          <Heart className="w-5 h-5" />
-          <span>Favorites</span>
+        <Button variant="outline" className="w-full justify-start h-14 text-base" size="lg">
+          <Heart className="w-5 h-5 mr-3" />
+          {t("favorites")}
         </Button>
-        <Button variant="outline" className="w-full justify-start gap-3 h-14 rounded-2xl">
-          <Star className="w-5 h-5" />
-          <span>Reviews</span>
+        <Button variant="outline" className="w-full justify-start h-14 text-base" size="lg">
+          <Star className="w-5 h-5 mr-3" />
+          {t("reviews")}
         </Button>
-      </section>
+      </div>
 
-      {/* Safety */}
-      <section className="px-4 py-4 mb-8">
-        <Card className="p-4 bg-muted/50">
-          <h3 className="font-semibold mb-2">Safety Tips</h3>
-          <ul className="text-sm text-muted-foreground space-y-1">
-            <li>• Always meet in public places</li>
-            <li>• Bring a parent or guardian</li>
-            <li>• Never share personal information</li>
+      {/* Safety Tips */}
+      <div className="px-6 mt-6">
+        <Card className="bg-blue-50 border-2 border-blue-200 p-5 border-none shadow-md">
+          <h3 className="font-bold text-blue-900 mb-3 flex items-center gap-2">
+            <Shield className="w-5 h-5" />
+            Viktige Sikkerhetstips
+          </h3>
+          <ul className="space-y-2 text-sm text-blue-800">
+            <li className="flex items-start gap-2">
+              <span className="text-blue-600 mt-0.5">•</span>
+              <span>Møt alltid på offentlige steder</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-blue-600 mt-0.5">•</span>
+              <span>Ha alltid en voksen med deg</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-blue-600 mt-0.5">•</span>
+              <span>Aldri del personlig informasjon</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-blue-600 mt-0.5">•</span>
+              <span>Fortell foreldrene dine om alle bytter</span>
+            </li>
           </ul>
         </Card>
-      </section>
+      </div>
     </div>
   );
 };

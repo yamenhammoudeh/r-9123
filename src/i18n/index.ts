@@ -3,46 +3,106 @@ import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 
 const resources = {
+  no: {
+    translation: {
+      // Navigation
+      home: "Hjem",
+      search: "Søk",
+      add: "Legg til",
+      messages: "Meldinger",
+      profile: "Profil",
+      
+      // Home page
+      welcome: "Velkommen til ToySwap! 🎉",
+      subtitle: "Bytt leker med andre barn i nærheten",
+      coinsBalance: "Mynter",
+      nearYou: "Nær deg",
+      trendingToday: "Populært i dag",
+      seeAll: "Se alle",
+      
+      // Search
+      searchPlaceholder: "Søk etter leker...",
+      filters: "Filtre",
+      nearMe: "Nær meg",
+      newToday: "Nytt i dag",
+      swapOnly: "Kun bytte",
+      underCoins: "Under {{amount}} mynter",
+      
+      // Categories
+      categories: "Kategorier",
+      toys: "Leker",
+      cards: "Kort",
+      boardGames: "Brettspill",
+      puzzles: "Puslespill",
+      books: "Bøker",
+      dolls: "Dukker",
+      cars: "Biler",
+      
+      // Listing
+      condition: "Tilstand",
+      likeNew: "Som ny",
+      veryGood: "Veldig god",
+      good: "God",
+      ok: "OK",
+      location: "Sted",
+      distance: "Avstand",
+      coins: "mynter",
+      swap: "Bytt",
+      free: "Gratis",
+      
+      // Actions
+      proposeSwap: "Foreslå bytte",
+      buyNow: "Kjøp nå",
+      requestItem: "Be om gjenstand",
+      sendMessage: "Send melding",
+      
+      // Profile
+      myListings: "Mine annonser",
+      favorites: "Favoritter",
+      reviews: "Anmeldelser",
+      swaps: "Bytter",
+      listings: "Annonser",
+      rating: "Vurdering",
+      
+      // Messages
+      noMessages: "Ingen meldinger ennå",
+      reply: "Svar",
+      
+      // Safety
+      safetyTip: "Husk: Møt alltid på offentlige steder med foreldre tilstede! 👪",
+      parentApproval: "Foreldrenes godkjenning kreves",
+      
+      // Add listing
+      addListing: "Legg til annonse",
+      uploadPhoto: "Last opp bilde",
+      title: "Tittel",
+      description: "Beskrivelse",
+      selectCategory: "Velg kategori",
+      selectCondition: "Velg tilstand",
+      price: "Pris i mynter",
+      swapOnlyOption: "Kun bytte",
+      publish: "Publiser",
+      
+      // Common
+      cancel: "Avbryt",
+      save: "Lagre",
+      delete: "Slett",
+      edit: "Rediger",
+      close: "Lukk",
+      loading: "Laster...",
+      error: "Noe gikk galt",
+    },
+  },
   en: {
     translation: {
-      welcome: "Share Joy Through Toys",
-      subtitle: "Join our community where kids can swap, share, and spread happiness through toy exchanges.",
-      search: "Search for toys near you...",
-      login: "Login",
-      signup: "Sign Up",
-      points: "Points",
+      home: "Home",
+      search: "Search",
+      add: "Add",
       messages: "Messages",
-      uploadToy: "Share a Toy",
-      condition: "Condition",
-      location: "Location",
-    },
-  },
-  es: {
-    translation: {
-      welcome: "Comparte Alegría con Juguetes",
-      subtitle: "Únete a nuestra comunidad donde los niños pueden intercambiar, compartir y difundir felicidad a través del intercambio de juguetes.",
-      search: "Busca juguetes cerca de ti...",
-      login: "Iniciar Sesión",
-      signup: "Registrarse",
-      points: "Puntos",
-      messages: "Mensajes",
-      uploadToy: "Compartir un Juguete",
-      condition: "Condición",
-      location: "Ubicación",
-    },
-  },
-  fr: {
-    translation: {
-      welcome: "Partagez la Joie avec des Jouets",
-      subtitle: "Rejoignez notre communauté où les enfants peuvent échanger, partager et répandre le bonheur à travers l'échange de jouets.",
-      search: "Rechercher des jouets près de chez vous...",
-      login: "Connexion",
-      signup: "S'inscrire",
-      points: "Points",
-      messages: "Messages",
-      uploadToy: "Partager un Jouet",
-      condition: "État",
-      location: "Emplacement",
+      profile: "Profile",
+      welcome: "Welcome to ToySwap! 🎉",
+      subtitle: "Swap toys with other kids nearby",
+      searchPlaceholder: "Search for toys...",
     },
   },
 };
@@ -52,7 +112,8 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    fallbackLng: "en",
+    fallbackLng: "no",
+    lng: "no",
     interpolation: {
       escapeValue: false,
     },
