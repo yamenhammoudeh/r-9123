@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,8 +6,8 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 220 13% 13%;
+    --background: 197 100% 97%;
+    --foreground: 199 100% 13%;
 
     --card: 0 0% 100%;
     --card-foreground: 220 13% 13%;
@@ -15,14 +15,14 @@
     --popover: 0 0% 100%;
     --popover-foreground: 220 13% 13%;
 
-    /* Kid-friendly primary colors - bright blue */
-    --primary: 217 91% 60%;
+    /* Playful primary colors - bright cyan blue */
+    --primary: 197 87% 50%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 217 91% 70%;
+    --primary-glow: 197 87% 60%;
 
-    /* Friendly secondary - warm orange */
-    --secondary: 25 95% 62%;
-    --secondary-foreground: 0 0% 100%;
+    /* Vibrant secondary - golden yellow */
+    --secondary: 45 100% 51%;
+    --secondary-foreground: 220 13% 13%;
 
     /* Success green */
     --success: 142 76% 48%;
@@ -31,8 +31,8 @@
     --muted: 220 13% 96%;
     --muted-foreground: 220 9% 46%;
 
-    /* Accent - playful purple */
-    --accent: 270 70% 65%;
+    /* Accent - coral red */
+    --accent: 14 100% 57%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
@@ -40,7 +40,7 @@
 
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 217 91% 60%;
+    --ring: 197 87% 50%;
 
     --radius: 1.5rem;
     
