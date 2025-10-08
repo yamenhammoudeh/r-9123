@@ -170,7 +170,7 @@ const ListingDetailPage = () => {
                     <img
                       src={image}
                       alt={`${listing.title} - bilde ${index + 1}`}
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-cover"
                     />
                   </div>
                 </CarouselItem>
