@@ -3,14 +3,21 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import MobileLayout from "./components/MobileLayout";
+import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import SearchPage from "./pages/SearchPage";
 import AddListingPage from "./pages/AddListingPage";
 import MessagesPage from "./pages/MessagesPage";
 import ProfilePage from "./pages/ProfilePage";
+import AuthPage from "./pages/AuthPage";
+import ListingDetailPage from "./pages/ListingDetailPage";
+import MapPage from "./pages/MapPage";
+import ChatPage from "./pages/ChatPage";
+import MyListingsPage from "./pages/MyListingsPage";
+import FavoritesPage from "./pages/FavoritesPage";
 import "./i18n";
 
 const queryClient = new QueryClient();
@@ -23,12 +30,19 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            <Route element={<MobileLayout />}>
+            <Route path="/auth" element={<AuthPage />} />
+            <Route path="/listing/:id" element={<ListingDetailPage />} />
+            <Route path="/map" element={<MapPage />} />
+            <Route path="/messages/:conversationId" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
+            
+            <Route element={<ProtectedRoute><MobileLayout /></ProtectedRoute>}>
               <Route path="/" element={<Home />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="/add" element={<AddListingPage />} />
               <Route path="/messages" element={<MessagesPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/profile/listings" element={<MyListingsPage />} />
+              <Route path="/profile/favorites" element={<FavoritesPage />} />
             </Route>
           </Routes>
         </BrowserRouter>

@@ -1,18 +1,17 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { User, Session } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  points: number;
-  isAdmin: boolean;
-}
+import { useQueryClient } from "@tanstack/react-query";
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  session: Session | null;
+  signUp: (email: string, password: string, fullName: string, role: 'child' | 'parent' | 'admin') => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
+  updatePassword: (newPassword: string) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -20,56 +19,157 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
-    // Simulate checking for existing session
-    const savedUser = localStorage.getItem("user");
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
-    setIsLoading(false);
-  }, []);
+    // Set up auth state listener FIRST
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setSession(session);
+        setUser(session?.user ?? null);
+        
+        if (event === 'SIGNED_IN') {
+          queryClient.invalidateQueries();
+        }
+        
+        if (event === 'SIGNED_OUT') {
+          queryClient.clear();
+        }
+      }
+    );
 
-  const login = async (email: string, password: string) => {
+    // THEN check for existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      setIsLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
+  }, [queryClient]);
+
+  const signUp = async (email: string, password: string, fullName: string, role: 'child' | 'parent' | 'admin') => {
     try {
-      // Simulate API call
-      const mockUser: User = {
-        id: "1",
-        name: "Test User",
+      const redirectUrl = `${window.location.origin}/`;
+      
+      const { error } = await supabase.auth.signUp({
         email,
-        points: 100,
-        isAdmin: email.includes("admin"),
-      };
-      
-      setUser(mockUser);
-      localStorage.setItem("user", JSON.stringify(mockUser));
-      
-      toast({
-        title: "Welcome back!",
-        description: "Successfully logged in",
+        password,
+        options: {
+          emailRedirectTo: redirectUrl,
+          data: {
+            full_name: fullName,
+            role: role
+          }
+        }
       });
-    } catch (error) {
+
+      if (error) throw error;
+
       toast({
-        title: "Error",
-        description: "Failed to login",
+        title: "Registrering vellykket!",
+        description: "Du er nå registrert og kan logge inn.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Feil ved registrering",
+        description: error.message,
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  const signIn = async (email: string, password: string) => {
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Velkommen tilbake!",
+        description: "Du er nå logget inn",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Feil ved innlogging",
+        description: error.message,
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  const signOut = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+
+      toast({
+        title: "Logget ut",
+        description: "Du er nå logget ut",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Feil",
+        description: error.message,
         variant: "destructive",
       });
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem("user");
-    toast({
-      title: "Logged out",
-      description: "Successfully logged out",
-    });
+  const resetPassword = async (email: string) => {
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth/reset-password`,
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "E-post sendt!",
+        description: "Sjekk e-posten din for å tilbakestille passordet",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Feil",
+        description: error.message,
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  const updatePassword = async (newPassword: string) => {
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Passord oppdatert!",
+        description: "Ditt passord er nå endret",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Feil",
+        description: error.message,
+        variant: "destructive",
+      });
+      throw error;
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, isLoading }}>
+    <AuthContext.Provider value={{ user, session, signUp, signIn, signOut, resetPassword, updatePassword, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

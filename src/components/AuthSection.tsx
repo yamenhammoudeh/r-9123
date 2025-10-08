@@ -9,23 +9,23 @@ const AuthSection = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { login, user, logout } = useAuth();
+  const { signIn, user, signOut, session } = useAuth();
   const { t } = useTranslation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isLogin) {
-      await login(email, password);
+      await signIn(email, password);
     }
   };
 
-  if (user) {
+  if (user && session) {
     return (
       <div className="max-w-md mx-auto text-center">
         <h2 className="text-3xl font-display text-estate-800 mb-4">
-          Welcome, {user.name}!
+          Velkommen, {user.email}!
         </h2>
-        <Button onClick={logout}>Logout</Button>
+        <Button onClick={signOut}>Logg ut</Button>
       </div>
     );
   }
