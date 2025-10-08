@@ -29,7 +29,7 @@ serve(async (req) => {
 
     const prompt = `Analyser dette bildet av en leke og gi meg:
 
-1. En kort, engasjerende tittel på norsk (maks 50 tegn)
+1. En kort, engasjerende tittel på norsk (maks 50 tegn) - UTEN anførselstegn
 2. En detaljert beskrivelse på norsk (100-200 ord) som inkluderer:
    - Type leke (f.eks. LEGO, dukke, bilbane, actionfigur, etc.)
    - Merke/produsent hvis synlig
@@ -39,7 +39,9 @@ serve(async (req) => {
 
 Vær konkret og beskrivende. Skriv som om du vil selge leken til andre barn.
 
-Svar kun med JSON format:
+VIKTIG: Ikke bruk anførselstegn (") inne i teksten. Bruk heller enkle hermetegn (') eller beskrivende ord.
+
+Svar kun med gyldig JSON format:
 {
   "title": "...",
   "description": "..."
@@ -104,8 +106,33 @@ Svar kun med JSON format:
 
     console.log('AI respons mottatt:', content);
     
-    // Parse the JSON response
-    const result = JSON.parse(content);
+    // Parse the JSON response with better error handling
+    let result;
+    try {
+      result = JSON.parse(content);
+    } catch (parseError) {
+      // If direct parsing fails, try to extract JSON from the content
+      console.error('JSON parse error:', parseError);
+      
+      // Try to find JSON object in the response
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        // Clean up any problematic characters
+        const cleanedJson = jsonMatch[0]
+          .replace(/[\u201C\u201D]/g, '"')  // Replace smart quotes
+          .replace(/[\u2018\u2019]/g, "'")  // Replace smart single quotes
+          .replace(/\n/g, ' ');              // Replace newlines
+        
+        result = JSON.parse(cleanedJson);
+      } else {
+        throw new Error('Kunne ikke parse JSON fra AI-respons');
+      }
+    }
+
+    // Validate the result has required fields
+    if (!result.title || !result.description) {
+      throw new Error('AI-responsen mangler påkrevde felt');
+    }
 
     return new Response(
       JSON.stringify(result),
