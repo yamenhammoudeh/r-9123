@@ -181,12 +181,12 @@ const ListingDetailPage = () => {
         )}
         
         {/* Overlay Controls */}
-        <div className="absolute top-4 left-4 right-4 flex justify-between items-start">
+        <div className="absolute top-4 left-4 right-4 flex justify-between items-start z-10">
           <Button 
             variant="secondary" 
             size="icon" 
             onClick={() => navigate(-1)}
-            className="bg-white/90 hover:bg-white shadow-lg rounded-full"
+            className="bg-white hover:bg-white/90 shadow-lg rounded-full h-10 w-10"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
@@ -194,44 +194,41 @@ const ListingDetailPage = () => {
             variant="secondary" 
             size="icon" 
             onClick={handleFavorite}
-            className="bg-white/90 hover:bg-white shadow-lg rounded-full"
+            className="bg-white hover:bg-white/90 shadow-lg rounded-full h-10 w-10"
           >
             <Heart className="h-5 w-5" />
           </Button>
         </div>
       </div>
 
-      <div className="px-4 space-y-4 py-6">
-        {/* Title and Badges - Combined Card */}
-        <Card className="shadow-md">
-          <CardContent className="p-5">
-            <h1 className="text-2xl font-bold mb-3 text-[#1e3a5f]">{listing.title}</h1>
-            <div className="flex items-center gap-2 flex-wrap">
-              <Badge 
-                className={`px-3 py-1 text-sm ${
-                  listing.listing_type === 'swap' 
-                    ? 'bg-blue-100 text-blue-700 border-blue-200' 
-                    : listing.listing_type === 'sell' 
-                    ? 'bg-blue-100 text-blue-700 border-blue-200' 
-                    : 'bg-green-100 text-green-700 border-green-200'
-                }`}
-              >
-                {listing.listing_type === 'swap' ? '🔄 Bytte' : listing.listing_type === 'sell' ? '💰 Selges' : '🎁 Gis bort'}
-              </Badge>
-              <Badge className="px-3 py-1 text-sm bg-purple-100 text-purple-700 border-purple-200">
-                ⭐ {listing.condition}
-              </Badge>
+      {/* Single Continuous Card with All Content */}
+      <div className="px-4 py-4">
+        <Card className="shadow-lg overflow-hidden">
+          <CardContent className="p-6 space-y-6">
+            {/* Title Section */}
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <h1 className="text-2xl font-bold text-[#0EA5E9]">{listing.title}</h1>
+                <div className="flex gap-1">
+                  {listing.listing_type === 'swap' && <span className="text-xl">🔄</span>}
+                  {listing.condition && <span className="text-xl">⭐</span>}
+                </div>
+              </div>
+              <p className="text-base text-muted-foreground">
+                {listing.listing_type === 'swap' ? 'Bytte!' : listing.listing_type === 'sell' ? 'Til salgs!' : 'Gratis!'}
+              </p>
             </div>
-            {listing.listing_type === 'sell' && listing.price && (
-              <div className="mt-3 text-3xl font-bold text-primary">{listing.price} kr</div>
-            )}
-          </CardContent>
-        </Card>
 
-        {/* Seller Info Card with Melding button */}
-        <Card className="shadow-md">
-          <CardContent className="p-5">
-            <div className="flex items-center gap-3">
+            {/* Description Section */}
+            <div>
+              <h3 className="font-semibold text-base mb-2">Description</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                {listing.description}
+              </p>
+            </div>
+
+            {/* Seller Info Section */}
+            <div className="flex items-center gap-3 py-2">
               <Avatar className="h-12 w-12">
                 <AvatarImage src={listing.profiles?.avatar_url} />
                 <AvatarFallback className="bg-primary text-primary-foreground">
@@ -249,73 +246,81 @@ const ListingDetailPage = () => {
                 onClick={handleMessage} 
                 disabled={user?.id === listing.user_id}
                 size="sm"
-                className="shrink-0"
+                className="shrink-0 bg-secondary hover:bg-secondary/90 h-9 px-4"
               >
                 <MessageSquare className="h-4 w-4 mr-1.5" />
                 Melding
               </Button>
             </div>
+
+            {/* Price and Action Buttons */}
+            <div className="flex items-center gap-3 pt-2">
+              {listing.listing_type === 'sell' && listing.price && (
+                <div className="text-2xl font-bold text-primary flex-shrink-0">
+                  ${listing.price}
+                </div>
+              )}
+              
+              {listing.listing_type === 'swap' && (
+                <Button 
+                  variant="secondary"
+                  className="flex-1 h-11 text-base font-semibold bg-orange-100 hover:bg-orange-200 text-orange-700"
+                  onClick={() => setShowOfferDialog(true)}
+                  disabled={user?.id === listing.user_id}
+                >
+                  Swap
+                </Button>
+              )}
+              
+              <Button 
+                className="flex-1 h-11 text-base font-semibold"
+                onClick={() => setShowOfferDialog(true)}
+                disabled={user?.id === listing.user_id}
+              >
+                {listing.listing_type === 'sell' ? 'Buy Now' : listing.listing_type === 'swap' ? 'Foreslå bytte' : 'Request'}
+              </Button>
+            </div>
+
+            {/* Additional Actions */}
+            <div className="flex gap-3 justify-center pt-2 border-t">
+              <Button 
+                variant="outline" 
+                size="icon" 
+                className="h-10 w-10 rounded-full"
+                onClick={handleFavorite}
+              >
+                <Heart className="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="outline" 
+                size="icon"
+                className="h-10 w-10 rounded-full"
+              >
+                <Share2 className="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="outline" 
+                size="icon"
+                className="h-10 w-10 rounded-full"
+                onClick={() => setShowReportDialog(true)}
+              >
+                <Flag className="h-4 w-4" />
+              </Button>
+            </div>
+
+            {/* Review Button */}
+            {user && user.id !== listing.user_id && (
+              <Button 
+                variant="outline" 
+                className="w-full"
+                onClick={() => setShowReviewDialog(true)}
+              >
+                <Star className="h-4 w-4 mr-2" />
+                Gi vurdering til selger
+              </Button>
+            )}
           </CardContent>
         </Card>
-
-        {/* Description Card */}
-        <Card className="shadow-md">
-          <CardContent className="p-5">
-            <h3 className="font-bold text-base mb-3">Beskrivelse</h3>
-            <p className="text-foreground/80 whitespace-pre-wrap leading-relaxed text-sm">
-              {listing.description}
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Action Buttons */}
-        <div className="space-y-3">
-          <Button 
-            className="w-full h-12 text-base font-semibold shadow-md" 
-            onClick={() => setShowOfferDialog(true)} 
-            disabled={user?.id === listing.user_id}
-            variant={listing.listing_type === 'swap' ? 'secondary' : 'default'}
-          >
-            {listing.listing_type === 'swap' ? '🔄 Foreslå bytte' : listing.listing_type === 'sell' ? 'Kjøp nå' : '🎁 Be om leke'}
-          </Button>
-
-          <div className="flex gap-3 justify-center">
-            <Button 
-              variant="outline" 
-              size="icon" 
-              className="h-12 w-12 rounded-full bg-card shadow-sm"
-              onClick={handleFavorite}
-            >
-              <Heart className="h-5 w-5" />
-            </Button>
-            <Button 
-              variant="outline" 
-              size="icon"
-              className="h-12 w-12 rounded-full bg-card shadow-sm"
-            >
-              <Share2 className="h-5 w-5" />
-            </Button>
-            <Button 
-              variant="outline" 
-              size="icon"
-              className="h-12 w-12 rounded-full bg-card shadow-sm"
-              onClick={() => setShowReportDialog(true)}
-            >
-              <Flag className="h-5 w-5" />
-            </Button>
-          </div>
-
-          {user && user.id !== listing.user_id && (
-            <Button 
-              variant="outline" 
-              className="w-full h-11"
-              onClick={() => setShowReviewDialog(true)}
-            >
-              <Star className="h-4 w-4 mr-2" />
-              Gi vurdering til selger
-            </Button>
-          )}
-        </div>
       </div>
 
 
