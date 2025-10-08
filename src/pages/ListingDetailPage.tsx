@@ -153,28 +153,19 @@ const ListingDetailPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
-        <div className="container flex items-center gap-4 py-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="font-semibold">Annonse detaljer</h1>
-        </div>
-      </div>
-
-      <div className="container max-w-4xl py-6 space-y-6">
-        {/* Image Carousel */}
+    <div className="min-h-screen bg-gradient-to-b from-orange-50 to-background pb-20">
+      {/* Image Section with Gradient Background */}
+      <div className="relative bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
         {listing.images && listing.images.length > 0 && (
           <Carousel className="w-full">
             <CarouselContent>
               {listing.images.map((image, index) => (
                 <CarouselItem key={index}>
-                  <div className="aspect-square overflow-hidden rounded-lg">
+                  <div className="aspect-square overflow-hidden">
                     <img
                       src={image}
                       alt={`${listing.title} - bilde ${index + 1}`}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                     />
                   </div>
                 </CarouselItem>
@@ -182,120 +173,184 @@ const ListingDetailPage = () => {
             </CarouselContent>
             {listing.images.length > 1 && (
               <>
-                <CarouselPrevious />
-                <CarouselNext />
+                <CarouselPrevious className="left-4" />
+                <CarouselNext className="right-4" />
               </>
             )}
           </Carousel>
         )}
-
-        {/* Title and Price */}
-        <div>
-          <h2 className="text-3xl font-bold mb-2">{listing.title}</h2>
-          <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant={listing.listing_type === 'swap' ? 'default' : listing.listing_type === 'sell' ? 'secondary' : 'outline'}>
-              {listing.listing_type === 'swap' ? 'Bytte' : listing.listing_type === 'sell' ? 'Selges' : 'Gis bort'}
-            </Badge>
-            {listing.listing_type === 'sell' && listing.price && (
-              <span className="text-2xl font-bold">{listing.price} kr</span>
-            )}
-            <Badge variant="outline">{listing.condition}</Badge>
-          </div>
+        
+        {/* Overlay Controls */}
+        <div className="absolute top-4 left-4 right-4 flex justify-between items-start">
+          <Button 
+            variant="secondary" 
+            size="icon" 
+            onClick={() => navigate(-1)}
+            className="bg-white/90 hover:bg-white shadow-lg"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <Button 
+            variant="secondary" 
+            size="icon" 
+            onClick={handleFavorite}
+            className="bg-white/90 hover:bg-white shadow-lg"
+          >
+            <Heart className="h-5 w-5" />
+          </Button>
         </div>
+      </div>
 
-        {/* Seller Info */}
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-4 mb-3">
-              <Avatar className="h-12 w-12">
+      <div className="px-4 -mt-6 space-y-4 pb-6">
+        {/* Title and Badges */}
+        <Card className="shadow-lg">
+          <CardContent className="p-5">
+            <h1 className="text-2xl font-bold mb-3">{listing.title}</h1>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Badge 
+                className={`px-3 py-1 text-sm ${
+                  listing.listing_type === 'swap' 
+                    ? 'bg-orange-100 text-orange-700 border-orange-200' 
+                    : listing.listing_type === 'sell' 
+                    ? 'bg-blue-100 text-blue-700 border-blue-200' 
+                    : 'bg-green-100 text-green-700 border-green-200'
+                }`}
+              >
+                {listing.listing_type === 'swap' ? '🔄 Bytte' : listing.listing_type === 'sell' ? '💰 Selges' : '🎁 Gis bort'}
+              </Badge>
+              <Badge className="px-3 py-1 text-sm bg-purple-100 text-purple-700 border-purple-200">
+                ⭐ {listing.condition}
+              </Badge>
+            </div>
+            {listing.listing_type === 'sell' && listing.price && (
+              <div className="mt-3 text-3xl font-bold text-primary">{listing.price} kr</div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Seller Info Card */}
+        <Card className="shadow-lg">
+          <CardContent className="p-5">
+            <div className="flex items-start gap-3">
+              <Avatar className="h-14 w-14">
                 <AvatarImage src={listing.profiles?.avatar_url} />
-                <AvatarFallback>{listing.profiles?.full_name?.[0]}</AvatarFallback>
+                <AvatarFallback className="bg-primary text-primary-foreground text-lg">
+                  {listing.profiles?.full_name?.[0]}
+                </AvatarFallback>
               </Avatar>
-              <div className="flex-1">
-                <p className="font-semibold">{listing.profiles?.full_name}</p>
-                <p className="text-sm text-muted-foreground flex items-center gap-1">
-                  <MapPin className="h-3 w-3" />
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-lg">{listing.profiles?.full_name}</p>
+                <p className="text-sm text-muted-foreground flex items-center gap-1 mt-0.5">
+                  <MapPin className="h-3.5 w-3.5" />
                   {listing.location}
                 </p>
                 {averageRating && (
-                  <div className="flex items-center gap-1 mt-1">
+                  <div className="flex items-center gap-1 mt-1.5">
                     <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                     <span className="text-sm font-semibold">{averageRating}</span>
-                    <span className="text-xs text-muted-foreground">({sellerReviews?.length} vurderinger)</span>
+                    <span className="text-xs text-muted-foreground">({sellerReviews?.length})</span>
                   </div>
                 )}
               </div>
-              <Button onClick={handleMessage} disabled={user?.id === listing.user_id}>
-                <MessageSquare className="h-4 w-4 mr-2" />
+              <Button 
+                onClick={handleMessage} 
+                disabled={user?.id === listing.user_id}
+                size="sm"
+                className="shrink-0"
+              >
+                <MessageSquare className="h-4 w-4 mr-1.5" />
                 Melding
               </Button>
             </div>
-            
-            {sellerReviews && sellerReviews.length > 0 && (
-              <div className="border-t pt-3 space-y-2">
-                <h4 className="text-sm font-semibold">Nylige vurderinger</h4>
+          </CardContent>
+        </Card>
+
+        {/* Description Card */}
+        <Card className="shadow-lg">
+          <CardContent className="p-5">
+            <h3 className="font-bold text-lg mb-3">Beskrivelse</h3>
+            <p className="text-foreground/80 whitespace-pre-wrap leading-relaxed">
+              {listing.description}
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Review Section */}
+        {sellerReviews && sellerReviews.length > 0 && (
+          <Card className="shadow-lg">
+            <CardContent className="p-5">
+              <h4 className="font-bold text-lg mb-3">Nylige vurderinger</h4>
+              <div className="space-y-3">
                 {sellerReviews.slice(0, 3).map((review, idx) => (
-                  <div key={idx} className="text-sm">
-                    <div className="flex items-center gap-2 mb-1">
+                  <div key={idx} className="pb-3 border-b last:border-b-0 last:pb-0">
+                    <div className="flex items-center gap-2 mb-1.5">
                       <div className="flex">
                         {[...Array(review.rating)].map((_, i) => (
-                          <Star key={i} className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                          <Star key={i} className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
                         ))}
                       </div>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-sm font-medium">
                         {review.reviewer?.full_name}
                       </span>
                     </div>
                     {review.comment && (
-                      <p className="text-xs text-muted-foreground">{review.comment}</p>
+                      <p className="text-sm text-muted-foreground">{review.comment}</p>
                     )}
                   </div>
                 ))}
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
 
-        {/* Description */}
-        <Card>
-          <CardContent className="p-6">
-            <h3 className="font-semibold mb-2">Beskrivelse</h3>
-            <p className="text-muted-foreground whitespace-pre-wrap">{listing.description}</p>
-          </CardContent>
-        </Card>
-
-        {/* Actions */}
-        <div className="flex gap-2">
+        {/* Action Buttons */}
+        <div className="space-y-3 pt-2">
           <Button 
-            className="flex-1" 
+            className="w-full h-12 text-base font-semibold shadow-lg" 
             onClick={() => setShowOfferDialog(true)} 
             disabled={user?.id === listing.user_id}
+            variant={listing.listing_type === 'swap' ? 'secondary' : 'default'}
           >
-            <MessageSquare className="h-4 w-4 mr-2" />
-            {listing.listing_type === 'swap' ? 'Foreslå bytte' : listing.listing_type === 'sell' ? 'Gi tilbud' : 'Be om leke'}
+            {listing.listing_type === 'swap' ? '🔄 Foreslå bytte' : listing.listing_type === 'sell' ? '💰 Kjøp nå' : '🎁 Be om leke'}
           </Button>
-          <Button variant="outline" size="icon" onClick={handleFavorite}>
-            <Heart className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="icon">
-            <Share2 className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="icon" onClick={() => setShowReportDialog(true)}>
-            <Flag className="h-4 w-4" />
-          </Button>
-        </div>
 
-        {/* Review button for previous buyers */}
-        {user && user.id !== listing.user_id && (
-          <Button 
-            variant="outline" 
-            className="w-full"
-            onClick={() => setShowReviewDialog(true)}
-          >
-            <Star className="h-4 w-4 mr-2" />
-            Gi vurdering til selger
-          </Button>
-        )}
+          <div className="flex gap-2 justify-center">
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="h-12 w-12 rounded-full bg-white shadow-md"
+              onClick={handleFavorite}
+            >
+              <Heart className="h-5 w-5" />
+            </Button>
+            <Button 
+              variant="outline" 
+              size="icon"
+              className="h-12 w-12 rounded-full bg-white shadow-md"
+            >
+              <Share2 className="h-5 w-5" />
+            </Button>
+            <Button 
+              variant="outline" 
+              size="icon"
+              className="h-12 w-12 rounded-full bg-white shadow-md"
+              onClick={() => setShowReportDialog(true)}
+            >
+              <Flag className="h-5 w-5" />
+            </Button>
+          </div>
+
+          {user && user.id !== listing.user_id && (
+            <Button 
+              variant="outline" 
+              className="w-full h-12"
+              onClick={() => setShowReviewDialog(true)}
+            >
+              <Star className="h-4 w-4 mr-2" />
+              Gi vurdering til selger
+            </Button>
+          )}
+        </div>
       </div>
 
 
