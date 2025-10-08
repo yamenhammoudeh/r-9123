@@ -73,7 +73,12 @@ const ListingDetailPage = () => {
     : null;
 
   const handleMessage = async () => {
-    if (!user || !listing) return;
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
+    
+    if (!listing) return;
     
     // Create conversation or navigate to existing
     const { data: existingConv } = await supabase
@@ -265,7 +270,13 @@ const ListingDetailPage = () => {
                 <Button 
                   variant="secondary"
                   className="flex-1 h-11 text-base font-semibold bg-orange-100 hover:bg-orange-200 text-orange-700"
-                  onClick={() => setShowOfferDialog(true)}
+                  onClick={() => {
+                    if (!user) {
+                      navigate('/auth');
+                      return;
+                    }
+                    setShowOfferDialog(true);
+                  }}
                   disabled={user?.id === listing.user_id}
                 >
                   Swap
@@ -274,7 +285,13 @@ const ListingDetailPage = () => {
               
               <Button 
                 className="flex-1 h-11 text-base font-semibold"
-                onClick={() => setShowOfferDialog(true)}
+                onClick={() => {
+                  if (!user) {
+                    navigate('/auth');
+                    return;
+                  }
+                  setShowOfferDialog(true);
+                }}
                 disabled={user?.id === listing.user_id}
               >
                 {listing.listing_type === 'sell' ? 'Buy Now' : listing.listing_type === 'swap' ? 'Foreslå bytte' : 'Request'}

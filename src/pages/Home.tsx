@@ -71,15 +71,26 @@ const Home = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-lg font-bold">ToySwap</h1>
-            <p className="text-xs opacity-90">Hei, {profile?.full_name || 'der'}! 👋</p>
+            <p className="text-xs opacity-90">Hei, {user ? (profile?.full_name || 'der') : 'velkommen'}! 👋</p>
           </div>
-          <div 
-            className="bg-white/20 backdrop-blur-sm rounded-full px-3 py-1 flex items-center gap-1.5 cursor-pointer hover:bg-white/30 transition-colors"
-            onClick={() => navigate('/profile')}
-          >
-            <Coins className="w-4 h-4 text-yellow-300" />
-            <span className="font-bold text-sm">{profile?.coins || 0}</span>
-          </div>
+          {user ? (
+            <div 
+              className="bg-white/20 backdrop-blur-sm rounded-full px-3 py-1 flex items-center gap-1.5 cursor-pointer hover:bg-white/30 transition-colors"
+              onClick={() => navigate('/profile')}
+            >
+              <Coins className="w-4 h-4 text-yellow-300" />
+              <span className="font-bold text-sm">{profile?.coins || 0}</span>
+            </div>
+          ) : (
+            <Button 
+              variant="outline" 
+              size="sm"
+              className="bg-white text-primary hover:bg-white/90"
+              onClick={() => navigate('/auth')}
+            >
+              Logg inn
+            </Button>
+          )}
         </div>
       </div>
 

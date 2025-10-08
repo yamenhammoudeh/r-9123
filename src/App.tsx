@@ -45,9 +45,12 @@ const App = () => (
             <Route path="/map" element={<MapPage />} />
             <Route path="/messages/:conversationId" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
             
-            <Route element={<ProtectedRoute><MobileLayout /></ProtectedRoute>}>
-              <Route path="/" element={<Home />} />
+            <Route path="/" element={<MobileLayout />}>
+              <Route index element={<Home />} />
               <Route path="/search" element={<SearchPage />} />
+            </Route>
+
+            <Route element={<ProtectedRoute><MobileLayout /></ProtectedRoute>}>
               <Route path="/add" element={<AddListingPage />} />
               <Route path="/messages" element={<MessagesPage />} />
               <Route path="/profile" element={<ProfilePage />} />
