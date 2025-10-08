@@ -17,7 +17,7 @@ const ToyCard = ({ listing, onClick }: ToyCardProps) => {
         <img
           src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}
           alt={listing.title}
-          className="object-contain w-full h-full"
+          className="object-cover w-full h-full"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             target.src = 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400';
