@@ -3,10 +3,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ArrowRightLeft, Coins, Check, X } from "lucide-react";
+import { ArrowLeft, Coins, MessageCircle, Check, X, Edit, Eye } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useState } from "react";
 import CounterOfferModal from "@/components/CounterOfferModal";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Card, CardContent } from "@/components/ui/card";
 
 const OfferDetailPage = () => {
   const { offerId } = useParams();
@@ -91,7 +93,7 @@ const OfferDetailPage = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-[hsl(var(--offer-bg))]">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     );
@@ -99,7 +101,7 @@ const OfferDetailPage = () => {
 
   if (!offer) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-[hsl(var(--offer-bg))]">
         <p>Tilbud ikke funnet</p>
       </div>
     );
@@ -109,136 +111,128 @@ const OfferDetailPage = () => {
   const isPending = offer.status === 'pending';
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen bg-[hsl(var(--offer-bg))] pb-20">
       {/* Header */}
-      <div className="bg-white border-b sticky top-0 z-10">
+      <div className="bg-white border-b sticky top-0 z-10 shadow-sm">
         <div className="max-w-2xl mx-auto px-4 py-4">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" onClick={() => navigate('/offers')}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <div>
-              <h1 className="text-lg font-semibold">Bytteforslag</h1>
-              <p className="text-xs text-muted-foreground">
-                Status: <span className="capitalize">{offer.status}</span>
-              </p>
-            </div>
+            <h1 className="text-xl font-bold">Bytteforslag detaljer</h1>
           </div>
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
-        {/* Swap Visual */}
-        <div className="bg-gradient-to-r from-primary/10 to-secondary/10 rounded-xl p-6">
-          <div className="flex items-center gap-4">
-            {/* Offered Items */}
-            <div className="flex-1">
-              <p className="text-xs text-muted-foreground mb-2">
-                {isReceiver ? "De tilbyr:" : "Du tilbyr:"}
-              </p>
-              <div className="space-y-2">
-                {offerItems.map((item: any) => (
-                  <div key={item.id} className="bg-white rounded-lg p-3 flex items-center gap-3">
-                    <img
-                      src={item.listing.images[0] || '/placeholder.svg'}
-                      alt={item.listing.title}
-                      className="w-16 h-16 object-cover rounded-md"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate">{item.listing.title}</p>
-                      <p className="text-xs text-muted-foreground">{item.listing.condition}</p>
-                    </div>
-                  </div>
-                ))}
-                {offer.coin_amount && offer.coin_amount > 0 && (
-                  <div className="bg-white rounded-lg p-3 flex items-center gap-3">
-                    <div className="w-16 h-16 bg-primary/10 rounded-md flex items-center justify-center">
-                      <Coins className="h-8 w-8 text-primary" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">{offer.coin_amount} Coins</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <ArrowRightLeft className="h-8 w-8 text-primary flex-shrink-0" />
-
-            {/* Requested Item */}
-            <div className="flex-1">
-              <p className="text-xs text-muted-foreground mb-2">
-                {isReceiver ? "Du gir:" : "Du får:"}
-              </p>
-              <div className="bg-white rounded-lg p-3 flex items-center gap-3">
-                <img
-                  src={offer.target_listing?.images[0] || '/placeholder.svg'}
-                  alt={offer.target_listing?.title}
-                  className="w-16 h-16 object-cover rounded-md"
-                />
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">{offer.target_listing?.title}</p>
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+        {/* Main Content Card */}
+        <Card className="bg-[hsl(var(--offer-card))] border-0 shadow-md">
+          <CardContent className="p-6 space-y-6">
+            {/* Offer from section */}
+            <div>
+              <h2 className="text-base font-bold mb-4">Tilbud fra {offer.from_profile?.full_name}</h2>
+              <div className="flex items-center gap-3">
+                <Avatar className="h-14 w-14 border-2 border-white shadow-sm">
+                  <AvatarImage src={offer.from_profile?.avatar_url} />
+                  <AvatarFallback className="bg-primary text-white font-semibold text-lg">
+                    {offer.from_profile?.full_name?.[0]}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <p className="font-semibold text-lg">{offer.from_profile?.full_name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    Ønsker å bytte for din <span className="font-medium text-foreground">{offer.target_listing?.title}</span>
+                  </p>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Message */}
-        {offer.message && (
-          <div className="bg-white rounded-xl p-4 border">
-            <p className="text-sm font-medium mb-2">Melding:</p>
-            <p className="text-sm text-muted-foreground">{offer.message}</p>
-          </div>
-        )}
+            {/* Items Offered */}
+            <div>
+              <h3 className="text-base font-bold mb-3">Leker som tilbys</h3>
+              <div className="grid grid-cols-2 gap-3">
+                {offerItems.map((item: any) => (
+                  <div key={item.id} className="relative">
+                    <img
+                      src={item.listing?.images?.[0] || '/placeholder.svg'}
+                      alt={item.listing?.title}
+                      className="w-full h-32 object-cover rounded-xl"
+                    />
+                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent rounded-b-xl p-2">
+                      <p className="text-white text-sm font-medium truncate">{item.listing?.title}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
 
-        {/* Sender Info */}
-        <div className="bg-white rounded-xl p-4 border">
-          <p className="text-sm font-medium mb-3">
-            {isReceiver ? "Fra:" : "Til:"}
-          </p>
-          <div className="flex items-center gap-3">
-            <img
-              src={isReceiver ? offer.from_profile?.avatar_url : offer.to_profile?.avatar_url || '/placeholder.svg'}
-              alt="Avatar"
-              className="w-10 h-10 rounded-full object-cover"
-            />
-            <p className="font-medium">
-              {isReceiver ? offer.from_profile?.full_name : offer.to_profile?.full_name}
-            </p>
-          </div>
-        </div>
+            {/* Coins Section */}
+            {offer.coin_amount && offer.coin_amount > 0 && (
+              <div className="bg-primary/10 rounded-xl p-4 flex items-center gap-3">
+                <div className="bg-primary/20 p-3 rounded-full">
+                  <Coins className="h-6 w-6 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Mynter inkludert</p>
+                  <p className="text-lg font-bold">{offer.coin_amount} coins</p>
+                </div>
+              </div>
+            )}
 
-        {/* Actions */}
+            {/* Message Section */}
+            {offer.message && (
+              <div className="bg-blue-50 rounded-xl p-4 flex gap-3">
+                <div className="bg-blue-100 p-3 rounded-full h-fit">
+                  <MessageCircle className="h-5 w-5 text-blue-600" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-blue-900 mb-1">Melding</p>
+                  <p className="text-sm text-blue-800">{offer.message}</p>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Action Buttons */}
         {isReceiver && isPending && (
           <div className="space-y-3">
             <Button
               onClick={() => updateOfferMutation.mutate('accepted')}
               disabled={updateOfferMutation.isPending}
-              className="w-full"
+              className="w-full h-14 text-lg font-bold bg-[#2196F3] hover:bg-[#1976D2] text-white rounded-2xl shadow-lg"
               size="lg"
             >
-              <Check className="mr-2 h-5 w-5" />
-              Aksepter tilbud
-            </Button>
-            <Button
-              onClick={() => setShowCounterOffer(true)}
-              variant="outline"
-              className="w-full"
-              size="lg"
-            >
-              <ArrowRightLeft className="mr-2 h-5 w-5" />
-              Foreslå endring
+              <Check className="mr-2 h-6 w-6" />
+              Godta
             </Button>
             <Button
               onClick={() => updateOfferMutation.mutate('rejected')}
               disabled={updateOfferMutation.isPending}
-              variant="destructive"
-              className="w-full"
+              variant="outline"
+              className="w-full h-14 text-lg font-bold bg-[hsl(var(--offer-decline))] hover:bg-[hsl(var(--offer-decline))]/90 text-white border-0 rounded-2xl shadow-lg"
               size="lg"
             >
-              <X className="mr-2 h-5 w-5" />
-              Avslå tilbud
+              <X className="mr-2 h-6 w-6" />
+              Avslå
+            </Button>
+            <Button
+              onClick={() => setShowCounterOffer(true)}
+              variant="outline"
+              className="w-full h-14 text-lg font-bold bg-white hover:bg-gray-50 text-foreground border-2 border-border rounded-2xl"
+              size="lg"
+            >
+              <Edit className="mr-2 h-6 w-6" />
+              Svar med endringer
+            </Button>
+            <Button
+              onClick={() => navigate(`/profile/${offer.from_user_id}`)}
+              variant="outline"
+              className="w-full h-14 text-lg font-bold bg-white hover:bg-gray-50 text-foreground border-2 border-border rounded-2xl"
+              size="lg"
+            >
+              <Eye className="mr-2 h-6 w-6" />
+              Se {offer.from_profile?.full_name}s leker
             </Button>
           </div>
         )}

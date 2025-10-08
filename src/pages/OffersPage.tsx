@@ -5,15 +5,15 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Coins, ArrowLeftRight } from "lucide-react";
+import { ArrowLeft, Clock } from "lucide-react";
+import { useEffect, useState } from "react";
 
 const OffersPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
 
   // Fetch received offers with offer items
-  const { data: receivedOffers = [], isLoading: receivedLoading } = useQuery({
+  const { data: receivedOffers = [], isLoading: receivedLoading, refetch } = useQuery({
     queryKey: ['offers-received', user?.id],
     queryFn: async () => {
       const { data: offers, error } = await supabase
@@ -24,6 +24,8 @@ const OffersPage = () => {
           listing:listings!offers_listing_id_fkey(id, title, images)
         `)
         .eq('to_user_id', user?.id)
+        .eq('status', 'pending')
+        .gt('expires_at', new Date().toISOString())
         .order('created_at', { ascending: false });
       
       if (error) throw error;
@@ -45,143 +47,140 @@ const OffersPage = () => {
     enabled: !!user,
   });
 
-  // Fetch sent offers with offer items
-  const { data: sentOffers = [], isLoading: sentLoading } = useQuery({
-    queryKey: ['offers-sent', user?.id],
-    queryFn: async () => {
-      const { data: offers, error } = await supabase
-        .from('offers')
-        .select(`
-          *,
-          to_profile:profiles!offers_to_user_id_fkey(id, full_name, avatar_url),
-          listing:listings!offers_listing_id_fkey(id, title, images)
-        `)
-        .eq('from_user_id', user?.id)
-        .order('created_at', { ascending: false });
-      
-      if (error) throw error;
+  // Subscribe to real-time updates
+  useEffect(() => {
+    if (!user?.id) return;
 
-      // Fetch offer items for each offer
-      const offersWithItems = await Promise.all(
-        (offers || []).map(async (offer) => {
-          const { data: items } = await supabase
-            .from('offer_items')
-            .select('*, listing:listings(*)')
-            .eq('offer_id', offer.id);
-          
-          return { ...offer, offer_items: items || [] };
-        })
-      );
+    const channel = supabase
+      .channel(`offers-page:${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'offers',
+          filter: `to_user_id=eq.${user.id}`
+        },
+        () => {
+          refetch();
+        }
+      )
+      .subscribe();
 
-      return offersWithItems;
-    },
-    enabled: !!user,
-  });
-
-  const OfferCard = ({ offer, isReceived }: { offer: any; isReceived: boolean }) => {
-    const getOfferTypeDisplay = () => {
-      const itemCount = offer.offer_items?.length || 0;
-      if (offer.offer_type === 'swap' && itemCount > 0) {
-        return (
-          <div className="flex items-center gap-1 text-secondary">
-            <ArrowLeftRight className="h-4 w-4" />
-            <span className="font-medium">
-              {itemCount} leke{itemCount > 1 ? 'r' : ''}
-              {offer.coin_amount ? ` + ${offer.coin_amount} coins` : ''}
-            </span>
-          </div>
-        );
-      } else if (offer.offer_type === 'coins') {
-        return (
-          <div className="flex items-center gap-1 text-primary">
-            <Coins className="h-4 w-4" />
-            <span className="font-medium">{offer.coin_amount} coins</span>
-          </div>
-        );
-      }
-      return null;
+    return () => {
+      supabase.removeChannel(channel);
     };
+  }, [user?.id, refetch]);
 
-    const profile = isReceived ? offer.from_profile : offer.to_profile;
+  const OfferCard = ({ offer }: { offer: any }) => {
+    const [timeLeft, setTimeLeft] = useState("");
 
-    const getStatusBadge = () => {
-      const statusColors: Record<string, string> = {
-        pending: 'bg-yellow-100 text-yellow-800',
-        accepted: 'bg-green-100 text-green-800',
-        rejected: 'bg-red-100 text-red-800',
-        countered: 'bg-blue-100 text-blue-800',
+    useEffect(() => {
+      const updateTimer = () => {
+        const now = new Date().getTime();
+        const expiresAt = new Date(offer.expires_at).getTime();
+        const distance = expiresAt - now;
+
+        if (distance < 0) {
+          setTimeLeft("Utløpt");
+          return;
+        }
+
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        setTimeLeft(`${hours}t ${minutes}m ${seconds}s`);
       };
-      
-      return (
-        <span className={`text-xs px-2 py-1 rounded-full ${statusColors[offer.status] || 'bg-gray-100 text-gray-800'}`}>
-          {offer.status === 'pending' ? 'Venter' :
-           offer.status === 'accepted' ? 'Akseptert' :
-           offer.status === 'rejected' ? 'Avslått' :
-           offer.status === 'countered' ? 'Mottilbud' : offer.status}
-        </span>
-      );
-    };
+
+      updateTimer();
+      const interval = setInterval(updateTimer, 1000);
+
+      return () => clearInterval(interval);
+    }, [offer.expires_at]);
 
     return (
       <Card 
-        className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+        className="overflow-hidden cursor-pointer hover:shadow-lg transition-all bg-[hsl(var(--offer-card))] border-0 shadow-md"
         onClick={() => navigate(`/offers/${offer.id}`)}
       >
-        <CardContent className="p-4">
-          <div className="flex gap-4">
-            <div className="flex-shrink-0">
-              {offer.offer_items?.length > 0 ? (
-                <div className="relative w-20 h-20">
-                  <img
-                    src={offer.offer_items[0]?.listing?.images?.[0] || '/placeholder.svg'}
-                    alt={offer.offer_items[0]?.listing?.title}
-                    className="w-full h-full object-cover rounded-lg"
-                  />
-                  {offer.offer_items.length > 1 && (
-                    <div className="absolute -bottom-1 -right-1 bg-primary text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold">
-                      +{offer.offer_items.length - 1}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <img
-                  src={offer.listing?.images?.[0] || '/placeholder.svg'}
-                  alt={offer.listing?.title}
-                  className="w-20 h-20 object-cover rounded-lg"
-                />
-              )}
-            </div>
-            
-            <div className="flex-1 min-w-0">
-              <div className="flex items-start justify-between mb-1">
-                <h3 className="font-semibold text-sm truncate">
-                  {isReceived ? `Tilbud på: ${offer.listing?.title}` : `Tilbud til: ${offer.listing?.title}`}
-                </h3>
-                {getStatusBadge()}
-              </div>
-              
-              <div className="flex items-center gap-2 mb-2">
-                <Avatar className="h-6 w-6">
-                  <AvatarImage src={profile?.avatar_url} />
-                  <AvatarFallback>{profile?.full_name?.[0]}</AvatarFallback>
-                </Avatar>
-                <span className="text-sm text-muted-foreground truncate">
-                  {isReceived ? 'Fra' : 'Til'}: {profile?.full_name}
-                </span>
-              </div>
-              
-              {getOfferTypeDisplay()}
-              
-              {offer.message && (
-                <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-                  {offer.message}
-                </p>
-              )}
-              
-              <p className="text-xs text-muted-foreground mt-2">
-                {new Date(offer.created_at).toLocaleDateString('no-NO')}
+        <CardContent className="p-5">
+          {/* Header with Avatar and Name */}
+          <div className="flex items-center gap-3 mb-4">
+            <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
+              <AvatarImage src={offer.from_profile?.avatar_url} />
+              <AvatarFallback className="bg-primary text-white font-semibold">
+                {offer.from_profile?.full_name?.[0]}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1">
+              <p className="font-semibold text-base">{offer.from_profile?.full_name}</p>
+              <p className="text-sm text-muted-foreground">
+                vil bytte for din <span className="font-medium text-foreground">{offer.listing?.title}</span>
               </p>
             </div>
+          </div>
+
+          {/* Offered Items Grid */}
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            {offer.offer_items?.slice(0, 4).map((item: any, idx: number) => (
+              <div key={item.id} className="relative">
+                <img
+                  src={item.listing?.images?.[0] || '/placeholder.svg'}
+                  alt={item.listing?.title}
+                  className="w-full h-28 object-cover rounded-xl"
+                />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent rounded-b-xl p-2">
+                  <p className="text-white text-xs font-medium truncate">{item.listing?.title}</p>
+                </div>
+              </div>
+            ))}
+            {offer.offer_items?.length > 4 && (
+              <div className="bg-muted rounded-xl flex items-center justify-center h-28">
+                <p className="text-2xl font-bold text-muted-foreground">+{offer.offer_items.length - 4}</p>
+              </div>
+            )}
+          </div>
+
+          {/* Timer Badge */}
+          <div className="flex items-center justify-center gap-2 mb-4 bg-[hsl(var(--offer-timer))]/10 border border-[hsl(var(--offer-timer))]/30 rounded-lg py-2">
+            <Clock className="h-4 w-4 text-[hsl(var(--offer-timer))]" />
+            <span className="text-sm font-semibold text-[hsl(var(--offer-timer))]">
+              Utløper om {timeLeft}
+            </span>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="grid grid-cols-3 gap-2">
+            <Button
+              variant="outline"
+              className="bg-[hsl(var(--offer-decline))] hover:bg-[hsl(var(--offer-decline))]/90 text-white border-0 font-semibold"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/offers/${offer.id}`);
+              }}
+            >
+              Avslå
+            </Button>
+            <Button
+              variant="outline"
+              className="bg-[hsl(var(--offer-modify))] hover:bg-[hsl(var(--offer-modify))]/90 text-white border-0 font-semibold"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/offers/${offer.id}`);
+              }}
+            >
+              Endre
+            </Button>
+            <Button
+              className="bg-[hsl(var(--offer-accept))] hover:bg-[hsl(var(--offer-accept))]/90 text-white border-0 font-semibold"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/offers/${offer.id}`);
+              }}
+            >
+              Godta
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -189,59 +188,46 @@ const OffersPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <div className="sticky top-0 z-10 bg-white border-b">
+    <div className="min-h-screen bg-[hsl(var(--offer-bg))] pb-20">
+      {/* Header */}
+      <div className="sticky top-0 z-10 bg-white border-b shadow-sm">
         <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="text-lg font-semibold">Tilbud</h1>
+          <h1 className="text-xl font-bold">Bytteforslag</h1>
         </div>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-6">
-        <Tabs defaultValue="received" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="received">
-              Mottatt ({receivedOffers?.length || 0})
-            </TabsTrigger>
-            <TabsTrigger value="sent">
-              Sendt ({sentOffers?.length || 0})
-            </TabsTrigger>
-          </TabsList>
+        {/* Section Header */}
+        <div className="mb-6">
+          <h2 className="text-lg font-bold mb-1">Innkommende forslag</h2>
+          <p className="text-sm text-muted-foreground">
+            Du har 24 timer på å svare før de utløper
+          </p>
+        </div>
 
-          <TabsContent value="received" className="space-y-4 mt-4">
-            {receivedLoading ? (
-              <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-              </div>
-            ) : receivedOffers && receivedOffers.length > 0 ? (
-              receivedOffers.map((offer: any) => (
-                <OfferCard key={offer.id} offer={offer} isReceived={true} />
-              ))
-            ) : (
-              <p className="text-center text-muted-foreground py-12">
-                Ingen mottatte tilbud
-              </p>
-            )}
-          </TabsContent>
-
-          <TabsContent value="sent" className="space-y-4 mt-4">
-            {sentLoading ? (
-              <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-              </div>
-            ) : sentOffers && sentOffers.length > 0 ? (
-              sentOffers.map((offer: any) => (
-                <OfferCard key={offer.id} offer={offer} isReceived={false} />
-              ))
-            ) : (
-              <p className="text-center text-muted-foreground py-12">
-                Ingen sendte tilbud
-              </p>
-            )}
-          </TabsContent>
-        </Tabs>
+        {/* Offers List */}
+        <div className="space-y-4">
+          {receivedLoading ? (
+            <div className="flex justify-center py-12">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
+          ) : receivedOffers && receivedOffers.length > 0 ? (
+            receivedOffers.map((offer: any) => (
+              <OfferCard key={offer.id} offer={offer} />
+            ))
+          ) : (
+            <Card className="bg-[hsl(var(--offer-card))] border-0 shadow-md">
+              <CardContent className="p-12">
+                <p className="text-center text-muted-foreground">
+                  Ingen aktive bytteforslag
+                </p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </div>
     </div>
   );

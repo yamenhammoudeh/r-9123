@@ -47,6 +47,14 @@
     /* Custom tokens */
     --coin-gold: 45 93% 58%;
     --shadow-card: 0 2% 8% / 0.08;
+    
+    /* Offer page colors */
+    --offer-bg: 0 0% 96%;
+    --offer-card: 0 0% 100%;
+    --offer-accept: 122 39% 49%;
+    --offer-decline: 0 84% 63%;
+    --offer-modify: 36 100% 57%;
+    --offer-timer: 0 84% 63%;
   }
 
   .dark {
@@ -84,6 +92,14 @@
     
     --coin-gold: 45 93% 58%;
     --shadow-card: 0 100% 100% / 0.05;
+    
+    /* Offer page colors (dark mode) */
+    --offer-bg: 220 13% 13%;
+    --offer-card: 220 13% 16%;
+    --offer-accept: 122 39% 49%;
+    --offer-decline: 0 84% 63%;
+    --offer-modify: 36 100% 57%;
+    --offer-timer: 0 84% 63%;
   }
 }
 
