@@ -76,6 +76,53 @@ export type Database = {
           },
         ]
       }
+      exchange_meetings: {
+        Row: {
+          created_at: string
+          custom_location: string | null
+          id: string
+          location_type: string
+          meeting_date: string | null
+          meeting_time: string | null
+          offer_id: string
+          shipping_note: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          custom_location?: string | null
+          id?: string
+          location_type: string
+          meeting_date?: string | null
+          meeting_time?: string | null
+          offer_id: string
+          shipping_note?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          custom_location?: string | null
+          id?: string
+          location_type?: string
+          meeting_date?: string | null
+          meeting_time?: string | null
+          offer_id?: string
+          shipping_note?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exchange_meetings_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       favorites: {
         Row: {
           created_at: string
@@ -385,6 +432,7 @@ export type Database = {
           location: string | null
           parent_approved: boolean | null
           parent_email: string | null
+          school_name: string | null
           updated_at: string
         }
         Insert: {
@@ -397,6 +445,7 @@ export type Database = {
           location?: string | null
           parent_approved?: boolean | null
           parent_email?: string | null
+          school_name?: string | null
           updated_at?: string
         }
         Update: {
@@ -409,6 +458,7 @@ export type Database = {
           location?: string | null
           parent_approved?: boolean | null
           parent_email?: string | null
+          school_name?: string | null
           updated_at?: string
         }
         Relationships: []

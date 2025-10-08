@@ -72,15 +72,23 @@ const OfferDetailPage = () => {
           message: `Ditt bytteforslag ${status === 'accepted' ? 'ble akseptert' : 'ble avslått'}`,
           link_url: `/offers`,
         });
+      
+      return status;
     },
-    onSuccess: () => {
+    onSuccess: (status) => {
       queryClient.invalidateQueries({ queryKey: ['offer-detail'] });
       queryClient.invalidateQueries({ queryKey: ['offers-received'] });
       toast({
         title: "Oppdatert!",
         description: "Tilbudet er oppdatert",
       });
-      navigate('/offers');
+      
+      // Navigate to arrange meeting page if accepted
+      if (status === 'accepted') {
+        navigate(`/arrange-meeting/${offerId}`);
+      } else {
+        navigate('/offers');
+      }
     },
     onError: (error: Error) => {
       toast({
