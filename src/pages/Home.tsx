@@ -67,44 +67,37 @@ const Home = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white pb-20">
       {/* Header with Coins */}
-      <div className="bg-primary text-primary-foreground p-6 pb-8 rounded-b-3xl shadow-lg">
-        <div className="flex items-center justify-between mb-4">
+      <div className="bg-primary text-primary-foreground p-3 pb-4 rounded-b-2xl shadow-md">
+        <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">ToySwap</h1>
-            <p className="text-sm opacity-90">Hei, {profile?.full_name || 'der'}! 👋</p>
+            <h1 className="text-lg font-bold">ToySwap</h1>
+            <p className="text-xs opacity-90">Hei, {profile?.full_name || 'der'}! 👋</p>
           </div>
           <div 
-            className="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 flex items-center gap-2 cursor-pointer hover:bg-white/30 transition-colors"
+            className="bg-white/20 backdrop-blur-sm rounded-full px-3 py-1 flex items-center gap-1.5 cursor-pointer hover:bg-white/30 transition-colors"
             onClick={() => navigate('/profile')}
           >
-            <Coins className="w-5 h-5 text-yellow-300" />
-            <span className="font-bold text-lg">{profile?.coins || 0}</span>
+            <Coins className="w-4 h-4 text-yellow-300" />
+            <span className="font-bold text-sm">{profile?.coins || 0}</span>
           </div>
         </div>
       </div>
 
       {/* Hero Banner */}
-      <div className="px-6 -mt-4">
-        <Card className="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-6 border-none shadow-xl">
-          <div className="flex items-start gap-3">
-            <Sparkles className="w-8 h-8 flex-shrink-0 mt-1" />
+      <div className="px-4 -mt-2">
+        <Card className="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-3 border-none shadow-md">
+          <div className="flex items-start gap-2">
+            <Sparkles className="w-5 h-5 flex-shrink-0" />
             <div>
-              <h2 className="text-xl font-bold mb-2">{t("welcome")}</h2>
-              <p className="text-sm opacity-95">{t("subtitle")}</p>
+              <h2 className="text-sm font-bold mb-1">{t("welcome")}</h2>
+              <p className="text-xs opacity-95">{t("subtitle")}</p>
             </div>
           </div>
         </Card>
       </div>
 
-      {/* Safety Tip */}
-      <div className="px-6 mt-4">
-        <div className="bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-4">
-          <p className="text-sm text-yellow-900 font-medium">{t("safetyTip")}</p>
-        </div>
-      </div>
-
       {/* Categories */}
-      <div className="px-6 mt-6">
+      <div className="px-4 mt-3">
         <h3 className="font-bold text-lg mb-3">{t("categories")}</h3>
         <ScrollArea className="w-full">
           <div className="flex gap-2 pb-2">
@@ -125,7 +118,7 @@ const Home = () => {
       </div>
 
       {/* Near You Section */}
-      <div className="px-6 mt-8">
+      <div className="px-4 mt-4">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-bold text-lg">{t("nearYou")}</h3>
           <Button variant="ghost" size="sm" className="text-primary" onClick={() => navigate('/search')}>
@@ -147,7 +140,7 @@ const Home = () => {
       </div>
 
       {/* Trending Today */}
-      <div className="px-6 mt-8">
+      <div className="px-4 mt-4">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-bold text-lg">{t("trendingToday")}</h3>
           <Button variant="ghost" size="sm" className="text-primary" onClick={() => navigate('/search')}>
