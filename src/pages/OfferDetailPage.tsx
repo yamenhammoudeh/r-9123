@@ -152,7 +152,11 @@ const OfferDetailPage = () => {
               <h3 className="text-base font-bold mb-3">Leker som tilbys</h3>
               <div className="grid grid-cols-2 gap-3">
                 {offerItems.map((item: any) => (
-                  <div key={item.id} className="relative">
+                  <div 
+                    key={item.id} 
+                    className="relative cursor-pointer hover:opacity-90 transition-opacity"
+                    onClick={() => navigate(`/listing/${item.listing?.id}`)}
+                  >
                     <img
                       src={item.listing?.images?.[0] || '/placeholder.svg'}
                       alt={item.listing?.title}
