@@ -12,6 +12,7 @@ import { ArrowLeft, Camera, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AvatarSelector } from "@/components/AvatarSelector";
+import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
 
 const SettingsPage = () => {
   const navigate = useNavigate();
@@ -191,10 +192,9 @@ const SettingsPage = () => {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="location">Sted</Label>
-                <Input
-                  id="location"
+                <GooglePlacesAutocomplete
                   value={location}
-                  onChange={(e) => setLocation(e.target.value)}
+                  onChange={setLocation}
                   placeholder="Oslo, Norge"
                 />
               </div>
@@ -210,28 +210,25 @@ const SettingsPage = () => {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="home-address">Hjemmeadresse</Label>
-                <Input
-                  id="home-address"
+                <GooglePlacesAutocomplete
                   value={homeAddress}
-                  onChange={(e) => setHomeAddress(e.target.value)}
+                  onChange={setHomeAddress}
                   placeholder="Gateadresse 123, 0123 Oslo"
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="school-address">Skoleadresse</Label>
-                <Input
-                  id="school-address"
+                <GooglePlacesAutocomplete
                   value={schoolAddress}
-                  onChange={(e) => setSchoolAddress(e.target.value)}
+                  onChange={setSchoolAddress}
                   placeholder="Skolevei 1, 0123 Oslo"
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="meeting-address">Møteadresse</Label>
-                <Input
-                  id="meeting-address"
+                <GooglePlacesAutocomplete
                   value={meetingAddress}
-                  onChange={(e) => setMeetingAddress(e.target.value)}
+                  onChange={setMeetingAddress}
                   placeholder="Sentrum storsenter, 0123 Oslo"
                 />
               </div>

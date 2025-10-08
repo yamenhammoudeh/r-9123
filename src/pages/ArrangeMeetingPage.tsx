@@ -15,6 +15,7 @@ import { toast } from "@/hooks/use-toast";
 import { ArrowLeft, Home, School, MapPin, Calendar as CalendarIcon, Clock, Package, Check } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
 
 type LocationType = 'home' | 'school' | 'meeting' | 'custom' | 'post';
 
@@ -344,10 +345,10 @@ export default function ArrangeMeetingPage() {
                 <div className="flex-1 space-y-2">
                   <div className="font-medium">Agree on a location</div>
                   {locationType === 'custom' && !sendByPost && (
-                    <Input
-                      placeholder="Enter custom location..."
+                    <GooglePlacesAutocomplete
                       value={customLocation}
-                      onChange={(e) => setCustomLocation(e.target.value)}
+                      onChange={setCustomLocation}
+                      placeholder="Enter custom location..."
                       className="bg-background"
                       onClick={(e) => e.stopPropagation()}
                     />
