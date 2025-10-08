@@ -16,20 +16,10 @@ L.Icon.Default.mergeOptions({
   shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
 });
 
-// Helper to geocode location string to lat/lng (simplified)
-const geocodeLocation = (location: string): [number, number] => {
-  const osloCenterLat = 59.9139;
-  const osloCenterLng = 10.7522;
-  
-  const offsetLat = (Math.random() - 0.5) * 0.2;
-  const offsetLng = (Math.random() - 0.5) * 0.2;
-  
-  return [osloCenterLat + offsetLat, osloCenterLng + offsetLng];
-};
-
 const MapView = () => {
   const navigate = useNavigate();
-  const [userLocation, setUserLocation] = useState<[number, number]>([59.9139, 10.7522]);
+  // Stavanger center coordinates
+  const [userLocation, setUserLocation] = useState<[number, number]>([58.9700, 5.7331]);
 
   const { data: listings } = useQuery({
     queryKey: ['listings-map'],
@@ -52,7 +42,8 @@ const MapView = () => {
           setUserLocation([position.coords.latitude, position.coords.longitude]);
         },
         () => {
-          setUserLocation([59.9139, 10.7522]);
+          // Default to Stavanger if geolocation fails
+          setUserLocation([58.9700, 5.7331]);
         }
       );
     }
@@ -75,7 +66,10 @@ const MapView = () => {
       </Marker>
 
       {listings?.map((listing) => {
-        const coords = geocodeLocation(listing.location);
+        // Use actual coordinates from database if available, otherwise skip
+        if (!listing.latitude || !listing.longitude) return null;
+        
+        const coords: [number, number] = [listing.latitude as number, listing.longitude as number];
         return (
           <Marker key={listing.id} position={coords}>
             <Popup>
