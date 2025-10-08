@@ -24,6 +24,9 @@ const SettingsPage = () => {
   const [fullName, setFullName] = useState("");
   const [bio, setBio] = useState("");
   const [location, setLocation] = useState("");
+  const [homeAddress, setHomeAddress] = useState("");
+  const [schoolAddress, setSchoolAddress] = useState("");
+  const [meetingAddress, setMeetingAddress] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -41,6 +44,9 @@ const SettingsPage = () => {
       setFullName(data.full_name || '');
       setBio(data.bio || '');
       setLocation(data.location || '');
+      setHomeAddress(data.home_address || '');
+      setSchoolAddress(data.school_address || '');
+      setMeetingAddress(data.meeting_address || '');
       
       return data;
     },
@@ -54,7 +60,10 @@ const SettingsPage = () => {
         .update({
           full_name: fullName,
           bio: bio,
-          location: location
+          location: location,
+          home_address: homeAddress,
+          school_address: schoolAddress,
+          meeting_address: meetingAddress
         })
         .eq('id', user!.id);
 
@@ -197,6 +206,33 @@ const SettingsPage = () => {
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Fortell litt om deg selv..."
                   rows={4}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="home-address">Hjemmeadresse</Label>
+                <Input
+                  id="home-address"
+                  value={homeAddress}
+                  onChange={(e) => setHomeAddress(e.target.value)}
+                  placeholder="Gateadresse 123, 0123 Oslo"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="school-address">Skoleadresse</Label>
+                <Input
+                  id="school-address"
+                  value={schoolAddress}
+                  onChange={(e) => setSchoolAddress(e.target.value)}
+                  placeholder="Skolevei 1, 0123 Oslo"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="meeting-address">Møteadresse</Label>
+                <Input
+                  id="meeting-address"
+                  value={meetingAddress}
+                  onChange={(e) => setMeetingAddress(e.target.value)}
+                  placeholder="Sentrum storsenter, 0123 Oslo"
                 />
               </div>
               <Button type="submit" disabled={updateProfileMutation.isPending}>

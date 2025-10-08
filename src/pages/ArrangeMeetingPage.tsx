@@ -16,7 +16,7 @@ import { ArrowLeft, Home, School, MapPin, Calendar as CalendarIcon, Clock, Packa
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
-type LocationType = 'home' | 'school' | 'custom' | 'post';
+type LocationType = 'home' | 'school' | 'meeting' | 'custom' | 'post';
 
 export default function ArrangeMeetingPage() {
   const { offerId } = useParams();
@@ -39,8 +39,8 @@ export default function ArrangeMeetingPage() {
         .from('offers')
         .select(`
           *,
-          from_profile:profiles!offers_from_user_id_fkey(id, full_name, location, school_name),
-          to_profile:profiles!offers_to_user_id_fkey(id, full_name, location, school_name),
+          from_profile:profiles!offers_from_user_id_fkey(id, full_name, location, school_name, home_address, school_address, meeting_address),
+          to_profile:profiles!offers_to_user_id_fkey(id, full_name, location, school_name, home_address, school_address, meeting_address),
           listing:listings!offers_listing_id_fkey(id, title)
         `)
         .eq('id', offerId)
@@ -117,9 +117,11 @@ export default function ArrangeMeetingPage() {
           messageContent = `📦 Exchange will be sent by post.\n${shippingNote ? `Note: ${shippingNote}` : ''}`;
         } else {
           const locationText = locationType === 'home' 
-            ? `📍 ${offer?.to_profile?.full_name}'s Home: ${offer?.to_profile?.location || 'Address not set'}`
+            ? `📍 ${offer?.to_profile?.full_name}'s Home: ${offer?.to_profile?.home_address || offer?.to_profile?.location || 'Address not set'}`
             : locationType === 'school'
-            ? `🏫 ${offer?.to_profile?.full_name}'s School: ${offer?.to_profile?.school_name || 'School not set'}`
+            ? `🏫 ${offer?.to_profile?.full_name}'s School: ${offer?.to_profile?.school_address || offer?.to_profile?.school_name || 'School not set'}`
+            : locationType === 'meeting'
+            ? `📍 ${offer?.to_profile?.full_name}'s Meeting Place: ${offer?.to_profile?.meeting_address || 'Meeting place not set'}`
             : `📍 ${customLocation}`;
           
           messageContent = `✅ Meeting arranged!\n${locationText}\n📅 ${format(selectedDate!, 'PPP')}\n⏰ ${selectedTime}`;
@@ -226,64 +228,100 @@ export default function ArrangeMeetingPage() {
           
           <div className="space-y-2">
             {/* Home Option */}
-            <Card
-              className={cn(
-                "p-4 cursor-pointer transition-all border-2",
-                locationType === 'home' && !sendByPost
-                  ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20"
-                  : "border-border hover:border-blue-300"
-              )}
-              onClick={() => {
-                setLocationType('home');
-                setSendByPost(false);
-              }}
-            >
-              <div className="flex items-start gap-3">
-                <Home className={cn(
-                  "w-6 h-6 mt-0.5",
-                  locationType === 'home' && !sendByPost ? "text-blue-500" : "text-muted-foreground"
-                )} />
-                <div className="flex-1">
-                  <div className="font-medium">{otherUser?.full_name}'s Home</div>
-                  <div className="text-sm text-muted-foreground">
-                    {otherUser?.location || 'Address not set'}
-                  </div>
-                </div>
-                {locationType === 'home' && !sendByPost && (
-                  <Check className="w-5 h-5 text-blue-500" />
+            {otherUser?.home_address && (
+              <Card
+                className={cn(
+                  "p-4 cursor-pointer transition-all border-2",
+                  locationType === 'home' && !sendByPost
+                    ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20"
+                    : "border-border hover:border-blue-300"
                 )}
-              </div>
-            </Card>
+                onClick={() => {
+                  setLocationType('home');
+                  setSendByPost(false);
+                }}
+              >
+                <div className="flex items-start gap-3">
+                  <Home className={cn(
+                    "w-6 h-6 mt-0.5",
+                    locationType === 'home' && !sendByPost ? "text-blue-500" : "text-muted-foreground"
+                  )} />
+                  <div className="flex-1">
+                    <div className="font-medium">{otherUser?.full_name}'s Hjemmeadresse</div>
+                    <div className="text-sm text-muted-foreground">
+                      {otherUser?.home_address}
+                    </div>
+                  </div>
+                  {locationType === 'home' && !sendByPost && (
+                    <Check className="w-5 h-5 text-blue-500" />
+                  )}
+                </div>
+              </Card>
+            )}
 
             {/* School Option */}
-            <Card
-              className={cn(
-                "p-4 cursor-pointer transition-all border-2",
-                locationType === 'school' && !sendByPost
-                  ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20"
-                  : "border-border hover:border-blue-300"
-              )}
-              onClick={() => {
-                setLocationType('school');
-                setSendByPost(false);
-              }}
-            >
-              <div className="flex items-start gap-3">
-                <School className={cn(
-                  "w-6 h-6 mt-0.5",
-                  locationType === 'school' && !sendByPost ? "text-blue-500" : "text-muted-foreground"
-                )} />
-                <div className="flex-1">
-                  <div className="font-medium">{otherUser?.full_name}'s School</div>
-                  <div className="text-sm text-muted-foreground">
-                    {otherUser?.school_name || 'School not set'}
-                  </div>
-                </div>
-                {locationType === 'school' && !sendByPost && (
-                  <Check className="w-5 h-5 text-blue-500" />
+            {otherUser?.school_address && (
+              <Card
+                className={cn(
+                  "p-4 cursor-pointer transition-all border-2",
+                  locationType === 'school' && !sendByPost
+                    ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20"
+                    : "border-border hover:border-blue-300"
                 )}
-              </div>
-            </Card>
+                onClick={() => {
+                  setLocationType('school');
+                  setSendByPost(false);
+                }}
+              >
+                <div className="flex items-start gap-3">
+                  <School className={cn(
+                    "w-6 h-6 mt-0.5",
+                    locationType === 'school' && !sendByPost ? "text-blue-500" : "text-muted-foreground"
+                  )} />
+                  <div className="flex-1">
+                    <div className="font-medium">{otherUser?.full_name}'s Skole</div>
+                    <div className="text-sm text-muted-foreground">
+                      {otherUser?.school_address}
+                    </div>
+                  </div>
+                  {locationType === 'school' && !sendByPost && (
+                    <Check className="w-5 h-5 text-blue-500" />
+                  )}
+                </div>
+              </Card>
+            )}
+
+            {/* Meeting Place Option */}
+            {otherUser?.meeting_address && (
+              <Card
+                className={cn(
+                  "p-4 cursor-pointer transition-all border-2",
+                  locationType === 'meeting' && !sendByPost
+                    ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20"
+                    : "border-border hover:border-blue-300"
+                )}
+                onClick={() => {
+                  setLocationType('meeting');
+                  setSendByPost(false);
+                }}
+              >
+                <div className="flex items-start gap-3">
+                  <MapPin className={cn(
+                    "w-6 h-6 mt-0.5",
+                    locationType === 'meeting' && !sendByPost ? "text-blue-500" : "text-muted-foreground"
+                  )} />
+                  <div className="flex-1">
+                    <div className="font-medium">{otherUser?.full_name}'s Møtested</div>
+                    <div className="text-sm text-muted-foreground">
+                      {otherUser?.meeting_address}
+                    </div>
+                  </div>
+                  {locationType === 'meeting' && !sendByPost && (
+                    <Check className="w-5 h-5 text-blue-500" />
+                  )}
+                </div>
+              </Card>
+            )}
 
             {/* Custom Location Option */}
             <Card

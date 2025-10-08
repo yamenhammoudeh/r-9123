@@ -476,10 +476,13 @@ export type Database = {
           coins: number
           created_at: string
           full_name: string
+          home_address: string | null
           id: string
           location: string | null
+          meeting_address: string | null
           parent_approved: boolean | null
           parent_email: string | null
+          school_address: string | null
           school_name: string | null
           updated_at: string
         }
@@ -489,10 +492,13 @@ export type Database = {
           coins?: number
           created_at?: string
           full_name: string
+          home_address?: string | null
           id: string
           location?: string | null
+          meeting_address?: string | null
           parent_approved?: boolean | null
           parent_email?: string | null
+          school_address?: string | null
           school_name?: string | null
           updated_at?: string
         }
@@ -502,10 +508,13 @@ export type Database = {
           coins?: number
           created_at?: string
           full_name?: string
+          home_address?: string | null
           id?: string
           location?: string | null
+          meeting_address?: string | null
           parent_approved?: boolean | null
           parent_email?: string | null
+          school_address?: string | null
           school_name?: string | null
           updated_at?: string
         }
