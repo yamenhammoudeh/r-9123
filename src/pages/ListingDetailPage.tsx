@@ -37,6 +37,7 @@ const ListingDetailPage = () => {
   const [showReviewDialog, setShowReviewDialog] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [distance, setDistance] = useState<number | null>(null);
+  const [loadingLocation, setLoadingLocation] = useState(true);
 
   const { data: listing, isLoading } = useQuery({
     queryKey: ['listing', id],
@@ -96,11 +97,20 @@ const ListingDetailPage = () => {
             lat: position.coords.latitude,
             lon: position.coords.longitude
           });
+          setLoadingLocation(false);
         },
         (error) => {
           console.log('Could not get user location:', error);
+          setLoadingLocation(false);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
         }
       );
+    } else {
+      setLoadingLocation(false);
     }
   }, []);
 
@@ -293,7 +303,12 @@ const ListingDetailPage = () => {
                 <p className="text-sm text-muted-foreground flex items-center gap-1">
                   <MapPin className="h-3.5 w-3.5" />
                   {listing.location}
-                  {distance !== null && ` (${distance} km)`}
+                  {loadingLocation && listing.latitude && listing.longitude && (
+                    <span className="text-xs"> (Beregner avstand...)</span>
+                  )}
+                  {!loadingLocation && distance !== null && (
+                    <span className="font-semibold text-primary"> · {distance} km unna</span>
+                  )}
                 </p>
               </div>
             </div>
