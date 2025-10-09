@@ -24,13 +24,15 @@ const AddListingPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isEnhancing, setIsEnhancing] = useState(false);
+  const [uploadTime, setUploadTime] = useState<number | null>(null);
+  const [enhancementError, setEnhancementError] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [processedImages, setProcessedImages] = useState({
     original: null as string | null,
     backgroundRemoved: null as string | null,
     enhanced: null as string | null,
   });
-  const [selectedImageVersion, setSelectedImageVersion] = useState<'original' | 'background-removed' | 'enhanced'>('original');
+  const [selectedImageVersion, setSelectedImageVersion] = useState<'original' | 'enhanced'>('original');
   const [formData, setFormData] = useState({
     image: null as string | null,
     title: "",
@@ -57,6 +59,14 @@ const AddListingPage = () => {
     if (step === 1 && !formData.image) {
       toast({
         title: "Vennligst last opp et bilde",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (step === 1 && isEnhancing) {
+      toast({
+        title: "Vent litt...",
+        description: "Studio-versjonen blir fortsatt laget!",
         variant: "destructive",
       });
       return;
@@ -97,6 +107,8 @@ const AddListingPage = () => {
     const file = e.target.files?.[0];
     if (file) {
       setImageFile(file);
+      setUploadTime(Date.now());
+      setEnhancementError(null);
       const reader = new FileReader();
       reader.onloadend = async () => {
         const imageData = reader.result as string;
@@ -117,12 +129,14 @@ const AddListingPage = () => {
 
   const autoEnhanceImage = async (file: File, originalImageData: string) => {
     setIsEnhancing(true);
-    try {
-      toast({
-        title: "AI forbedrer bildet ditt...",
-        description: "Dette tar noen sekunder",
-      });
+    setEnhancementError(null);
+    
+    const timeoutDuration = 60000; // 60 seconds timeout
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Timeout: AI tok for lang tid')), timeoutDuration)
+    );
 
+    try {
       // Step 1: Remove background
       const img = await loadImage(file);
       const backgroundRemovedBlob = await removeBackground(img);
@@ -139,10 +153,12 @@ const AddListingPage = () => {
         backgroundRemoved: backgroundRemovedImage,
       }));
 
-      // Step 2: Enhance with AI
-      const { data, error } = await supabase.functions.invoke('enhance-toy-image', {
+      // Step 2: Enhance with AI (with timeout)
+      const enhancePromise = supabase.functions.invoke('enhance-toy-image', {
         body: { imageData: backgroundRemovedImage }
       });
+
+      const { data, error } = await Promise.race([enhancePromise, timeoutPromise]) as any;
 
       if (error) throw error;
 
@@ -157,21 +173,27 @@ const AddListingPage = () => {
         }));
         
         toast({
-          title: "✨ AI-forbedring fullført!",
-          description: "Velg mellom original og AI-forbedret versjon",
+          title: "✨ Studio-bilde klart!",
+          description: "Wow! Se hvor kult det ble! Velg mellom original eller studio-versjon 🎨",
         });
       } else {
         throw new Error('Ugyldig respons fra AI');
       }
     } catch (error) {
       console.error('Auto enhancement error:', error);
+      const errorMessage = error instanceof Error ? error.message : "Prøv igjen senere";
+      setEnhancementError(errorMessage);
+      
       toast({
-        title: "AI-forbedring feilet",
-        description: "Du kan fortsatt bruke originalbildet",
+        title: "Oops! AI-studio feilet",
+        description: errorMessage.includes('Timeout') 
+          ? "AI tok for lang tid. Du kan fortsatt bruke originalbildet!" 
+          : "Noe gikk galt, men originalbildet fungerer fint! 😊",
         variant: "destructive",
       });
     } finally {
       setIsEnhancing(false);
+      setUploadTime(null);
     }
   };
 
@@ -249,9 +271,9 @@ const AddListingPage = () => {
     }
   };
 
-  const handleSelectImageVersion = (version: 'original' | 'background-removed' | 'enhanced') => {
+  const handleSelectImageVersion = (version: 'original' | 'enhanced') => {
     setSelectedImageVersion(version);
-    const selectedImage = processedImages[version];
+    const selectedImage = version === 'original' ? processedImages.original : processedImages.enhanced;
     if (selectedImage) {
       setFormData({ ...formData, image: selectedImage });
     }
@@ -460,20 +482,15 @@ const AddListingPage = () => {
               </div>
             </label>
 
-            {formData.image && isEnhancing && (
-              <div className="flex items-center justify-center p-4 bg-purple-50 rounded-lg">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin text-purple-600" />
-                <span className="text-sm text-purple-600">AI forbedrer bildet ditt...</span>
-              </div>
-            )}
-
-            {(processedImages.backgroundRemoved || processedImages.enhanced) && (
+            {formData.image && (
               <ImageVersionSelector
                 originalImage={processedImages.original!}
                 backgroundRemovedImage={processedImages.backgroundRemoved}
                 enhancedImage={processedImages.enhanced}
                 selectedVersion={selectedImageVersion}
                 onSelectVersion={handleSelectImageVersion}
+                isEnhancing={isEnhancing}
+                uploadTime={uploadTime}
               />
             )}
           </Card>
@@ -707,12 +724,17 @@ const AddListingPage = () => {
           <Button
             onClick={step === totalSteps ? handleSubmit : handleNext}
             className="flex-1 h-14 text-base"
-            disabled={isSubmitting}
+            disabled={isSubmitting || (step === 1 && isEnhancing)}
           >
             {isSubmitting ? (
               <>
                 <Loader2 className="w-5 h-5 mr-2 animate-spin" />
                 Publiserer...
+              </>
+            ) : (step === 1 && isEnhancing) ? (
+              <>
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                Venter på Studio-bilde...
               </>
             ) : step === totalSteps ? (
               <>

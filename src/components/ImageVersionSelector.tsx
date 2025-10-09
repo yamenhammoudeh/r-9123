@@ -1,12 +1,17 @@
-import { Check } from "lucide-react";
+import { Check, Maximize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useState, useEffect } from "react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import loadingToysImage from "@/assets/loading-toys.png";
 
 interface ImageVersionSelectorProps {
   originalImage: string;
   backgroundRemovedImage: string | null;
   enhancedImage: string | null;
-  selectedVersion: 'original' | 'background-removed' | 'enhanced';
-  onSelectVersion: (version: 'original' | 'background-removed' | 'enhanced') => void;
+  selectedVersion: 'original' | 'enhanced';
+  onSelectVersion: (version: 'original' | 'enhanced') => void;
+  isEnhancing: boolean;
+  uploadTime: number | null;
 }
 
 export const ImageVersionSelector = ({
@@ -15,7 +20,39 @@ export const ImageVersionSelector = ({
   enhancedImage,
   selectedVersion,
   onSelectVersion,
+  isEnhancing,
+  uploadTime,
 }: ImageVersionSelectorProps) => {
+  const [elapsedTime, setElapsedTime] = useState(0);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isEnhancing || !uploadTime) {
+      setElapsedTime(0);
+      return;
+    }
+
+    const interval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - uploadTime) / 1000);
+      setElapsedTime(elapsed);
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, [isEnhancing, uploadTime]);
+
+  const funMessages = [
+    "✨ AI-magien jobber med bildet ditt!",
+    "🎨 Kunstneren vår maler...",
+    "🌟 Lager et superkult bilde!",
+    "🚀 Snart ferdig med noe fantastisk!",
+    "🎪 AI-sirkuset er i gang!",
+  ];
+
+  const getCurrentMessage = () => {
+    const index = Math.floor(elapsedTime / 3) % funMessages.length;
+    return funMessages[index];
+  };
+
   const versions = [
     {
       id: 'original' as const,
@@ -24,67 +61,117 @@ export const ImageVersionSelector = ({
       description: 'Ditt opplastede bilde',
     },
     {
-      id: 'background-removed' as const,
-      label: 'Uten bakgrunn',
-      image: backgroundRemovedImage,
-      description: 'Gjennomsiktig bakgrunn',
-    },
-    {
       id: 'enhanced' as const,
       label: 'Studio ✨',
       image: enhancedImage,
       description: 'AI-forbedret versjon',
+      isLoading: isEnhancing,
     },
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="text-sm font-medium text-foreground">
-        Velg hvilken versjon du vil bruke:
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {versions.map((version) => (
-          <button
-            key={version.id}
-            onClick={() => version.image && onSelectVersion(version.id)}
-            disabled={!version.image}
-            className={cn(
-              "relative rounded-lg overflow-hidden border-2 transition-all duration-200",
-              "hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed",
-              selectedVersion === version.id
-                ? version.id === 'enhanced'
-                  ? "border-primary ring-2 ring-primary ring-offset-2"
-                  : "border-primary"
-                : "border-border hover:border-primary/50"
-            )}
-          >
-            <div className="aspect-square bg-muted relative">
-              {version.image ? (
-                <img
-                  src={version.image}
-                  alt={version.label}
-                  className="w-full h-full object-contain"
-                />
-              ) : (
-                <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-                  Ikke tilgjengelig
-                </div>
+    <>
+      <div className="space-y-4">
+        <div className="text-sm font-medium text-foreground">
+          Velg hvilken versjon du vil bruke:
+        </div>
+        
+        {isEnhancing && (
+          <div className="bg-gradient-to-r from-purple-100 to-pink-100 border-2 border-purple-300 rounded-xl p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-purple-900 animate-pulse">
+                {getCurrentMessage()}
+              </p>
+              <div className="text-xs font-mono bg-white px-2 py-1 rounded-full text-purple-700 font-bold">
+                {elapsedTime}s
+              </div>
+            </div>
+            <div className="flex items-center justify-center">
+              <img src={loadingToysImage} alt="Loading..." className="w-24 h-24 animate-bounce" />
+            </div>
+            <p className="text-xs text-center text-purple-700">
+              AI lager et superkult studio-bilde for deg! 🎨✨
+            </p>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {versions.map((version) => (
+            <button
+              key={version.id}
+              onClick={() => version.image && onSelectVersion(version.id)}
+              disabled={!version.image || version.isLoading}
+              className={cn(
+                "relative rounded-lg overflow-hidden border-2 transition-all duration-200",
+                "hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed",
+                selectedVersion === version.id
+                  ? version.id === 'enhanced'
+                    ? "border-primary ring-2 ring-primary ring-offset-2"
+                    : "border-primary"
+                  : "border-border hover:border-primary/50"
               )}
+            >
+              <div className="aspect-square bg-muted relative">
+                {version.isLoading ? (
+                  <div className="flex flex-col items-center justify-center h-full gap-3">
+                    <img src={loadingToysImage} alt="Loading..." className="w-20 h-20 animate-spin" />
+                    <p className="text-sm font-medium text-muted-foreground">
+                      Genererer...
+                    </p>
+                  </div>
+                ) : version.image ? (
+                  <>
+                    <img
+                      src={version.image}
+                      alt={version.label}
+                      className="w-full h-full object-contain"
+                    />
+                    {version.id === 'enhanced' && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPreviewImage(version.image);
+                        }}
+                        className="absolute bottom-2 right-2 bg-black/50 hover:bg-black/70 text-white rounded-full p-2 transition-colors"
+                        title="Forhåndsvisning"
+                      >
+                        <Maximize2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
+                    Ikke tilgjengelig
+                  </div>
+                )}
+                
+                {selectedVersion === version.id && version.image && !version.isLoading && (
+                  <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1.5">
+                    <Check className="h-4 w-4" />
+                  </div>
+                )}
+              </div>
               
-              {selectedVersion === version.id && version.image && (
-                <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1.5">
-                  <Check className="h-4 w-4" />
-                </div>
-              )}
-            </div>
-            
-            <div className="p-3 bg-card">
-              <div className="font-medium text-sm">{version.label}</div>
-              <div className="text-xs text-muted-foreground">{version.description}</div>
-            </div>
-          </button>
-        ))}
+              <div className="p-3 bg-card">
+                <div className="font-medium text-sm">{version.label}</div>
+                <div className="text-xs text-muted-foreground">{version.description}</div>
+              </div>
+            </button>
+          ))}
+        </div>
       </div>
-    </div>
+
+      <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
+        <DialogContent className="max-w-4xl">
+          {previewImage && (
+            <img
+              src={previewImage}
+              alt="Preview"
+              className="w-full h-auto max-h-[80vh] object-contain"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
