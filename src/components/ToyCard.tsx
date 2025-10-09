@@ -3,10 +3,26 @@ import { useTranslation } from "react-i18next";
 interface ToyCardProps {
   listing: any;
   onClick?: () => void;
+  showPrice?: boolean;
 }
 
-const ToyCard = ({ listing, onClick }: ToyCardProps) => {
+const ToyCard = ({ listing, onClick, showPrice = false }: ToyCardProps) => {
   const { t } = useTranslation();
+
+  const getPriceDisplay = () => {
+    if (!showPrice) return null;
+    
+    if (listing.listing_type === 'sell' && listing.price) {
+      return <p className="text-xs text-primary font-bold">${listing.price}</p>;
+    }
+    if (listing.listing_type === 'swap') {
+      return <p className="text-xs text-primary font-bold">Bytte</p>;
+    }
+    if (listing.listing_type === 'giveaway') {
+      return <p className="text-xs text-primary font-bold">Gratis</p>;
+    }
+    return null;
+  };
 
   return (
     <div 
@@ -25,8 +41,9 @@ const ToyCard = ({ listing, onClick }: ToyCardProps) => {
         />
       </div>
       <h3 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">{listing.title}</h3>
+      {getPriceDisplay()}
       <p className="text-[10px] text-gray-500 line-clamp-1">
-        {listing.description || listing.location}
+        {listing.location || listing.profiles?.location || listing.description}
       </p>
     </div>
   );

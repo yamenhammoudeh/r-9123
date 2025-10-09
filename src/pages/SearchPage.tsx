@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
+import ToyCard from "@/components/ToyCard";
 
 const SearchPage = () => {
   const { t } = useTranslation();
@@ -70,45 +71,21 @@ const SearchPage = () => {
           <div className="grid grid-cols-2 gap-4">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="animate-pulse">
-                <div className="aspect-square bg-muted rounded-2xl mb-2"></div>
-                <div className="h-4 bg-muted rounded mb-1"></div>
-                <div className="h-3 bg-muted rounded w-2/3"></div>
+                <div className="aspect-square bg-muted rounded-md mb-1.5"></div>
+                <div className="h-3 bg-muted rounded mb-1"></div>
+                <div className="h-2 bg-muted rounded w-2/3"></div>
               </div>
             ))}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4">
             {listings.map((listing) => (
-              <div
+              <ToyCard
                 key={listing.id}
+                listing={listing}
                 onClick={() => navigate(`/listing/${listing.id}`)}
-                className="group cursor-pointer"
-              >
-                <div className="overflow-hidden rounded-2xl">
-                  <img
-                    src={listing.images?.[0] || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}
-                    alt={listing.title}
-                    className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                  />
-                </div>
-                <div className="mt-2">
-                  <h3 className="font-bold text-foreground">{listing.title}</h3>
-                  {listing.listing_type === 'sell' && listing.price && (
-                    <p className="text-sm text-primary font-semibold">
-                      ${listing.price}
-                    </p>
-                  )}
-                  {listing.listing_type === 'swap' && (
-                    <p className="text-sm text-primary font-semibold">Bytte</p>
-                  )}
-                  {listing.listing_type === 'giveaway' && (
-                    <p className="text-sm text-primary font-semibold">Gratis</p>
-                  )}
-                  <p className="text-xs text-foreground/70">
-                    {listing.location || listing.profiles?.location || '2km borte'}
-                  </p>
-                </div>
-              </div>
+                showPrice={true}
+              />
             ))}
           </div>
         )}
