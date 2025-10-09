@@ -26,7 +26,10 @@ const ToyCard = ({ listing, onClick, showPrice = false }: ToyCardProps) => {
   };
 
   const handleClick = () => {
-    playRetroClickSound();
+    playRetroClickSound({
+      listing_type: listing.listing_type,
+      price: listing.price
+    });
     onClick?.();
   };
 

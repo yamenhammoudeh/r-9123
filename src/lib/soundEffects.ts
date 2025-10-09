@@ -1,6 +1,11 @@
 // Retro arcade sound effects using Web Audio API
 
-export const playRetroClickSound = () => {
+interface ToyCardSoundOptions {
+  listing_type: string;
+  price?: number;
+}
+
+export const playRetroClickSound = (options?: ToyCardSoundOptions) => {
   try {
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     
@@ -12,10 +17,30 @@ export const playRetroClickSound = () => {
     oscillator.connect(gainNode);
     gainNode.connect(audioContext.destination);
     
+    // Calculate frequency based on price/type
+    let baseFrequency = 600; // Default mid-range
+    
+    if (options) {
+      if (options.listing_type === 'giveaway') {
+        // Gratis - friendly mid-low tone
+        baseFrequency = 523; // C5
+      } else if (options.listing_type === 'swap') {
+        // Bytte - neutral friendly tone
+        baseFrequency = 659; // E5
+      } else if (options.listing_type === 'sell' && options.price) {
+        // Sell - tone based on price (higher price = higher pitch)
+        // Map price to frequency range: 0-1000 kr -> 400-1200 Hz
+        const minFreq = 400;
+        const maxFreq = 1200;
+        const normalizedPrice = Math.min(options.price, 1000) / 1000;
+        baseFrequency = minFreq + (normalizedPrice * (maxFreq - minFreq));
+      }
+    }
+    
     // Configure the retro arcade sound
     oscillator.type = 'square'; // Square wave for retro sound
-    oscillator.frequency.setValueAtTime(800, audioContext.currentTime); // Start frequency
-    oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.1); // Pitch down
+    oscillator.frequency.setValueAtTime(baseFrequency, audioContext.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(baseFrequency * 0.7, audioContext.currentTime + 0.1);
     
     // Volume envelope for a punchy sound
     gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
