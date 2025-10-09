@@ -50,6 +50,22 @@ const SwapOfferWizard = ({
     enabled: !!user?.id && open,
   });
 
+  // Fetch target listing details
+  const { data: targetListing } = useQuery({
+    queryKey: ['target-listing', targetListingId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('listings')
+        .select('price, listing_type')
+        .eq('id', targetListingId)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!targetListingId && open,
+  });
+
   // Fetch user's coins
   const { data: profile } = useQuery({
     queryKey: ['profile', user?.id],
@@ -175,6 +191,11 @@ const SwapOfferWizard = ({
     return sum + (listing.price || 0);
   }, 0);
 
+  // Calculate target listing price and difference
+  const targetPrice = targetListing?.price || 0;
+  const priceDifference = targetPrice - totalCoins;
+  const percentageReached = targetPrice > 0 ? Math.min((totalCoins / targetPrice) * 100, 100) : 0;
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -233,10 +254,59 @@ const SwapOfferWizard = ({
 
             {/* Total Value Display */}
             {selectedListings.length > 0 && (
-              <div className="sticky bottom-0 bg-background border-t-2 border-pink-300 pt-4 mt-4">
-                <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-pink-50 to-pink-100 rounded-lg">
-                  <span className="text-sm font-medium text-gray-700">Total verdi:</span>
-                  <span className="text-2xl font-bold text-pink-600">{totalCoins} Coins</span>
+              <div className="sticky bottom-0 bg-background border-t-2 border-green-300 pt-4 mt-4">
+                <div className="bg-gradient-to-r from-green-50 to-emerald-100 rounded-lg p-4 space-y-3">
+                  {/* Progress Bar */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-medium text-gray-700">
+                      <span>Dine leker</span>
+                      <span>Målet</span>
+                    </div>
+                    <div className="relative h-6 bg-gray-200 rounded-full overflow-hidden">
+                      <div 
+                        className="absolute h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-500 flex items-center justify-end pr-2"
+                        style={{ width: `${percentageReached}%` }}
+                      >
+                        {percentageReached > 15 && (
+                          <span className="text-white text-xs font-bold">
+                            {Math.round(percentageReached)}%
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Value Display */}
+                  <div className="flex items-center justify-between">
+                    <div className="text-center">
+                      <div className="text-xs text-gray-600">Ditt tilbud</div>
+                      <div className="text-2xl font-bold text-green-600">{totalCoins} Coins</div>
+                    </div>
+                    
+                    <div className="text-center px-4">
+                      {priceDifference > 0 ? (
+                        <>
+                          <div className="text-xs text-orange-600 font-medium">Mangler</div>
+                          <div className="text-xl font-bold text-orange-600">-{priceDifference}</div>
+                        </>
+                      ) : priceDifference < 0 ? (
+                        <>
+                          <div className="text-xs text-emerald-600 font-medium">Over målet!</div>
+                          <div className="text-xl font-bold text-emerald-600">+{Math.abs(priceDifference)}</div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="text-xs text-green-600 font-medium">Perfekt!</div>
+                          <div className="text-xl font-bold text-green-600">✓</div>
+                        </>
+                      )}
+                    </div>
+                    
+                    <div className="text-center">
+                      <div className="text-xs text-gray-600">Ønsket leke</div>
+                      <div className="text-2xl font-bold text-gray-800">{targetPrice} Coins</div>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
