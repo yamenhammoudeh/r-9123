@@ -1,14 +1,38 @@
 import { useTranslation } from "react-i18next";
 import { playRetroClickSound } from "@/lib/soundEffects";
+import { MapPin, Coins } from "lucide-react";
 
 interface ToyCardProps {
   listing: any;
   onClick?: () => void;
   showPrice?: boolean;
+  userLocation?: { lat: number; lng: number } | null;
 }
 
-const ToyCard = ({ listing, onClick, showPrice = false }: ToyCardProps) => {
+const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardProps) => {
   const { t } = useTranslation();
+
+  // Calculate distance using Haversine formula
+  const calculateDistance = () => {
+    if (!userLocation || !listing.latitude || !listing.longitude) {
+      return null;
+    }
+
+    const R = 6371; // Earth's radius in km
+    const dLat = (listing.latitude - userLocation.lat) * Math.PI / 180;
+    const dLon = (listing.longitude - userLocation.lng) * Math.PI / 180;
+    const a = 
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(userLocation.lat * Math.PI / 180) * Math.cos(listing.latitude * Math.PI / 180) *
+      Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const distance = R * c;
+
+    if (distance < 1) {
+      return `${Math.round(distance * 1000)}m`;
+    }
+    return `${Math.round(distance)}km`;
+  };
 
   const getPriceDisplay = () => {
     if (!showPrice) return null;
@@ -51,9 +75,23 @@ const ToyCard = ({ listing, onClick, showPrice = false }: ToyCardProps) => {
       </div>
       <h3 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">{listing.title}</h3>
       {getPriceDisplay()}
-      <p className="text-[10px] text-gray-500 line-clamp-1">
-        {listing.location || listing.profiles?.location || listing.description}
-      </p>
+      <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1">
+        {/* Distance */}
+        {calculateDistance() && (
+          <div className="flex items-center gap-1">
+            <MapPin className="w-3 h-3" />
+            <span>{calculateDistance()}</span>
+          </div>
+        )}
+        
+        {/* Coin Value */}
+        {listing.price && (
+          <div className="flex items-center gap-1 text-amber-600 font-semibold">
+            <Coins className="w-3 h-3" />
+            <span>{listing.price}</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
