@@ -74,6 +74,13 @@ const OffersPage = () => {
 
   const OfferCard = ({ offer }: { offer: any }) => {
     const [timeLeft, setTimeLeft] = useState("");
+    const [aiAssessment, setAiAssessment] = useState<string | null>(null);
+    const [isLoadingAI, setIsLoadingAI] = useState(false);
+
+    // Calculate values
+    const offeredValue = offer.offer_items?.reduce((sum: number, item: any) => 
+      sum + (item.listing?.price || 0), 0) || 0;
+    const requestedValue = offer.listing?.price || 0;
 
     useEffect(() => {
       const updateTimer = () => {
@@ -99,6 +106,40 @@ const OffersPage = () => {
       return () => clearInterval(interval);
     }, [offer.expires_at]);
 
+    // Fetch AI assessment
+    useEffect(() => {
+      const getAiAssessment = async () => {
+        setIsLoadingAI(true);
+        try {
+          const { data, error } = await supabase.functions.invoke('offer-ai-assistant', {
+            body: {
+              offeredValue,
+              requestedValue,
+              userName: offer.from_profile?.full_name || 'venn'
+            }
+          });
+
+          if (error) throw error;
+          setAiAssessment(data.message);
+        } catch (error) {
+          console.error('Error fetching AI assessment:', error);
+          // Fallback message
+          const diff = offeredValue - requestedValue;
+          if (diff > 0) {
+            setAiAssessment(`Hei ${offer.from_profile?.full_name}! 🎉 Du tilbyr ${diff} coins ekstra - superfint!`);
+          } else if (diff < 0) {
+            setAiAssessment(`Yo ${offer.from_profile?.full_name}! 💎 Du får ${Math.abs(diff)} coins ekstra verdi her!`);
+          } else {
+            setAiAssessment(`Hei ${offer.from_profile?.full_name}! 🤝 Perfekt balansert bytte!`);
+          }
+        } finally {
+          setIsLoadingAI(false);
+        }
+      };
+
+      getAiAssessment();
+    }, [offeredValue, requestedValue, offer.from_profile?.full_name]);
+
     return (
       <Card 
         className="overflow-hidden cursor-pointer hover:shadow-lg transition-all bg-[hsl(var(--offer-card))] border-0 shadow-md"
@@ -120,6 +161,27 @@ const OffersPage = () => {
               </p>
             </div>
           </div>
+
+          {/* AI Assistant Assessment */}
+          {isLoadingAI ? (
+            <div className="mb-4 p-3 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-xl border border-purple-500/20">
+              <div className="flex items-center gap-2">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-500"></div>
+                <p className="text-sm text-muted-foreground">AI-assistenten tenker... 🤔</p>
+              </div>
+            </div>
+          ) : aiAssessment && (
+            <div className="mb-4 p-3 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-xl border border-purple-500/20">
+              <div className="flex items-start gap-2">
+                <span className="text-2xl">🤖</span>
+                <p className="text-sm font-medium text-foreground flex-1">{aiAssessment}</p>
+              </div>
+              <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
+                <span>💰 Du tilbyr: {offeredValue} coins</span>
+                <span>🎯 Ønsket: {requestedValue} coins</span>
+              </div>
+            </div>
+          )}
 
           {/* Offered Items Grid */}
           <div className="grid grid-cols-2 gap-3 mb-4">
