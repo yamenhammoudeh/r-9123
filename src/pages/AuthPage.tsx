@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2, ArrowLeft } from "lucide-react";
+import BottomNav from "@/components/BottomNav";
 
 const AuthPage = () => {
   const navigate = useNavigate();
@@ -71,12 +72,12 @@ const AuthPage = () => {
 
   if (showForgotPassword) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-primary/5 to-background p-4">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-primary/5 to-background p-4 pb-20">
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => navigate(-1)}
-          className="absolute top-4 left-4"
+          onClick={() => navigate("/")}
+          className="absolute top-4 left-4 z-20"
         >
           <ArrowLeft className="h-6 w-6" />
         </Button>
@@ -117,17 +118,18 @@ const AuthPage = () => {
             </form>
           </CardContent>
         </Card>
+        <BottomNav />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-primary/5 to-background p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-primary/5 to-background p-4 pb-20">
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => navigate(-1)}
-        className="absolute top-4 left-4"
+        onClick={() => navigate("/")}
+        className="absolute top-4 left-4 z-20"
       >
         <ArrowLeft className="h-6 w-6" />
       </Button>
@@ -241,6 +243,7 @@ const AuthPage = () => {
           </Tabs>
         </CardContent>
       </Card>
+      <BottomNav />
     </div>
   );
 };
