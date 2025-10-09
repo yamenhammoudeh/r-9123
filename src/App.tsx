@@ -29,6 +29,14 @@ import LinkParentPage from "./pages/LinkParentPage";
 import ScanChildQRPage from "./pages/ScanChildQRPage";
 import PublicProfilePage from "./pages/PublicProfilePage";
 import OnboardingPage from "./pages/OnboardingPage";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import UserManagement from "./pages/admin/UserManagement";
+import CoinsPurchase from "./pages/CoinsPurchase";
+import FAQPage from "./pages/FAQPage";
+import SupportPage from "./pages/SupportPage";
+import CMSPage from "./pages/CMSPage";
+import AdminLayout from "./components/admin/AdminLayout";
+import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import "./i18n";
 
 const queryClient = new QueryClient();
@@ -48,6 +56,10 @@ const App = () => (
             <Route path="/map" element={<MapPage />} />
             <Route path="/user/:userId" element={<PublicProfilePage />} />
             <Route path="/messages/:conversationId" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
+            <Route path="/buy-coins" element={<ProtectedRoute><CoinsPurchase /></ProtectedRoute>} />
+            <Route path="/faq" element={<FAQPage />} />
+            <Route path="/support" element={<SupportPage />} />
+            <Route path="/page/:slug" element={<CMSPage />} />
             
             <Route path="/" element={<MobileLayout />}>
               <Route index element={<Home />} />
@@ -72,6 +84,13 @@ const App = () => (
           <Route path="/link-parent" element={<LinkParentPage />} />
           <Route path="/scan-child-qr" element={<ScanChildQRPage />} />
             </Route>
+
+            {/* Admin Routes */}
+            <Route path="/admin/*" element={<ProtectedAdminRoute><AdminLayout><Routes>
+              <Route path="dashboard" element={<AdminDashboard />} />
+              <Route path="users" element={<UserManagement />} />
+              <Route index element={<Navigate to="/admin/dashboard" replace />} />
+            </Routes></AdminLayout></ProtectedAdminRoute>} />
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
