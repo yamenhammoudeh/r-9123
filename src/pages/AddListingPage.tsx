@@ -897,20 +897,25 @@ const AddListingPage = () => {
             </div>
 
             <div className="bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-xl p-6 space-y-4">
-              <label className="block text-base font-semibold">
-                Hva vil du gjøre?
-              </label>
-              <div className="flex gap-3">
+              <div>
+                <label className="block text-base font-semibold mb-2">
+                  Bytting eller mer?
+                </label>
+                <p className="text-sm text-muted-foreground">
+                  Alle leker er til bytte. Velg i tillegg om du også vil selge eller gi bort.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
                 {/* Bytte is always selected */}
                 <Button
                   type="button"
                   variant="default"
-                  className="h-auto py-4 flex-1 cursor-default"
+                  className="h-auto py-3 px-4 cursor-default"
                   disabled
                 >
                   <div className="text-center">
-                    <div className="text-2xl mb-1">🔄</div>
-                    <div className="font-semibold">Bytte</div>
+                    <div className="text-xl mb-1">🔄</div>
+                    <div className="font-semibold text-sm">Bytte</div>
                   </div>
                 </Button>
                 
@@ -918,11 +923,11 @@ const AddListingPage = () => {
                   type="button"
                   variant={formData.additionalOption === "sell" ? "default" : "outline"}
                   onClick={() => handleAdditionalOptionChange("sell")}
-                  className="h-auto py-4 flex-1"
+                  className="h-auto py-3 flex-1 min-w-[120px]"
                 >
                   <div className="text-center">
                     <div className="text-2xl mb-1">💰</div>
-                    <div className="font-semibold">Selge</div>
+                    <div className="font-semibold text-sm">Selge</div>
                   </div>
                 </Button>
                 
@@ -930,11 +935,11 @@ const AddListingPage = () => {
                   type="button"
                   variant={formData.additionalOption === "giveaway" ? "default" : "outline"}
                   onClick={() => handleAdditionalOptionChange("giveaway")}
-                  className="h-auto py-4 flex-1"
+                  className="h-auto py-3 flex-1 min-w-[120px]"
                 >
                   <div className="text-center">
                     <div className="text-2xl mb-1">🎁</div>
-                    <div className="font-semibold">Gis bort</div>
+                    <div className="font-semibold text-sm">Gis bort</div>
                   </div>
                 </Button>
               </div>
