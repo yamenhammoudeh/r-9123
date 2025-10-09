@@ -2,7 +2,7 @@ import { Check, Maximize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import loadingToysImage from "@/assets/loading-toys.png";
+import loadingSpinner from "@/assets/loading-spinner.png";
 
 interface ImageVersionSelectorProps {
   originalImage: string;
@@ -87,7 +87,7 @@ export const ImageVersionSelector = ({
               </div>
             </div>
             <div className="flex items-center justify-center">
-              <img src={loadingToysImage} alt="Loading..." className="w-24 h-24 animate-bounce" />
+              <img src={loadingSpinner} alt="Loading..." className="w-32 h-32 animate-spin" />
             </div>
             <p className="text-xs text-center text-purple-700">
               AI lager et superkult studio-bilde for deg! 🎨✨
@@ -113,9 +113,9 @@ export const ImageVersionSelector = ({
             >
               <div className="aspect-square bg-muted relative">
                 {version.isLoading ? (
-                  <div className="flex flex-col items-center justify-center h-full gap-3">
-                    <img src={loadingToysImage} alt="Loading..." className="w-20 h-20 animate-spin" />
-                    <p className="text-sm font-medium text-muted-foreground">
+                  <div className="flex flex-col items-center justify-center h-full gap-3 bg-gradient-to-br from-purple-50 to-pink-50">
+                    <img src={loadingSpinner} alt="Loading..." className="w-24 h-24 animate-spin" />
+                    <p className="text-sm font-medium text-purple-600 animate-pulse">
                       Genererer...
                     </p>
                   </div>
