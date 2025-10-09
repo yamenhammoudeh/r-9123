@@ -17,12 +17,17 @@ import { removeBackground, loadImage } from "@/lib/backgroundRemoval";
 import { ImageVersionSelector } from "@/components/ImageVersionSelector";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-
 const AddListingPage = () => {
-  const { t } = useTranslation();
+  const {
+    t
+  } = useTranslation();
   const navigate = useNavigate();
-  const { toast } = useToast();
-  const { user } = useAuth();
+  const {
+    toast
+  } = useToast();
+  const {
+    user
+  } = useAuth();
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -35,7 +40,7 @@ const AddListingPage = () => {
   const [processedImages, setProcessedImages] = useState({
     original: null as string | null,
     backgroundRemoved: null as string | null,
-    enhanced: null as string | null,
+    enhanced: null as string | null
   });
   const [selectedImageVersion, setSelectedImageVersion] = useState<'original' | 'enhanced'>('original');
   const [formData, setFormData] = useState({
@@ -44,10 +49,11 @@ const AddListingPage = () => {
     description: "",
     category: "",
     condition: "",
-    additionalOption: "" as "" | "sell" | "giveaway", // Bytte is always included
+    additionalOption: "" as "" | "sell" | "giveaway",
+    // Bytte is always included
     price: "",
     estimatedPrice: "",
-    location: "",
+    location: ""
   });
 
   // Automatically run AI analysis when entering step 2
@@ -63,7 +69,6 @@ const AddListingPage = () => {
       getCurrentLocation();
     }
   }, [step]);
-
   const getCurrentLocation = async () => {
     setIsLoadingLocation(true);
     try {
@@ -71,133 +76,129 @@ const AddListingPage = () => {
         toast({
           title: "GPS ikke støttet",
           description: "Din nettleser støtter ikke GPS",
-          variant: "destructive",
+          variant: "destructive"
         });
         setIsLoadingLocation(false);
         return;
       }
-
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          const { latitude, longitude } = position.coords;
-          
-          try {
-            // Use OpenStreetMap Nominatim for reverse geocoding (free)
-            const response = await fetch(
-              `https://nominatim.openstreetmap.org/reverse?` +
-              `format=json&` +
-              `lat=${latitude}&` +
-              `lon=${longitude}&` +
-              `addressdetails=1`,
-              {
-                headers: {
-                  'Accept-Language': 'no,nb,nn',
-                }
-              }
-            );
-            
-            if (!response.ok) throw new Error('Geocoding failed');
-            
-            const data = await response.json();
-            
-            // Format address in Norwegian style
-            const addr = data.address;
-            const parts: string[] = [];
-            
-            if (addr.road) {
-              parts.push(addr.house_number ? `${addr.road} ${addr.house_number}` : addr.road);
+      navigator.geolocation.getCurrentPosition(async position => {
+        const {
+          latitude,
+          longitude
+        } = position.coords;
+        try {
+          // Use OpenStreetMap Nominatim for reverse geocoding (free)
+          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?` + `format=json&` + `lat=${latitude}&` + `lon=${longitude}&` + `addressdetails=1`, {
+            headers: {
+              'Accept-Language': 'no,nb,nn'
             }
-            
-            const location = addr.city || addr.town || addr.village || addr.municipality;
-            if (addr.postcode && location) {
-              parts.push(`${addr.postcode} ${location}`);
-            } else if (location) {
-              parts.push(location);
-            }
-            
-            const formattedAddress = parts.join(", ") || data.display_name;
-            
-            setFormData(prev => ({ ...prev, location: formattedAddress }));
-            toast({
-              title: "📍 Adresse hentet!",
-              description: "Du kan redigere adressen hvis du vil",
-            });
-          } catch (error) {
-            console.error('Geocoding error:', error);
-            toast({
-              title: "Kunne ikke hente adresse",
-              description: "Prøv å skrive inn adressen manuelt",
-              variant: "destructive",
-            });
-          }
-          setIsLoadingLocation(false);
-        },
-        (error) => {
-          console.error('GPS error:', error);
-          toast({
-            title: "Kunne ikke hente posisjon",
-            description: "Skriv inn adressen manuelt",
-            variant: "destructive",
           });
-          setIsLoadingLocation(false);
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 0
+          if (!response.ok) throw new Error('Geocoding failed');
+          const data = await response.json();
+
+          // Format address in Norwegian style
+          const addr = data.address;
+          const parts: string[] = [];
+          if (addr.road) {
+            parts.push(addr.house_number ? `${addr.road} ${addr.house_number}` : addr.road);
+          }
+          const location = addr.city || addr.town || addr.village || addr.municipality;
+          if (addr.postcode && location) {
+            parts.push(`${addr.postcode} ${location}`);
+          } else if (location) {
+            parts.push(location);
+          }
+          const formattedAddress = parts.join(", ") || data.display_name;
+          setFormData(prev => ({
+            ...prev,
+            location: formattedAddress
+          }));
+          toast({
+            title: "📍 Adresse hentet!",
+            description: "Du kan redigere adressen hvis du vil"
+          });
+        } catch (error) {
+          console.error('Geocoding error:', error);
+          toast({
+            title: "Kunne ikke hente adresse",
+            description: "Prøv å skrive inn adressen manuelt",
+            variant: "destructive"
+          });
         }
-      );
+        setIsLoadingLocation(false);
+      }, error => {
+        console.error('GPS error:', error);
+        toast({
+          title: "Kunne ikke hente posisjon",
+          description: "Skriv inn adressen manuelt",
+          variant: "destructive"
+        });
+        setIsLoadingLocation(false);
+      }, {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+      });
     } catch (error) {
       console.error('Location error:', error);
       toast({
         title: "GPS-feil",
         description: "Kunne ikke hente posisjon",
-        variant: "destructive",
+        variant: "destructive"
       });
       setIsLoadingLocation(false);
     }
   };
-
   const calculateEstimatedPrice = () => {
     if (!formData.estimatedPrice || !formData.condition) return null;
-    
     const newPrice = parseFloat(formData.estimatedPrice);
-    const percentages: { [key: string]: number } = {
+    const percentages: {
+      [key: string]: number;
+    } = {
       "som ny": 0.6,
       "veldig god": 0.5,
       "god": 0.4,
       "ok": 0.3,
-      "defekt": 0.1,
+      "defekt": 0.1
     };
-    
     const percentage = percentages[formData.condition] || 0.3;
     return Math.round(newPrice * percentage);
   };
-
   const handleAdditionalOptionChange = (option: "sell" | "giveaway") => {
     setFormData(prev => ({
       ...prev,
       additionalOption: prev.additionalOption === option ? "" : option,
-      price: prev.additionalOption === option ? "" : prev.price,
+      price: prev.additionalOption === option ? "" : prev.price
     }));
   };
-
   const totalSteps = 5;
-  const progress = (step / totalSteps) * 100;
-
-  const conditions = [
-    { id: "som ny", label: "Som ny", emoji: "🌟" },
-    { id: "veldig god", label: "Veldig god", emoji: "😊" },
-    { id: "god", label: "God", emoji: "👍" },
-    { id: "ok", label: "OK", emoji: "👌" },
-    { id: "defekt", label: "Defekt", emoji: "🔧" },
-  ];
-
+  const progress = step / totalSteps * 100;
+  const conditions = [{
+    id: "som ny",
+    label: "Som ny",
+    emoji: "🌟"
+  }, {
+    id: "veldig god",
+    label: "Veldig god",
+    emoji: "😊"
+  }, {
+    id: "god",
+    label: "God",
+    emoji: "👍"
+  }, {
+    id: "ok",
+    label: "OK",
+    emoji: "👌"
+  }, {
+    id: "defekt",
+    label: "Defekt",
+    emoji: "🔧"
+  }];
   const handleNext = () => {
     if (step === 1 && !formData.image) {
       toast({
         title: "Vennligst last opp et bilde",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
@@ -205,7 +206,7 @@ const AddListingPage = () => {
       toast({
         title: "Vent litt...",
         description: "Studio-versjonen blir fortsatt laget!",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
@@ -213,34 +214,33 @@ const AddListingPage = () => {
       toast({
         title: "AI jobber fortsatt! ⏳",
         description: "Vent til beskrivelsen er ferdig generert",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
     if (step === 2 && (!formData.title || !formData.description)) {
       toast({
         title: "Vennligst fyll ut alle felt",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
     if (step === 3 && !formData.category) {
       toast({
         title: "Vennligst velg en kategori",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
     if (step === 4 && !formData.condition) {
       toast({
         title: "Vennligst velg tilstand",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
     if (step < totalSteps) setStep(step + 1);
   };
-
   const handleBack = () => {
     if (step > 1) {
       setStep(step - 1);
@@ -248,7 +248,6 @@ const AddListingPage = () => {
       navigate(-1); // Go back to previous page
     }
   };
-
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -258,66 +257,64 @@ const AddListingPage = () => {
       const reader = new FileReader();
       reader.onloadend = async () => {
         const imageData = reader.result as string;
-        setFormData({ ...formData, image: imageData });
+        setFormData({
+          ...formData,
+          image: imageData
+        });
         setProcessedImages({
           original: imageData,
           backgroundRemoved: null,
-          enhanced: null,
+          enhanced: null
         });
         setSelectedImageVersion('original');
-        
+
         // Automatically start AI enhancement
         await autoEnhanceImage(file, imageData);
       };
       reader.readAsDataURL(file);
     }
   };
-
   const autoEnhanceImage = async (file: File, originalImageData: string) => {
     setIsEnhancing(true);
     setEnhancementError(null);
-    
     const timeoutDuration = 60000; // 60 seconds timeout
-    const timeoutPromise = new Promise((_, reject) => 
-      setTimeout(() => reject(new Error('Timeout: AI tok for lang tid')), timeoutDuration)
-    );
-
+    const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout: AI tok for lang tid')), timeoutDuration));
     try {
       // Step 1: Remove background
       const img = await loadImage(file);
       const backgroundRemovedBlob = await removeBackground(img);
-      
+
       // Convert blob to base64
       const reader = new FileReader();
-      const backgroundRemovedImage = await new Promise<string>((resolve) => {
+      const backgroundRemovedImage = await new Promise<string>(resolve => {
         reader.onloadend = () => resolve(reader.result as string);
         reader.readAsDataURL(backgroundRemovedBlob);
       });
-
       setProcessedImages(prev => ({
         ...prev,
-        backgroundRemoved: backgroundRemovedImage,
+        backgroundRemoved: backgroundRemovedImage
       }));
 
       // Step 2: Enhance with AI (with timeout)
       const enhancePromise = supabase.functions.invoke('enhance-toy-image', {
-        body: { imageData: backgroundRemovedImage }
+        body: {
+          imageData: backgroundRemovedImage
+        }
       });
-
-      const { data, error } = await Promise.race([enhancePromise, timeoutPromise]) as any;
-
+      const {
+        data,
+        error
+      } = (await Promise.race([enhancePromise, timeoutPromise])) as any;
       if (error) throw error;
-
       if (data?.error) {
         throw new Error(data.error);
       }
-
       if (data?.enhancedImage) {
         console.log('Setting enhanced image in state:', data.enhancedImage.substring(0, 50));
         setProcessedImages(prev => {
           const newState = {
             ...prev,
-            enhanced: data.enhancedImage,
+            enhanced: data.enhancedImage
           };
           console.log('New processedImages state:', {
             hasOriginal: !!newState.original,
@@ -326,14 +323,16 @@ const AddListingPage = () => {
           });
           return newState;
         });
-        
+
         // Auto-select enhanced version as default
         setSelectedImageVersion('enhanced');
-        setFormData(prev => ({ ...prev, image: data.enhancedImage }));
-        
+        setFormData(prev => ({
+          ...prev,
+          image: data.enhancedImage
+        }));
         toast({
           title: "✨ Studio-bilde klart!",
-          description: "Wow! Se hvor kult det ble! Studio-versjonen er valgt som hoved bildet 🎨",
+          description: "Wow! Se hvor kult det ble! Studio-versjonen er valgt som hoved bildet 🎨"
         });
       } else {
         throw new Error('Ugyldig respons fra AI');
@@ -342,78 +341,71 @@ const AddListingPage = () => {
       console.error('Auto enhancement error:', error);
       const errorMessage = error instanceof Error ? error.message : "Prøv igjen senere";
       setEnhancementError(errorMessage);
-      
       toast({
         title: "Oops! AI-studio feilet",
-        description: errorMessage.includes('Timeout') 
-          ? "AI tok for lang tid. Du kan fortsatt bruke originalbildet!" 
-          : "Noe gikk galt, men originalbildet fungerer fint! 😊",
-        variant: "destructive",
+        description: errorMessage.includes('Timeout') ? "AI tok for lang tid. Du kan fortsatt bruke originalbildet!" : "Noe gikk galt, men originalbildet fungerer fint! 😊",
+        variant: "destructive"
       });
     } finally {
       setIsEnhancing(false);
       setUploadTime(null);
     }
   };
-
   const handleEnhanceImage = async () => {
     if (!formData.image || !imageFile) {
       toast({
         title: "Mangler bilde",
         description: "Last opp et bilde først",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
-
     setIsEnhancing(true);
     try {
       // Step 1: Remove background
       toast({
         title: "Fjerner bakgrunn...",
-        description: "Dette kan ta noen sekunder",
+        description: "Dette kan ta noen sekunder"
       });
-
       const img = await loadImage(imageFile);
       const backgroundRemovedBlob = await removeBackground(img);
-      
+
       // Convert blob to base64
       const reader = new FileReader();
-      const backgroundRemovedImage = await new Promise<string>((resolve) => {
+      const backgroundRemovedImage = await new Promise<string>(resolve => {
         reader.onloadend = () => resolve(reader.result as string);
         reader.readAsDataURL(backgroundRemovedBlob);
       });
-
       setProcessedImages(prev => ({
         ...prev,
-        backgroundRemoved: backgroundRemovedImage,
+        backgroundRemoved: backgroundRemovedImage
       }));
 
       // Step 2: Enhance with AI
       toast({
         title: "Lager studio-versjon...",
-        description: "AI jobber med bildet ditt",
+        description: "AI jobber med bildet ditt"
       });
-
-      const { data, error } = await supabase.functions.invoke('enhance-toy-image', {
-        body: { imageData: backgroundRemovedImage }
+      const {
+        data,
+        error
+      } = await supabase.functions.invoke('enhance-toy-image', {
+        body: {
+          imageData: backgroundRemovedImage
+        }
       });
-
       if (error) throw error;
-
       if (data?.error) {
         throw new Error(data.error);
       }
-
       if (data?.enhancedImage) {
         setProcessedImages(prev => ({
           ...prev,
-          enhanced: data.enhancedImage,
+          enhanced: data.enhancedImage
         }));
-        
         toast({
           title: "✨ Bildeforbedring fullført!",
-          description: "Velg hvilken versjon du vil bruke",
+          description: "Velg hvilken versjon du vil bruke"
         });
       } else {
         throw new Error('Ugyldig respons fra AI');
@@ -423,63 +415,61 @@ const AddListingPage = () => {
       toast({
         title: "Kunne ikke forbedre bildet",
         description: error instanceof Error ? error.message : "Prøv igjen senere",
-        variant: "destructive",
+        variant: "destructive"
       });
     } finally {
       setIsEnhancing(false);
     }
   };
-
   const handleSelectImageVersion = (version: 'original' | 'enhanced') => {
     setSelectedImageVersion(version);
     const selectedImage = version === 'original' ? processedImages.original : processedImages.enhanced;
     if (selectedImage) {
-      setFormData({ ...formData, image: selectedImage });
+      setFormData({
+        ...formData,
+        image: selectedImage
+      });
     }
   };
-
   const handleAIAnalysis = async () => {
     if (!formData.image) {
       toast({
         title: "Mangler bilde",
         description: "Last opp et bilde først for å bruke AI-analyse",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
-
     setIsAnalyzing(true);
     try {
-      const { data, error } = await supabase.functions.invoke('analyze-toy-image', {
-        body: { imageData: formData.image }
+      const {
+        data,
+        error
+      } = await supabase.functions.invoke('analyze-toy-image', {
+        body: {
+          imageData: formData.image
+        }
       });
-
       if (error) throw error;
-
       if (data?.error) {
         throw new Error(data.error);
       }
-
       if (data?.title && data?.description) {
         const newFormData: any = {
           ...formData,
           title: data.title,
           description: data.description,
-          category: data.category || formData.category,
+          category: data.category || formData.category
         };
 
         // Store estimated new price for later calculations
         if (data.estimatedNewPrice) {
           newFormData.estimatedPrice = data.estimatedNewPrice.toString();
         }
-
         setFormData(newFormData);
-        
         toast({
           title: "✨ AI-analyse fullført!",
-          description: data.category 
-            ? "Tittel, beskrivelse og kategori er satt. Du kan endre dem hvis du vil."
-            : "Tittel og beskrivelse er generert. Du kan redigere dem hvis du vil.",
+          description: data.category ? "Tittel, beskrivelse og kategori er satt. Du kan endre dem hvis du vil." : "Tittel og beskrivelse er generert. Du kan redigere dem hvis du vil."
         });
       } else {
         throw new Error('Ugyldig respons fra AI');
@@ -489,86 +479,79 @@ const AddListingPage = () => {
       toast({
         title: "Kunne ikke analysere bildet",
         description: error instanceof Error ? error.message : "Prøv igjen senere",
-        variant: "destructive",
+        variant: "destructive"
       });
     } finally {
       setIsAnalyzing(false);
     }
   };
-
   const handleAdditionalImagesUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     const totalImages = additionalImages.length + files.length;
-    
-    if (totalImages > 19) { // Max 19 additional images (20 total including main)
+    if (totalImages > 19) {
+      // Max 19 additional images (20 total including main)
       toast({
         title: "For mange bilder",
         description: `Du kan laste opp maks 20 bilder totalt. Du har ${additionalImages.length} allerede.`,
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
-    
     setAdditionalImages(prev => [...prev, ...files]);
     toast({
       title: "Bilder lagt til! 📸",
-      description: `${files.length} ${files.length === 1 ? 'bilde' : 'bilder'} lagt til`,
+      description: `${files.length} ${files.length === 1 ? 'bilde' : 'bilder'} lagt til`
     });
   };
-
   const removeAdditionalImage = (index: number) => {
     setAdditionalImages(prev => prev.filter((_, i) => i !== index));
   };
-
   const handleSubmit = async () => {
     if (!user) {
       toast({
         title: "Ikke logget inn",
         description: "Du må logge inn for å legge ut annonser",
-        variant: "destructive",
+        variant: "destructive"
       });
       navigate("/auth");
       return;
     }
-
     if (!formData.image) {
       toast({
         title: "Mangler bilde",
         description: "Vennligst last opp et bilde",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
-
     if (formData.additionalOption === "sell" && !formData.price) {
       toast({
         title: "Mangler pris",
         description: "Vennligst angi en pris",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
-
     setIsSubmitting(true);
-
     try {
       // Convert base64 image to blob for the main image
       const base64Image = formData.image;
       const base64Response = await fetch(base64Image);
       const blob = await base64Response.blob();
-      
+
       // Upload main image (selected version - studio or original)
       const mainFileName = `${user.id}/${Date.now()}_main.png`;
-      const { error: mainUploadError } = await supabase.storage
-        .from('listing-images')
-        .upload(mainFileName, blob);
-
+      const {
+        error: mainUploadError
+      } = await supabase.storage.from('listing-images').upload(mainFileName, blob);
       if (mainUploadError) throw mainUploadError;
 
       // Get public URL for main image
-      const { data: { publicUrl: mainPublicUrl } } = supabase.storage
-        .from('listing-images')
-        .getPublicUrl(mainFileName);
+      const {
+        data: {
+          publicUrl: mainPublicUrl
+        }
+      } = supabase.storage.from('listing-images').getPublicUrl(mainFileName);
 
       // Upload additional images
       const additionalImageUrls: string[] = [];
@@ -576,20 +559,18 @@ const AddListingPage = () => {
         const file = additionalImages[i];
         const fileExt = file.name.split('.').pop();
         const fileName = `${user.id}/${Date.now()}_${i + 1}.${fileExt}`;
-        
-        const { error: uploadError } = await supabase.storage
-          .from('listing-images')
-          .upload(fileName, file);
-
+        const {
+          error: uploadError
+        } = await supabase.storage.from('listing-images').upload(fileName, file);
         if (uploadError) {
           console.error('Error uploading additional image:', uploadError);
           continue; // Skip this image but continue with others
         }
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('listing-images')
-          .getPublicUrl(fileName);
-        
+        const {
+          data: {
+            publicUrl
+          }
+        } = supabase.storage.from('listing-images').getPublicUrl(fileName);
         additionalImageUrls.push(publicUrl);
       }
 
@@ -597,53 +578,44 @@ const AddListingPage = () => {
       const allImageUrls = [mainPublicUrl, ...additionalImageUrls];
 
       // Insert listing into database
-      const { error: insertError } = await supabase
-        .from('listings')
-        .insert({
-          user_id: user.id,
-          title: formData.title,
-          description: formData.description,
-          category: formData.category,
-          condition: formData.condition,
-          listing_type: 'swap', // Always swap
-          additional_option: formData.additionalOption || null,
-          price: formData.additionalOption === "sell" ? parseFloat(formData.price) : null,
-          location: formData.location,
-          images: allImageUrls,
-          status: 'active', // Always published immediately
-        });
-
+      const {
+        error: insertError
+      } = await supabase.from('listings').insert({
+        user_id: user.id,
+        title: formData.title,
+        description: formData.description,
+        category: formData.category,
+        condition: formData.condition,
+        listing_type: 'swap',
+        // Always swap
+        additional_option: formData.additionalOption || null,
+        price: formData.additionalOption === "sell" ? parseFloat(formData.price) : null,
+        location: formData.location,
+        images: allImageUrls,
+        status: 'active' // Always published immediately
+      });
       if (insertError) throw insertError;
-
       toast({
         title: "Suksess! 🎉",
-        description: `Din annonse er publisert med ${allImageUrls.length} ${allImageUrls.length === 1 ? 'bilde' : 'bilder'}!`,
+        description: `Din annonse er publisert med ${allImageUrls.length} ${allImageUrls.length === 1 ? 'bilde' : 'bilder'}!`
       });
-      
       navigate("/my-listings");
     } catch (error) {
       console.error("Error creating listing:", error);
       toast({
         title: "Feil",
         description: "Kunne ikke publisere annonsen. Prøv igjen.",
-        variant: "destructive",
+        variant: "destructive"
       });
     } finally {
       setIsSubmitting(false);
     }
   };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white pb-20">
+  return <div className="min-h-screen bg-gradient-to-b from-green-50 to-white pb-20">
       {/* Header */}
       <div className="bg-primary text-primary-foreground p-6 pb-8 rounded-b-3xl shadow-lg sticky top-0 z-10">
         <div className="flex items-center gap-3 mb-4">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={handleBack}
-            className="text-primary-foreground"
-          >
+          <Button size="icon" variant="ghost" onClick={handleBack} className="text-primary-foreground">
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="flex-1">
@@ -656,8 +628,7 @@ const AddListingPage = () => {
 
       <div className="p-6">
         {/* Step 1: Photo Upload */}
-        {step === 1 && (
-          <Card className="p-8 border-none shadow-lg space-y-6">
+        {step === 1 && <Card className="p-8 border-none shadow-lg space-y-6">
             <div>
               <h2 className="text-xl font-bold mb-2">Last opp bilde</h2>
               <p className="text-muted-foreground">
@@ -666,45 +637,17 @@ const AddListingPage = () => {
             </div>
             
             <label className="block">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="hidden"
-              />
-              <div
-                className={`aspect-square rounded-2xl border-4 border-dashed cursor-pointer flex items-center justify-center transition-colors ${
-                  formData.image
-                    ? "border-primary bg-primary/5"
-                    : "border-muted-foreground/30 hover:border-primary"
-                }`}
-              >
-                {formData.image ? (
-                  <img
-                    src={formData.image}
-                    alt="Preview"
-                    className="w-full h-full object-cover rounded-2xl"
-                  />
-                ) : (
-                  <div className="text-center">
+              <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+              <div className={`aspect-square rounded-2xl border-4 border-dashed cursor-pointer flex items-center justify-center transition-colors ${formData.image ? "border-primary bg-primary/5" : "border-muted-foreground/30 hover:border-primary"}`}>
+                {formData.image ? <img src={formData.image} alt="Preview" className="w-full h-full object-cover rounded-2xl" /> : <div className="text-center">
                     <Camera className="w-16 h-16 mx-auto mb-3 text-muted-foreground" />
                     <p className="font-semibold">Trykk for å laste opp</p>
-                  </div>
-                )}
+                  </div>}
               </div>
             </label>
 
-            {formData.image && (
-              <>
-                <ImageVersionSelector
-                  originalImage={processedImages.original!}
-                  backgroundRemovedImage={processedImages.backgroundRemoved}
-                  enhancedImage={processedImages.enhanced}
-                  selectedVersion={selectedImageVersion}
-                  onSelectVersion={handleSelectImageVersion}
-                  isEnhancing={isEnhancing}
-                  uploadTime={uploadTime}
-                />
+            {formData.image && <>
+                <ImageVersionSelector originalImage={processedImages.original!} backgroundRemovedImage={processedImages.backgroundRemoved} enhancedImage={processedImages.enhanced} selectedVersion={selectedImageVersion} onSelectVersion={handleSelectImageVersion} isEnhancing={isEnhancing} uploadTime={uploadTime} />
 
                 {/* Additional Images Upload */}
                 <div className="space-y-3 pt-4 border-t-2 border-dashed border-muted">
@@ -716,56 +659,28 @@ const AddListingPage = () => {
                     <Badge variant="secondary">{additionalImages.length + 1}/20</Badge>
                   </div>
 
-                  {additionalImages.length < 19 && (
-                    <label className="block">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        onChange={handleAdditionalImagesUpload}
-                        className="hidden"
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="w-full h-12"
-                        onClick={(e) => e.currentTarget.previousElementSibling?.dispatchEvent(new MouseEvent('click'))}
-                      >
+                  {additionalImages.length < 19 && <label className="block">
+                      <input type="file" accept="image/*" multiple onChange={handleAdditionalImagesUpload} className="hidden" />
+                      <Button type="button" variant="outline" className="w-full h-12" onClick={e => e.currentTarget.previousElementSibling?.dispatchEvent(new MouseEvent('click'))}>
                         <Camera className="w-4 h-4 mr-2" />
                         Legg til flere bilder
                       </Button>
-                    </label>
-                  )}
+                    </label>}
 
-                  {additionalImages.length > 0 && (
-                    <div className="grid grid-cols-3 gap-2">
-                      {additionalImages.map((file, index) => (
-                        <div key={index} className="relative aspect-square">
-                          <img
-                            src={URL.createObjectURL(file)}
-                            alt={`Extra ${index + 1}`}
-                            className="w-full h-full object-cover rounded-lg border-2 border-muted"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeAdditionalImage(index)}
-                            className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shadow-md hover:bg-destructive/90"
-                          >
+                  {additionalImages.length > 0 && <div className="grid grid-cols-3 gap-2">
+                      {additionalImages.map((file, index) => <div key={index} className="relative aspect-square">
+                          <img src={URL.createObjectURL(file)} alt={`Extra ${index + 1}`} className="w-full h-full object-cover rounded-lg border-2 border-muted" />
+                          <button type="button" onClick={() => removeAdditionalImage(index)} className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shadow-md hover:bg-destructive/90">
                             ×
                           </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                        </div>)}
+                    </div>}
                 </div>
-              </>
-            )}
-          </Card>
-        )}
+              </>}
+          </Card>}
 
         {/* Step 2: Title & Description */}
-        {step === 2 && (
-          <Card className="p-8 border-none shadow-lg space-y-6">
+        {step === 2 && <Card className="p-8 border-none shadow-lg space-y-6">
             <div>
               <h2 className="text-xl font-bold mb-2">Beskriv leken din</h2>
               <p className="text-muted-foreground">
@@ -773,8 +688,7 @@ const AddListingPage = () => {
               </p>
             </div>
 
-            {isAnalyzing && (
-              <div className="bg-gradient-to-r from-purple-100 to-pink-100 border-2 border-purple-300 rounded-xl p-6 space-y-4">
+            {isAnalyzing && <div className="bg-gradient-to-r from-purple-100 to-pink-100 border-2 border-purple-300 rounded-xl p-6 space-y-4">
                 <div className="flex items-center justify-center">
                   <LoadingSpinner size="lg" />
                 </div>
@@ -786,109 +700,72 @@ const AddListingPage = () => {
                     Roboten vår ser på bildet ditt og skriver en superkul beskrivelse... Dette tar bare noen sekunder! 🚀✨
                   </p>
                 </div>
-              </div>
-            )}
+              </div>}
 
-            {!isAnalyzing && (
-              <>
+            {!isAnalyzing && <>
                 <div>
                   <label className="block text-sm font-semibold mb-2">
                     Tittel *
                   </label>
-                  <Input
-                    placeholder="F.eks. LEGO City Politistasjon"
-                    value={formData.title}
-                    onChange={(e) =>
-                      setFormData({ ...formData, title: e.target.value })
-                    }
-                    className="h-12"
-                  />
+                  <Input placeholder="F.eks. LEGO City Politistasjon" value={formData.title} onChange={e => setFormData({
+              ...formData,
+              title: e.target.value
+            })} className="h-12" />
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold mb-2">
                     Beskrivelse *
                   </label>
-                  <Textarea
-                    placeholder="Fortell litt om leken... Er alle deler med? Hva er spesielt?"
-                    value={formData.description}
-                    onChange={(e) =>
-                      setFormData({ ...formData, description: e.target.value })
-                    }
-                    className="min-h-32"
-                  />
+                  <Textarea placeholder="Fortell litt om leken... Er alle deler med? Hva er spesielt?" value={formData.description} onChange={e => setFormData({
+              ...formData,
+              description: e.target.value
+            })} className="min-h-32" />
                 </div>
-              </>
-            )}
-          </Card>
-        )}
+              </>}
+          </Card>}
 
         {/* Step 3: Category */}
-        {step === 3 && (
-          <Card className="p-8 border-none shadow-lg">
+        {step === 3 && <Card className="p-8 border-none shadow-lg">
             <h2 className="text-xl font-bold mb-2">Velg kategori</h2>
             <p className="text-muted-foreground mb-6">
               Hva slags ting er det?
             </p>
 
             <div className="grid grid-cols-2 gap-3">
-              {categories.map((category) => (
-                <Card
-                  key={category.id}
-                  className={`p-6 cursor-pointer transition-all border-2 ${
-                    formData.category === category.id
-                      ? "border-primary bg-primary/10 shadow-lg"
-                      : "border-muted hover:border-primary/50"
-                  }`}
-                  onClick={() =>
-                    setFormData({ ...formData, category: category.id })
-                  }
-                >
+              {categories.map(category => <Card key={category.id} className={`p-6 cursor-pointer transition-all border-2 ${formData.category === category.id ? "border-primary bg-primary/10 shadow-lg" : "border-muted hover:border-primary/50"}`} onClick={() => setFormData({
+            ...formData,
+            category: category.id
+          })}>
                   <div className="text-4xl mb-2 text-center">{category.emoji}</div>
                   <p className="font-semibold text-center text-sm">
                     {category.name}
                   </p>
-                </Card>
-              ))}
+                </Card>)}
             </div>
-          </Card>
-        )}
+          </Card>}
 
         {/* Step 4: Condition */}
-        {step === 4 && (
-          <Card className="p-8 border-none shadow-lg">
+        {step === 4 && <Card className="p-8 border-none shadow-lg">
             <h2 className="text-xl font-bold mb-2">Tilstand</h2>
             <p className="text-muted-foreground mb-6">
               Hvordan er tilstanden?
             </p>
 
             <div className="space-y-3">
-              {conditions.map((condition) => (
-                <Card
-                  key={condition.id}
-                  className={`p-4 cursor-pointer transition-all border-2 flex items-center gap-3 ${
-                    formData.condition === condition.id
-                      ? "border-primary bg-primary/10 shadow-md"
-                      : "border-muted hover:border-primary/50"
-                  }`}
-                  onClick={() =>
-                    setFormData({ ...formData, condition: condition.id })
-                  }
-                >
+              {conditions.map(condition => <Card key={condition.id} className={`p-4 cursor-pointer transition-all border-2 flex items-center gap-3 ${formData.condition === condition.id ? "border-primary bg-primary/10 shadow-md" : "border-muted hover:border-primary/50"}`} onClick={() => setFormData({
+            ...formData,
+            condition: condition.id
+          })}>
                   <div className="text-3xl">{condition.emoji}</div>
                   <p className="font-semibold flex-1">{condition.label}</p>
-                  {formData.condition === condition.id && (
-                    <Check className="w-5 h-5 text-primary" />
-                  )}
-                </Card>
-              ))}
+                  {formData.condition === condition.id && <Check className="w-5 h-5 text-primary" />}
+                </Card>)}
             </div>
-          </Card>
-        )}
+          </Card>}
 
         {/* Step 5: Price & Location */}
-        {step === 5 && (
-          <Card className="p-8 border-none shadow-lg space-y-6">
+        {step === 5 && <Card className="p-8 border-none shadow-lg space-y-6">
             <div>
               <h2 className="text-xl font-bold mb-2">Pris og sted</h2>
               <p className="text-muted-foreground">
@@ -907,36 +784,21 @@ const AddListingPage = () => {
               </div>
               <div className="flex flex-wrap gap-3">
                 {/* Bytte is always selected */}
-                <Button
-                  type="button"
-                  variant="default"
-                  className="h-auto py-3 px-4 cursor-default"
-                  disabled
-                >
+                <Button type="button" variant="default" className="h-auto py-3 px-4 cursor-default" disabled>
                   <div className="text-center">
                     <div className="text-xl mb-1">🔄</div>
                     <div className="font-semibold text-sm">Bytte</div>
                   </div>
                 </Button>
                 
-                <Button
-                  type="button"
-                  variant={formData.additionalOption === "sell" ? "default" : "outline"}
-                  onClick={() => handleAdditionalOptionChange("sell")}
-                  className="h-auto py-3 flex-1 min-w-[120px]"
-                >
+                <Button type="button" variant={formData.additionalOption === "sell" ? "default" : "outline"} onClick={() => handleAdditionalOptionChange("sell")} className="h-auto py-3 flex-1 min-w-[120px]">
                   <div className="text-center">
                     <div className="text-2xl mb-1">💰</div>
                     <div className="font-semibold text-sm">Selge</div>
                   </div>
                 </Button>
                 
-                <Button
-                  type="button"
-                  variant={formData.additionalOption === "giveaway" ? "default" : "outline"}
-                  onClick={() => handleAdditionalOptionChange("giveaway")}
-                  className="h-auto py-3 flex-1 min-w-[120px]"
-                >
+                <Button type="button" variant={formData.additionalOption === "giveaway" ? "default" : "outline"} onClick={() => handleAdditionalOptionChange("giveaway")} className="h-auto py-3 flex-1 min-w-[120px]">
                   <div className="text-center">
                     <div className="text-2xl mb-1">🎁</div>
                     <div className="font-semibold text-sm">Gis bort</div>
@@ -945,8 +807,7 @@ const AddListingPage = () => {
               </div>
             </div>
 
-            {formData.additionalOption === "sell" && formData.estimatedPrice && formData.condition && (
-              <div className="bg-green-50 dark:bg-green-950/20 border-2 border-green-200 dark:border-green-800 rounded-xl p-4">
+            {formData.additionalOption === "sell" && formData.estimatedPrice && formData.condition && <div className="bg-green-50 dark:bg-green-950/20 border-2 border-green-200 dark:border-green-800 rounded-xl p-4">
                 <div className="flex items-start gap-3">
                   <Sparkles className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
                   <div>
@@ -961,57 +822,35 @@ const AddListingPage = () => {
                     </p>
                   </div>
                 </div>
-              </div>
-            )}
+              </div>}
 
-            {formData.additionalOption === "sell" && (
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold">
-                  Pris i mynter
-                </label>
-                <Input
-                  type="number"
-                  placeholder="120"
-                  value={formData.price}
-                  onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                  required
-                  className="h-12"
-                />
-              </div>
-            )}
+            {formData.additionalOption === "sell" && <div className="space-y-2">
+                <label className="block text-sm font-semibold">Pris i Bytte-Coins</label>
+                <Input type="number" placeholder="120" value={formData.price} onChange={e => setFormData({
+            ...formData,
+            price: e.target.value
+          })} required className="h-12" />
+              </div>}
 
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="block text-sm font-semibold">
                   Hvor er du? (ca. område)
                 </label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={getCurrentLocation}
-                  disabled={isLoadingLocation}
-                  className="text-xs"
-                >
-                  {isLoadingLocation ? (
-                    <>
+                <Button type="button" variant="ghost" size="sm" onClick={getCurrentLocation} disabled={isLoadingLocation} className="text-xs">
+                  {isLoadingLocation ? <>
                       <Loader2 className="w-3 h-3 mr-1 animate-spin" />
                       Henter...
-                    </>
-                  ) : (
-                    <>
+                    </> : <>
                       <MapPin className="w-3 h-3 mr-1" />
                       Bruk GPS
-                    </>
-                  )}
+                    </>}
                 </Button>
               </div>
-              <AddressAutocomplete
-                value={formData.location}
-                onChange={(value) => setFormData({ ...formData, location: value })}
-                placeholder="F.eks. Figgenveien 8, 4332 Figgjo"
-                className="h-12"
-              />
+              <AddressAutocomplete value={formData.location} onChange={value => setFormData({
+            ...formData,
+            location: value
+          })} placeholder="F.eks. Figgenveien 8, 4332 Figgjo" className="h-12" />
             </div>
 
             <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
@@ -1019,56 +858,33 @@ const AddListingPage = () => {
                 ℹ️ Foreldrene dine og admin vil bli varslet når du publiserer
               </p>
             </div>
-          </Card>
-        )}
+          </Card>}
 
         {/* Action Buttons */}
         <div className="mt-6 flex gap-3">
-          {step > 1 && (
-            <Button
-              variant="outline"
-              onClick={handleBack}
-              className="flex-1 h-14 text-base"
-            >
+          {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 h-14 text-base">
               Tilbake
-            </Button>
-          )}
-          <Button
-            onClick={step === totalSteps ? handleSubmit : handleNext}
-            className="flex-1 h-14 text-base"
-            disabled={isSubmitting || (step === 1 && isEnhancing) || (step === 2 && isAnalyzing)}
-          >
-            {isSubmitting ? (
-              <>
+            </Button>}
+          <Button onClick={step === totalSteps ? handleSubmit : handleNext} className="flex-1 h-14 text-base" disabled={isSubmitting || step === 1 && isEnhancing || step === 2 && isAnalyzing}>
+            {isSubmitting ? <>
                 <Loader2 className="w-5 h-5 mr-2 animate-spin" />
                 Publiserer...
-              </>
-            ) : (step === 1 && isEnhancing) ? (
-              <>
+              </> : step === 1 && isEnhancing ? <>
                 <Loader2 className="w-5 h-5 mr-2 animate-spin" />
                 Venter på Studio-bilde...
-              </>
-            ) : (step === 2 && isAnalyzing) ? (
-              <>
+              </> : step === 2 && isAnalyzing ? <>
                 <Loader2 className="w-5 h-5 mr-2 animate-spin" />
                 AI skriver beskrivelse...
-              </>
-            ) : step === totalSteps ? (
-              <>
+              </> : step === totalSteps ? <>
                 <Check className="w-5 h-5 mr-2" />
                 Publiser
-              </>
-            ) : (
-              <>
+              </> : <>
                 Neste
                 <ArrowRight className="w-5 h-5 ml-2" />
-              </>
-            )}
+              </>}
           </Button>
         </div>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default AddListingPage;
