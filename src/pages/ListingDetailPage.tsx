@@ -278,7 +278,10 @@ const ListingDetailPage = () => {
             </div>
 
             {/* Seller Info Section */}
-            <div className="flex items-center gap-3 py-2">
+            <div 
+              className="flex items-center gap-3 py-2 cursor-pointer hover:bg-accent/50 rounded-lg px-2 -mx-2 transition-colors"
+              onClick={() => navigate(`/user/${listing.user_id}`)}
+            >
               <Avatar className="h-12 w-12">
                 <AvatarImage src={listing.profiles?.avatar_url} />
                 <AvatarFallback className="bg-primary text-primary-foreground">

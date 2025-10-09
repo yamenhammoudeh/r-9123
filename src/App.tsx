@@ -27,6 +27,7 @@ import ArrangeMeetingPage from "./pages/ArrangeMeetingPage";
 import ParentDashboardPage from "./pages/ParentDashboardPage";
 import LinkParentPage from "./pages/LinkParentPage";
 import ScanChildQRPage from "./pages/ScanChildQRPage";
+import PublicProfilePage from "./pages/PublicProfilePage";
 import "./i18n";
 
 const queryClient = new QueryClient();
@@ -43,6 +44,7 @@ const App = () => (
             <Route path="/listing/:id" element={<ListingDetailPage />} />
             <Route path="/listing/:id/edit" element={<ProtectedRoute><EditListingPage /></ProtectedRoute>} />
             <Route path="/map" element={<MapPage />} />
+            <Route path="/user/:userId" element={<PublicProfilePage />} />
             <Route path="/messages/:conversationId" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
             
             <Route path="/" element={<MobileLayout />}>

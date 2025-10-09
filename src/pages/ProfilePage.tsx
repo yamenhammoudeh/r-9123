@@ -7,12 +7,21 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Settings, Star, Package, Heart, Shield, Users, Coins, FileText, MessageSquare, LogOut, ArrowLeft } from "lucide-react";
+import { Settings, Star, Package, Heart, Shield, Users, Coins, FileText, MessageSquare, LogOut, ArrowLeft, Camera } from "lucide-react";
+import { useState } from "react";
+import { CoverImageSelector } from "@/components/CoverImageSelector";
+import { FollowersListDialog } from "@/components/FollowersListDialog";
+import { FollowingListDialog } from "@/components/FollowingListDialog";
+import { AvatarSelector } from "@/components/AvatarSelector";
 
 const ProfilePage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const [showAvatarSelector, setShowAvatarSelector] = useState(false);
+  const [showCoverSelector, setShowCoverSelector] = useState(false);
+  const [showFollowers, setShowFollowers] = useState(false);
+  const [showFollowing, setShowFollowing] = useState(false);
 
   // Fetch user profile
   const { data: profile } = useQuery({
@@ -42,6 +51,32 @@ const ProfilePage = () => {
       
       if (error) throw error;
       return data;
+    },
+    enabled: !!user
+  });
+
+  // Fetch followers count
+  const { data: followersCount = 0 } = useQuery({
+    queryKey: ['followers-count', user?.id],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from('user_follows')
+        .select('*', { count: 'exact', head: true })
+        .eq('following_id', user!.id);
+      return count || 0;
+    },
+    enabled: !!user
+  });
+
+  // Fetch following count
+  const { data: followingCount = 0 } = useQuery({
+    queryKey: ['following-count', user?.id],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from('user_follows')
+        .select('*', { count: 'exact', head: true })
+        .eq('follower_id', user!.id);
+      return count || 0;
     },
     enabled: !!user
   });
@@ -76,71 +111,118 @@ const ProfilePage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white pb-20">
+    <div className="min-h-screen bg-background pb-20">
       {/* Header */}
-      <div className="bg-primary text-primary-foreground p-6 pb-8 rounded-b-3xl shadow-lg">
-        <div className="flex items-center justify-between mb-6">
-          <Button 
-            size="icon" 
-            variant="ghost" 
-            className="text-primary-foreground"
-            onClick={() => navigate(-1)}
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <h1 className="text-2xl font-bold">{t("profile")}</h1>
-          <Button 
-            size="icon" 
-            variant="ghost" 
-            className="text-primary-foreground"
-            onClick={() => navigate("/settings")}
-          >
-            <Settings className="w-5 h-5" />
-          </Button>
+      <div className="sticky top-0 z-10 bg-background border-b px-4 py-3 flex items-center justify-between">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => navigate(-1)}
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <h1 className="text-xl font-semibold">{t("profile")}</h1>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => navigate("/settings")}
+        >
+          <Settings className="h-5 w-5" />
+        </Button>
+      </div>
+
+      {/* Cover Image */}
+      <div className="relative">
+        <div 
+          className="w-full h-48 bg-gradient-to-r from-primary to-secondary cursor-pointer group"
+          style={profile?.cover_image_url ? {
+            backgroundImage: `url(${profile.cover_image_url})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center'
+          } : undefined}
+          onClick={() => setShowCoverSelector(true)}
+        >
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+            <Button
+              variant="secondary"
+              size="sm"
+              className="opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <Camera className="h-4 w-4 mr-2" />
+              Endre omslagsbilde
+            </Button>
+          </div>
         </div>
 
-        {/* Profile Card */}
-        <Card className="bg-white p-6 border-none shadow-lg">
-          <div className="flex items-start gap-4 mb-4">
-            <Avatar className="w-20 h-20 border-4 border-purple-200">
-              <AvatarImage src={profile?.avatar_url} />
-              <AvatarFallback>{profile?.full_name?.[0] || user?.email?.[0] || 'U'}</AvatarFallback>
+        {/* Avatar */}
+        <div className="absolute left-6 -bottom-16">
+          <div className="relative group cursor-pointer" onClick={() => setShowAvatarSelector(true)}>
+            <Avatar className="h-32 w-32 border-4 border-background">
+              <AvatarImage src={profile?.avatar_url || undefined} />
+              <AvatarFallback className="text-3xl bg-primary text-primary-foreground">
+                {profile?.full_name?.[0] || user?.email?.[0] || 'U'}
+              </AvatarFallback>
             </Avatar>
-            <div className="flex-1">
-              <h2 className="text-xl font-bold text-foreground mb-1">
-                {profile?.full_name || user?.email}
-              </h2>
-              <p className="text-sm text-muted-foreground mb-2">
-                📍 {profile?.location || 'Norge'}
-              </p>
-              <div className="flex gap-2 flex-wrap">
-                <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200">
-                  <Coins className="h-3 w-3 mr-1" />
-                  {profile?.coins || 0} Bytte-Coins
-                </Badge>
-                <p className="text-xs text-muted-foreground mt-1">
-                  (1 Bytte-Coin = 1 NOK)
-                </p>
-                {stats && stats.avgRating !== '0.0' && (
-                  <Badge className="bg-purple-100 text-purple-800 hover:bg-purple-200">
-                    ⭐ {stats.avgRating} ({stats.reviews})
-                  </Badge>
-                )}
-              </div>
+            <div className="absolute inset-0 rounded-full bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+              <Camera className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Parent Approved Badge */}
-          {profile?.parent_email && (
-            <div className="bg-green-50 border-2 border-green-200 rounded-xl p-3 flex items-center gap-2">
-              <Shield className="w-5 h-5 text-green-600 flex-shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-green-900">Foreldre Godkjent ✓</p>
-                <p className="text-xs text-green-700">Koblet til {profile.parent_email}</p>
-              </div>
-            </div>
+      {/* Profile Info */}
+      <div className="px-6 mt-20">
+        <div className="mb-4">
+          <h2 className="text-2xl font-bold">{profile?.full_name || user?.email}</h2>
+          <p className="text-muted-foreground">📍 {profile?.location || 'Norge'}</p>
+        </div>
+
+        {/* Follow Stats */}
+        <div className="flex items-center gap-4 mb-4">
+          <button
+            className="flex items-center gap-2 hover:underline cursor-pointer"
+            onClick={() => setShowFollowers(true)}
+          >
+            <Users className="h-4 w-4" />
+            <span className="font-semibold">{followersCount}</span>
+            <span className="text-muted-foreground">Følgere</span>
+          </button>
+          <button
+            className="flex items-center gap-2 hover:underline cursor-pointer"
+            onClick={() => setShowFollowing(true)}
+          >
+            <Users className="h-4 w-4" />
+            <span className="font-semibold">{followingCount}</span>
+            <span className="text-muted-foreground">Følger</span>
+          </button>
+        </div>
+
+        {/* Coins and Rating Badges */}
+        <div className="flex gap-2 flex-wrap mb-4">
+          <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200">
+            <Coins className="h-3 w-3 mr-1" />
+            {profile?.coins || 0} Bytte-Coins
+          </Badge>
+          <p className="text-xs text-muted-foreground mt-1">
+            (1 Bytte-Coin = 1 NOK)
+          </p>
+          {stats && stats.avgRating !== '0.0' && (
+            <Badge className="bg-purple-100 text-purple-800 hover:bg-purple-200">
+              ⭐ {stats.avgRating} ({stats.reviews})
+            </Badge>
           )}
-        </Card>
+        </div>
+
+        {/* Parent Approved Badge */}
+        {profile?.parent_email && (
+          <div className="bg-green-50 border-2 border-green-200 rounded-xl p-3 flex items-center gap-2 mb-6">
+            <Shield className="w-5 h-5 text-green-600 flex-shrink-0" />
+            <div>
+              <p className="text-sm font-semibold text-green-900">Foreldre Godkjent ✓</p>
+              <p className="text-xs text-green-700">Koblet til {profile.parent_email}</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Stats Section */}
@@ -266,6 +348,11 @@ const ProfilePage = () => {
           </ul>
         </Card>
       </div>
+
+      <AvatarSelector open={showAvatarSelector} onOpenChange={setShowAvatarSelector} />
+      <CoverImageSelector open={showCoverSelector} onOpenChange={setShowCoverSelector} />
+      <FollowersListDialog userId={user?.id || ''} open={showFollowers} onOpenChange={setShowFollowers} />
+      <FollowingListDialog userId={user?.id || ''} open={showFollowing} onOpenChange={setShowFollowing} />
     </div>
   );
 };

@@ -1,0 +1,156 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useNavigate } from "react-router-dom";
+import { toast } from "@/hooks/use-toast";
+
+interface FollowersListDialogProps {
+  userId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function FollowersListDialog({ userId, open, onOpenChange }: FollowersListDialogProps) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const { data: followers = [], isLoading } = useQuery({
+    queryKey: ['followers-list', userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('user_follows')
+        .select(`
+          follower_id,
+          follower:profiles!user_follows_follower_id_fkey(*)
+        `)
+        .eq('following_id', userId);
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: open && !!userId
+  });
+
+  const { data: currentUserFollowing = [] } = useQuery({
+    queryKey: ['current-user-following'],
+    queryFn: async () => {
+      if (!user) return [];
+      const { data, error } = await supabase
+        .from('user_follows')
+        .select('following_id')
+        .eq('follower_id', user.id);
+      
+      if (error) throw error;
+      return data.map(f => f.following_id);
+    },
+    enabled: !!user && open
+  });
+
+  const followMutation = useMutation({
+    mutationFn: async (targetUserId: string) => {
+      const { error } = await supabase
+        .from('user_follows')
+        .insert({ follower_id: user!.id, following_id: targetUserId });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['current-user-following'] });
+      queryClient.invalidateQueries({ queryKey: ['is-following'] });
+      toast({ title: "Følger nå bruker" });
+    }
+  });
+
+  const unfollowMutation = useMutation({
+    mutationFn: async (targetUserId: string) => {
+      const { error } = await supabase
+        .from('user_follows')
+        .delete()
+        .eq('follower_id', user!.id)
+        .eq('following_id', targetUserId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['current-user-following'] });
+      queryClient.invalidateQueries({ queryKey: ['is-following'] });
+      toast({ title: "Sluttet å følge bruker" });
+    }
+  });
+
+  const handleProfileClick = (profileUserId: string) => {
+    onOpenChange(false);
+    navigate(`/user/${profileUserId}`);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Følgere</DialogTitle>
+        </DialogHeader>
+
+        {isLoading ? (
+          <div className="space-y-4">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="flex items-center gap-3">
+                <Skeleton className="h-12 w-12 rounded-full" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            ))}
+          </div>
+        ) : followers.length === 0 ? (
+          <p className="text-center text-muted-foreground py-8">Ingen følgere ennå</p>
+        ) : (
+          <div className="space-y-3">
+            {followers.map((follower) => {
+              const profile = follower.follower as any;
+              const isFollowing = currentUserFollowing.includes(follower.follower_id);
+              const isOwnProfile = user?.id === follower.follower_id;
+
+              return (
+                <div key={follower.follower_id} className="flex items-center gap-3">
+                  <Avatar 
+                    className="h-12 w-12 cursor-pointer"
+                    onClick={() => handleProfileClick(follower.follower_id)}
+                  >
+                    <AvatarImage src={profile?.avatar_url || undefined} />
+                    <AvatarFallback className="bg-primary text-primary-foreground">
+                      {profile?.full_name?.[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div 
+                    className="flex-1 cursor-pointer"
+                    onClick={() => handleProfileClick(follower.follower_id)}
+                  >
+                    <p className="font-medium">{profile?.full_name}</p>
+                    {profile?.location && (
+                      <p className="text-sm text-muted-foreground">{profile.location}</p>
+                    )}
+                  </div>
+                  {!isOwnProfile && user && (
+                    <Button
+                      size="sm"
+                      variant={isFollowing ? "outline" : "default"}
+                      onClick={() => 
+                        isFollowing 
+                          ? unfollowMutation.mutate(follower.follower_id)
+                          : followMutation.mutate(follower.follower_id)
+                      }
+                      disabled={followMutation.isPending || unfollowMutation.isPending}
+                    >
+                      {isFollowing ? "Følger" : "Følg"}
+                    </Button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
