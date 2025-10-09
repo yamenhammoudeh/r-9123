@@ -274,27 +274,38 @@ const AddListingPage = () => {
       reader.readAsDataURL(file);
     }
   };
+  // Detect if user is on mobile device (iPhone/Safari)
+  const isMobileDevice = () => {
+    return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  };
+
   const resizeImageForAI = async (imageData: string): Promise<string> => {
     return new Promise((resolve, reject) => {
       const img = new Image();
+      const startTime = Date.now();
       
-      // Add timeout for image loading (5 seconds)
+      // Timeout for image loading (10 seconds for mobile)
       const timeout = setTimeout(() => {
+        console.error('Image loading timeout after 10 seconds');
         reject(new Error('Image loading timeout'));
-      }, 5000);
+      }, 10000);
       
       img.onload = () => {
         clearTimeout(timeout);
+        const loadTime = Date.now() - startTime;
+        console.log(`✅ Image loaded in ${loadTime}ms, size: ${img.width}x${img.height}`);
+        
         try {
           const canvas = document.createElement('canvas');
           const ctx = canvas.getContext('2d');
           if (!ctx) {
+            console.error('Failed to get canvas context');
             resolve(imageData);
             return;
           }
 
-          // Max dimension for AI processing (1536px - smaller for better performance)
-          const maxDimension = 1536;
+          // Use smaller dimensions for mobile (1024px) vs desktop (1536px)
+          const maxDimension = isMobileDevice() ? 1024 : 1536;
           let width = img.width;
           let height = img.height;
 
@@ -306,12 +317,29 @@ const AddListingPage = () => {
               width = Math.round((width * maxDimension) / height);
               height = maxDimension;
             }
+            console.log(`📐 Resizing from ${img.width}x${img.height} to ${width}x${height}`);
           }
 
           canvas.width = width;
           canvas.height = height;
           ctx.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL('image/jpeg', 0.8));
+          
+          // Use lower quality (0.6) for AI to reduce payload size
+          const resizedData = canvas.toDataURL('image/jpeg', 0.6);
+          const sizeInMB = (resizedData.length * 0.75 / 1024 / 1024).toFixed(2); // Estimate base64 size
+          console.log(`💾 Resized image size: ~${sizeInMB}MB`);
+          
+          // Validate size (max 5MB base64)
+          if (resizedData.length > 5 * 1024 * 1024 * 1.33) { // 5MB with base64 overhead
+            console.error('Image too large after resizing');
+            reject(new Error('Image file too large'));
+            return;
+          }
+          
+          // Clean up
+          URL.revokeObjectURL(img.src);
+          
+          resolve(resizedData);
         } catch (error) {
           console.error('Error resizing image:', error);
           resolve(imageData); // Fallback to original
@@ -320,6 +348,7 @@ const AddListingPage = () => {
       
       img.onerror = () => {
         clearTimeout(timeout);
+        console.error('Failed to load image');
         reject(new Error('Failed to load image'));
       };
       
@@ -330,14 +359,19 @@ const AddListingPage = () => {
   const autoEnhanceImage = async (file: File, originalImageData: string) => {
     setIsEnhancing(true);
     setEnhancementError(null);
+    const processStartTime = Date.now();
     
     try {
-      console.log('Starting auto-enhancement process...');
+      console.log('🚀 Starting auto-enhancement process...');
+      console.log(`📱 Device: ${isMobileDevice() ? 'Mobile' : 'Desktop'}`);
+      console.log(`🌐 Connection: ${(navigator as any).connection?.effectiveType || 'unknown'}`);
 
       // Step 1: Remove background
-      console.log('Step 1: Removing background...');
+      console.log('⏳ Step 1/3: Removing background...');
+      const step1Start = Date.now();
       const img = await loadImage(file);
       const backgroundRemovedBlob = await removeBackground(img);
+      console.log(`✅ Background removed in ${Date.now() - step1Start}ms`);
 
       // Convert blob to base64
       const reader = new FileReader();
@@ -345,24 +379,40 @@ const AddListingPage = () => {
         reader.onloadend = () => resolve(reader.result as string);
         reader.readAsDataURL(backgroundRemovedBlob);
       });
+      
       setProcessedImages(prev => ({
         ...prev,
         backgroundRemoved: backgroundRemovedImage
       }));
 
       // Step 2: Resize image for AI processing
-      console.log('Step 2: Resizing image for AI...');
+      console.log('⏳ Step 2/3: Resizing image for AI...');
+      const step2Start = Date.now();
       let resizedImage: string;
       try {
         resizedImage = await resizeImageForAI(backgroundRemovedImage);
-        console.log('Image resized successfully');
+        console.log(`✅ Image resized in ${Date.now() - step2Start}ms`);
       } catch (resizeError) {
-        console.error('Resize failed, using background removed image:', resizeError);
-        resizedImage = backgroundRemovedImage; // Fallback to background removed image
+        console.error('❌ Resize failed:', resizeError);
+        
+        // If image is too large, fail gracefully
+        if (resizeError instanceof Error && resizeError.message === 'Image file too large') {
+          throw new Error('Bildet er for stort. Prøv å ta et mindre bilde.');
+        }
+        
+        // For other resize errors, use background removed image
+        console.log('⚠️ Using background removed image as fallback');
+        resizedImage = backgroundRemovedImage;
       }
 
-      // Step 3: Enhance with AI (with timeout)
-      console.log('Step 3: Enhancing with AI...');
+      // Step 3: Enhance with AI (with extended timeout for mobile)
+      console.log('⏳ Step 3/3: Enhancing with AI...');
+      const step3Start = Date.now();
+      
+      // Use longer timeout for mobile devices (60s vs 40s)
+      const timeoutDuration = isMobileDevice() ? 60000 : 40000;
+      console.log(`⏰ AI timeout set to ${timeoutDuration / 1000}s`);
+      
       const enhancePromise = supabase.functions.invoke('enhance-toy-image', {
         body: {
           imageData: resizedImage
@@ -370,35 +420,33 @@ const AddListingPage = () => {
       });
       
       const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Enhancement timeout')), 40000)
+        setTimeout(() => {
+          console.error(`❌ Enhancement timeout after ${timeoutDuration / 1000}s`);
+          reject(new Error('Enhancement timeout'));
+        }, timeoutDuration)
       );
       
       const {
         data,
         error
       } = (await Promise.race([enhancePromise, timeoutPromise])) as any;
+      
       if (error) {
-        console.error('Enhancement error:', error);
+        console.error('❌ Enhancement API error:', error);
         throw error;
       }
       if (data?.error) {
-        console.error('Enhancement data error:', data.error);
+        console.error('❌ Enhancement data error:', data.error);
         throw new Error(data.error);
       }
       if (data?.enhancedImage) {
-        console.log('Setting enhanced image in state:', data.enhancedImage.substring(0, 50));
-        setProcessedImages(prev => {
-          const newState = {
-            ...prev,
-            enhanced: data.enhancedImage
-          };
-          console.log('New processedImages state:', {
-            hasOriginal: !!newState.original,
-            hasBackgroundRemoved: !!newState.backgroundRemoved,
-            hasEnhanced: !!newState.enhanced
-          });
-          return newState;
-        });
+        console.log(`✅ AI enhancement complete in ${Date.now() - step3Start}ms`);
+        console.log(`🎉 Total process time: ${Date.now() - processStartTime}ms`);
+        
+        setProcessedImages(prev => ({
+          ...prev,
+          enhanced: data.enhancedImage
+        }));
 
         // Auto-select enhanced version as default
         setSelectedImageVersion('enhanced');
@@ -406,16 +454,20 @@ const AddListingPage = () => {
           ...prev,
           image: data.enhancedImage
         }));
+        
         toast({
           title: "✨ Studio-bilde klart!",
           description: "Wow! Se hvor kult det ble! Studio-versjonen er valgt som hoved bildet 🎨"
         });
       } else {
-        console.error('No enhanced image in response');
+        console.error('❌ No enhanced image in response');
         throw new Error('Ugyldig respons fra AI');
       }
     } catch (error) {
-      console.error('Auto enhancement error:', error);
+      console.error('❌ Auto enhancement error:', error);
+      const totalTime = Date.now() - processStartTime;
+      console.log(`⏱️ Failed after ${totalTime}ms`);
+      
       const errorMessage = error instanceof Error ? error.message : "Kunne ikke forbedre bildet";
       setEnhancementError(errorMessage);
       
@@ -426,10 +478,22 @@ const AddListingPage = () => {
         image: originalImageData
       }));
       
-      // Show user-friendly error
+      // Show specific error messages
+      let userMessage = "Ikke noe problem! Originalbildet fungerer helt fint 😊";
+      
+      if (errorMessage.includes('timeout')) {
+        userMessage = isMobileDevice() 
+          ? "Dette tok litt for lang tid. Prøv med bedre nettforbindelse 📶" 
+          : "AI tok for lang tid. Originalbildet fungerer fint 😊";
+      } else if (errorMessage.includes('too large')) {
+        userMessage = "Bildet er for stort. Prøv å ta et mindre bilde eller komprimer det først 📸";
+      } else if (errorMessage.includes('network') || errorMessage.includes('fetch')) {
+        userMessage = "Nettverksfeil. Sjekk internett-forbindelsen din 🌐";
+      }
+      
       toast({
         title: "AI-studio ikke tilgjengelig",
-        description: "Ikke noe problem! Originalbildet fungerer helt fint 😊",
+        description: userMessage,
         variant: "default"
       });
     } finally {
