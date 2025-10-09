@@ -23,6 +23,13 @@ export const ImageVersionSelector = ({
   isEnhancing,
   uploadTime,
 }: ImageVersionSelectorProps) => {
+  console.log('ImageVersionSelector props:', {
+    hasOriginal: !!originalImage,
+    hasBackgroundRemoved: !!backgroundRemovedImage,
+    hasEnhanced: !!enhancedImage,
+    isEnhancing,
+    selectedVersion
+  });
   const [elapsedTime, setElapsedTime] = useState(0);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 

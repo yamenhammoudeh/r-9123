@@ -167,10 +167,19 @@ const AddListingPage = () => {
       }
 
       if (data?.enhancedImage) {
-        setProcessedImages(prev => ({
-          ...prev,
-          enhanced: data.enhancedImage,
-        }));
+        console.log('Setting enhanced image in state:', data.enhancedImage.substring(0, 50));
+        setProcessedImages(prev => {
+          const newState = {
+            ...prev,
+            enhanced: data.enhancedImage,
+          };
+          console.log('New processedImages state:', {
+            hasOriginal: !!newState.original,
+            hasBackgroundRemoved: !!newState.backgroundRemoved,
+            hasEnhanced: !!newState.enhanced
+          });
+          return newState;
+        });
         
         toast({
           title: "✨ Studio-bilde klart!",
