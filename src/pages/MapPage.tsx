@@ -78,7 +78,17 @@ const MapPage = () => {
     mapRef.current = map;
     setReady(true);
 
-    // Update visible listings on map move
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      markerClusterRef.current = null;
+    };
+  }, []);
+
+  // Update visible listings when map moves or listings change
+  useEffect(() => {
+    if (!mapRef.current || !ready) return;
+
     const updateVisibleListings = () => {
       if (!mapRef.current) return;
       const bounds = mapRef.current.getBounds();
@@ -91,15 +101,16 @@ const MapPage = () => {
       setListingCount(visible.length);
     };
 
+    const map = mapRef.current;
     map.on("moveend", updateVisibleListings);
+    
+    // Initial update
+    updateVisibleListings();
 
     return () => {
       map.off("moveend", updateVisibleListings);
-      map.remove();
-      mapRef.current = null;
-      markerClusterRef.current = null;
     };
-  }, []);
+  }, [listings, ready]);
 
   // Add markers when listings change
   useEffect(() => {
@@ -186,18 +197,6 @@ const MapPage = () => {
       markerClusterRef.current!.addLayer(marker);
       markersRef.current.set(listing.id, marker);
     });
-
-    // Update visible listings initially
-    if (mapRef.current) {
-      const bounds = mapRef.current.getBounds();
-      const visible = listings.filter((listing) => {
-        const lat = Number(listing.latitude);
-        const lng = Number(listing.longitude);
-        return bounds.contains([lat, lng]);
-      });
-      setVisibleListings(visible);
-      setListingCount(visible.length);
-    }
   }, [listings, ready]);
 
   const centerOnListing = (listing: any) => {
