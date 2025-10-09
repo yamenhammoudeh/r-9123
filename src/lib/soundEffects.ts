@@ -89,3 +89,44 @@ export const playRetroSuccessSound = () => {
     console.error('Error playing sound:', error);
   }
 };
+
+export const playRetroHappySound = () => {
+  try {
+    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    
+    // Create a happy bouncy melody with multiple notes
+    const notes = [
+      { freq: 523, time: 0 },      // C5
+      { freq: 659, time: 0.08 },   // E5
+      { freq: 784, time: 0.16 },   // G5
+      { freq: 1047, time: 0.24 },  // C6 - high cheerful note
+    ];
+    
+    notes.forEach(note => {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      // Use triangle wave for a softer, friendlier sound
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(note.freq, audioContext.currentTime + note.time);
+      
+      // Quick attack and decay for bouncy feel
+      gainNode.gain.setValueAtTime(0, audioContext.currentTime + note.time);
+      gainNode.gain.linearRampToValueAtTime(0.25, audioContext.currentTime + note.time + 0.01);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + note.time + 0.1);
+      
+      oscillator.start(audioContext.currentTime + note.time);
+      oscillator.stop(audioContext.currentTime + note.time + 0.1);
+    });
+    
+    // Cleanup
+    setTimeout(() => {
+      audioContext.close();
+    }, 400);
+  } catch (error) {
+    console.error('Error playing sound:', error);
+  }
+};

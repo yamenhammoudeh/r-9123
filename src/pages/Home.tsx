@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ToyCard from "@/components/ToyCard";
+import { playRetroHappySound } from "@/lib/soundEffects";
 
 const Home = () => {
   const { t } = useTranslation();
@@ -66,7 +67,10 @@ const Home = () => {
       {user && (
         <div className="fixed bottom-24 right-6">
           <Button
-            onClick={() => navigate('/add')}
+            onClick={() => {
+              playRetroHappySound();
+              navigate('/add');
+            }}
             className="flex h-20 w-20 items-center justify-center rounded-full bg-secondary text-white shadow-vibrant transition-transform active:scale-90 hover:scale-105"
           >
             <span className="text-5xl font-bold leading-none flex items-center justify-center">+</span>
