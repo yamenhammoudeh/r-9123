@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +14,19 @@ import SwapOfferWizard from "@/components/SwapOfferWizard";
 import ReportDialog from "@/components/ReportDialog";
 import ReviewDialog from "@/components/ReviewDialog";
 
+// Calculate distance between two coordinates using Haversine formula
+const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
+  const R = 6371; // Radius of the Earth in km
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = 
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+};
+
 const ListingDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -22,6 +35,8 @@ const ListingDetailPage = () => {
   const [showOfferDialog, setShowOfferDialog] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [showReviewDialog, setShowReviewDialog] = useState(false);
+  const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null);
+  const [distance, setDistance] = useState<number | null>(null);
 
   const { data: listing, isLoading } = useQuery({
     queryKey: ['listing', id],
@@ -71,6 +86,36 @@ const ListingDetailPage = () => {
   const averageRating = sellerReviews?.length
     ? (sellerReviews.reduce((sum, r) => sum + r.rating, 0) / sellerReviews.length).toFixed(1)
     : null;
+
+  // Get user's location
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            lat: position.coords.latitude,
+            lon: position.coords.longitude
+          });
+        },
+        (error) => {
+          console.log('Could not get user location:', error);
+        }
+      );
+    }
+  }, []);
+
+  // Calculate distance when we have both user location and listing coordinates
+  useEffect(() => {
+    if (userLocation && listing?.latitude && listing?.longitude) {
+      const dist = calculateDistance(
+        userLocation.lat,
+        userLocation.lon,
+        Number(listing.latitude),
+        Number(listing.longitude)
+      );
+      setDistance(Math.round(dist));
+    }
+  }, [userLocation, listing]);
 
   const handleMessage = async () => {
     if (!user) {
@@ -245,6 +290,7 @@ const ListingDetailPage = () => {
                 <p className="text-sm text-muted-foreground flex items-center gap-1">
                   <MapPin className="h-3.5 w-3.5" />
                   {listing.location}
+                  {distance !== null && ` (${distance} km)`}
                 </p>
               </div>
             </div>
