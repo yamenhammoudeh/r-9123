@@ -2,19 +2,30 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, Search, ChevronDown, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import ToyCard from "@/components/ToyCard";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const SearchPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<string>("newest");
+  const [sortBy, setSortBy] = useState<"newest" | "price-low" | "price-high" | "distance">("newest");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [showSearchInput, setShowSearchInput] = useState(false);
+
+  const categories = ["leker", "biler", "dukker", "bøker", "spill", "Byggeklosser"];
 
   const { data: listings = [], isLoading } = useQuery({
-    queryKey: ['search-listings', searchQuery, sortBy],
+    queryKey: ['search-listings', searchQuery, sortBy, selectedCategory],
     queryFn: async () => {
       let query = supabase
         .from('listings')
@@ -25,7 +36,35 @@ const SearchPage = () => {
         query = query.or(`title.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%`);
       }
 
-      const { data, error } = await query.order('created_at', { ascending: false });
+      if (selectedCategory) {
+        query = query.eq('category', selectedCategory);
+      }
+
+      let orderColumn: string;
+      let ascending: boolean;
+      
+      switch (sortBy) {
+        case 'price-low':
+          orderColumn = 'price';
+          ascending = true;
+          break;
+        case 'price-high':
+          orderColumn = 'price';
+          ascending = false;
+          break;
+        case 'distance':
+          // For now, sort by location alphabetically (can be improved with geolocation)
+          orderColumn = 'location';
+          ascending = true;
+          break;
+        case 'newest':
+        default:
+          orderColumn = 'created_at';
+          ascending = false;
+          break;
+      }
+
+      const { data, error } = await query.order(orderColumn, { ascending });
 
       if (error) throw error;
       return data;
@@ -35,33 +74,110 @@ const SearchPage = () => {
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Header */}
-      <header className="sticky top-0 z-20 bg-background/80 p-6 backdrop-blur-sm">
-        <div className="flex items-center justify-between">
-          <button 
-            onClick={() => navigate('/')}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-foreground"
-          >
-            <ArrowLeft className="w-6 h-6" />
-          </button>
-          <h1 className="font-display text-2xl text-primary">Søk Leker</h1>
-          <button className="flex h-10 w-10 items-center justify-center rounded-full text-foreground">
-            <Search className="w-6 h-6" />
-          </button>
-        </div>
+      <header className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b shadow-sm">
+        <div className="p-4">
+          <div className="flex items-center justify-between mb-4">
+            <button 
+              onClick={() => navigate('/')}
+              className="flex h-10 w-10 items-center justify-center rounded-full text-foreground"
+            >
+              <ArrowLeft className="w-6 h-6" />
+            </button>
+            <h1 className="font-display text-2xl text-primary">Søk Leker</h1>
+            <button 
+              onClick={() => setShowSearchInput(!showSearchInput)}
+              className="flex h-10 w-10 items-center justify-center rounded-full text-foreground"
+            >
+              <Search className="w-6 h-6" />
+            </button>
+          </div>
 
-        {/* Filter Chips */}
-        <div className="mt-4 flex space-x-2">
-          <button className="flex items-center space-x-2 rounded-full bg-primary/10 py-2 px-4 text-sm font-semibold text-primary">
-            <span>Pris</span>
-            <ChevronDown className="w-4 h-4" />
-          </button>
-          <button className="flex items-center space-x-2 rounded-full bg-primary/10 py-2 px-4 text-sm font-semibold text-primary">
-            <span>Avstand</span>
-            <ChevronDown className="w-4 h-4" />
-          </button>
-          <button className="flex items-center space-x-2 rounded-full bg-primary/10 py-2 px-4 text-sm font-semibold text-primary">
-            <span>Nyeste</span>
-          </button>
+          {/* Search Input */}
+          {showSearchInput && (
+            <div className="mb-4">
+              <Input
+                type="text"
+                placeholder="Søk etter leker..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full"
+              />
+            </div>
+          )}
+
+          {/* Filter Chips */}
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            {/* Price Filter */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center gap-2 rounded-full bg-background border-primary/20 hover:bg-primary/10"
+                >
+                  <span className="text-sm font-semibold">Pris</span>
+                  <ChevronDown className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-background border z-50">
+                <DropdownMenuItem onClick={() => setSortBy("price-low")}>
+                  Lavest først
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setSortBy("price-high")}>
+                  Høyest først
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Distance Filter */}
+            <Button 
+              variant="outline"
+              size="sm"
+              onClick={() => setSortBy("distance")}
+              className={`flex items-center gap-2 rounded-full border-primary/20 ${sortBy === "distance" ? "bg-primary text-primary-foreground" : "bg-background hover:bg-primary/10"}`}
+            >
+              <span className="text-sm font-semibold">Avstand</span>
+            </Button>
+
+            {/* Newest Filter */}
+            <Button 
+              variant="outline"
+              size="sm"
+              onClick={() => setSortBy("newest")}
+              className={`flex items-center gap-2 rounded-full border-primary/20 ${sortBy === "newest" ? "bg-primary text-primary-foreground" : "bg-background hover:bg-primary/10"}`}
+            >
+              <span className="text-sm font-semibold">Nyeste</span>
+            </Button>
+
+            {/* Category Filter */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  className={`flex items-center gap-2 rounded-full border-primary/20 ${selectedCategory ? "bg-primary text-primary-foreground" : "bg-background hover:bg-primary/10"}`}
+                >
+                  <span className="text-sm font-semibold">
+                    {selectedCategory ? selectedCategory : "Kategori"}
+                  </span>
+                  <ChevronDown className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-background border z-50">
+                <DropdownMenuItem onClick={() => setSelectedCategory(null)}>
+                  Alle kategorier
+                </DropdownMenuItem>
+                {categories.map((category) => (
+                  <DropdownMenuItem 
+                    key={category}
+                    onClick={() => setSelectedCategory(category)}
+                  >
+                    {category}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </header>
 
