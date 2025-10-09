@@ -56,7 +56,7 @@ const MapPage = () => {
     if (mapRef.current || !containerRef.current) return;
 
     const map = L.map(containerRef.current, {
-      center: [59.9139, 10.7522], // Oslo
+      center: [59.9139, 10.7522], // Oslo (fallback)
       zoom: 12,
       zoomControl: false,
     });
@@ -77,6 +77,33 @@ const MapPage = () => {
 
     mapRef.current = map;
     setReady(true);
+
+    // Automatically center on user's location
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          map.setView([position.coords.latitude, position.coords.longitude], 13);
+          
+          // Add user location marker
+          const userIcon = L.divIcon({
+            className: "user-location",
+            html: '<div style="background:#3b82f6;width:20px;height:20px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3)"></div>',
+            iconSize: [20, 20],
+            iconAnchor: [10, 10],
+          });
+          L.marker([position.coords.latitude, position.coords.longitude], { icon: userIcon }).addTo(map);
+        },
+        (error) => {
+          console.log('Could not get user location:', error);
+          // Keep default Oslo location if geolocation fails
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 5000,
+          maximumAge: 0
+        }
+      );
+    }
 
     return () => {
       map.remove();
