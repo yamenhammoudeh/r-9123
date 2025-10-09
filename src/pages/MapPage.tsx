@@ -331,13 +331,13 @@ const MapPage = () => {
       </div>
 
       {/* List view drawer */}
-      <div className="absolute bottom-20 left-0 right-0 z-[1000] flex justify-center px-4 pointer-events-none">
+      <div className="absolute bottom-20 left-0 right-0 z-[2000] flex justify-center px-4 pointer-events-none">
         <div className="pointer-events-auto">
           <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
             <DrawerTrigger asChild>
               <Button 
                 className="bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
-                disabled={!ready || listingCount === 0}
+                disabled={!ready}
                 onClick={() => setDrawerOpen(true)}
               >
                 <List className="w-5 h-5 mr-2" />
