@@ -36,6 +36,8 @@ const MapPage = () => {
   const [listingCount, setListingCount] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const userLocationMarkerRef = useRef<L.Marker | null>(null);
+  const prevIdsRef = useRef<string>("");
+  const prevCountRef = useRef<number>(-1);
 
   // Fetch listings with coordinates
   const { data: listings = [] } = useQuery({
@@ -135,18 +137,29 @@ const MapPage = () => {
         const lng = Number(listing.longitude);
         return bounds.contains([lat, lng]);
       });
+
+      const idsKey = visible.map((v) => v.id).sort().join(',');
+      const count = visible.length;
+      if (idsKey === prevIdsRef.current && count === prevCountRef.current) {
+        return; // no change, avoid unnecessary state updates
+      }
+
+      prevIdsRef.current = idsKey;
+      prevCountRef.current = count;
       setVisibleListings(visible);
-      setListingCount(visible.length);
+      setListingCount(count);
     };
 
     const map = mapRef.current;
     map.on("moveend", updateVisibleListings);
+    map.on("zoomend", updateVisibleListings);
     
     // Initial update
     updateVisibleListings();
 
     return () => {
       map.off("moveend", updateVisibleListings);
+      map.off("zoomend", updateVisibleListings);
     };
   }, [listings, ready]);
 
@@ -334,16 +347,14 @@ const MapPage = () => {
       <div className="absolute bottom-20 left-0 right-0 z-[2000] flex justify-center px-4 pointer-events-none">
         <div className="pointer-events-auto">
           <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
-            <DrawerTrigger asChild>
-              <Button 
-                className="bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
-                disabled={!ready}
-                onClick={() => setDrawerOpen(true)}
-              >
-                <List className="w-5 h-5 mr-2" />
-                Vis liste ({listingCount} annonser)
-              </Button>
-            </DrawerTrigger>
+            <Button 
+              className="bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
+              disabled={!ready}
+              onClick={() => setDrawerOpen(true)}
+            >
+              <List className="w-5 h-5 mr-2" />
+              Vis liste ({listingCount} annonser)
+            </Button>
             <DrawerContent className="max-h-[80vh]">
               <DrawerHeader>
                 <DrawerTitle>Annonser i dette området</DrawerTitle>
