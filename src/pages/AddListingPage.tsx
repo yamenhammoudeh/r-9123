@@ -89,12 +89,12 @@ const AddListingPage = () => {
     if (step > 1) setStep(step - 1);
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setImageFile(file);
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onloadend = async () => {
         const imageData = reader.result as string;
         setFormData({ ...formData, image: imageData });
         setProcessedImages({
@@ -103,8 +103,71 @@ const AddListingPage = () => {
           enhanced: null,
         });
         setSelectedImageVersion('original');
+        
+        // Automatically start AI enhancement
+        await autoEnhanceImage(file, imageData);
       };
       reader.readAsDataURL(file);
+    }
+  };
+
+  const autoEnhanceImage = async (file: File, originalImageData: string) => {
+    setIsEnhancing(true);
+    try {
+      toast({
+        title: "AI forbedrer bildet ditt...",
+        description: "Dette tar noen sekunder",
+      });
+
+      // Step 1: Remove background
+      const img = await loadImage(file);
+      const backgroundRemovedBlob = await removeBackground(img);
+      
+      // Convert blob to base64
+      const reader = new FileReader();
+      const backgroundRemovedImage = await new Promise<string>((resolve) => {
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.readAsDataURL(backgroundRemovedBlob);
+      });
+
+      setProcessedImages(prev => ({
+        ...prev,
+        backgroundRemoved: backgroundRemovedImage,
+      }));
+
+      // Step 2: Enhance with AI
+      const { data, error } = await supabase.functions.invoke('enhance-toy-image', {
+        body: { imageData: backgroundRemovedImage }
+      });
+
+      if (error) throw error;
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      if (data?.enhancedImage) {
+        setProcessedImages(prev => ({
+          ...prev,
+          enhanced: data.enhancedImage,
+        }));
+        
+        toast({
+          title: "✨ AI-forbedring fullført!",
+          description: "Velg mellom original og AI-forbedret versjon",
+        });
+      } else {
+        throw new Error('Ugyldig respons fra AI');
+      }
+    } catch (error) {
+      console.error('Auto enhancement error:', error);
+      toast({
+        title: "AI-forbedring feilet",
+        description: "Du kan fortsatt bruke originalbildet",
+        variant: "destructive",
+      });
+    } finally {
+      setIsEnhancing(false);
     }
   };
 
@@ -394,29 +457,10 @@ const AddListingPage = () => {
               </div>
             </label>
 
-            {formData.image && (
-              <div className="space-y-4">
-                <Button
-                  type="button"
-                  onClick={handleEnhanceImage}
-                  disabled={isEnhancing}
-                  className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
-                >
-                  {isEnhancing ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Forbedrer bilde...
-                    </>
-                  ) : (
-                    <>
-                      <Wand2 className="mr-2 h-4 w-4" />
-                      🎨 Forbedre med AI
-                    </>
-                  )}
-                </Button>
-                <p className="text-sm text-muted-foreground text-center">
-                  Fjern bakgrunn og få en profesjonell studio-versjon
-                </p>
+            {formData.image && isEnhancing && (
+              <div className="flex items-center justify-center p-4 bg-purple-50 rounded-lg">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin text-purple-600" />
+                <span className="text-sm text-purple-600">AI forbedrer bildet ditt...</span>
               </div>
             )}
 
