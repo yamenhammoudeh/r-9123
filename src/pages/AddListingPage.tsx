@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { removeBackground, loadImage } from "@/lib/backgroundRemoval";
 import { ImageVersionSelector } from "@/components/ImageVersionSelector";
-import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
+import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
 const AddListingPage = () => {
@@ -72,6 +72,7 @@ const AddListingPage = () => {
           description: "Din nettleser støtter ikke GPS",
           variant: "destructive",
         });
+        setIsLoadingLocation(false);
         return;
       }
 
@@ -79,18 +80,53 @@ const AddListingPage = () => {
         async (position) => {
           const { latitude, longitude } = position.coords;
           
-          // Reverse geocode to get address
-          const response = await fetch(
-            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=YOUR_GOOGLE_MAPS_API_KEY&language=no`
-          );
-          
-          const data = await response.json();
-          if (data.results && data.results[0]) {
-            const address = data.results[0].formatted_address;
-            setFormData(prev => ({ ...prev, location: address }));
+          try {
+            // Use OpenStreetMap Nominatim for reverse geocoding (free)
+            const response = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?` +
+              `format=json&` +
+              `lat=${latitude}&` +
+              `lon=${longitude}&` +
+              `addressdetails=1`,
+              {
+                headers: {
+                  'Accept-Language': 'no,nb,nn',
+                }
+              }
+            );
+            
+            if (!response.ok) throw new Error('Geocoding failed');
+            
+            const data = await response.json();
+            
+            // Format address in Norwegian style
+            const addr = data.address;
+            const parts: string[] = [];
+            
+            if (addr.road) {
+              parts.push(addr.house_number ? `${addr.road} ${addr.house_number}` : addr.road);
+            }
+            
+            const location = addr.city || addr.town || addr.village || addr.municipality;
+            if (addr.postcode && location) {
+              parts.push(`${addr.postcode} ${location}`);
+            } else if (location) {
+              parts.push(location);
+            }
+            
+            const formattedAddress = parts.join(", ") || data.display_name;
+            
+            setFormData(prev => ({ ...prev, location: formattedAddress }));
             toast({
               title: "📍 Adresse hentet!",
               description: "Du kan redigere adressen hvis du vil",
+            });
+          } catch (error) {
+            console.error('Geocoding error:', error);
+            toast({
+              title: "Kunne ikke hente adresse",
+              description: "Prøv å skrive inn adressen manuelt",
+              variant: "destructive",
             });
           }
           setIsLoadingLocation(false);
@@ -103,10 +139,20 @@ const AddListingPage = () => {
             variant: "destructive",
           });
           setIsLoadingLocation(false);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
         }
       );
     } catch (error) {
       console.error('Location error:', error);
+      toast({
+        title: "GPS-feil",
+        description: "Kunne ikke hente posisjon",
+        variant: "destructive",
+      });
       setIsLoadingLocation(false);
     }
   };
@@ -845,10 +891,10 @@ const AddListingPage = () => {
                   )}
                 </Button>
               </div>
-              <GooglePlacesAutocomplete
+              <AddressAutocomplete
                 value={formData.location}
                 onChange={(value) => setFormData({ ...formData, location: value })}
-                placeholder="F.eks. Majorstuen, Oslo"
+                placeholder="F.eks. Figgenveien 8, 4332 Figgjo"
                 className="h-12"
               />
             </div>
