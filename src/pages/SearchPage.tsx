@@ -20,12 +20,13 @@ const SearchPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"newest" | "price-low" | "price-high" | "distance">("newest");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedType, setSelectedType] = useState<string | null>(null);
   const [showSearchInput, setShowSearchInput] = useState(false);
 
   const categories = ["leker", "biler", "dukker", "bøker", "spill", "Byggeklosser"];
 
   const { data: listings = [], isLoading } = useQuery({
-    queryKey: ['search-listings', searchQuery, sortBy, selectedCategory],
+    queryKey: ['search-listings', searchQuery, sortBy, selectedCategory, selectedType],
     queryFn: async () => {
       let query = supabase
         .from('listings')
@@ -38,6 +39,10 @@ const SearchPage = () => {
 
       if (selectedCategory) {
         query = query.eq('category', selectedCategory);
+      }
+
+      if (selectedType) {
+        query = query.eq('listing_type', selectedType);
       }
 
       let orderColumn: string;
@@ -107,6 +112,36 @@ const SearchPage = () => {
 
           {/* Filter Chips */}
           <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            {/* Type Filter */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  className={`flex items-center gap-2 rounded-full border-primary/20 ${selectedType ? "bg-primary text-primary-foreground" : "bg-background hover:bg-primary/10"}`}
+                >
+                  <span className="text-sm font-semibold">
+                    {selectedType === 'swap' ? 'Bytte' : selectedType === 'giveaway' ? 'Gisbort' : selectedType === 'sell' ? 'Til Salgs' : 'Type'}
+                  </span>
+                  <ChevronDown className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-background border z-50">
+                <DropdownMenuItem onClick={() => setSelectedType(null)}>
+                  Alle typer
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setSelectedType('swap')}>
+                  Bytte
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setSelectedType('giveaway')}>
+                  Gisbort
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setSelectedType('sell')}>
+                  Til Salgs
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             {/* Price Filter */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
