@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Settings, Star, Package, Heart, Shield, Users, Coins, FileText, MessageSquare, LogOut, ArrowLeft, Camera } from "lucide-react";
+import { Settings, Star, Package, Heart, Shield, Users, Coins, FileText, MessageSquare, LogOut, ArrowLeft, Camera, QrCode } from "lucide-react";
 import { useState } from "react";
 import { CoverImageSelector } from "@/components/CoverImageSelector";
 import { FollowersListDialog } from "@/components/FollowersListDialog";
 import { FollowingListDialog } from "@/components/FollowingListDialog";
 import { AvatarSelector } from "@/components/AvatarSelector";
+import { ProfileQRDialog } from "@/components/ProfileQRDialog";
 
 const ProfilePage = () => {
   const { t } = useTranslation();
@@ -22,6 +23,7 @@ const ProfilePage = () => {
   const [showCoverSelector, setShowCoverSelector] = useState(false);
   const [showFollowers, setShowFollowers] = useState(false);
   const [showFollowing, setShowFollowing] = useState(false);
+  const [showQRDialog, setShowQRDialog] = useState(false);
 
   // Fetch user profile
   const { data: profile } = useQuery({
@@ -122,13 +124,22 @@ const ProfilePage = () => {
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <h1 className="text-xl font-semibold">{t("profile")}</h1>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => navigate("/settings")}
-        >
-          <Settings className="h-5 w-5" />
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setShowQRDialog(true)}
+          >
+            <QrCode className="h-5 w-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate("/settings")}
+          >
+            <Settings className="h-5 w-5" />
+          </Button>
+        </div>
       </div>
 
       {/* Cover Image */}
@@ -369,6 +380,7 @@ const ProfilePage = () => {
       <CoverImageSelector open={showCoverSelector} onOpenChange={setShowCoverSelector} />
       <FollowersListDialog userId={user?.id || ''} open={showFollowers} onOpenChange={setShowFollowers} />
       <FollowingListDialog userId={user?.id || ''} open={showFollowing} onOpenChange={setShowFollowing} />
+      <ProfileQRDialog open={showQRDialog} onOpenChange={setShowQRDialog} userId={user?.id} />
     </div>
   );
 };
