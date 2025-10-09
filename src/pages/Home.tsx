@@ -7,11 +7,13 @@ import { User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ToyCard from "@/components/ToyCard";
 import { playRetroHappySound } from "@/lib/soundEffects";
+import { useUserLocation } from "@/hooks/useUserLocation";
 
 const Home = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { location: userLocation } = useUserLocation();
 
   // Fetch listings (active listings only)
   const { data: listings = [] } = useQuery({
@@ -53,6 +55,7 @@ const Home = () => {
                 key={listing.id} 
                 listing={listing}
                 onClick={() => navigate(`/listing/${listing.id}`)}
+                userLocation={userLocation}
               />
             ))
           ) : (

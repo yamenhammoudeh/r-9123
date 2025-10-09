@@ -13,10 +13,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useUserLocation } from "@/hooks/useUserLocation";
 
 const SearchPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { location: userLocation } = useUserLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"newest" | "price-low" | "price-high" | "distance">("newest");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -236,6 +238,7 @@ const SearchPage = () => {
                 listing={listing}
                 onClick={() => navigate(`/listing/${listing.id}`)}
                 showPrice={true}
+                userLocation={userLocation}
               />
             ))}
           </div>

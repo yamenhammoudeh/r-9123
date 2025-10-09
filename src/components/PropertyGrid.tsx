@@ -2,9 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import ToyCard from "./ToyCard";
+import { useUserLocation } from "@/hooks/useUserLocation";
 
 const ToyGrid = () => {
   const navigate = useNavigate();
+  const { location: userLocation } = useUserLocation();
 
   const { data: listings, isLoading } = useQuery({
     queryKey: ['listings-home'],
@@ -45,6 +47,7 @@ const ToyGrid = () => {
           key={listing.id} 
           listing={listing}
           onClick={() => navigate(`/listing/${listing.id}`)}
+          userLocation={userLocation}
         />
       ))}
     </div>
