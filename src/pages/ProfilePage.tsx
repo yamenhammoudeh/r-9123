@@ -228,12 +228,18 @@ const ProfilePage = () => {
       {/* Stats Section */}
       <div className="px-6 -mt-4">
         <div className="grid grid-cols-3 gap-3">
-          <Card className="p-4 text-center border-none shadow-md">
+          <Card 
+            className="p-4 text-center border-none shadow-md cursor-pointer hover:shadow-lg transition-shadow"
+            onClick={() => navigate('/my-listings')}
+          >
             <Package className="w-5 h-5 mx-auto mb-2 text-primary" />
             <p className="text-2xl font-bold text-foreground mb-1">{stats?.listings || 0}</p>
             <p className="text-xs text-muted-foreground">{t("listings")}</p>
           </Card>
-          <Card className="p-4 text-center border-none shadow-md">
+          <Card 
+            className="p-4 text-center border-none shadow-md cursor-pointer hover:shadow-lg transition-shadow"
+            onClick={() => navigate('/favorites')}
+          >
             <Heart className="w-5 h-5 mx-auto mb-2 text-primary" />
             <p className="text-2xl font-bold text-foreground mb-1">{stats?.favorites || 0}</p>
             <p className="text-xs text-muted-foreground">{t("favorites")}</p>
