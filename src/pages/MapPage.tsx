@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus, Minus, Locate } from "lucide-react";
+import { ArrowLeft, Plus, Minus, Locate, List } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import "leaflet.markercluster/dist/MarkerCluster.css";
+import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+import "leaflet.markercluster";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import ToyCard from "@/components/ToyCard";
 
 // Ensure Leaflet default icons load correctly
 // @ts-expect-error - private API used for CDN icons
@@ -21,12 +29,32 @@ const MapPage = () => {
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const markersRef = useRef<Map<string, L.Marker>>(new Map());
+  const markerClusterRef = useRef<L.MarkerClusterGroup | null>(null);
   const [ready, setReady] = useState(false);
+  const [visibleListings, setVisibleListings] = useState<any[]>([]);
+  const [listingCount, setListingCount] = useState(0);
 
+  // Fetch listings with coordinates
+  const { data: listings = [] } = useQuery({
+    queryKey: ["map-listings"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("listings")
+        .select("*, profiles(full_name, avatar_url)")
+        .eq("status", "active")
+        .not("latitude", "is", null)
+        .not("longitude", "is", null);
+      
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  // Initialize map
   useEffect(() => {
     if (mapRef.current || !containerRef.current) return;
 
-    // Create map (no react-leaflet to avoid Context issues)
     const map = L.map(containerRef.current, {
       center: [59.9139, 10.7522], // Oslo
       zoom: 12,
@@ -39,14 +67,150 @@ const MapPage = () => {
       maxZoom: 19,
     }).addTo(map);
 
+    // Initialize marker cluster group
+    markerClusterRef.current = L.markerClusterGroup({
+      chunkedLoading: true,
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+    });
+    map.addLayer(markerClusterRef.current);
+
     mapRef.current = map;
     setReady(true);
 
+    // Update visible listings on map move
+    const updateVisibleListings = () => {
+      if (!mapRef.current) return;
+      const bounds = mapRef.current.getBounds();
+      const visible = listings.filter((listing) => {
+        const lat = Number(listing.latitude);
+        const lng = Number(listing.longitude);
+        return bounds.contains([lat, lng]);
+      });
+      setVisibleListings(visible);
+      setListingCount(visible.length);
+    };
+
+    map.on("moveend", updateVisibleListings);
+
     return () => {
+      map.off("moveend", updateVisibleListings);
       map.remove();
       mapRef.current = null;
+      markerClusterRef.current = null;
     };
   }, []);
+
+  // Add markers when listings change
+  useEffect(() => {
+    if (!mapRef.current || !markerClusterRef.current || !ready) return;
+
+    // Clear existing markers
+    markerClusterRef.current.clearLayers();
+    markersRef.current.clear();
+
+    // Add markers for each listing
+    listings.forEach((listing) => {
+      const lat = Number(listing.latitude);
+      const lng = Number(listing.longitude);
+      
+      if (isNaN(lat) || isNaN(lng)) return;
+
+      // Custom icon based on listing type
+      const getMarkerColor = (type: string) => {
+        switch (type) {
+          case "swap": return "hsl(var(--primary))";
+          case "sell": return "hsl(142 76% 36%)";
+          case "giveaway": return "hsl(24 95% 53%)";
+          default: return "hsl(var(--primary))";
+        }
+      };
+
+      const iconHtml = `
+        <div style="
+          background: ${getMarkerColor(listing.listing_type)};
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          border: 3px solid white;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-weight: bold;
+          font-size: 18px;
+        ">
+          ${listing.listing_type === "swap" ? "🔄" : listing.listing_type === "sell" ? "💰" : "🎁"}
+        </div>
+      `;
+
+      const customIcon = L.divIcon({
+        className: "custom-marker",
+        html: iconHtml,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+      });
+
+      const marker = L.marker([lat, lng], { icon: customIcon });
+
+      // Popup content
+      const popupContent = `
+        <div style="min-width: 200px;">
+          <img src="${listing.images?.[0] || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}" 
+               alt="${listing.title}" 
+               style="width: 100%; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;" />
+          <h3 style="font-weight: bold; margin-bottom: 4px;">${listing.title}</h3>
+          <p style="color: hsl(var(--primary)); font-weight: bold; margin-bottom: 8px;">
+            ${listing.listing_type === "sell" ? `${listing.price} kr` : 
+              listing.listing_type === "swap" ? "Bytte" : "Gratis"}
+          </p>
+          <button 
+            onclick="window.location.href='/listing/${listing.id}'" 
+            style="
+              width: 100%;
+              padding: 8px;
+              background: hsl(var(--primary));
+              color: white;
+              border: none;
+              border-radius: 6px;
+              cursor: pointer;
+              font-weight: bold;
+            ">
+            Se detaljer
+          </button>
+        </div>
+      `;
+
+      marker.bindPopup(popupContent);
+      markerClusterRef.current!.addLayer(marker);
+      markersRef.current.set(listing.id, marker);
+    });
+
+    // Update visible listings initially
+    if (mapRef.current) {
+      const bounds = mapRef.current.getBounds();
+      const visible = listings.filter((listing) => {
+        const lat = Number(listing.latitude);
+        const lng = Number(listing.longitude);
+        return bounds.contains([lat, lng]);
+      });
+      setVisibleListings(visible);
+      setListingCount(visible.length);
+    }
+  }, [listings, ready]);
+
+  const centerOnListing = (listing: any) => {
+    if (!mapRef.current) return;
+    const lat = Number(listing.latitude);
+    const lng = Number(listing.longitude);
+    mapRef.current.setView([lat, lng], 15);
+    
+    const marker = markersRef.current.get(listing.id);
+    if (marker) {
+      marker.openPopup();
+    }
+  };
 
   const zoomIn = () => mapRef.current?.zoomIn();
   const zoomOut = () => mapRef.current?.zoomOut();
@@ -73,7 +237,7 @@ const MapPage = () => {
   return (
     <div className="relative h-screen w-full">
       {/* Header */}
-      <div className="absolute top-0 left-0 right-0 z-[1000] bg-white/95 backdrop-blur-sm shadow-md p-4">
+      <div className="absolute top-0 left-0 right-0 z-[1000] bg-background/95 backdrop-blur-sm shadow-md p-4">
         <div className="flex items-center justify-between max-w-screen-xl mx-auto">
           <Button
             variant="ghost"
@@ -96,7 +260,7 @@ const MapPage = () => {
         <Button
           size="icon"
           variant="secondary"
-          className="bg-white shadow-lg hover:bg-gray-100 rounded-full"
+          className="bg-background shadow-lg hover:bg-muted rounded-full"
           onClick={zoomIn}
           disabled={!ready}
         >
@@ -105,7 +269,7 @@ const MapPage = () => {
         <Button
           size="icon"
           variant="secondary"
-          className="bg-white shadow-lg hover:bg-gray-100 rounded-full"
+          className="bg-background shadow-lg hover:bg-muted rounded-full"
           onClick={zoomOut}
           disabled={!ready}
         >
@@ -114,12 +278,51 @@ const MapPage = () => {
         <Button
           size="icon"
           variant="secondary"
-          className="bg-white shadow-lg hover:bg-gray-100 rounded-full"
+          className="bg-background shadow-lg hover:bg-muted rounded-full"
           onClick={locate}
           disabled={!ready}
         >
           <Locate className="w-5 h-5" />
         </Button>
+      </div>
+
+      {/* List view drawer */}
+      <div className="absolute bottom-20 left-0 right-0 z-[1000] flex justify-center px-4">
+        <Drawer>
+          <DrawerTrigger asChild>
+            <Button 
+              className="bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
+              disabled={!ready}
+            >
+              <List className="w-5 h-5 mr-2" />
+              Vis liste ({listingCount} annonser)
+            </Button>
+          </DrawerTrigger>
+          <DrawerContent className="max-h-[80vh]">
+            <DrawerHeader>
+              <DrawerTitle>Annonser i dette området</DrawerTitle>
+            </DrawerHeader>
+            <ScrollArea className="h-[60vh] px-4">
+              {visibleListings.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  Ingen annonser i dette området
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 pb-6">
+                  {visibleListings.map((listing) => (
+                    <div key={listing.id} onClick={() => centerOnListing(listing)}>
+                      <ToyCard
+                        listing={listing}
+                        onClick={() => navigate(`/listing/${listing.id}`)}
+                        showPrice={true}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </ScrollArea>
+          </DrawerContent>
+        </Drawer>
       </div>
     </div>
   );
