@@ -28,6 +28,7 @@ import ParentDashboardPage from "./pages/ParentDashboardPage";
 import LinkParentPage from "./pages/LinkParentPage";
 import ScanChildQRPage from "./pages/ScanChildQRPage";
 import PublicProfilePage from "./pages/PublicProfilePage";
+import OnboardingPage from "./pages/OnboardingPage";
 import "./i18n";
 
 const queryClient = new QueryClient();
@@ -40,6 +41,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
+            <Route path="/onboarding" element={<OnboardingPage />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/listing/:id" element={<ListingDetailPage />} />
             <Route path="/listing/:id/edit" element={<ProtectedRoute><EditListingPage /></ProtectedRoute>} />

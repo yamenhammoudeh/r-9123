@@ -1,0 +1,131 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useOnboarding } from "@/hooks/useOnboarding";
+import OnboardingSlide from "@/components/OnboardingSlide";
+import splashImage from "@/assets/onboarding-splash.jpg";
+import cameraImage from "@/assets/onboarding-camera.jpg";
+import exchangeImage from "@/assets/onboarding-exchange.jpg";
+import rewardsImage from "@/assets/onboarding-rewards.jpg";
+
+const OnboardingPage = () => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const navigate = useNavigate();
+  const { completeOnboarding } = useOnboarding();
+
+  const slides = [
+    {
+      image: splashImage,
+      title: "Velkommen!",
+      description: "Den enkleste måten å bytte leker på",
+    },
+    {
+      image: cameraImage,
+      title: "Ta et bilde - vi gjør resten",
+      description: "Appen genererer automatisk profesjonelle bilder, beskrivelser, adresse og pris fra ett enkelt bilde",
+    },
+    {
+      image: exchangeImage,
+      title: "Finn leker du vil ha",
+      description: "Bla gjennom leker i nærheten og foreslå bytte eller kjøp",
+    },
+    {
+      image: rewardsImage,
+      title: "Alltid nye leker å leke med",
+      description: "Selg gamle leker og få alltid noe nytt å leke med.",
+      highlight: (
+        <p className="text-lg font-semibold text-primary">
+          🪙 Få 10 coins for hver leke du legger til!
+        </p>
+      ),
+    },
+  ];
+
+  const handleNext = () => {
+    if (currentSlide < slides.length - 1) {
+      setCurrentSlide(currentSlide + 1);
+    } else {
+      handleComplete();
+    }
+  };
+
+  const handleBack = () => {
+    if (currentSlide > 0) {
+      setCurrentSlide(currentSlide - 1);
+    }
+  };
+
+  const handleSkip = () => {
+    completeOnboarding();
+    navigate("/");
+  };
+
+  const handleComplete = () => {
+    completeOnboarding();
+    navigate("/");
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-secondary/5 flex flex-col">
+      {/* Skip Button */}
+      <div className="absolute top-4 right-4 z-10">
+        <Button 
+          variant="ghost" 
+          onClick={handleSkip}
+          className="text-muted-foreground hover:text-foreground"
+        >
+          Hopp over
+        </Button>
+      </div>
+
+      {/* Slide Content */}
+      <div className="flex-1 flex items-center justify-center">
+        <OnboardingSlide
+          image={slides[currentSlide].image}
+          title={slides[currentSlide].title}
+          description={slides[currentSlide].description}
+          highlight={slides[currentSlide].highlight}
+        />
+      </div>
+
+      {/* Progress Indicators */}
+      <div className="flex justify-center gap-2 mb-6">
+        {slides.map((_, index) => (
+          <div
+            key={index}
+            className={`h-2 rounded-full transition-all duration-300 ${
+              index === currentSlide
+                ? "w-8 bg-primary"
+                : "w-2 bg-muted"
+            }`}
+          />
+        ))}
+      </div>
+
+      {/* Navigation Buttons */}
+      <div className="flex justify-between items-center px-6 pb-8">
+        <Button
+          variant="ghost"
+          onClick={handleBack}
+          disabled={currentSlide === 0}
+          className="flex items-center gap-2"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          Tilbake
+        </Button>
+
+        <Button
+          onClick={handleNext}
+          className="flex items-center gap-2 bg-gradient-to-r from-primary via-secondary to-accent hover:opacity-90"
+          size="lg"
+        >
+          {currentSlide === slides.length - 1 ? "Start å utveksle!" : "Neste"}
+          {currentSlide < slides.length - 1 && <ChevronRight className="w-4 h-4" />}
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default OnboardingPage;

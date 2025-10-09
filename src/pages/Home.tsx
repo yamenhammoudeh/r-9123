@@ -8,12 +8,22 @@ import { Button } from "@/components/ui/button";
 import ToyCard from "@/components/ToyCard";
 import { playRetroHappySound } from "@/lib/soundEffects";
 import { useUserLocation } from "@/hooks/useUserLocation";
+import { useOnboarding } from "@/hooks/useOnboarding";
+import { useEffect } from "react";
 
 const Home = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const { location: userLocation } = useUserLocation();
+  const { hasCompletedOnboarding } = useOnboarding();
+
+  // Redirect to onboarding if first time visit
+  useEffect(() => {
+    if (!hasCompletedOnboarding) {
+      navigate('/onboarding');
+    }
+  }, [hasCompletedOnboarding, navigate]);
 
   // Fetch listings (active listings only)
   const { data: listings = [] } = useQuery({
