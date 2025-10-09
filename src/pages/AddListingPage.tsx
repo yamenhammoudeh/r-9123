@@ -31,6 +31,7 @@ const AddListingPage = () => {
   const [uploadTime, setUploadTime] = useState<number | null>(null);
   const [enhancementError, setEnhancementError] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [additionalImages, setAdditionalImages] = useState<File[]>([]);
   const [processedImages, setProcessedImages] = useState({
     original: null as string | null,
     backgroundRemoved: null as string | null,
@@ -326,9 +327,13 @@ const AddListingPage = () => {
           return newState;
         });
         
+        // Auto-select enhanced version as default
+        setSelectedImageVersion('enhanced');
+        setFormData(prev => ({ ...prev, image: data.enhancedImage }));
+        
         toast({
           title: "✨ Studio-bilde klart!",
-          description: "Wow! Se hvor kult det ble! Velg mellom original eller studio-versjon 🎨",
+          description: "Wow! Se hvor kult det ble! Studio-versjonen er valgt som hoved bildet 🎨",
         });
       } else {
         throw new Error('Ugyldig respons fra AI');
@@ -491,6 +496,30 @@ const AddListingPage = () => {
     }
   };
 
+  const handleAdditionalImagesUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    const totalImages = additionalImages.length + files.length;
+    
+    if (totalImages > 19) { // Max 19 additional images (20 total including main)
+      toast({
+        title: "For mange bilder",
+        description: `Du kan laste opp maks 20 bilder totalt. Du har ${additionalImages.length} allerede.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setAdditionalImages(prev => [...prev, ...files]);
+    toast({
+      title: "Bilder lagt til! 📸",
+      description: `${files.length} ${files.length === 1 ? 'bilde' : 'bilder'} lagt til`,
+    });
+  };
+
+  const removeAdditionalImage = (index: number) => {
+    setAdditionalImages(prev => prev.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = async () => {
     if (!user) {
       toast({
@@ -502,7 +531,7 @@ const AddListingPage = () => {
       return;
     }
 
-    if (!imageFile) {
+    if (!formData.image) {
       toast({
         title: "Mangler bilde",
         description: "Vennligst last opp et bilde",
@@ -523,23 +552,49 @@ const AddListingPage = () => {
     setIsSubmitting(true);
 
     try {
-      // Upload image to Supabase Storage
-      const fileExt = imageFile.name.split('.').pop();
-      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+      // Convert base64 image to blob for the main image
+      const base64Image = formData.image;
+      const base64Response = await fetch(base64Image);
+      const blob = await base64Response.blob();
       
-      const { error: uploadError } = await supabase.storage
+      // Upload main image (selected version - studio or original)
+      const mainFileName = `${user.id}/${Date.now()}_main.png`;
+      const { error: mainUploadError } = await supabase.storage
         .from('listing-images')
-        .upload(fileName, imageFile);
+        .upload(mainFileName, blob);
 
-      if (uploadError) throw uploadError;
+      if (mainUploadError) throw mainUploadError;
 
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
+      // Get public URL for main image
+      const { data: { publicUrl: mainPublicUrl } } = supabase.storage
         .from('listing-images')
-        .getPublicUrl(fileName);
+        .getPublicUrl(mainFileName);
 
-      // All listings are now published immediately as 'active'
-      // Parents and admin will be notified via database trigger
+      // Upload additional images
+      const additionalImageUrls: string[] = [];
+      for (let i = 0; i < additionalImages.length; i++) {
+        const file = additionalImages[i];
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${user.id}/${Date.now()}_${i + 1}.${fileExt}`;
+        
+        const { error: uploadError } = await supabase.storage
+          .from('listing-images')
+          .upload(fileName, file);
+
+        if (uploadError) {
+          console.error('Error uploading additional image:', uploadError);
+          continue; // Skip this image but continue with others
+        }
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('listing-images')
+          .getPublicUrl(fileName);
+        
+        additionalImageUrls.push(publicUrl);
+      }
+
+      // Combine all image URLs with main image first
+      const allImageUrls = [mainPublicUrl, ...additionalImageUrls];
 
       // Insert listing into database
       const { error: insertError } = await supabase
@@ -554,7 +609,7 @@ const AddListingPage = () => {
           additional_option: formData.additionalOption || null,
           price: formData.additionalOption === "sell" ? parseFloat(formData.price) : null,
           location: formData.location,
-          images: [publicUrl],
+          images: allImageUrls,
           status: 'active', // Always published immediately
         });
 
@@ -562,7 +617,7 @@ const AddListingPage = () => {
 
       toast({
         title: "Suksess! 🎉",
-        description: "Din annonse er publisert!",
+        description: `Din annonse er publisert med ${allImageUrls.length} ${allImageUrls.length === 1 ? 'bilde' : 'bilder'}!`,
       });
       
       navigate("/my-listings");
@@ -640,15 +695,70 @@ const AddListingPage = () => {
             </label>
 
             {formData.image && (
-              <ImageVersionSelector
-                originalImage={processedImages.original!}
-                backgroundRemovedImage={processedImages.backgroundRemoved}
-                enhancedImage={processedImages.enhanced}
-                selectedVersion={selectedImageVersion}
-                onSelectVersion={handleSelectImageVersion}
-                isEnhancing={isEnhancing}
-                uploadTime={uploadTime}
-              />
+              <>
+                <ImageVersionSelector
+                  originalImage={processedImages.original!}
+                  backgroundRemovedImage={processedImages.backgroundRemoved}
+                  enhancedImage={processedImages.enhanced}
+                  selectedVersion={selectedImageVersion}
+                  onSelectVersion={handleSelectImageVersion}
+                  isEnhancing={isEnhancing}
+                  uploadTime={uploadTime}
+                />
+
+                {/* Additional Images Upload */}
+                <div className="space-y-3 pt-4 border-t-2 border-dashed border-muted">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-semibold">Flere bilder (valgfritt)</h3>
+                      <p className="text-xs text-muted-foreground">Maks 20 bilder totalt</p>
+                    </div>
+                    <Badge variant="secondary">{additionalImages.length + 1}/20</Badge>
+                  </div>
+
+                  {additionalImages.length < 19 && (
+                    <label className="block">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handleAdditionalImagesUpload}
+                        className="hidden"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full h-12"
+                        onClick={(e) => e.currentTarget.previousElementSibling?.dispatchEvent(new MouseEvent('click'))}
+                      >
+                        <Camera className="w-4 h-4 mr-2" />
+                        Legg til flere bilder
+                      </Button>
+                    </label>
+                  )}
+
+                  {additionalImages.length > 0 && (
+                    <div className="grid grid-cols-3 gap-2">
+                      {additionalImages.map((file, index) => (
+                        <div key={index} className="relative aspect-square">
+                          <img
+                            src={URL.createObjectURL(file)}
+                            alt={`Extra ${index + 1}`}
+                            className="w-full h-full object-cover rounded-lg border-2 border-muted"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeAdditionalImage(index)}
+                            className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shadow-md hover:bg-destructive/90"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
             )}
           </Card>
         )}
