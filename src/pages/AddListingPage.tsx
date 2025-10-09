@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Camera, ArrowLeft, ArrowRight, Check, Loader2, Sparkles, Wand2 } from "lucide-react";
+import { Camera, ArrowLeft, ArrowRight, Check, Loader2, Sparkles, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { removeBackground, loadImage } from "@/lib/backgroundRemoval";
 import { ImageVersionSelector } from "@/components/ImageVersionSelector";
+import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
 
 const AddListingPage = () => {
   const { t } = useTranslation();
@@ -24,6 +25,7 @@ const AddListingPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isEnhancing, setIsEnhancing] = useState(false);
+  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [uploadTime, setUploadTime] = useState<number | null>(null);
   const [enhancementError, setEnhancementError] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -41,8 +43,80 @@ const AddListingPage = () => {
     condition: "",
     listingType: "swap" as "swap" | "sell" | "giveaway",
     price: "",
+    estimatedPrice: "",
     location: "",
   });
+
+  // Get GPS location on component mount
+  useEffect(() => {
+    if (step === 5 && !formData.location) {
+      getCurrentLocation();
+    }
+  }, [step]);
+
+  const getCurrentLocation = async () => {
+    setIsLoadingLocation(true);
+    try {
+      if (!navigator.geolocation) {
+        toast({
+          title: "GPS ikke støttet",
+          description: "Din nettleser støtter ikke GPS",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          
+          // Reverse geocode to get address
+          const response = await fetch(
+            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=YOUR_GOOGLE_MAPS_API_KEY&language=no`
+          );
+          
+          const data = await response.json();
+          if (data.results && data.results[0]) {
+            const address = data.results[0].formatted_address;
+            setFormData(prev => ({ ...prev, location: address }));
+            toast({
+              title: "📍 Adresse hentet!",
+              description: "Du kan redigere adressen hvis du vil",
+            });
+          }
+          setIsLoadingLocation(false);
+        },
+        (error) => {
+          console.error('GPS error:', error);
+          toast({
+            title: "Kunne ikke hente posisjon",
+            description: "Skriv inn adressen manuelt",
+            variant: "destructive",
+          });
+          setIsLoadingLocation(false);
+        }
+      );
+    } catch (error) {
+      console.error('Location error:', error);
+      setIsLoadingLocation(false);
+    }
+  };
+
+  const calculateEstimatedPrice = () => {
+    if (!formData.estimatedPrice || !formData.condition) return null;
+    
+    const newPrice = parseFloat(formData.estimatedPrice);
+    const percentages: { [key: string]: number } = {
+      "som ny": 0.6,
+      "veldig god": 0.5,
+      "god": 0.4,
+      "ok": 0.3,
+      "defekt": 0.1,
+    };
+    
+    const percentage = percentages[formData.condition] || 0.3;
+    return Math.round(newPrice * percentage);
+  };
 
   const totalSteps = 5;
   const progress = (step / totalSteps) * 100;
@@ -311,12 +385,19 @@ const AddListingPage = () => {
       }
 
       if (data?.title && data?.description) {
-        setFormData({
+        const newFormData: any = {
           ...formData,
           title: data.title,
           description: data.description,
-          category: data.category || formData.category, // Use AI-selected category or keep current
-        });
+          category: data.category || formData.category,
+        };
+
+        // Store estimated new price for later calculations
+        if (data.estimatedNewPrice) {
+          newFormData.estimatedPrice = data.estimatedNewPrice.toString();
+        }
+
+        setFormData(newFormData);
         
         toast({
           title: "✨ AI-analyse fullført!",
@@ -684,32 +765,72 @@ const AddListingPage = () => {
             </div>
 
             {formData.listingType === "sell" && (
-              <div>
-                <label className="block text-sm font-semibold mb-2">
-                  Pris i mynter
-                </label>
-                <Input
-                  type="number"
-                  placeholder="F.eks. 75"
-                  value={formData.price}
-                  onChange={(e) =>
-                    setFormData({ ...formData, price: e.target.value })
-                  }
-                  className="h-12"
-                />
+              <div className="space-y-4">
+                {formData.estimatedPrice && formData.condition && (
+                  <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-4">
+                    <div className="flex items-start gap-3">
+                      <Sparkles className="w-5 h-5 text-green-600 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-semibold text-green-900">
+                          AI-anbefalt pris
+                        </p>
+                        <p className="text-2xl font-bold text-green-700">
+                          {calculateEstimatedPrice()} kr
+                        </p>
+                        <p className="text-xs text-green-600 mt-1">
+                          Basert på tilstand "{formData.condition}" og estimert nypris
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <div>
+                  <label className="block text-sm font-semibold mb-2">
+                    Pris i mynter
+                  </label>
+                  <Input
+                    type="number"
+                    placeholder={formData.estimatedPrice && formData.condition ? `AI foreslår: ${calculateEstimatedPrice()} kr` : "F.eks. 75"}
+                    value={formData.price}
+                    onChange={(e) =>
+                      setFormData({ ...formData, price: e.target.value })
+                    }
+                    className="h-12"
+                  />
+                </div>
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-semibold mb-2">
-                Hvor er du? (ca. område)
-              </label>
-              <Input
-                placeholder="F.eks. Majorstuen, Oslo"
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-sm font-semibold">
+                  Hvor er du? (ca. område)
+                </label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={getCurrentLocation}
+                  disabled={isLoadingLocation}
+                  className="text-xs"
+                >
+                  {isLoadingLocation ? (
+                    <>
+                      <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                      Henter...
+                    </>
+                  ) : (
+                    <>
+                      <MapPin className="w-3 h-3 mr-1" />
+                      Bruk GPS
+                    </>
+                  )}
+                </Button>
+              </div>
+              <GooglePlacesAutocomplete
                 value={formData.location}
-                onChange={(e) =>
-                  setFormData({ ...formData, location: e.target.value })
-                }
+                onChange={(value) => setFormData({ ...formData, location: value })}
+                placeholder="F.eks. Majorstuen, Oslo"
                 className="h-12"
               />
             </div>

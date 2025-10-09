@@ -44,6 +44,7 @@ serve(async (req) => {
    - bøker (barnebøker, ungdomsbøker, billedbøker)
    - dukker (dukker, dukkehus, dukketilbehør, Barbie)
    - biler (lekebiler, Hot Wheels, racerbaner, kjøretøy)
+4. Estimer markedsprisen for denne leken NY i norske kroner (estimert nypris)
 
 Vær konkret og beskrivende. Skriv som om du vil selge leken til andre barn.
 
@@ -53,7 +54,8 @@ Svar kun med gyldig JSON format:
 {
   "title": "...",
   "description": "...",
-  "category": "..."
+  "category": "...",
+  "estimatedNewPrice": 299
 }`;
 
     const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
