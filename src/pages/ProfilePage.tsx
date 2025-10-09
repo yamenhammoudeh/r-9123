@@ -108,8 +108,11 @@ const ProfilePage = () => {
               <div className="flex gap-2 flex-wrap">
                 <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200">
                   <Coins className="h-3 w-3 mr-1" />
-                  {profile?.coins || 0} mynter
+                  {profile?.coins || 0} Bytte-Coins
                 </Badge>
+                <p className="text-xs text-muted-foreground mt-1">
+                  (1 Bytte-Coin = 1 NOK)
+                </p>
                 {stats && stats.avgRating !== '0.0' && (
                   <Badge className="bg-purple-100 text-purple-800 hover:bg-purple-200">
                     ⭐ {stats.avgRating} ({stats.reviews})
