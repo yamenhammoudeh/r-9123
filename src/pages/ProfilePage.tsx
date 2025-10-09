@@ -294,6 +294,16 @@ const ProfilePage = () => {
           variant="outline" 
           className="w-full justify-start h-14 text-base" 
           size="lg"
+          onClick={() => setShowFollowing(true)}
+        >
+          <Users className="w-5 h-5 mr-3" />
+          Følger
+        </Button>
+
+        <Button 
+          variant="outline" 
+          className="w-full justify-start h-14 text-base" 
+          size="lg"
           onClick={() => navigate('/messages')}
         >
           <MessageSquare className="w-5 h-5 mr-3" />
