@@ -274,6 +274,41 @@ const AddListingPage = () => {
       reader.readAsDataURL(file);
     }
   };
+  const resizeImageForAI = async (imageData: string): Promise<string> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(imageData);
+          return;
+        }
+
+        // Max dimension for AI processing (2048px)
+        const maxDimension = 2048;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > maxDimension || height > maxDimension) {
+          if (width > height) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          } else {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = imageData;
+    });
+  };
+
   const autoEnhanceImage = async (file: File, originalImageData: string) => {
     setIsEnhancing(true);
     setEnhancementError(null);
@@ -295,10 +330,13 @@ const AddListingPage = () => {
         backgroundRemoved: backgroundRemovedImage
       }));
 
-      // Step 2: Enhance with AI (with timeout)
+      // Step 2: Resize image for AI processing
+      const resizedImage = await resizeImageForAI(backgroundRemovedImage);
+
+      // Step 3: Enhance with AI (with timeout)
       const enhancePromise = supabase.functions.invoke('enhance-toy-image', {
         body: {
-          imageData: backgroundRemovedImage
+          imageData: resizedImage
         }
       });
       const {
