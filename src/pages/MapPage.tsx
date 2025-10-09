@@ -346,16 +346,16 @@ const MapPage = () => {
       {/* List view drawer */}
       <div className="absolute bottom-20 left-0 right-0 z-[2000] flex justify-center px-4 pointer-events-none">
         <div className="pointer-events-auto">
+          <Button 
+            className="bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
+            disabled={!ready}
+            onClick={() => setDrawerOpen(true)}
+          >
+            <List className="w-5 h-5 mr-2" />
+            Vis liste ({listingCount} annonser)
+          </Button>
           <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
-            <Button 
-              className="bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
-              disabled={!ready}
-              onClick={() => setDrawerOpen(true)}
-            >
-              <List className="w-5 h-5 mr-2" />
-              Vis liste ({listingCount} annonser)
-            </Button>
-            <DrawerContent className="max-h-[80vh]">
+            <DrawerContent className="max-h-[80vh] z-[3000]">
               <DrawerHeader>
                 <DrawerTitle>Annonser i dette området</DrawerTitle>
               </DrawerHeader>
