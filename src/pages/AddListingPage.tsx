@@ -483,14 +483,8 @@ const AddListingPage = () => {
         .from('listing-images')
         .getPublicUrl(fileName);
 
-      // Get user role to determine listing status
-      const { data: roleData } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', user.id)
-        .single();
-
-      const status = roleData?.role === 'child' ? 'pending' : 'active';
+      // All listings are now published immediately as 'active'
+      // Parents and admin will be notified via database trigger
 
       // Insert listing into database
       const { error: insertError } = await supabase
@@ -505,16 +499,14 @@ const AddListingPage = () => {
           price: formData.listingType === "sell" ? parseFloat(formData.price) : null,
           location: formData.location,
           images: [publicUrl],
-          status: status,
+          status: 'active', // Always published immediately
         });
 
       if (insertError) throw insertError;
 
       toast({
         title: "Suksess! 🎉",
-        description: status === 'pending' 
-          ? "Din annonse er publisert og venter på foreldregodkjenning."
-          : "Din annonse er publisert!",
+        description: "Din annonse er publisert!",
       });
       
       navigate("/my-listings");
@@ -847,9 +839,9 @@ const AddListingPage = () => {
               />
             </div>
 
-            <div className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4">
-              <p className="text-sm text-yellow-900 font-medium">
-                ⚠️ Annonsen må godkjennes av foreldrene dine før den publiseres
+            <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
+              <p className="text-sm text-blue-900 font-medium">
+                ℹ️ Foreldrene dine og admin vil bli varslet når du publiserer
               </p>
             </div>
           </Card>
