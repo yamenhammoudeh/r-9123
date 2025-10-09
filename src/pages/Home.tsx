@@ -71,9 +71,9 @@ const Home = () => {
               playRetroHappySound();
               navigate('/add');
             }}
-            className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-white shadow-vibrant transition-transform active:scale-90 hover:scale-105"
+            className="h-16 w-16 rounded-full bg-secondary text-white shadow-vibrant transition-transform active:scale-90 hover:scale-105 p-0"
           >
-            <span className="text-5xl font-bold leading-none flex items-center justify-center">+</span>
+            <span className="text-5xl font-bold leading-none">+</span>
           </Button>
         </div>
       )}
