@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Search, ChevronDown, MapPin } from "lucide-react";
+import { ArrowLeft, Search, ChevronDown, MapPin, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useUserLocation } from "@/hooks/useUserLocation";
 
 const SearchPage = () => {
@@ -24,6 +25,7 @@ const SearchPage = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [showSearchInput, setShowSearchInput] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const categories = ["leker", "biler", "dukker", "bøker", "spill", "Byggeklosser"];
 
@@ -91,12 +93,137 @@ const SearchPage = () => {
               <ArrowLeft className="w-6 h-6" />
             </button>
             <h1 className="font-display text-2xl text-primary">Søk Leker</h1>
-            <button 
-              onClick={() => setShowSearchInput(!showSearchInput)}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-foreground"
-            >
-              <Search className="w-6 h-6" />
-            </button>
+            <div className="flex gap-2">
+              <button 
+                onClick={() => setShowSearchInput(!showSearchInput)}
+                className="flex h-10 w-10 items-center justify-center rounded-full text-foreground"
+              >
+                <Search className="w-6 h-6" />
+              </button>
+              <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+                <SheetTrigger asChild>
+                  <button className="flex h-10 w-10 items-center justify-center rounded-full text-foreground">
+                    <Menu className="w-6 h-6" />
+                  </button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+                  <SheetHeader>
+                    <SheetTitle>Filtre</SheetTitle>
+                  </SheetHeader>
+                  <div className="mt-6 space-y-6">
+                    {/* Type Filter */}
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold">Type</label>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button 
+                            variant="outline"
+                            className="w-full justify-between"
+                          >
+                            <span>
+                              {selectedType === 'swap' ? 'Bytte' : selectedType === 'giveaway' ? 'Gisbort' : selectedType === 'sell' ? 'Til Salgs' : 'Alle typer'}
+                            </span>
+                            <ChevronDown className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-full bg-background border z-50">
+                          <DropdownMenuItem onClick={() => { setSelectedType(null); setFiltersOpen(false); }}>
+                            Alle typer
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => { setSelectedType('swap'); setFiltersOpen(false); }}>
+                            Bytte
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => { setSelectedType('giveaway'); setFiltersOpen(false); }}>
+                            Gisbort
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => { setSelectedType('sell'); setFiltersOpen(false); }}>
+                            Til Salgs
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+
+                    {/* Sorting Options */}
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold">Sortering</label>
+                      <div className="space-y-2">
+                        <Button 
+                          variant={sortBy === "newest" ? "default" : "outline"}
+                          className="w-full justify-start"
+                          onClick={() => { setSortBy("newest"); setFiltersOpen(false); }}
+                        >
+                          Nyeste
+                        </Button>
+                        <Button 
+                          variant={sortBy === "distance" ? "default" : "outline"}
+                          className="w-full justify-start"
+                          onClick={() => { setSortBy("distance"); setFiltersOpen(false); }}
+                        >
+                          Avstand
+                        </Button>
+                        <Button 
+                          variant={sortBy === "price-low" ? "default" : "outline"}
+                          className="w-full justify-start"
+                          onClick={() => { setSortBy("price-low"); setFiltersOpen(false); }}
+                        >
+                          Pris: Lavest først
+                        </Button>
+                        <Button 
+                          variant={sortBy === "price-high" ? "default" : "outline"}
+                          className="w-full justify-start"
+                          onClick={() => { setSortBy("price-high"); setFiltersOpen(false); }}
+                        >
+                          Pris: Høyest først
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Category Filter */}
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold">Kategori</label>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button 
+                            variant="outline"
+                            className="w-full justify-between"
+                          >
+                            <span>{selectedCategory || "Alle kategorier"}</span>
+                            <ChevronDown className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-full bg-background border z-50">
+                          <DropdownMenuItem onClick={() => { setSelectedCategory(null); setFiltersOpen(false); }}>
+                            Alle kategorier
+                          </DropdownMenuItem>
+                          {categories.map((category) => (
+                            <DropdownMenuItem 
+                              key={category}
+                              onClick={() => { setSelectedCategory(category); setFiltersOpen(false); }}
+                            >
+                              {category}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+
+                    {/* Reset Button */}
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                      onClick={() => {
+                        setSelectedType(null);
+                        setSelectedCategory(null);
+                        setSortBy("newest");
+                        setFiltersOpen(false);
+                      }}
+                    >
+                      Nullstill filtre
+                    </Button>
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
 
           {/* Search Input */}
@@ -111,110 +238,6 @@ const SearchPage = () => {
               />
             </div>
           )}
-
-          {/* Filter Chips */}
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-            {/* Type Filter */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="outline"
-                  size="sm"
-                  className={`flex items-center gap-2 rounded-full border-primary/20 ${selectedType ? "bg-primary text-primary-foreground" : "bg-background hover:bg-primary/10"}`}
-                >
-                  <span className="text-sm font-semibold">
-                    {selectedType === 'swap' ? 'Bytte' : selectedType === 'giveaway' ? 'Gisbort' : selectedType === 'sell' ? 'Til Salgs' : 'Type'}
-                  </span>
-                  <ChevronDown className="w-4 h-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-background border z-50">
-                <DropdownMenuItem onClick={() => setSelectedType(null)}>
-                  Alle typer
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSelectedType('swap')}>
-                  Bytte
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSelectedType('giveaway')}>
-                  Gisbort
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSelectedType('sell')}>
-                  Til Salgs
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Price Filter */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center gap-2 rounded-full bg-background border-primary/20 hover:bg-primary/10"
-                >
-                  <span className="text-sm font-semibold">Pris</span>
-                  <ChevronDown className="w-4 h-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-background border z-50">
-                <DropdownMenuItem onClick={() => setSortBy("price-low")}>
-                  Lavest først
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSortBy("price-high")}>
-                  Høyest først
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Distance Filter */}
-            <Button 
-              variant="outline"
-              size="sm"
-              onClick={() => setSortBy("distance")}
-              className={`flex items-center gap-2 rounded-full border-primary/20 ${sortBy === "distance" ? "bg-primary text-primary-foreground" : "bg-background hover:bg-primary/10"}`}
-            >
-              <span className="text-sm font-semibold">Avstand</span>
-            </Button>
-
-            {/* Newest Filter */}
-            <Button 
-              variant="outline"
-              size="sm"
-              onClick={() => setSortBy("newest")}
-              className={`flex items-center gap-2 rounded-full border-primary/20 ${sortBy === "newest" ? "bg-primary text-primary-foreground" : "bg-background hover:bg-primary/10"}`}
-            >
-              <span className="text-sm font-semibold">Nyeste</span>
-            </Button>
-
-            {/* Category Filter */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="outline"
-                  size="sm"
-                  className={`flex items-center gap-2 rounded-full border-primary/20 ${selectedCategory ? "bg-primary text-primary-foreground" : "bg-background hover:bg-primary/10"}`}
-                >
-                  <span className="text-sm font-semibold">
-                    {selectedCategory ? selectedCategory : "Kategori"}
-                  </span>
-                  <ChevronDown className="w-4 h-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-background border z-50">
-                <DropdownMenuItem onClick={() => setSelectedCategory(null)}>
-                  Alle kategorier
-                </DropdownMenuItem>
-                {categories.map((category) => (
-                  <DropdownMenuItem 
-                    key={category}
-                    onClick={() => setSelectedCategory(category)}
-                  >
-                    {category}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
         </div>
       </header>
 
