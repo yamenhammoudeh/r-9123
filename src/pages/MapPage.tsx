@@ -34,6 +34,8 @@ const MapPage = () => {
   const [ready, setReady] = useState(false);
   const [visibleListings, setVisibleListings] = useState<any[]>([]);
   const [listingCount, setListingCount] = useState(0);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const userLocationMarkerRef = useRef<L.Marker | null>(null);
 
   // Fetch listings with coordinates
   const { data: listings = [] } = useQuery({
@@ -82,7 +84,13 @@ const MapPage = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          map.setView([position.coords.latitude, position.coords.longitude], 13);
+          if (!mapRef.current) return;
+          mapRef.current.setView([position.coords.latitude, position.coords.longitude], 13);
+          
+          // Remove old marker if exists
+          if (userLocationMarkerRef.current) {
+            userLocationMarkerRef.current.remove();
+          }
           
           // Add user location marker
           const userIcon = L.divIcon({
@@ -91,21 +99,24 @@ const MapPage = () => {
             iconSize: [20, 20],
             iconAnchor: [10, 10],
           });
-          L.marker([position.coords.latitude, position.coords.longitude], { icon: userIcon }).addTo(map);
+          userLocationMarkerRef.current = L.marker([position.coords.latitude, position.coords.longitude], { icon: userIcon }).addTo(mapRef.current);
         },
         (error) => {
           console.log('Could not get user location:', error);
           // Keep default Oslo location if geolocation fails
         },
         {
-          enableHighAccuracy: true,
+          enableHighAccuracy: false,
           timeout: 5000,
-          maximumAge: 0
+          maximumAge: 300000
         }
       );
     }
 
     return () => {
+      if (userLocationMarkerRef.current) {
+        userLocationMarkerRef.current.remove();
+      }
       map.remove();
       mapRef.current = null;
       markerClusterRef.current = null;
@@ -238,8 +249,15 @@ const MapPage = () => {
     }
   };
 
-  const zoomIn = () => mapRef.current?.zoomIn();
-  const zoomOut = () => mapRef.current?.zoomOut();
+  const zoomIn = () => {
+    if (!mapRef.current || !ready) return;
+    mapRef.current.zoomIn();
+  };
+  
+  const zoomOut = () => {
+    if (!mapRef.current || !ready) return;
+    mapRef.current.zoomOut();
+  };
   const locate = () => {
     if (!mapRef.current) return;
     if (navigator.geolocation) {
@@ -313,42 +331,51 @@ const MapPage = () => {
       </div>
 
       {/* List view drawer */}
-      <div className="absolute bottom-20 left-0 right-0 z-[1000] flex justify-center px-4">
-        <Drawer>
-          <DrawerTrigger asChild>
-            <Button 
-              className="bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
-              disabled={!ready}
-            >
-              <List className="w-5 h-5 mr-2" />
-              Vis liste ({listingCount} annonser)
-            </Button>
-          </DrawerTrigger>
-          <DrawerContent className="max-h-[80vh]">
-            <DrawerHeader>
-              <DrawerTitle>Annonser i dette området</DrawerTitle>
-            </DrawerHeader>
-            <ScrollArea className="h-[60vh] px-4">
-              {visibleListings.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  Ingen annonser i dette området
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-3 pb-6">
-                  {visibleListings.map((listing) => (
-                    <div key={listing.id} onClick={() => centerOnListing(listing)}>
-                      <ToyCard
-                        listing={listing}
-                        onClick={() => navigate(`/listing/${listing.id}`)}
-                        showPrice={true}
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </ScrollArea>
-          </DrawerContent>
-        </Drawer>
+      <div className="absolute bottom-20 left-0 right-0 z-[1000] flex justify-center px-4 pointer-events-none">
+        <div className="pointer-events-auto">
+          <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
+            <DrawerTrigger asChild>
+              <Button 
+                className="bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
+                disabled={!ready || listingCount === 0}
+                onClick={() => setDrawerOpen(true)}
+              >
+                <List className="w-5 h-5 mr-2" />
+                Vis liste ({listingCount} annonser)
+              </Button>
+            </DrawerTrigger>
+            <DrawerContent className="max-h-[80vh]">
+              <DrawerHeader>
+                <DrawerTitle>Annonser i dette området</DrawerTitle>
+              </DrawerHeader>
+              <ScrollArea className="h-[60vh] px-4">
+                {visibleListings.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    Ingen annonser i dette området
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 pb-6">
+                    {visibleListings.map((listing) => (
+                      <div 
+                        key={listing.id} 
+                        onClick={() => {
+                          centerOnListing(listing);
+                          setDrawerOpen(false);
+                        }}
+                      >
+                        <ToyCard
+                          listing={listing}
+                          onClick={() => navigate(`/listing/${listing.id}`)}
+                          showPrice={true}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </ScrollArea>
+            </DrawerContent>
+          </Drawer>
+        </div>
       </div>
     </div>
   );
