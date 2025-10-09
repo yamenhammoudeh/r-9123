@@ -164,6 +164,7 @@ export type Database = {
       }
       listings: {
         Row: {
+          additional_option: string | null
           category: string
           condition: string
           created_at: string
@@ -181,6 +182,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          additional_option?: string | null
           category: string
           condition: string
           created_at?: string
@@ -198,6 +200,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          additional_option?: string | null
           category?: string
           condition?: string
           created_at?: string

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Camera, ArrowLeft, ArrowRight, Check, Loader2, Sparkles, MapPin } from "lucide-react";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,7 +43,7 @@ const AddListingPage = () => {
     description: "",
     category: "",
     condition: "",
-    listingType: "swap" as "swap" | "sell" | "giveaway",
+    additionalOption: "" as "" | "sell" | "giveaway", // Bytte is always included
     price: "",
     estimatedPrice: "",
     location: "",
@@ -124,6 +125,14 @@ const AddListingPage = () => {
     
     const percentage = percentages[formData.condition] || 0.3;
     return Math.round(newPrice * percentage);
+  };
+
+  const handleAdditionalOptionChange = (option: "sell" | "giveaway") => {
+    setFormData(prev => ({
+      ...prev,
+      additionalOption: prev.additionalOption === option ? "" : option,
+      price: prev.additionalOption === option ? "" : prev.price,
+    }));
   };
 
   const totalSteps = 5;
@@ -456,7 +465,7 @@ const AddListingPage = () => {
       return;
     }
 
-    if (formData.listingType === "sell" && !formData.price) {
+    if (formData.additionalOption === "sell" && !formData.price) {
       toast({
         title: "Mangler pris",
         description: "Vennligst angi en pris",
@@ -495,8 +504,9 @@ const AddListingPage = () => {
           description: formData.description,
           category: formData.category,
           condition: formData.condition,
-          listing_type: formData.listingType,
-          price: formData.listingType === "sell" ? parseFloat(formData.price) : null,
+          listing_type: 'swap', // Always swap
+          additional_option: formData.additionalOption || null,
+          price: formData.additionalOption === "sell" ? parseFloat(formData.price) : null,
           location: formData.location,
           images: [publicUrl],
           status: 'active', // Always published immediately
@@ -730,78 +740,82 @@ const AddListingPage = () => {
               </p>
             </div>
 
-            <div>
-              <label className="block text-sm font-semibold mb-3">
+            <div className="bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-xl p-6 space-y-4">
+              <label className="block text-base font-semibold">
                 Hva vil du gjøre?
               </label>
-              <div className="grid grid-cols-3 gap-3">
-                <Badge
-                  className={`px-4 py-3 cursor-pointer text-sm text-center ${
-                    formData.listingType === "swap"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80"
-                  }`}
-                  onClick={() => setFormData({ ...formData, listingType: "swap" })}
+              <div className="flex gap-3">
+                {/* Bytte is always selected */}
+                <Button
+                  type="button"
+                  variant="default"
+                  className="h-auto py-4 flex-1 cursor-default"
+                  disabled
                 >
-                  Bytte
-                </Badge>
-                <Badge
-                  className={`px-4 py-3 cursor-pointer text-sm text-center ${
-                    formData.listingType === "sell"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80"
-                  }`}
-                  onClick={() => setFormData({ ...formData, listingType: "sell" })}
+                  <div className="text-center">
+                    <div className="text-2xl mb-1">🔄</div>
+                    <div className="font-semibold">Bytte</div>
+                  </div>
+                </Button>
+                
+                <Button
+                  type="button"
+                  variant={formData.additionalOption === "sell" ? "default" : "outline"}
+                  onClick={() => handleAdditionalOptionChange("sell")}
+                  className="h-auto py-4 flex-1"
                 >
-                  Selge
-                </Badge>
-                <Badge
-                  className={`px-4 py-3 cursor-pointer text-sm text-center ${
-                    formData.listingType === "giveaway"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80"
-                  }`}
-                  onClick={() => setFormData({ ...formData, listingType: "giveaway" })}
+                  <div className="text-center">
+                    <div className="text-2xl mb-1">💰</div>
+                    <div className="font-semibold">Selge</div>
+                  </div>
+                </Button>
+                
+                <Button
+                  type="button"
+                  variant={formData.additionalOption === "giveaway" ? "default" : "outline"}
+                  onClick={() => handleAdditionalOptionChange("giveaway")}
+                  className="h-auto py-4 flex-1"
                 >
-                  Gis bort
-                </Badge>
+                  <div className="text-center">
+                    <div className="text-2xl mb-1">🎁</div>
+                    <div className="font-semibold">Gis bort</div>
+                  </div>
+                </Button>
               </div>
             </div>
 
-            {formData.listingType === "sell" && (
-              <div className="space-y-4">
-                {formData.estimatedPrice && formData.condition && (
-                  <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-4">
-                    <div className="flex items-start gap-3">
-                      <Sparkles className="w-5 h-5 text-green-600 mt-0.5" />
-                      <div>
-                        <p className="text-sm font-semibold text-green-900">
-                          AI-anbefalt pris
-                        </p>
-                        <p className="text-2xl font-bold text-green-700">
-                          {calculateEstimatedPrice()} kr
-                        </p>
-                        <p className="text-xs text-green-600 mt-1">
-                          Basert på tilstand "{formData.condition}" og estimert nypris
-                        </p>
-                      </div>
-                    </div>
+            {formData.additionalOption === "sell" && formData.estimatedPrice && formData.condition && (
+              <div className="bg-green-50 dark:bg-green-950/20 border-2 border-green-200 dark:border-green-800 rounded-xl p-4">
+                <div className="flex items-start gap-3">
+                  <Sparkles className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-semibold text-green-900 dark:text-green-100">
+                      AI-anbefalt pris
+                    </p>
+                    <p className="text-2xl font-bold text-green-600 dark:text-green-400 my-1">
+                      {calculateEstimatedPrice()} kr
+                    </p>
+                    <p className="text-xs text-green-700 dark:text-green-300">
+                      Basert på tilstand "{formData.condition}" og estimert nypris
+                    </p>
                   </div>
-                )}
-                <div>
-                  <label className="block text-sm font-semibold mb-2">
-                    Pris i mynter
-                  </label>
-                  <Input
-                    type="number"
-                    placeholder={formData.estimatedPrice && formData.condition ? `AI foreslår: ${calculateEstimatedPrice()} kr` : "F.eks. 75"}
-                    value={formData.price}
-                    onChange={(e) =>
-                      setFormData({ ...formData, price: e.target.value })
-                    }
-                    className="h-12"
-                  />
                 </div>
+              </div>
+            )}
+
+            {formData.additionalOption === "sell" && (
+              <div className="space-y-2">
+                <label className="block text-sm font-semibold">
+                  Pris i mynter
+                </label>
+                <Input
+                  type="number"
+                  placeholder="120"
+                  value={formData.price}
+                  onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                  required
+                  className="h-12"
+                />
               </div>
             )}
 
