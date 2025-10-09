@@ -36,6 +36,14 @@ serve(async (req) => {
    - Farger og viktige designelementer
    - Antatt aldersgruppe
    - Synlige detaljer om tilstand
+3. Velg den beste kategorien fra denne listen:
+   - leker (generelle leker som LEGO, Playmobil, actionfigurer, byggeklosser)
+   - kort (samlekort som Pokémon, Yu-Gi-Oh, Magic, sportskort)
+   - brettspill (Monopol, Ludo, strategispill, familiespill)
+   - puslespill (alle typer puslespill)
+   - bøker (barnebøker, ungdomsbøker, billedbøker)
+   - dukker (dukker, dukkehus, dukketilbehør, Barbie)
+   - biler (lekebiler, Hot Wheels, racerbaner, kjøretøy)
 
 Vær konkret og beskrivende. Skriv som om du vil selge leken til andre barn.
 
@@ -44,7 +52,8 @@ VIKTIG: Ikke bruk anførselstegn (") inne i teksten. Bruk heller enkle hermetegn
 Svar kun med gyldig JSON format:
 {
   "title": "...",
-  "description": "..."
+  "description": "...",
+  "category": "..."
 }`;
 
     const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
@@ -130,8 +139,15 @@ Svar kun med gyldig JSON format:
     }
 
     // Validate the result has required fields
-    if (!result.title || !result.description) {
+    if (!result.title || !result.description || !result.category) {
       throw new Error('AI-responsen mangler påkrevde felt');
+    }
+
+    // Validate category is one of the allowed values
+    const validCategories = ['leker', 'kort', 'brettspill', 'puslespill', 'bøker', 'dukker', 'biler'];
+    if (!validCategories.includes(result.category)) {
+      console.warn(`Invalid category "${result.category}" from AI, defaulting to "leker"`);
+      result.category = 'leker';
     }
 
     return new Response(

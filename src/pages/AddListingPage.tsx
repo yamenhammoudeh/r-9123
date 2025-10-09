@@ -306,11 +306,14 @@ const AddListingPage = () => {
           ...formData,
           title: data.title,
           description: data.description,
+          category: data.category || formData.category, // Use AI-selected category or keep current
         });
         
         toast({
           title: "✨ AI-analyse fullført!",
-          description: "Tittel og beskrivelse er generert. Du kan redigere dem hvis du vil.",
+          description: data.category 
+            ? "Tittel, beskrivelse og kategori er satt. Du kan endre dem hvis du vil."
+            : "Tittel og beskrivelse er generert. Du kan redigere dem hvis du vil.",
         });
       } else {
         throw new Error('Ugyldig respons fra AI');
