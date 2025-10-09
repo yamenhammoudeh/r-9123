@@ -815,7 +815,7 @@ const AddListingPage = () => {
                       AI-anbefalt pris
                     </p>
                     <p className="text-2xl font-bold text-green-600 dark:text-green-400 my-1">
-                      {calculateEstimatedPrice()} kr
+                      {calculateEstimatedPrice()} Bytte-Coins
                     </p>
                     <p className="text-xs text-green-700 dark:text-green-300">
                       Basert på tilstand "{formData.condition}" og estimert nypris
