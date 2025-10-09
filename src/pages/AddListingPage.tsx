@@ -275,36 +275,54 @@ const AddListingPage = () => {
     }
   };
   const resizeImageForAI = async (imageData: string): Promise<string> => {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       const img = new Image();
+      
+      // Add timeout for image loading (5 seconds)
+      const timeout = setTimeout(() => {
+        reject(new Error('Image loading timeout'));
+      }, 5000);
+      
       img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(imageData);
-          return;
-        }
-
-        // Max dimension for AI processing (2048px)
-        const maxDimension = 2048;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
+        clearTimeout(timeout);
+        try {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(imageData);
+            return;
           }
-        }
 
-        canvas.width = width;
-        canvas.height = height;
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
+          // Max dimension for AI processing (1536px - smaller for better performance)
+          const maxDimension = 1536;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxDimension || height > maxDimension) {
+            if (width > height) {
+              height = Math.round((height * maxDimension) / width);
+              width = maxDimension;
+            } else {
+              width = Math.round((width * maxDimension) / height);
+              height = maxDimension;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.8));
+        } catch (error) {
+          console.error('Error resizing image:', error);
+          resolve(imageData); // Fallback to original
+        }
       };
+      
+      img.onerror = () => {
+        clearTimeout(timeout);
+        reject(new Error('Failed to load image'));
+      };
+      
       img.src = imageData;
     });
   };
@@ -312,10 +330,12 @@ const AddListingPage = () => {
   const autoEnhanceImage = async (file: File, originalImageData: string) => {
     setIsEnhancing(true);
     setEnhancementError(null);
-    const timeoutDuration = 45000; // 45 seconds timeout
-    const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout: AI tok for lang tid')), timeoutDuration));
+    
     try {
+      console.log('Starting auto-enhancement process...');
+
       // Step 1: Remove background
+      console.log('Step 1: Removing background...');
       const img = await loadImage(file);
       const backgroundRemovedBlob = await removeBackground(img);
 
@@ -331,14 +351,28 @@ const AddListingPage = () => {
       }));
 
       // Step 2: Resize image for AI processing
-      const resizedImage = await resizeImageForAI(backgroundRemovedImage);
+      console.log('Step 2: Resizing image for AI...');
+      let resizedImage: string;
+      try {
+        resizedImage = await resizeImageForAI(backgroundRemovedImage);
+        console.log('Image resized successfully');
+      } catch (resizeError) {
+        console.error('Resize failed, using background removed image:', resizeError);
+        resizedImage = backgroundRemovedImage; // Fallback to background removed image
+      }
 
       // Step 3: Enhance with AI (with timeout)
+      console.log('Step 3: Enhancing with AI...');
       const enhancePromise = supabase.functions.invoke('enhance-toy-image', {
         body: {
           imageData: resizedImage
         }
       });
+      
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Enhancement timeout')), 40000)
+      );
+      
       const {
         data,
         error
