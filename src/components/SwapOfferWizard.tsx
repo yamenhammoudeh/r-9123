@@ -169,6 +169,11 @@ const SwapOfferWizard = ({
   };
 
   const selectedListingsData = userListings.filter(l => selectedListings.includes(l.id));
+  
+  // Calculate total value in coins
+  const totalCoins = selectedListingsData.reduce((sum, listing) => {
+    return sum + (listing.price || 0);
+  }, 0);
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -223,6 +228,16 @@ const SwapOfferWizard = ({
                     />
                   </div>
                 ))}
+              </div>
+            )}
+
+            {/* Total Value Display */}
+            {selectedListings.length > 0 && (
+              <div className="sticky bottom-0 bg-background border-t-2 border-pink-300 pt-4 mt-4">
+                <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-pink-50 to-pink-100 rounded-lg">
+                  <span className="text-sm font-medium text-gray-700">Total verdi:</span>
+                  <span className="text-2xl font-bold text-pink-600">{totalCoins} Coins</span>
+                </div>
               </div>
             )}
 
