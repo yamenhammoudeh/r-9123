@@ -242,6 +242,7 @@ const SwapOfferWizard = ({
                         className="w-full h-32 object-cover rounded-md"
                       />
                       <p className="mt-2 text-sm font-medium truncate">{listing.title}</p>
+                      <p className="text-xs font-bold text-green-600 mt-1">{listing.price || 0} Coins</p>
                     </div>
                     <Checkbox
                       checked={selectedListings.includes(listing.id)}
