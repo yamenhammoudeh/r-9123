@@ -277,7 +277,7 @@ const AddListingPage = () => {
   const autoEnhanceImage = async (file: File, originalImageData: string) => {
     setIsEnhancing(true);
     setEnhancementError(null);
-    const timeoutDuration = 60000; // 60 seconds timeout
+    const timeoutDuration = 45000; // 45 seconds timeout
     const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout: AI tok for lang tid')), timeoutDuration));
     try {
       // Step 1: Remove background
@@ -305,8 +305,12 @@ const AddListingPage = () => {
         data,
         error
       } = (await Promise.race([enhancePromise, timeoutPromise])) as any;
-      if (error) throw error;
+      if (error) {
+        console.error('Enhancement error:', error);
+        throw error;
+      }
       if (data?.error) {
+        console.error('Enhancement data error:', data.error);
         throw new Error(data.error);
       }
       if (data?.enhancedImage) {
@@ -335,16 +339,26 @@ const AddListingPage = () => {
           description: "Wow! Se hvor kult det ble! Studio-versjonen er valgt som hoved bildet 🎨"
         });
       } else {
+        console.error('No enhanced image in response');
         throw new Error('Ugyldig respons fra AI');
       }
     } catch (error) {
       console.error('Auto enhancement error:', error);
-      const errorMessage = error instanceof Error ? error.message : "Prøv igjen senere";
+      const errorMessage = error instanceof Error ? error.message : "Kunne ikke forbedre bildet";
       setEnhancementError(errorMessage);
+      
+      // Keep original image selected and functional
+      setSelectedImageVersion('original');
+      setFormData(prev => ({
+        ...prev,
+        image: originalImageData
+      }));
+      
+      // Show user-friendly error
       toast({
-        title: "Oops! AI-studio feilet",
-        description: errorMessage.includes('Timeout') ? "AI tok for lang tid. Du kan fortsatt bruke originalbildet!" : "Noe gikk galt, men originalbildet fungerer fint! 😊",
-        variant: "destructive"
+        title: "AI-studio ikke tilgjengelig",
+        description: "Ikke noe problem! Originalbildet fungerer helt fint 😊",
+        variant: "default"
       });
     } finally {
       setIsEnhancing(false);
