@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { playRetroClickSound } from "@/lib/soundEffects";
 
 interface ToyCardProps {
   listing: any;
@@ -24,10 +25,15 @@ const ToyCard = ({ listing, onClick, showPrice = false }: ToyCardProps) => {
     return null;
   };
 
+  const handleClick = () => {
+    playRetroClickSound();
+    onClick?.();
+  };
+
   return (
     <div 
       className="rounded-md bg-white p-2 shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
-      onClick={onClick}
+      onClick={handleClick}
     >
       <div className="relative aspect-square mb-1.5 rounded-sm overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
         <img
