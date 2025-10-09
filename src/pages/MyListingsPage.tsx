@@ -80,10 +80,10 @@ const MyListingsPage = () => {
             <img
               src={listing.images[0]}
               alt={listing.title}
-              className="w-24 h-24 object-cover rounded"
+              className="w-24 h-24 object-cover rounded flex-shrink-0"
             />
           )}
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <h3 className="font-semibold mb-1">{listing.title}</h3>
             <div className="flex gap-2 mb-2 flex-wrap">
               <Badge variant={listing.status === 'active' ? 'default' : 'secondary'}>
@@ -93,16 +93,16 @@ const MyListingsPage = () => {
                 {listing.listing_type === 'swap' ? 'Bytte' : listing.listing_type === 'sell' ? 'Selges' : 'Gis bort'}
               </Badge>
             </div>
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={() => navigate(`/listing/${listing.id}`)}>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Button size="sm" variant="outline" onClick={() => navigate(`/listing/${listing.id}`)} className="w-full sm:w-auto">
                 <Eye className="h-4 w-4 mr-1" />
                 Se
               </Button>
-              <Button size="sm" variant="outline" onClick={() => navigate(`/listing/${listing.id}/edit`)}>
+              <Button size="sm" variant="outline" onClick={() => navigate(`/listing/${listing.id}/edit`)} className="w-full sm:w-auto">
                 <Edit className="h-4 w-4 mr-1" />
                 Rediger
               </Button>
-              <Button size="sm" variant="destructive" onClick={() => setDeleteId(listing.id)}>
+              <Button size="sm" variant="destructive" onClick={() => setDeleteId(listing.id)} className="w-full sm:w-auto">
                 <Trash2 className="h-4 w-4 mr-1" />
                 Slett
               </Button>
