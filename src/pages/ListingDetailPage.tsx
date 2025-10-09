@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeft, MapPin, Heart, Flag, Share2, MessageSquare, Star } from "lucide-react";
+import { ArrowLeft, MapPin, Heart, Flag, Share2, MessageSquare, Star, ArrowLeftRight } from "lucide-react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
@@ -326,7 +326,8 @@ const ListingDetailPage = () => {
                 }}
                 disabled={user?.id === listing.user_id}
               >
-                {listing.listing_type === 'sell' ? 'Buy Now' : listing.listing_type === 'swap' ? 'Foreslå bytte' : 'Request'}
+                <ArrowLeftRight className="h-5 w-5 mr-2" />
+                Bytte
               </Button>
             </div>
 
