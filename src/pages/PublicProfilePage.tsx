@@ -285,7 +285,11 @@ export default function PublicProfilePage() {
           {userListings.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {userListings.map((listing) => (
-                <ToyCard key={listing.id} listing={listing} />
+                <ToyCard 
+                  key={listing.id} 
+                  listing={listing}
+                  onClick={() => navigate(`/listing/${listing.id}`)}
+                />
               ))}
             </div>
           ) : (
