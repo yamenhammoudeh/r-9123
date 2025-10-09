@@ -24,9 +24,9 @@ const ToyCard = ({
   onInteraction 
 }: ToyCardProps) => {
   return (
-    <Card className="overflow-hidden group cursor-pointer border-none">
+    <Card className="overflow-hidden group cursor-pointer border-none rounded-xl">
       <CardContent className="p-0">
-        <div className="relative aspect-[3/4] overflow-hidden">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-t-xl">
           <img
             src={image}
             alt={title}

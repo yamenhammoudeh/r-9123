@@ -10,10 +10,10 @@ const ToyCard = ({ listing, onClick }: ToyCardProps) => {
 
   return (
     <div 
-      className="rounded-2xl bg-white p-4 shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+      className="rounded-xl bg-white p-4 shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
       onClick={onClick}
     >
-      <div className="relative aspect-square mb-3 rounded-2xl overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
+      <div className="relative aspect-square mb-3 rounded-lg overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
         <img
           src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}
           alt={listing.title}
