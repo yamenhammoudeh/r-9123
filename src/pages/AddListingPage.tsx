@@ -15,6 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { removeBackground, loadImage } from "@/lib/backgroundRemoval";
 import { ImageVersionSelector } from "@/components/ImageVersionSelector";
 import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
 const AddListingPage = () => {
   const { t } = useTranslation();
@@ -46,6 +47,13 @@ const AddListingPage = () => {
     estimatedPrice: "",
     location: "",
   });
+
+  // Automatically run AI analysis when entering step 2
+  useEffect(() => {
+    if (step === 2 && formData.image && !formData.title && !isAnalyzing) {
+      handleAIAnalysis();
+    }
+  }, [step]);
 
   // Get GPS location on component mount
   useEffect(() => {
@@ -141,6 +149,14 @@ const AddListingPage = () => {
       toast({
         title: "Vent litt...",
         description: "Studio-versjonen blir fortsatt laget!",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (step === 2 && isAnalyzing) {
+      toast({
+        title: "AI jobber fortsatt! ⏳",
+        description: "Vent til beskrivelsen er ferdig generert",
         variant: "destructive",
       });
       return;
@@ -595,61 +611,57 @@ const AddListingPage = () => {
             <div>
               <h2 className="text-xl font-bold mb-2">Beskriv leken din</h2>
               <p className="text-muted-foreground">
-                Gi en god beskrivelse
+                {isAnalyzing ? "AI skriver beskrivelse for deg..." : "Gi en god beskrivelse"}
               </p>
             </div>
 
-            <div className="flex flex-col items-center gap-3 mb-2">
-              <Button
-                type="button"
-                onClick={handleAIAnalysis}
-                disabled={!formData.image || isAnalyzing}
-                className="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
-              >
-                {isAnalyzing ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Analyserer bilde...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="mr-2 h-4 w-4" />
-                    ✨ Hjelp av AI
-                  </>
-                )}
-              </Button>
-              <p className="text-sm text-muted-foreground text-center">
-                La AI lage tittel og beskrivelse basert på bildet
-              </p>
-            </div>
+            {isAnalyzing && (
+              <div className="bg-gradient-to-r from-purple-100 to-pink-100 border-2 border-purple-300 rounded-xl p-6 space-y-4">
+                <div className="flex items-center justify-center">
+                  <LoadingSpinner size="lg" />
+                </div>
+                <div className="space-y-2 text-center">
+                  <p className="text-lg font-bold text-purple-900 animate-pulse">
+                    🎨 AI-magien er i gang!
+                  </p>
+                  <p className="text-sm text-purple-700">
+                    Roboten vår ser på bildet ditt og skriver en superkul beskrivelse... Dette tar bare noen sekunder! 🚀✨
+                  </p>
+                </div>
+              </div>
+            )}
 
-            <div>
-              <label className="block text-sm font-semibold mb-2">
-                Tittel *
-              </label>
-              <Input
-                placeholder="F.eks. LEGO City Politistasjon"
-                value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
-                }
-                className="h-12"
-              />
-            </div>
+            {!isAnalyzing && (
+              <>
+                <div>
+                  <label className="block text-sm font-semibold mb-2">
+                    Tittel *
+                  </label>
+                  <Input
+                    placeholder="F.eks. LEGO City Politistasjon"
+                    value={formData.title}
+                    onChange={(e) =>
+                      setFormData({ ...formData, title: e.target.value })
+                    }
+                    className="h-12"
+                  />
+                </div>
 
-            <div>
-              <label className="block text-sm font-semibold mb-2">
-                Beskrivelse *
-              </label>
-              <Textarea
-                placeholder="Fortell litt om leken... Er alle deler med? Hva er spesielt?"
-                value={formData.description}
-                onChange={(e) =>
-                  setFormData({ ...formData, description: e.target.value })
-                }
-                className="min-h-32"
-              />
-            </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-2">
+                    Beskrivelse *
+                  </label>
+                  <Textarea
+                    placeholder="Fortell litt om leken... Er alle deler med? Hva er spesielt?"
+                    value={formData.description}
+                    onChange={(e) =>
+                      setFormData({ ...formData, description: e.target.value })
+                    }
+                    className="min-h-32"
+                  />
+                </div>
+              </>
+            )}
           </Card>
         )}
 
@@ -857,7 +869,7 @@ const AddListingPage = () => {
           <Button
             onClick={step === totalSteps ? handleSubmit : handleNext}
             className="flex-1 h-14 text-base"
-            disabled={isSubmitting || (step === 1 && isEnhancing)}
+            disabled={isSubmitting || (step === 1 && isEnhancing) || (step === 2 && isAnalyzing)}
           >
             {isSubmitting ? (
               <>
@@ -868,6 +880,11 @@ const AddListingPage = () => {
               <>
                 <Loader2 className="w-5 h-5 mr-2 animate-spin" />
                 Venter på Studio-bilde...
+              </>
+            ) : (step === 2 && isAnalyzing) ? (
+              <>
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                AI skriver beskrivelse...
               </>
             ) : step === totalSteps ? (
               <>
