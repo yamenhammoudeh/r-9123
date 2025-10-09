@@ -247,15 +247,6 @@ const ListingDetailPage = () => {
                   {listing.location}
                 </p>
               </div>
-              <Button 
-                onClick={handleMessage} 
-                disabled={user?.id === listing.user_id}
-                size="sm"
-                className="shrink-0 bg-secondary hover:bg-secondary/90 h-9 px-4"
-              >
-                <MessageSquare className="h-4 w-4 mr-1.5" />
-                Melding
-              </Button>
             </div>
 
             {/* Price and Action Buttons */}
@@ -269,17 +260,12 @@ const ListingDetailPage = () => {
               {listing.listing_type === 'swap' && (
                 <Button 
                   variant="secondary"
-                  className="flex-1 h-11 text-base font-semibold bg-orange-100 hover:bg-orange-200 text-orange-700"
-                  onClick={() => {
-                    if (!user) {
-                      navigate('/auth');
-                      return;
-                    }
-                    setShowOfferDialog(true);
-                  }}
+                  className="flex-1 h-11 text-base font-semibold bg-secondary hover:bg-secondary/90"
+                  onClick={handleMessage}
                   disabled={user?.id === listing.user_id}
                 >
-                  Swap
+                  <MessageSquare className="h-5 w-5 mr-2" />
+                  Melding
                 </Button>
               )}
               
