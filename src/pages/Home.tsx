@@ -69,7 +69,7 @@ const Home = () => {
             onClick={() => navigate('/add')}
             className="flex h-20 w-20 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-vibrant transition-transform active:scale-90 hover:scale-105"
           >
-            <span className="text-5xl font-bold">+</span>
+            <span className="text-5xl font-bold leading-none">+</span>
           </Button>
         </div>
       )}
