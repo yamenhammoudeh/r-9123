@@ -72,7 +72,7 @@ export const ImageVersionSelector = ({
       label: 'Studio ✨',
       image: enhancedImage,
       description: 'AI-forbedret versjon',
-      isLoading: isEnhancing,
+      isLoading: isEnhancing && !enhancedImage,
     },
   ];
 
