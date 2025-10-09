@@ -24,14 +24,26 @@ export function FollowingListDialog({ userId, open, onOpenChange }: FollowingLis
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_follows')
-        .select(`
-          following_id,
-          following:profiles!user_follows_following_id_fkey(*)
-        `)
+        .select('following_id')
         .eq('follower_id', userId);
       
       if (error) throw error;
-      return data;
+      
+      if (!data || data.length === 0) return [];
+      
+      // Fetch profiles for followed users
+      const followingIds = data.map(f => f.following_id);
+      const { data: profiles, error: profilesError } = await supabase
+        .from('profiles')
+        .select('*')
+        .in('id', followingIds);
+      
+      if (profilesError) throw profilesError;
+      
+      return data.map(follow => ({
+        following_id: follow.following_id,
+        profile: profiles?.find(p => p.id === follow.following_id)
+      }));
     },
     enabled: open && !!userId
   });
@@ -108,9 +120,11 @@ export function FollowingListDialog({ userId, open, onOpenChange }: FollowingLis
         ) : (
           <div className="space-y-3">
             {following.map((item) => {
-              const profile = item.following as any;
+              const profile = item.profile;
               const isFollowing = currentUserFollowing.includes(item.following_id);
               const isOwnProfile = user?.id === item.following_id;
+
+              if (!profile) return null;
 
               return (
                 <div key={item.following_id} className="flex items-center gap-3">
