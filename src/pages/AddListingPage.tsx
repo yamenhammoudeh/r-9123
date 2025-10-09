@@ -86,7 +86,11 @@ const AddListingPage = () => {
   };
 
   const handleBack = () => {
-    if (step > 1) setStep(step - 1);
+    if (step > 1) {
+      setStep(step - 1);
+    } else {
+      navigate(-1); // Go back to previous page
+    }
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -404,7 +408,6 @@ const AddListingPage = () => {
             size="icon"
             variant="ghost"
             onClick={handleBack}
-            disabled={step === 1}
             className="text-primary-foreground"
           >
             <ArrowLeft className="w-5 h-5" />
