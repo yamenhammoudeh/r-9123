@@ -34,8 +34,14 @@ function resizeImageIfNeeded(canvas: HTMLCanvasElement, ctx: CanvasRenderingCont
 export const removeBackground = async (imageElement: HTMLImageElement): Promise<Blob> => {
   try {
     console.log('Starting background removal process...');
+
+    // Detect WebGPU support and choose best available device
+    const supportsWebGPU = typeof navigator !== 'undefined' && 'gpu' in navigator;
+    const device: 'webgpu' | 'wasm' = supportsWebGPU ? 'webgpu' : 'wasm';
+    console.log(`Using transformers device: ${device}`);
+
     const segmenter = await pipeline('image-segmentation', 'Xenova/segformer-b0-finetuned-ade-512-512', {
-      device: 'webgpu',
+      device,
     });
     
     const canvas = document.createElement('canvas');

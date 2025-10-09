@@ -366,24 +366,29 @@ const AddListingPage = () => {
       console.log(`📱 Device: ${isMobileDevice() ? 'Mobile' : 'Desktop'}`);
       console.log(`🌐 Connection: ${(navigator as any).connection?.effectiveType || 'unknown'}`);
 
-      // Step 1: Remove background
-      console.log('⏳ Step 1/3: Removing background...');
-      const step1Start = Date.now();
-      const img = await loadImage(file);
-      const backgroundRemovedBlob = await removeBackground(img);
-      console.log(`✅ Background removed in ${Date.now() - step1Start}ms`);
+      // Step 1: Background handling (skip heavy removal on mobile)
+      console.log('⏳ Step 1/3: Preparing image...');
+      let backgroundRemovedImage: string;
+      if (isMobileDevice()) {
+        console.log('📵 Mobile detected: Skipping background removal for performance');
+        backgroundRemovedImage = originalImageData;
+      } else {
+        const step1Start = Date.now();
+        const img = await loadImage(file);
+        const backgroundRemovedBlob = await removeBackground(img);
+        console.log(`✅ Background removed in ${Date.now() - step1Start}ms`);
 
-      // Convert blob to base64
-      const reader = new FileReader();
-      const backgroundRemovedImage = await new Promise<string>(resolve => {
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.readAsDataURL(backgroundRemovedBlob);
-      });
-      
-      setProcessedImages(prev => ({
-        ...prev,
-        backgroundRemoved: backgroundRemovedImage
-      }));
+        const reader = new FileReader();
+        backgroundRemovedImage = await new Promise<string>((resolve) => {
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.readAsDataURL(backgroundRemovedBlob);
+        });
+        
+        setProcessedImages(prev => ({
+          ...prev,
+          backgroundRemoved: backgroundRemovedImage
+        }));
+      }
 
       // Step 2: Resize image for AI processing
       console.log('⏳ Step 2/3: Resizing image for AI...');
@@ -520,16 +525,23 @@ const AddListingPage = () => {
       const img = await loadImage(imageFile);
       const backgroundRemovedBlob = await removeBackground(img);
 
-      // Convert blob to base64
-      const reader = new FileReader();
-      const backgroundRemovedImage = await new Promise<string>(resolve => {
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.readAsDataURL(backgroundRemovedBlob);
-      });
-      setProcessedImages(prev => ({
-        ...prev,
-        backgroundRemoved: backgroundRemovedImage
-      }));
+      // Convert blob to base64 (or skip background removal on mobile)
+      let backgroundRemovedImage: string;
+      if (isMobileDevice()) {
+        console.log('📵 Mobile detected: Skipping background removal for performance');
+        backgroundRemovedImage = formData.image as string;
+      } else {
+        // Convert blob to base64
+        const reader = new FileReader();
+        backgroundRemovedImage = await new Promise<string>((resolve) => {
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.readAsDataURL(backgroundRemovedBlob);
+        });
+        setProcessedImages((prev) => ({
+          ...prev,
+          backgroundRemoved: backgroundRemovedImage,
+        }));
+      }
 
       // Step 2: Enhance with AI
       toast({
