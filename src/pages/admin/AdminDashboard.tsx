@@ -36,15 +36,15 @@ const AdminDashboard = () => {
           .select('*', { count: 'exact', head: true })
           .eq('status', 'pending'),
         supabase
-          .from('user_bans')
+          .from('user_bans' as any)
           .select('*', { count: 'exact', head: true })
           .eq('is_active', true),
         supabase
-          .from('support_tickets')
+          .from('support_tickets' as any)
           .select('*', { count: 'exact', head: true })
           .eq('status', 'open'),
         supabase
-          .from('payment_transactions')
+          .from('payment_transactions' as any)
           .select('amount_paid')
           .eq('payment_status', 'completed')
           .order('created_at', { ascending: false })
@@ -52,7 +52,7 @@ const AdminDashboard = () => {
       ]);
 
       const totalRevenue = recentTransactions?.reduce(
-        (sum, t) => sum + Number(t.amount_paid),
+        (sum, t: any) => sum + Number(t.amount_paid),
         0
       ) || 0;
 
@@ -194,7 +194,7 @@ const AdminDashboard = () => {
             <span>Se Support-saker</span>
           </Button>
           <Button variant="outline" className="h-24 flex flex-col gap-2">
-            <Database className="h-6 w-6" />
+            <Gift className="h-6 w-6" />
             <span>Ta Backup</span>
           </Button>
         </CardContent>

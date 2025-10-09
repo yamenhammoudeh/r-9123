@@ -14,14 +14,14 @@ const CMSPage = () => {
     queryKey: ['cms-page', slug],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('cms_pages')
+        .from('cms_pages' as any)
         .select('*')
         .eq('slug', slug)
         .eq('is_published', true)
         .single();
 
       if (error) throw error;
-      return data;
+      return data as any;
     },
     enabled: !!slug,
   });

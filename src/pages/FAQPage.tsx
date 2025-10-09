@@ -21,13 +21,13 @@ const FAQPage = () => {
     queryKey: ['faq-items'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('faq_items')
+        .from('faq_items' as any)
         .select('*')
         .eq('is_published', true)
         .order('display_order');
 
       if (error) throw error;
-      return data;
+      return data as any;
     },
   });
 
@@ -40,7 +40,7 @@ const FAQPage = () => {
     );
   });
 
-  const categories = [...new Set(faqs?.map((f) => f.category))];
+  const categories = [...new Set(faqs?.map((f: any) => f.category))] as string[];
 
   return (
     <div className="min-h-screen bg-background py-12 px-4">
@@ -73,8 +73,8 @@ const FAQPage = () => {
           <p className="text-center">Laster...</p>
         ) : (
           <div className="space-y-8">
-            {categories.map((category) => {
-              const categoryFaqs = filteredFaqs?.filter((f) => f.category === category);
+            {categories.map((category: string) => {
+              const categoryFaqs = filteredFaqs?.filter((f: any) => f.category === category);
               if (!categoryFaqs || categoryFaqs.length === 0) return null;
 
               return (
@@ -84,7 +84,7 @@ const FAQPage = () => {
                   </CardHeader>
                   <CardContent>
                     <Accordion type="single" collapsible className="w-full">
-                      {categoryFaqs.map((faq, idx) => (
+                      {categoryFaqs.map((faq: any, idx: number) => (
                         <AccordionItem key={faq.id} value={`item-${idx}`}>
                           <AccordionTrigger className="text-left">
                             {(faq.question as any)[currentLang]}

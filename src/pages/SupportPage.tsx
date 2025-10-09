@@ -50,14 +50,14 @@ const SupportPage = () => {
     setLoading(true);
 
     try {
-      const { error } = await supabase.from('support_tickets').insert({
+      const { error } = await supabase.from('support_tickets' as any).insert({
         user_id: user?.id || null,
         email: user?.email || '',
         subject: values.subject,
         message: values.message,
         status: 'open',
         priority: 'medium',
-      });
+      } as any);
 
       if (error) throw error;
 

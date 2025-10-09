@@ -81,24 +81,24 @@ const UserManagement = () => {
           ? null
           : new Date(Date.now() + parseInt(duration) * 24 * 60 * 60 * 1000).toISOString();
 
-      const { error } = await supabase.from('user_bans').insert({
+      const { error } = await supabase.from('user_bans' as any).insert({
         user_id: userId,
         banned_by: currentUser?.id,
         reason,
         ban_end: banEnd,
         is_active: true,
-      });
+      } as any);
 
       if (error) throw error;
 
       // Log audit
-      await supabase.from('admin_audit_log').insert({
+      await supabase.from('admin_audit_log' as any).insert({
         admin_id: currentUser?.id,
         action: 'user_banned',
         entity_type: 'user',
         entity_id: userId,
         details: { duration, reason },
-      });
+      } as any);
     },
     onSuccess: () => {
       toast({
@@ -121,8 +121,8 @@ const UserManagement = () => {
   const unbanUserMutation = useMutation({
     mutationFn: async (banId: string) => {
       const { error } = await supabase
-        .from('user_bans')
-        .update({ is_active: false })
+        .from('user_bans' as any)
+        .update({ is_active: false } as any)
         .eq('id', banId);
 
       if (error) throw error;
