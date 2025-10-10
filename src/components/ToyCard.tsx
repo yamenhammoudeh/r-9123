@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { playRetroClickSound } from "@/lib/soundEffects";
-import { MapPin, Coins } from "lucide-react";
+import { MapPin, Coins, ZoomIn } from "lucide-react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 interface ToyCardProps {
   listing: any;
@@ -11,6 +14,7 @@ interface ToyCardProps {
 
 const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardProps) => {
   const { t } = useTranslation();
+  const [showImageZoom, setShowImageZoom] = useState(false);
 
   // Calculate distance using Haversine formula
   const calculateDistance = () => {
@@ -58,43 +62,70 @@ const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardP
   };
 
   return (
-    <div 
-      className="rounded-md bg-white shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden"
-      onClick={handleClick}
-    >
-      <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
-        <img
-          src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}
-          alt={listing.title}
-          className="object-cover w-full h-full"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            target.src = 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400';
-          }}
-        />
-      </div>
-      <div className="p-2">
-        <h3 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">{listing.title}</h3>
-        {getPriceDisplay()}
-        <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1">
-          {/* Distance */}
-          {calculateDistance() && (
-            <div className="flex items-center gap-1">
-              <MapPin className="w-3 h-3" />
-              <span>{calculateDistance()}</span>
-            </div>
-          )}
-          
-          {/* Coin Value */}
-          {listing.price && (
-            <div className="flex items-center gap-1 text-amber-600 font-semibold">
-              <Coins className="w-3 h-3" />
-              <span>{listing.price}</span>
-            </div>
-          )}
+    <>
+      <div 
+        className="rounded-md bg-white shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden"
+        onClick={handleClick}
+      >
+        <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50 group">
+          <img
+            src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}
+            alt={listing.title}
+            className="object-cover w-full h-full"
+            onError={(e) => {
+              const target = e.target as HTMLImageElement;
+              target.src = 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400';
+            }}
+          />
+          {/* Zoom Button */}
+          <Button
+            variant="outline"
+            size="icon"
+            className="absolute bottom-2 right-2 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-8 w-8 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowImageZoom(true);
+            }}
+          >
+            <ZoomIn className="h-4 w-4 text-gray-800" />
+          </Button>
+        </div>
+        <div className="p-2">
+          <h3 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">{listing.title}</h3>
+          {getPriceDisplay()}
+          <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1">
+            {/* Distance */}
+            {calculateDistance() && (
+              <div className="flex items-center gap-1">
+                <MapPin className="w-3 h-3" />
+                <span>{calculateDistance()}</span>
+              </div>
+            )}
+            
+            {/* Coin Value */}
+            {listing.price && (
+              <div className="flex items-center gap-1 text-amber-600 font-semibold">
+                <Coins className="w-3 h-3" />
+                <span>{listing.price}</span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Image Zoom Dialog */}
+      <Dialog open={showImageZoom} onOpenChange={setShowImageZoom}>
+        <DialogContent className="max-w-4xl w-full p-0 bg-black/95">
+          <div className="relative w-full h-[80vh] flex items-center justify-center">
+            <img
+              src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}
+              alt={`${listing.title} - zoomed`}
+              className="max-w-full max-h-full object-contain"
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 
