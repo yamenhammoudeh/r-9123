@@ -82,12 +82,28 @@ const MapPage = () => {
     mapRef.current = map;
     setReady(true);
 
+    // Function to auto-zoom to show at least one listing
+    const autoZoomToListings = () => {
+      if (!mapRef.current || listings.length === 0) return;
+      
+      // Get bounds of all listings
+      const bounds = L.latLngBounds(
+        listings.map(l => [Number(l.latitude), Number(l.longitude)])
+      );
+      
+      // Fit map to show all listings
+      mapRef.current.fitBounds(bounds, {
+        padding: [50, 50],
+        maxZoom: 15
+      });
+    };
+
     // Automatically center on user's location
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           if (!mapRef.current) return;
-          mapRef.current.setView([position.coords.latitude, position.coords.longitude], 13);
+          const userLatLng = L.latLng(position.coords.latitude, position.coords.longitude);
           
           // Remove old marker if exists
           if (userLocationMarkerRef.current) {
@@ -102,10 +118,35 @@ const MapPage = () => {
             iconAnchor: [10, 10],
           });
           userLocationMarkerRef.current = L.marker([position.coords.latitude, position.coords.longitude], { icon: userIcon }).addTo(mapRef.current);
+          
+          // Check if there are any listings visible at current zoom
+          if (listings.length > 0) {
+            // Set initial view to user location
+            mapRef.current.setView(userLatLng, 13);
+            
+            // Check if at least one listing is visible
+            setTimeout(() => {
+              if (!mapRef.current) return;
+              const bounds = mapRef.current.getBounds();
+              const visibleCount = listings.filter((listing) => {
+                const lat = Number(listing.latitude);
+                const lng = Number(listing.longitude);
+                return bounds.contains([lat, lng]);
+              }).length;
+              
+              // If no listings visible, zoom out until we see at least one
+              if (visibleCount === 0) {
+                autoZoomToListings();
+              }
+            }, 100);
+          } else {
+            mapRef.current.setView(userLatLng, 13);
+          }
         },
         (error) => {
           console.log('Could not get user location:', error);
-          // Keep default Oslo location if geolocation fails
+          // If geolocation fails, zoom to show listings
+          autoZoomToListings();
         },
         {
           enableHighAccuracy: false,
@@ -113,6 +154,9 @@ const MapPage = () => {
           maximumAge: 300000
         }
       );
+    } else {
+      // No geolocation support, zoom to show listings
+      autoZoomToListings();
     }
 
     return () => {
@@ -123,7 +167,7 @@ const MapPage = () => {
       mapRef.current = null;
       markerClusterRef.current = null;
     };
-  }, []);
+  }, [listings]);
 
   // Update visible listings when map moves or listings change
   useEffect(() => {
