@@ -6,9 +6,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowRight, ArrowLeft, Plus, Minus, ArrowRightLeft } from "lucide-react";
+import { ArrowRight, ArrowLeft, Plus, Minus, ArrowRightLeft, Check } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
 
 interface SwapOfferWizardProps {
   open: boolean;
@@ -225,31 +226,47 @@ const SwapOfferWizard = ({
               </p>
             ) : (
               <div className="grid grid-cols-2 gap-3 max-h-96 overflow-y-auto">
-                {userListings.map((listing) => (
-                  <div
-                    key={listing.id}
-                    onClick={() => toggleListing(listing.id)}
-                    className={`relative rounded-lg border-2 cursor-pointer transition-all ${
-                      selectedListings.includes(listing.id)
-                        ? 'border-primary bg-primary/5'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <div className="p-2">
-                      <img
-                        src={listing.images[0] || '/placeholder.svg'}
-                        alt={listing.title}
-                        className="w-full h-32 object-cover rounded-md"
-                      />
-                      <p className="mt-2 text-sm font-medium truncate">{listing.title}</p>
-                      <p className="text-xs font-bold text-green-600 mt-1">{listing.price || 0} Coins</p>
+                {userListings.map((listing) => {
+                  const isSelected = selectedListings.includes(listing.id);
+                  return (
+                    <div
+                      key={listing.id}
+                      onClick={() => toggleListing(listing.id)}
+                      className={cn(
+                        "relative rounded-md bg-white shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg overflow-hidden",
+                        isSelected && "ring-4 ring-primary ring-offset-2"
+                      )}
+                    >
+                      {/* Selection Checkbox Overlay */}
+                      {isSelected && (
+                        <div className="absolute top-2 right-2 z-10 bg-primary text-primary-foreground rounded-full p-1 shadow-lg">
+                          <Check className="h-4 w-4" />
+                        </div>
+                      )}
+                      
+                      {/* Image */}
+                      <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
+                        <img
+                          src={listing.images?.[0] || '/placeholder.svg'}
+                          alt={listing.title}
+                          className="object-cover w-full h-full"
+                        />
+                      </div>
+                      
+                      {/* Content */}
+                      <div className="p-2">
+                        <h3 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">
+                          {listing.title}
+                        </h3>
+                        <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1">
+                          <p className="text-xs font-bold text-green-600">
+                            {listing.price || 0} Coins
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <Checkbox
-                      checked={selectedListings.includes(listing.id)}
-                      className="absolute top-3 right-3 bg-white"
-                    />
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
