@@ -2,24 +2,54 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Coins, CreditCard, Check } from 'lucide-react';
+import { Coins, CreditCard, Check, QrCode, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Html5Qrcode } from 'html5-qrcode';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 const CoinsPurchase = () => {
   const [selectedPackage, setSelectedPackage] = useState<any>(null);
   const [selectedMethod, setSelectedMethod] = useState<string>('');
   const [loading, setLoading] = useState(false);
+  const [showSendDialog, setShowSendDialog] = useState(false);
+  const [showQRScanner, setShowQRScanner] = useState(false);
+  const [sendAmount, setSendAmount] = useState('');
+  const [sendMessage, setSendMessage] = useState('');
+  const [recipientId, setRecipientId] = useState('');
   const { toast } = useToast();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  // Fetch user's current coins
+  const { data: profile } = useQuery({
+    queryKey: ['profile-coins', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('coins')
+        .eq('id', user?.id)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user?.id,
+  });
 
   const packages = [
-    { coins: 100, price: 99, popular: false },
-    { coins: 250, price: 225, popular: false },
-    { coins: 500, price: 425, popular: true },
-    { coins: 1000, price: 800, popular: false },
-    { coins: 2500, price: 1875, popular: false },
+    { coins: 10, price: 10, popular: false },
+    { coins: 20, price: 18, popular: false },
+    { coins: 40, price: 35, popular: false },
+    { coins: 50, price: 45, popular: true },
+    { coins: 80, price: 70, popular: false },
+    { coins: 100, price: 90, popular: false },
+    { coins: 250, price: 220, popular: false },
+    { coins: 500, price: 425, popular: false },
   ];
 
   const paymentMethods = [
@@ -66,18 +96,214 @@ const CoinsPurchase = () => {
     }
   };
 
+  const sendCoinsMutation = useMutation({
+    mutationFn: async ({ toUserId, amount, message }: { toUserId: string; amount: number; message: string }) => {
+      if (!user?.id) throw new Error('Not authenticated');
+      
+      // Check if sender has enough coins
+      if (!profile || profile.coins < amount) {
+        throw new Error('Ikke nok coins');
+      }
+
+      // Deduct coins from sender
+      const { error: deductError } = await supabase
+        .from('profiles')
+        .update({ coins: profile.coins - amount })
+        .eq('id', user.id);
+
+      if (deductError) throw deductError;
+
+      // Add coins to recipient
+      const { data: recipientProfile, error: recipientError } = await supabase
+        .from('profiles')
+        .select('coins, full_name')
+        .eq('id', toUserId)
+        .single();
+
+      if (recipientError) throw recipientError;
+
+      const { error: addError } = await supabase
+        .from('profiles')
+        .update({ coins: recipientProfile.coins + amount })
+        .eq('id', toUserId);
+
+      if (addError) throw addError;
+
+      // Create transfer record
+      const { error: transferError } = await supabase
+        .from('coin_transfers')
+        .insert({
+          from_user_id: user.id,
+          to_user_id: toUserId,
+          amount,
+          message,
+        });
+
+      if (transferError) throw transferError;
+
+      // Add wallet transactions
+      await supabase.from('wallets').insert([
+        {
+          user_id: user.id,
+          amount: -amount,
+          type: 'sent',
+          description: `Sendt ${amount} coins til ${recipientProfile.full_name}`,
+        },
+        {
+          user_id: toUserId,
+          amount: amount,
+          type: 'received',
+          description: `Mottatt ${amount} coins`,
+        },
+      ]);
+
+      // Notify recipient
+      await supabase.from('notifications').insert({
+        user_id: toUserId,
+        type: 'coins_received',
+        title: `Du har mottatt ${amount} coins! 🪙`,
+        message: message || `Du mottok ${amount} coins fra en venn`,
+        link_url: '/profile',
+      });
+
+      // Check if recipient is a child and notify parent
+      const { data: childLink } = await supabase
+        .from('parent_child_links')
+        .select('parent_id')
+        .eq('child_id', toUserId)
+        .eq('status', 'active')
+        .single();
+
+      if (childLink?.parent_id) {
+        await supabase.from('notifications').insert({
+          user_id: childLink.parent_id,
+          type: 'child_coins_received',
+          title: 'Barnet mottok coins',
+          message: `Barnet ditt mottok ${amount} coins fra en venn`,
+          link_url: '/parent-dashboard',
+        });
+      }
+
+      return recipientProfile;
+    },
+    onSuccess: (recipientProfile) => {
+      queryClient.invalidateQueries({ queryKey: ['profile-coins'] });
+      toast({
+        title: 'Coins sendt! 🎉',
+        description: `${sendAmount} coins sendt til ${recipientProfile.full_name}`,
+      });
+      setShowSendDialog(false);
+      setSendAmount('');
+      setSendMessage('');
+      setRecipientId('');
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Feil',
+        description: error.message || 'Kunne ikke sende coins',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const startQRScanner = async () => {
+    setShowQRScanner(true);
+    const html5QrCode = new Html5Qrcode('qr-reader');
+    
+    try {
+      await html5QrCode.start(
+        { facingMode: 'environment' },
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 250 },
+        },
+        (decodedText) => {
+          // Expect format: coin-wallet:{userId}
+          if (decodedText.startsWith('coin-wallet:')) {
+            const userId = decodedText.replace('coin-wallet:', '');
+            setRecipientId(userId);
+            html5QrCode.stop();
+            setShowQRScanner(false);
+            toast({
+              title: 'QR-kode skannet!',
+              description: 'Skriv inn beløp og send coins',
+            });
+          }
+        },
+        (errorMessage) => {
+          console.log('QR scan error:', errorMessage);
+        }
+      );
+    } catch (err) {
+      console.error('Error starting QR scanner:', err);
+      toast({
+        title: 'Kamera feil',
+        description: 'Kunne ikke starte QR-skanner',
+        variant: 'destructive',
+      });
+      setShowQRScanner(false);
+    }
+  };
+
+  const handleSendCoins = () => {
+    const amount = parseInt(sendAmount);
+    if (!amount || amount <= 0) {
+      toast({
+        title: 'Ugyldig beløp',
+        description: 'Skriv inn et gyldig beløp',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    if (!recipientId) {
+      toast({
+        title: 'Ingen mottaker',
+        description: 'Skann en QR-kode først',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    sendCoinsMutation.mutate({
+      toUserId: recipientId,
+      amount,
+      message: sendMessage,
+    });
+  };
+
   return (
-    <div className="min-h-screen bg-background py-12 px-4">
+    <div className="min-h-screen bg-background py-12 px-4 pb-24">
       <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-foreground mb-4">Kjøp Coins</h1>
-          <p className="text-muted-foreground">
-            Velg en coins-pakke og betal enkelt med din foretrukne metode
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-foreground mb-4">Coins</h1>
+          <p className="text-muted-foreground mb-4">
+            Kjøp coins eller send til venner
           </p>
+          {profile && (
+            <Badge className="text-lg px-4 py-2">
+              <Coins className="h-5 w-5 mr-2" />
+              {profile.coins} coins
+            </Badge>
+          )}
         </div>
 
+        {/* Send Coins Button */}
+        <div className="flex justify-center mb-8">
+          <Button
+            size="lg"
+            className="gap-2"
+            onClick={() => setShowSendDialog(true)}
+          >
+            <Send className="h-5 w-5" />
+            Send Coins til Venn
+          </Button>
+        </div>
+
+        <h2 className="text-2xl font-bold text-center mb-6">Kjøp Coins</h2>
+        
         {/* Packages */}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 mb-12">
           {packages.map((pkg) => (
             <Card
               key={pkg.coins}
@@ -159,6 +385,100 @@ const CoinsPurchase = () => {
             </p>
           </div>
         )}
+
+        {/* Send Coins Dialog */}
+        <Dialog open={showSendDialog} onOpenChange={setShowSendDialog}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Send Coins til Venn</DialogTitle>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              {!recipientId ? (
+                <div className="text-center py-8">
+                  <QrCode className="h-16 w-16 mx-auto mb-4 text-primary" />
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Skann vennens Coin Wallet QR-kode
+                  </p>
+                  <Button onClick={startQRScanner}>
+                    <QrCode className="h-4 w-4 mr-2" />
+                    Start QR-skanner
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
+                    <Check className="h-5 w-5 text-green-600 mx-auto mb-1" />
+                    <p className="text-sm text-green-700">Mottaker skannet!</p>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="send-amount">Antall coins</Label>
+                    <Input
+                      id="send-amount"
+                      type="number"
+                      placeholder="0"
+                      value={sendAmount}
+                      onChange={(e) => setSendAmount(e.target.value)}
+                      min="1"
+                      max={profile?.coins || 0}
+                    />
+                    {profile && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Du har {profile.coins} coins tilgjengelig
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label htmlFor="send-message">Melding (valgfritt)</Label>
+                    <Textarea
+                      id="send-message"
+                      placeholder="Skriv en hyggelig melding..."
+                      value={sendMessage}
+                      onChange={(e) => setSendMessage(e.target.value)}
+                      rows={3}
+                    />
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => {
+                        setRecipientId('');
+                        setSendAmount('');
+                        setSendMessage('');
+                      }}
+                    >
+                      Avbryt
+                    </Button>
+                    <Button
+                      className="flex-1"
+                      onClick={handleSendCoins}
+                      disabled={sendCoinsMutation.isPending || !sendAmount}
+                    >
+                      {sendCoinsMutation.isPending ? 'Sender...' : 'Send Coins'}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* QR Scanner Dialog */}
+        <Dialog open={showQRScanner} onOpenChange={setShowQRScanner}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Skann QR-kode</DialogTitle>
+            </DialogHeader>
+            <div id="qr-reader" className="w-full"></div>
+            <Button variant="outline" onClick={() => setShowQRScanner(false)}>
+              Avbryt
+            </Button>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
