@@ -124,6 +124,8 @@ const OnboardingPage = () => {
                   image={slide.image}
                   title={slide.title}
                   description={slide.description}
+                  showButton={index === slides.length - 1}
+                  onButtonClick={handleNext}
                 />
               </CarouselItem>
             ))}
@@ -146,7 +148,7 @@ const OnboardingPage = () => {
 
         {/* Navigation Button - Centered */}
         <div className="flex justify-center items-center gap-4 pb-4">
-          {currentSlide > 0 && (
+          {currentSlide > 0 && currentSlide < slides.length - 1 && (
             <Button
               variant="ghost"
               onClick={handleBack}
@@ -157,16 +159,7 @@ const OnboardingPage = () => {
             </Button>
           )}
 
-          {currentSlide === slides.length - 1 ? (
-            <Button
-              onClick={handleNext}
-              className="flex items-center gap-3 px-12 py-7 text-xl font-bold shadow-elegant hover:scale-105 transition-all"
-              size="lg"
-            >
-              Start Lekebytte!
-              <ArrowRight className="w-6 h-6" />
-            </Button>
-          ) : (
+          {currentSlide < slides.length - 1 && (
             <Button
               onClick={handleNext}
               className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all"
