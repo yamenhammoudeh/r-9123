@@ -1,0 +1,279 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { Brain, Save } from 'lucide-react';
+
+const AISettings = () => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [settings, setSettings] = useState({
+    text_provider: 'lovable',
+    text_model: 'google/gemini-2.5-flash',
+    image_provider: 'lovable',
+    image_model: 'google/gemini-2.5-flash-image-preview',
+    openai_api_key: '',
+    openai_text_model: 'gpt-4',
+    openai_image_model: 'dall-e-3',
+    deepseek_api_key: '',
+    deepseek_endpoint: '',
+    custom_endpoint: '',
+    custom_api_key: '',
+  });
+
+  const { isLoading } = useQuery({
+    queryKey: ['ai-settings'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('admin_settings' as any)
+        .select('*')
+        .eq('category', 'ai');
+
+      if (error) throw error;
+
+      const settingsMap: any = {};
+      data?.forEach((item: any) => {
+        settingsMap[item.setting_key] = item.setting_value;
+      });
+
+      setSettings({
+        text_provider: settingsMap.ai_text_provider || 'lovable',
+        text_model: settingsMap.ai_text_model || 'google/gemini-2.5-flash',
+        image_provider: settingsMap.ai_image_provider || 'lovable',
+        image_model: settingsMap.ai_image_model || 'google/gemini-2.5-flash-image-preview',
+        openai_api_key: settingsMap.openai_api_key || '',
+        openai_text_model: settingsMap.openai_text_model || 'gpt-4',
+        openai_image_model: settingsMap.openai_image_model || 'dall-e-3',
+        deepseek_api_key: settingsMap.deepseek_api_key || '',
+        deepseek_endpoint: settingsMap.deepseek_endpoint || '',
+        custom_endpoint: settingsMap.custom_endpoint || '',
+        custom_api_key: settingsMap.custom_api_key || '',
+      });
+
+      return data;
+    },
+  });
+
+  const saveSettingsMutation = useMutation({
+    mutationFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+
+      const mappings: any = {
+        text_provider: 'ai_text_provider',
+        text_model: 'ai_text_model',
+        image_provider: 'ai_image_provider',
+        image_model: 'ai_image_model',
+      };
+
+      for (const [key, value] of Object.entries(settings)) {
+        await supabase.from('admin_settings' as any).upsert({
+          setting_key: mappings[key] || key,
+          setting_value: value,
+          category: 'ai',
+          updated_by: user?.id,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'setting_key' });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['ai-settings'] });
+      toast({ title: 'AI innstillinger lagret' });
+    },
+    onError: (error: any) => {
+      toast({ title: 'Feil', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold flex items-center gap-2">
+            <Brain className="h-7 w-7" />
+            AI Tjenester
+          </h2>
+          <p className="text-muted-foreground">Konfigurer AI-leverandører og modeller</p>
+        </div>
+        <Button onClick={() => saveSettingsMutation.mutate()}>
+          <Save className="h-4 w-4 mr-2" />
+          Lagre innstillinger
+        </Button>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Tekstgenerering</CardTitle>
+          <CardDescription>Konfigurasjon for AI-tekstgenerering (beskrivelser, etc.)</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>Leverandør</Label>
+            <Select
+              value={settings.text_provider}
+              onValueChange={(value) => setSettings({ ...settings, text_provider: value })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="lovable">Lovable AI (Anbefalt)</SelectItem>
+                <SelectItem value="openai">OpenAI</SelectItem>
+                <SelectItem value="deepseek">DeepSeek</SelectItem>
+                <SelectItem value="custom">Custom Hosted</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {settings.text_provider === 'lovable' && (
+            <div className="space-y-2">
+              <Label>Modell</Label>
+              <Select
+                value={settings.text_model}
+                onValueChange={(value) => setSettings({ ...settings, text_model: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="google/gemini-2.5-pro">Gemini 2.5 Pro (Best)</SelectItem>
+                  <SelectItem value="google/gemini-2.5-flash">Gemini 2.5 Flash (Balanced)</SelectItem>
+                  <SelectItem value="google/gemini-2.5-flash-lite">Gemini 2.5 Flash Lite (Fast)</SelectItem>
+                  <SelectItem value="openai/gpt-5">GPT-5 (Powerful)</SelectItem>
+                  <SelectItem value="openai/gpt-5-mini">GPT-5 Mini (Balanced)</SelectItem>
+                  <SelectItem value="openai/gpt-5-nano">GPT-5 Nano (Fast)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {settings.text_provider === 'openai' && (
+            <>
+              <div className="space-y-2">
+                <Label>OpenAI API Nøkkel</Label>
+                <Input
+                  type="password"
+                  value={settings.openai_api_key}
+                  onChange={(e) => setSettings({ ...settings, openai_api_key: e.target.value })}
+                  placeholder="sk-..."
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Modell</Label>
+                <Select
+                  value={settings.openai_text_model}
+                  onValueChange={(value) => setSettings({ ...settings, openai_text_model: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="gpt-4">GPT-4</SelectItem>
+                    <SelectItem value="gpt-4-turbo">GPT-4 Turbo</SelectItem>
+                    <SelectItem value="gpt-3.5-turbo">GPT-3.5 Turbo</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </>
+          )}
+
+          {settings.text_provider === 'deepseek' && (
+            <>
+              <div className="space-y-2">
+                <Label>DeepSeek API Nøkkel</Label>
+                <Input
+                  type="password"
+                  value={settings.deepseek_api_key}
+                  onChange={(e) => setSettings({ ...settings, deepseek_api_key: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Endpoint (valgfritt for self-hosted)</Label>
+                <Input
+                  value={settings.deepseek_endpoint}
+                  onChange={(e) => setSettings({ ...settings, deepseek_endpoint: e.target.value })}
+                  placeholder="https://api.deepseek.com"
+                />
+              </div>
+            </>
+          )}
+
+          {settings.text_provider === 'custom' && (
+            <>
+              <div className="space-y-2">
+                <Label>Custom Endpoint URL</Label>
+                <Input
+                  value={settings.custom_endpoint}
+                  onChange={(e) => setSettings({ ...settings, custom_endpoint: e.target.value })}
+                  placeholder="https://your-api.com/v1/chat/completions"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>API Nøkkel (valgfritt)</Label>
+                <Input
+                  type="password"
+                  value={settings.custom_api_key}
+                  onChange={(e) => setSettings({ ...settings, custom_api_key: e.target.value })}
+                />
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Bildegenerering</CardTitle>
+          <CardDescription>Konfigurasjon for AI-bildegenerering og forbedring</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>Leverandør</Label>
+            <Select
+              value={settings.image_provider}
+              onValueChange={(value) => setSettings({ ...settings, image_provider: value })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="lovable">Lovable AI (Anbefalt)</SelectItem>
+                <SelectItem value="openai">OpenAI DALL-E</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {settings.image_provider === 'openai' && (
+            <div className="space-y-2">
+              <Label>Modell</Label>
+              <Select
+                value={settings.openai_image_model}
+                onValueChange={(value) => setSettings({ ...settings, openai_image_model: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="dall-e-3">DALL-E 3</SelectItem>
+                  <SelectItem value="dall-e-2">DALL-E 2</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default AISettings;
