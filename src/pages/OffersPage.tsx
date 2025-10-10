@@ -107,6 +107,26 @@ const OffersPage = () => {
     const [isExpanded, setIsExpanded] = useState(false);
     const queryClient = useQueryClient();
 
+    // Track viewed offers
+    const [isViewed, setIsViewed] = useState(() => {
+      const viewedOffers = localStorage.getItem('viewedOffers');
+      if (viewedOffers) {
+        const viewed = JSON.parse(viewedOffers);
+        return viewed.includes(offer.id);
+      }
+      return false;
+    });
+
+    const markAsViewed = () => {
+      if (!isViewed) {
+        const viewedOffers = localStorage.getItem('viewedOffers');
+        const viewed = viewedOffers ? JSON.parse(viewedOffers) : [];
+        viewed.push(offer.id);
+        localStorage.setItem('viewedOffers', JSON.stringify(viewed));
+        setIsViewed(true);
+      }
+    };
+
     // Calculate values
     const offeredValue = offer.offer_items?.reduce((sum: number, item: any) => 
       sum + (item.listing?.price || 0), 0) || 0;
@@ -231,6 +251,11 @@ const OffersPage = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <p className="font-semibold text-sm truncate">{offer.from_profile?.full_name}</p>
+                    {!isViewed && (
+                      <Badge className="bg-red-500 text-white text-xs px-2 py-0.5 animate-pulse">
+                        Ny
+                      </Badge>
+                    )}
                     <Badge variant="outline" className="text-xs">
                       <Clock className="h-3 w-3 mr-1" />
                       {timeLeft}
@@ -246,7 +271,10 @@ const OffersPage = () => {
                   variant="ghost"
                   size="icon"
                   className="flex-shrink-0"
-                  onClick={() => setIsExpanded(true)}
+                  onClick={() => {
+                    setIsExpanded(true);
+                    markAsViewed();
+                  }}
                 >
                   <ChevronDown className="h-5 w-5" />
                 </Button>
