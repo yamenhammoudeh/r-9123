@@ -296,9 +296,9 @@ const CoinsPurchase = () => {
             Kjøp coins eller send til venner
           </p>
           {profile && (
-            <Badge className="text-lg px-4 py-2">
+            <Badge variant="secondary" className="text-lg px-6 py-3 bg-primary/10 text-primary border-primary/20">
               <Coins className="h-5 w-5 mr-2" />
-              {profile.coins} coins
+              Du har {profile.coins} coins
             </Badge>
           )}
         </div>
