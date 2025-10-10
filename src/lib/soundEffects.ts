@@ -5,7 +5,27 @@ interface ToyCardSoundOptions {
   price?: number;
 }
 
+// Sound mute state management
+const MUTE_KEY = 'byttebazaar_sound_muted';
+
+export const isSoundMuted = (): boolean => {
+  try {
+    return localStorage.getItem(MUTE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
+export const setSoundMuted = (muted: boolean): void => {
+  try {
+    localStorage.setItem(MUTE_KEY, muted.toString());
+  } catch {
+    // Ignore errors
+  }
+};
+
 export const playRetroClickSound = (options?: ToyCardSoundOptions) => {
+  if (isSoundMuted()) return;
   try {
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     
@@ -60,6 +80,7 @@ export const playRetroClickSound = (options?: ToyCardSoundOptions) => {
 };
 
 export const playRetroSuccessSound = () => {
+  if (isSoundMuted()) return;
   try {
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     
@@ -91,6 +112,7 @@ export const playRetroSuccessSound = () => {
 };
 
 export const playRetroHappySound = () => {
+  if (isSoundMuted()) return;
   try {
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     
@@ -133,6 +155,7 @@ export const playRetroHappySound = () => {
 
 // Arcade game start sound - energetic and exciting
 export const playArcadeStartSound = () => {
+  if (isSoundMuted()) return;
   try {
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     
@@ -175,6 +198,7 @@ export const playArcadeStartSound = () => {
 
 // Arcade back/exit sound - descending "woop" sound
 export const playArcadeBackSound = () => {
+  if (isSoundMuted()) return;
   try {
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     

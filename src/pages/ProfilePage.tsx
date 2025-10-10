@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Settings, Star, Package, Heart, Shield, Users, Coins, FileText, MessageSquare, LogOut, ArrowLeft, Camera, QrCode } from "lucide-react";
+import { Settings, Star, Package, Heart, Shield, Users, Coins, FileText, MessageSquare, LogOut, ArrowLeft, Camera, QrCode, Volume2, VolumeX } from "lucide-react";
 import { useState } from "react";
 import { CoverImageSelector } from "@/components/CoverImageSelector";
 import { FollowersListDialog } from "@/components/FollowersListDialog";
 import { FollowingListDialog } from "@/components/FollowingListDialog";
 import { AvatarSelector } from "@/components/AvatarSelector";
 import { ProfileQRDialog } from "@/components/ProfileQRDialog";
+import { isSoundMuted, setSoundMuted, playArcadeBackSound } from "@/lib/soundEffects";
 
 const ProfilePage = () => {
   const { t } = useTranslation();
@@ -24,6 +25,16 @@ const ProfilePage = () => {
   const [showFollowers, setShowFollowers] = useState(false);
   const [showFollowing, setShowFollowing] = useState(false);
   const [showQRDialog, setShowQRDialog] = useState(false);
+  const [soundMuted, setSoundMutedState] = useState(isSoundMuted());
+
+  const toggleSound = () => {
+    const newMutedState = !soundMuted;
+    setSoundMuted(newMutedState);
+    setSoundMutedState(newMutedState);
+    if (!newMutedState) {
+      playArcadeBackSound();
+    }
+  };
 
   // Fetch user profile
   const { data: profile } = useQuery({
@@ -125,6 +136,14 @@ const ProfilePage = () => {
         </Button>
         <h1 className="text-xl font-semibold">{t("profile")}</h1>
         <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleSound}
+            title={soundMuted ? "Slå på lyd" : "Slå av lyd"}
+          >
+            {soundMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+          </Button>
           <Button
             variant="ghost"
             size="icon"
