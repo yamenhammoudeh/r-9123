@@ -16,6 +16,8 @@ import splashImage from "@/assets/onboarding-splash.jpg";
 import cameraImage from "@/assets/onboarding-camera.jpg";
 import exchangeImage from "@/assets/onboarding-exchange.jpg";
 import rewardsImage from "@/assets/onboarding-rewards.jpg";
+import coinIcon from "@/assets/coin-icon.png";
+import giftIcon from "@/assets/gift-icon.png";
 
 const OnboardingPage = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -54,22 +56,28 @@ const OnboardingPage = () => {
       title: "Alltid nye leker å leke med",
       description: "Selg gamle leker og få alltid noe nytt å leke med.",
       highlight: (
-        <div className="space-y-3">
-          <div className="flex items-center gap-3 px-6 py-4 bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 rounded-2xl border-2 border-amber-300 shadow-lg">
-            <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-full flex items-center justify-center shadow-md animate-pulse">
-              <span className="text-2xl">🪙</span>
+        <div className="space-y-4 w-full max-w-md mx-auto px-4">
+          <div className="relative group">
+            <div className="absolute inset-0 bg-gradient-to-r from-amber-400 to-yellow-400 rounded-3xl blur-xl opacity-30 group-hover:opacity-50 transition-opacity"></div>
+            <div className="relative flex items-center gap-4 px-6 py-5 bg-white/20 backdrop-blur-xl rounded-3xl border border-white/30 shadow-2xl hover:shadow-amber-500/20 transition-all">
+              <div className="flex-shrink-0 w-16 h-16 relative">
+                <img src={coinIcon} alt="Coin" className="w-full h-full object-contain drop-shadow-2xl animate-pulse" />
+              </div>
+              <p className="text-lg font-bold text-foreground">
+                Få 10 coins for hver leke du legger til!
+              </p>
             </div>
-            <p className="text-lg font-bold bg-gradient-to-r from-amber-600 to-yellow-600 bg-clip-text text-transparent">
-              Få 10 coins for hver leke du legger til!
-            </p>
           </div>
-          <div className="flex items-center gap-3 px-6 py-4 bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 rounded-2xl border-2 border-blue-300 shadow-lg">
-            <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-full flex items-center justify-center shadow-md">
-              <span className="text-2xl">🎁</span>
+          <div className="relative group">
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-indigo-400 rounded-3xl blur-xl opacity-30 group-hover:opacity-50 transition-opacity"></div>
+            <div className="relative flex items-center gap-4 px-6 py-5 bg-white/20 backdrop-blur-xl rounded-3xl border border-white/30 shadow-2xl hover:shadow-blue-500/20 transition-all">
+              <div className="flex-shrink-0 w-16 h-16 relative">
+                <img src={giftIcon} alt="Gift" className="w-full h-full object-contain drop-shadow-2xl" />
+              </div>
+              <p className="text-lg font-bold text-foreground">
+                Få 20 coins når du verver en venn!
+              </p>
             </div>
-            <p className="text-lg font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              Få 20 coins når du verver en venn!
-            </p>
           </div>
         </div>
       ),
@@ -108,6 +116,15 @@ const OnboardingPage = () => {
 
   return (
     <div className={`min-h-screen bg-gradient-to-br from-background via-primary/5 to-secondary/5 flex flex-col transition-opacity duration-1000 ${fadeOut ? 'opacity-0' : 'opacity-100'}`}>
+      {/* Slide Counter */}
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10">
+        <div className="px-4 py-2 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
+          <span className="text-sm font-medium text-foreground/70">
+            {currentSlide + 1}/{slides.length}
+          </span>
+        </div>
+      </div>
+      
       {/* Skip Button */}
       <div className="absolute top-4 right-4 z-10">
         <Button 
@@ -166,16 +183,16 @@ const OnboardingPage = () => {
         <Button
           onClick={handleNext}
           className={`flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all ${
-            currentSlide === slides.length - 1 ? 'text-xl px-10' : ''
+            currentSlide === slides.length - 1 ? 'text-base px-6' : ''
           }`}
-          size={currentSlide === slides.length - 1 ? "lg" : "lg"}
+          size="lg"
         >
           {currentSlide === slides.length - 1 ? (
             <>
-              <span className="text-center">
+              <span className="text-center leading-tight">
                 Start<br/>Lekebytte!
               </span>
-              <ArrowRight className="w-6 h-6" />
+              <ArrowRight className="w-5 h-5" />
             </>
           ) : (
             <>
