@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -7,8 +7,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Clock, Info, ArrowRightLeft } from "lucide-react";
+import { ArrowLeft, Clock, Info, ArrowRightLeft, Package } from "lucide-react";
 import { useEffect, useState } from "react";
+import CounterOfferModal from "@/components/CounterOfferModal";
+import { toast } from "sonner";
+import { Textarea } from "@/components/ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 
 const OffersPage = () => {
   const navigate = useNavigate();
@@ -95,6 +100,11 @@ const OffersPage = () => {
     const [aiAssessment, setAiAssessment] = useState<string | null>(null);
     const [isLoadingAI, setIsLoadingAI] = useState(false);
     const [viewingListing, setViewingListing] = useState<any>(null);
+    const [showCounterOfferModal, setShowCounterOfferModal] = useState(false);
+    const [showDeclineDialog, setShowDeclineDialog] = useState(false);
+    const [declineReason, setDeclineReason] = useState("");
+    const [declineNote, setDeclineNote] = useState("");
+    const queryClient = useQueryClient();
 
     // Calculate values
     const offeredValue = offer.offer_items?.reduce((sum: number, item: any) => 
@@ -126,6 +136,46 @@ const OffersPage = () => {
     }, [offer.expires_at]);
 
     // Fetch AI assessment
+    const declineOfferMutation = useMutation({
+      mutationFn: async () => {
+        const { error } = await supabase
+          .from('offers')
+          .update({ status: 'rejected' })
+          .eq('id', offer.id);
+
+        if (error) throw error;
+
+        // Send notification to offerer with reason
+        await supabase.from('notifications').insert({
+          user_id: offer.from_user_id,
+          type: 'offer_declined',
+          title: 'Tilbud avslått',
+          message: `${currentUserProfile?.full_name} avslo tilbudet ditt. Grunn: ${declineReason}${declineNote ? `. ${declineNote}` : ''}`,
+          link_url: `/offers/${offer.id}`
+        });
+      },
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['offers-received'] });
+        toast.success('Tilbud avslått');
+        setShowDeclineDialog(false);
+      },
+      onError: (error: any) => {
+        toast.error('Kunne ikke avslå tilbud: ' + error.message);
+      }
+    });
+
+    const handleAccept = () => {
+      navigate(`/arrange-meeting?offerId=${offer.id}`);
+    };
+
+    const handleDecline = () => {
+      if (!declineReason) {
+        toast.error('Vennligst velg en årsak');
+        return;
+      }
+      declineOfferMutation.mutate();
+    };
+
     useEffect(() => {
       const getAiAssessment = async () => {
         setIsLoadingAI(true);
@@ -307,34 +357,35 @@ const OffersPage = () => {
               </span>
             </div>
 
+            {/* View All Toys Button */}
+            <Button
+              variant="outline"
+              className="w-full mb-4 border-2 border-primary/20"
+              onClick={() => navigate(`/profile/${offer.from_user_id}`)}
+            >
+              <Package className="h-4 w-4 mr-2" />
+              Se alle {offer.from_profile?.full_name}s leker
+            </Button>
+
             {/* Action Buttons */}
             <div className="grid grid-cols-3 gap-2">
               <Button
                 variant="outline"
                 className="bg-[hsl(var(--offer-decline))] hover:bg-[hsl(var(--offer-decline))]/90 text-white border-0 font-semibold"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate(`/offers/${offer.id}`);
-                }}
+                onClick={() => setShowDeclineDialog(true)}
               >
                 Avslå
               </Button>
               <Button
                 variant="outline"
                 className="bg-[hsl(var(--offer-modify))] hover:bg-[hsl(var(--offer-modify))]/90 text-white border-0 font-semibold"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate(`/offers/${offer.id}`);
-                }}
+                onClick={() => setShowCounterOfferModal(true)}
               >
                 Endre
               </Button>
               <Button
                 className="bg-[hsl(var(--offer-accept))] hover:bg-[hsl(var(--offer-accept))]/90 text-white border-0 font-semibold"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate(`/offers/${offer.id}`);
-                }}
+                onClick={handleAccept}
               >
                 Godta
               </Button>
@@ -416,6 +467,82 @@ const OffersPage = () => {
                 </Button>
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Counter Offer Modal */}
+        <CounterOfferModal
+          open={showCounterOfferModal}
+          onOpenChange={setShowCounterOfferModal}
+          originalOffer={offer}
+          offererId={offer.from_user_id}
+        />
+
+        {/* Decline Dialog */}
+        <Dialog open={showDeclineDialog} onOpenChange={setShowDeclineDialog}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Avslå tilbud</DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Velg en årsak til at du avslår tilbudet fra {offer.from_profile?.full_name}:
+              </p>
+
+              <RadioGroup value={declineReason} onValueChange={setDeclineReason}>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="not_interested" id="not_interested" />
+                  <Label htmlFor="not_interested">Jeg er ikke interessert i dine leker</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="want_different" id="want_different" />
+                  <Label htmlFor="want_different">Vil bytte med noe annet</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="cant_find" id="cant_find" />
+                  <Label htmlFor="cant_find">Finner ikke min leke</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="toy_damaged" id="toy_damaged" />
+                  <Label htmlFor="toy_damaged">Leken har blitt ødelagt</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="other" id="other" />
+                  <Label htmlFor="other">Annen grunn</Label>
+                </div>
+              </RadioGroup>
+
+              {declineReason === 'other' && (
+                <div>
+                  <Label htmlFor="decline-note">Beskriv årsaken (valgfritt)</Label>
+                  <Textarea
+                    id="decline-note"
+                    value={declineNote}
+                    onChange={(e) => setDeclineNote(e.target.value)}
+                    placeholder="Skriv din grunn her..."
+                    className="mt-2"
+                  />
+                </div>
+              )}
+
+              <div className="flex gap-2 pt-4">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setShowDeclineDialog(false)}
+                >
+                  Avbryt
+                </Button>
+                <Button
+                  className="flex-1 bg-[hsl(var(--offer-decline))] hover:bg-[hsl(var(--offer-decline))]/90"
+                  onClick={handleDecline}
+                  disabled={declineOfferMutation.isPending}
+                >
+                  {declineOfferMutation.isPending ? 'Avslår...' : 'Avslå tilbud'}
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
       </>
