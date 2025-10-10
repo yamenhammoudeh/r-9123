@@ -686,6 +686,38 @@ const AddListingPage = () => {
       });
       return;
     }
+    if (!formData.title || !formData.description) {
+      toast({
+        title: "Mangler informasjon",
+        description: "Tittel og beskrivelse må fylles ut",
+        variant: "destructive"
+      });
+      return;
+    }
+    if (!formData.category) {
+      toast({
+        title: "Mangler kategori",
+        description: "Vennligst velg en kategori",
+        variant: "destructive"
+      });
+      return;
+    }
+    if (!formData.condition) {
+      toast({
+        title: "Mangler tilstand",
+        description: "Vennligst velg tilstand på leken",
+        variant: "destructive"
+      });
+      return;
+    }
+    if (!formData.location) {
+      toast({
+        title: "Mangler lokasjon",
+        description: "Vennligst angi hvor du er",
+        variant: "destructive"
+      });
+      return;
+    }
     if (formData.additionalOption === "sell" && !formData.price) {
       toast({
         title: "Mangler pris",
