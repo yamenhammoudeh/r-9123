@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import OnboardingSlide from "@/components/OnboardingSlide";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from "@/components/ui/carousel";
 import splashImage from "@/assets/onboarding-splash.jpg";
 import cameraImage from "@/assets/onboarding-camera.jpg";
 import exchangeImage from "@/assets/onboarding-exchange.jpg";
@@ -11,8 +17,17 @@ import rewardsImage from "@/assets/onboarding-rewards.jpg";
 
 const OnboardingPage = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [api, setApi] = useState<CarouselApi>();
   const navigate = useNavigate();
   const { completeOnboarding } = useOnboarding();
+
+  useEffect(() => {
+    if (!api) return;
+
+    api.on("select", () => {
+      setCurrentSlide(api.selectedScrollSnap());
+    });
+  }, [api]);
 
   const slides = [
     {
@@ -44,7 +59,7 @@ const OnboardingPage = () => {
 
   const handleNext = () => {
     if (currentSlide < slides.length - 1) {
-      setCurrentSlide(currentSlide + 1);
+      api?.scrollNext();
     } else {
       handleComplete();
     }
@@ -52,7 +67,7 @@ const OnboardingPage = () => {
 
   const handleBack = () => {
     if (currentSlide > 0) {
-      setCurrentSlide(currentSlide - 1);
+      api?.scrollPrev();
     }
   };
 
@@ -80,13 +95,21 @@ const OnboardingPage = () => {
       </div>
 
       {/* Slide Content */}
-      <div className="flex-1 flex items-center justify-center">
-        <OnboardingSlide
-          image={slides[currentSlide].image}
-          title={slides[currentSlide].title}
-          description={slides[currentSlide].description}
-          highlight={slides[currentSlide].highlight}
-        />
+      <div className="flex-1 flex items-center justify-center w-full">
+        <Carousel setApi={setApi} className="w-full max-w-4xl">
+          <CarouselContent>
+            {slides.map((slide, index) => (
+              <CarouselItem key={index}>
+                <OnboardingSlide
+                  image={slide.image}
+                  title={slide.title}
+                  description={slide.description}
+                  highlight={slide.highlight}
+                />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </Carousel>
       </div>
 
       {/* Progress Indicators */}
