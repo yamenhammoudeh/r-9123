@@ -31,6 +31,16 @@ import PublicProfilePage from "./pages/PublicProfilePage";
 import OnboardingPage from "./pages/OnboardingPage";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import UserManagement from "./pages/admin/UserManagement";
+import ListingManagement from "./pages/admin/ListingManagement";
+import PaymentSettings from "./pages/admin/PaymentSettings";
+import PageManagement from "./pages/admin/PageManagement";
+import FAQManagement from "./pages/admin/FAQManagement";
+import SupportManagement from "./pages/admin/SupportManagement";
+import AppearanceSettings from "./pages/admin/AppearanceSettings";
+import EmailSettings from "./pages/admin/EmailSettings";
+import AISettings from "./pages/admin/AISettings";
+import LanguageManagement from "./pages/admin/LanguageManagement";
+import BackupManagement from "./pages/admin/BackupManagement";
 import CoinsPurchase from "./pages/CoinsPurchase";
 import FAQPage from "./pages/FAQPage";
 import SupportPage from "./pages/SupportPage";
@@ -89,6 +99,16 @@ const App = () => (
             <Route path="/admin/*" element={<ProtectedAdminRoute><AdminLayout><Routes>
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="users" element={<UserManagement />} />
+              <Route path="listings" element={<ListingManagement />} />
+              <Route path="payments" element={<PaymentSettings />} />
+              <Route path="cms/pages" element={<PageManagement />} />
+              <Route path="cms/faq" element={<FAQManagement />} />
+              <Route path="support" element={<SupportManagement />} />
+              <Route path="settings/appearance" element={<AppearanceSettings />} />
+              <Route path="settings/email" element={<EmailSettings />} />
+              <Route path="settings/ai" element={<AISettings />} />
+              <Route path="settings/languages" element={<LanguageManagement />} />
+              <Route path="backup" element={<BackupManagement />} />
               <Route index element={<Navigate to="/admin/dashboard" replace />} />
             </Routes></AdminLayout></ProtectedAdminRoute>} />
           </Routes>

@@ -299,6 +299,16 @@ const ProfilePage = () => {
 
         <Button 
           variant="outline" 
+          className="w-full justify-start h-14 text-base bg-gradient-to-r from-yellow-50 to-amber-50 border-yellow-300 hover:from-yellow-100 hover:to-amber-100" 
+          size="lg"
+          onClick={() => navigate('/buy-coins')}
+        >
+          <Coins className="w-5 h-5 mr-3 text-yellow-600" />
+          Kjøp Bytte-Coins
+        </Button>
+
+        <Button 
+          variant="outline" 
           className="w-full justify-start h-14 text-base" 
           size="lg"
           onClick={() => navigate('/offers')}
