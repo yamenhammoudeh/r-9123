@@ -117,7 +117,7 @@ const BottomNav = () => {
               navigate('/auth');
               return;
             }
-            navigate('/add-listing');
+            navigate('/add');
           }}
           className="group relative -mt-8"
         >
