@@ -158,19 +158,14 @@ const OnboardingPage = () => {
           )}
 
           {currentSlide === slides.length - 1 ? (
-            <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-r from-primary via-secondary to-accent rounded-full blur-2xl opacity-60 group-hover:opacity-80 transition-opacity animate-pulse"></div>
-              <Button
-                onClick={handleNext}
-                className="relative px-8 py-6 text-lg font-bold bg-white/20 backdrop-blur-xl border-2 border-white/30 rounded-full shadow-2xl hover:bg-white/30 hover:scale-105 transition-all text-foreground"
-                size="lg"
-              >
-                <span className="flex items-center gap-2">
-                  Start Lekebytte!
-                  <ArrowRight className="w-5 h-5" />
-                </span>
-              </Button>
-            </div>
+            <Button
+              onClick={handleNext}
+              className="flex items-center gap-2"
+              size="lg"
+            >
+              Start Lekebytte!
+              <ArrowRight className="w-5 h-5" />
+            </Button>
           ) : (
             <Button
               onClick={handleNext}

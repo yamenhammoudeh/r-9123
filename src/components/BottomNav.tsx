@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
+import { toast } from "sonner";
 
 const BottomNav = () => {
   const { t } = useTranslation();
@@ -110,11 +111,18 @@ const BottomNav = () => {
         
         {/* Central Add Button */}
         <button
-          onClick={() => navigate('/add-listing')}
+          onClick={() => {
+            if (!user) {
+              toast.error("Du må logge inn eller registrere deg for å legge til leker");
+              navigate('/auth');
+              return;
+            }
+            navigate('/add-listing');
+          }}
           className="group relative -mt-8"
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-primary via-secondary to-accent rounded-full blur-lg opacity-50 group-hover:opacity-75 transition-opacity"></div>
-          <div className="relative flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-full shadow-2xl border-4 border-white/30 backdrop-blur-xl group-hover:scale-110 transition-transform">
+          <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-pink-400 to-purple-400 rounded-full blur-lg opacity-60 group-hover:opacity-80 transition-opacity"></div>
+          <div className="relative flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-400 to-pink-500 rounded-full shadow-2xl border-4 border-white/30 backdrop-blur-xl group-hover:scale-110 transition-transform">
             <Plus className="w-8 h-8 text-white" strokeWidth={3} />
           </div>
         </button>
