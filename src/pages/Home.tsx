@@ -76,20 +76,6 @@ const Home = () => {
         </div>
       </main>
 
-      {/* Add Button */}
-      {user && (
-        <div className="fixed bottom-24 right-6">
-          <Button
-            onClick={() => {
-              playRetroHappySound();
-              navigate('/add');
-            }}
-            className="h-16 w-16 rounded-full bg-secondary text-white shadow-vibrant transition-transform active:scale-90 hover:scale-105 p-0"
-          >
-            <span className="text-5xl font-bold leading-none">+</span>
-          </Button>
-        </div>
-      )}
     </div>
   );
 };
