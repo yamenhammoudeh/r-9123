@@ -377,27 +377,72 @@ const SwapOfferWizard = ({
         {step === 2 && (
           <div className="space-y-4">
             {/* Swap Preview */}
-            <div className="bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg p-4">
-              <p className="text-sm font-medium mb-3">Ditt tilbud:</p>
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <div className="text-xs text-muted-foreground mb-1">Du gir:</div>
-                  <div className="space-y-1">
+            <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-4">
+              <p className="text-sm font-semibold mb-4 text-gray-700">Oppsummering av bytte:</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* What you're giving */}
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="text-xs font-medium text-orange-600 bg-orange-100 px-3 py-1 rounded-full">
+                      Du gir
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
                     {selectedListingsData.map(l => (
-                      <div key={l.id} className="flex items-center gap-2 bg-white rounded p-2">
-                        <img src={l.images[0]} alt={l.title} className="w-10 h-10 object-cover rounded" />
-                        <span className="text-xs font-medium truncate flex-1">{l.title}</span>
+                      <div 
+                        key={l.id} 
+                        className="rounded-md bg-white shadow-md overflow-hidden"
+                      >
+                        <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
+                          <img
+                            src={l.images[0]}
+                            alt={l.title}
+                            className="object-cover w-full h-full"
+                          />
+                        </div>
+                        <div className="p-2">
+                          <h4 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">
+                            {l.title}
+                          </h4>
+                          <div className="flex items-center gap-1 text-amber-600 font-semibold text-[10px]">
+                            <span>{l.price} 💰</span>
+                          </div>
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
+
+                {/* Arrow separator */}
+                <div className="hidden md:flex items-center justify-center">
+                  <ArrowRightLeft className="h-8 w-8 text-orange-400" />
+                </div>
+                <div className="md:hidden flex items-center justify-center py-2">
+                  <ArrowRightLeft className="h-6 w-6 text-orange-400 rotate-90" />
+                </div>
                 
-                <ArrowRightLeft className="h-6 w-6 text-primary flex-shrink-0" />
-                
-                <div className="flex-1">
-                  <div className="text-xs text-muted-foreground mb-1">Du får:</div>
-                  <div className="bg-white rounded p-2">
-                    <span className="text-xs font-medium">{listingTitle}</span>
+                {/* What you're getting */}
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="text-xs font-medium text-green-600 bg-green-100 px-3 py-1 rounded-full">
+                      Du får
+                    </div>
+                  </div>
+                  <div className="rounded-md bg-white shadow-md overflow-hidden max-w-[200px]">
+                    <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-green-200 via-green-100 to-green-50">
+                      <div className="w-full h-full flex items-center justify-center text-4xl">
+                        🎁
+                      </div>
+                    </div>
+                    <div className="p-2">
+                      <h4 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-2">
+                        {listingTitle}
+                      </h4>
+                      <div className="flex items-center gap-1 text-amber-600 font-semibold text-[10px]">
+                        <span>{targetPrice} 💰</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
