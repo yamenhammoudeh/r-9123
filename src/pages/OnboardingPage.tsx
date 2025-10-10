@@ -15,6 +15,7 @@ import {
 import splashImage from "@/assets/onboarding-splash.jpg";
 import cameraImage from "@/assets/onboarding-camera.jpg";
 import exchangeImage from "@/assets/onboarding-exchange.jpg";
+import coinsImage from "@/assets/onboarding-coins.jpg";
 import rewardsImage from "@/assets/onboarding-rewards.jpg";
 import coinIcon from "@/assets/coin-icon.png";
 import giftIcon from "@/assets/gift-icon.png";
@@ -52,9 +53,9 @@ const OnboardingPage = () => {
       description: "Bla gjennom leker i nærheten og foreslå bytte eller kjøp",
     },
     {
-      image: rewardsImage,
-      title: "Alltid nye leker å leke med",
-      description: "Selg gamle leker og få alltid noe nytt å leke med.",
+      image: coinsImage,
+      title: "Tjen coins og få belønninger!",
+      description: "Få coins for hver aktivitet og bruk dem til å låse opp spesielle fordeler",
       highlight: (
         <div className="space-y-4 w-full max-w-md mx-auto px-4">
           <div className="relative group">
@@ -81,6 +82,11 @@ const OnboardingPage = () => {
           </div>
         </div>
       ),
+    },
+    {
+      image: rewardsImage,
+      title: "Alltid nye leker å leke med",
+      description: "Selg gamle leker og få alltid noe nytt å leke med.",
     },
   ];
 
