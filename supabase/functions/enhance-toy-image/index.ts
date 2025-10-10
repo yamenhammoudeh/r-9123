@@ -74,7 +74,7 @@ NEGATIVE PROMPT (AVOID):
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        model: 'google/gemini-2.5-flash-image-preview',
         messages: [
           {
             role: 'user',
@@ -99,6 +99,21 @@ NEGATIVE PROMPT (AVOID):
     if (!response.ok) {
       const errorText = await response.text();
       console.error('AI Gateway error:', response.status, errorText);
+
+      // Håndter region-begrensning for bildegenerering eksplisitt
+      if (
+        response.status === 400 &&
+        errorText &&
+        errorText.includes('Image generation is not available in your country')
+      ) {
+        return new Response(
+          JSON.stringify({
+            error: 'AI-studio er ikke tilgjengelig i ditt område. Vi bruker originalbildet.',
+            code: 'IMAGE_GEN_REGION_BLOCKED'
+          }),
+          { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
       
       if (response.status === 429) {
         return new Response(
