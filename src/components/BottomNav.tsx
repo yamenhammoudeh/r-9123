@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { Home, Search, MessageCircle, User, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -6,13 +7,13 @@ import { Badge } from "./ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect } from "react";
 import { toast } from "sonner";
 
 const BottomNav = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [shouldSpin, setShouldSpin] = useState(false);
   
   // Count pending offers expiring within 24 hours
   const { data: offerCount, refetch } = useQuery({
@@ -68,6 +69,16 @@ const BottomNav = () => {
     };
   }, [user?.id, refetch]);
 
+  // Spinning animation every 10 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setShouldSpin(true);
+      setTimeout(() => setShouldSpin(false), 1000);
+    }, 10000);
+    
+    return () => clearInterval(interval);
+  }, []);
+
   const navItems = [
     { to: "/", icon: Home, label: "Hjem" },
     { to: "/search", icon: Search, label: "Søk" },
@@ -121,9 +132,22 @@ const BottomNav = () => {
           }}
           className="group relative -mt-8"
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-pink-400 to-purple-400 rounded-full blur-lg opacity-60 group-hover:opacity-80 transition-opacity"></div>
-          <div className="relative flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-400 to-pink-500 rounded-full shadow-2xl border-4 border-white/30 backdrop-blur-xl group-hover:scale-110 transition-transform">
-            <Plus className="w-8 h-8 text-white" strokeWidth={3} />
+          {/* Glowing ring animation */}
+          <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-pink-400 to-purple-400 rounded-full blur-xl opacity-50 group-hover:opacity-70 animate-pulse"></div>
+          
+          {/* Glass button with spinning animation */}
+          <div 
+            className={`relative flex items-center justify-center w-16 h-16 rounded-full shadow-2xl border-4 border-white/40 backdrop-blur-xl transition-all duration-1000 ${
+              shouldSpin ? 'rotate-[360deg]' : 'rotate-0'
+            } group-hover:scale-110 group-active:scale-95`}
+            style={{
+              background: 'linear-gradient(135deg, rgba(251, 191, 36, 0.9) 0%, rgba(236, 72, 153, 0.9) 50%, rgba(168, 85, 247, 0.9) 100%)',
+              boxShadow: '0 8px 32px rgba(251, 191, 36, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.3), inset 0 -1px 2px rgba(0, 0, 0, 0.1)'
+            }}
+          >
+            {/* Inner glow */}
+            <div className="absolute inset-1 rounded-full bg-gradient-to-br from-white/20 to-transparent"></div>
+            <Plus className={`relative w-8 h-8 text-white drop-shadow-lg transition-transform duration-300 ${shouldSpin ? 'rotate-90' : 'rotate-0'}`} strokeWidth={3} />
           </div>
         </button>
 
