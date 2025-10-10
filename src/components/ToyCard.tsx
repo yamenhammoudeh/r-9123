@@ -59,38 +59,40 @@ const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardP
 
   return (
     <div 
-      className="rounded-md bg-white p-2 shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+      className="rounded-md bg-white shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden"
       onClick={handleClick}
     >
-      <div className="relative aspect-square mb-1.5 rounded-sm overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
+      <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
         <img
           src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}
           alt={listing.title}
-          className="object-cover w-full h-full scale-125"
+          className="object-cover w-full h-full"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             target.src = 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400';
           }}
         />
       </div>
-      <h3 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">{listing.title}</h3>
-      {getPriceDisplay()}
-      <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1">
-        {/* Distance */}
-        {calculateDistance() && (
-          <div className="flex items-center gap-1">
-            <MapPin className="w-3 h-3" />
-            <span>{calculateDistance()}</span>
-          </div>
-        )}
-        
-        {/* Coin Value */}
-        {listing.price && (
-          <div className="flex items-center gap-1 text-amber-600 font-semibold">
-            <Coins className="w-3 h-3" />
-            <span>{listing.price}</span>
-          </div>
-        )}
+      <div className="p-2">
+        <h3 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">{listing.title}</h3>
+        {getPriceDisplay()}
+        <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1">
+          {/* Distance */}
+          {calculateDistance() && (
+            <div className="flex items-center gap-1">
+              <MapPin className="w-3 h-3" />
+              <span>{calculateDistance()}</span>
+            </div>
+          )}
+          
+          {/* Coin Value */}
+          {listing.price && (
+            <div className="flex items-center gap-1 text-amber-600 font-semibold">
+              <Coins className="w-3 h-3" />
+              <span>{listing.price}</span>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
