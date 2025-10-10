@@ -38,7 +38,7 @@ const Logo = () => {
     <img 
       src={logoUrl} 
       alt="Logo" 
-      className="h-60 object-contain" 
+      className="h-40 object-contain" 
     />
   );
 };
@@ -76,7 +76,7 @@ const Home = () => {
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Header */}
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between p-6 pb-8">
         <div className="flex items-center">
           <Logo />
         </div>
