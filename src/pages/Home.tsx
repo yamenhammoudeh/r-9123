@@ -49,10 +49,16 @@ const Home = () => {
           {user ? 'Mine Leker' : 'Lekebytte'}
         </h1>
         <button 
-          className="text-accent"
+          className="text-accent group relative"
           onClick={() => navigate(user ? '/profile' : '/auth')}
         >
-          <User className="w-9 h-9" strokeWidth={2} />
+          <User 
+            className="w-9 h-9 transition-all duration-300 group-hover:scale-110 group-hover:rotate-12 animate-pulse" 
+            strokeWidth={2} 
+          />
+          {/* Animated ring effect */}
+          <span className="absolute inset-0 rounded-full border-2 border-accent animate-ping opacity-75"></span>
+          <span className="absolute inset-0 rounded-full bg-accent/20 animate-pulse"></span>
         </button>
       </header>
 
