@@ -5,10 +5,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Plus, Minus, ArrowRightLeft } from "lucide-react";
+import { Plus, Minus, ArrowRightLeft, Coins } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
+import ToyCard from "@/components/ToyCard";
 
 interface CounterOfferModalProps {
   open: boolean;
@@ -198,29 +198,24 @@ const CounterOfferModal = ({
               Kjøperen har ingen andre leker tilgjengelig
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-3 max-h-80 overflow-y-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[400px] overflow-y-auto p-2">
               {offererListings.map((listing) => (
                 <div
                   key={listing.id}
                   onClick={() => toggleListing(listing.id)}
-                  className={`relative rounded-lg border-2 cursor-pointer transition-all ${
+                  className={`relative cursor-pointer transition-all rounded-lg ${
                     selectedListings.includes(listing.id)
-                      ? 'border-primary bg-primary/5'
-                      : 'border-gray-200 hover:border-gray-300'
+                      ? 'ring-4 ring-primary shadow-lg scale-105'
+                      : 'hover:scale-102'
                   }`}
                 >
-                  <div className="p-2">
-                    <img
-                      src={listing.images[0] || '/placeholder.svg'}
-                      alt={listing.title}
-                      className="w-full h-32 object-cover rounded-md"
-                    />
-                    <p className="mt-2 text-sm font-medium truncate">{listing.title}</p>
-                  </div>
-                  <Checkbox
-                    checked={selectedListings.includes(listing.id)}
-                    className="absolute top-3 right-3 bg-white"
-                  />
+                  <ToyCard listing={listing} showPrice={true} />
+                  {/* Selection Indicator */}
+                  {selectedListings.includes(listing.id) && (
+                    <div className="absolute top-2 right-2 bg-primary text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shadow-lg">
+                      ✓
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -228,27 +223,73 @@ const CounterOfferModal = ({
 
           {/* Preview if items selected */}
           {selectedListings.length > 0 && (
-            <div className="bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg p-4">
-              <p className="text-sm font-medium mb-3">Ditt mottilbud:</p>
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <div className="text-xs text-muted-foreground mb-1">Du ønsker:</div>
-                  <div className="space-y-1">
-                    {selectedListingsData.map(l => (
-                      <div key={l.id} className="flex items-center gap-2 bg-white rounded p-2">
-                        <img src={l.images[0]} alt={l.title} className="w-10 h-10 object-cover rounded" />
-                        <span className="text-xs font-medium truncate flex-1">{l.title}</span>
+            <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-4">
+              <p className="text-sm font-semibold mb-3 text-center">Ditt mottilbud</p>
+              <div className="grid grid-cols-1 gap-4">
+                {/* What you want */}
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="text-xs font-medium text-orange-600 bg-orange-100 px-3 py-1 rounded-full">
+                      Du ønsker
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {selectedListingsData.map(listing => (
+                      <div key={listing.id} className="rounded-md bg-white shadow-md overflow-hidden">
+                        <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
+                          <img
+                            src={listing.images[0] || '/placeholder.svg'}
+                            alt={listing.title}
+                            className="object-cover w-full h-full"
+                          />
+                        </div>
+                        <div className="p-2">
+                          <h4 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">
+                            {listing.title}
+                          </h4>
+                          {listing.price && (
+                            <div className="flex items-center gap-1 text-amber-600 font-semibold text-[10px]">
+                              <Coins className="w-3 h-3" />
+                              <span>{listing.price}</span>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
-                
-                <ArrowRightLeft className="h-6 w-6 text-primary flex-shrink-0" />
-                
-                <div className="flex-1">
-                  <div className="text-xs text-muted-foreground mb-1">I stedet for:</div>
-                  <div className="bg-white rounded p-2">
-                    <span className="text-xs font-medium">{originalOffer.target_listing?.title}</span>
+
+                {/* Arrow separator */}
+                <div className="flex items-center justify-center py-2">
+                  <ArrowRightLeft className="h-6 w-6 text-orange-400 rotate-90" />
+                </div>
+
+                {/* What they get */}
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="text-xs font-medium text-green-600 bg-green-100 px-3 py-1 rounded-full">
+                      I stedet for
+                    </div>
+                  </div>
+                  <div className="rounded-md bg-white shadow-md overflow-hidden max-w-[200px] mx-auto">
+                    <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-green-200 via-green-100 to-green-50">
+                      <img
+                        src={originalOffer.target_listing?.images?.[0] || '/placeholder.svg'}
+                        alt={originalOffer.target_listing?.title}
+                        className="object-cover w-full h-full"
+                      />
+                    </div>
+                    <div className="p-2">
+                      <h4 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-2">
+                        {originalOffer.target_listing?.title}
+                      </h4>
+                      {originalOffer.target_listing?.price && (
+                        <div className="flex items-center gap-1 text-amber-600 font-semibold text-[10px]">
+                          <Coins className="w-3 h-3" />
+                          <span>{originalOffer.target_listing.price}</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
