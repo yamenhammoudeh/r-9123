@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Coins, CreditCard, Check, QrCode, Send } from 'lucide-react';
+import { Coins, CreditCard, Check, QrCode, Send, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Html5Qrcode } from 'html5-qrcode';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 
 const CoinsPurchase = () => {
   const [selectedPackage, setSelectedPackage] = useState<any>(null);
@@ -25,6 +26,7 @@ const CoinsPurchase = () => {
   const { toast } = useToast();
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   // Fetch user's current coins
   const { data: profile } = useQuery({
@@ -278,6 +280,16 @@ const CoinsPurchase = () => {
   return (
     <div className="min-h-screen bg-background py-12 px-4 pb-24">
       <div className="max-w-6xl mx-auto">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate(-1)}
+          className="mb-6"
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Tilbake
+        </Button>
+        
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-foreground mb-4">Coins</h1>
           <p className="text-muted-foreground mb-4">
