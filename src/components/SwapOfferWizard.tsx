@@ -215,7 +215,7 @@ const SwapOfferWizard = ({
         </DialogHeader>
 
         {step === 1 && (
-          <div className="space-y-4">
+          <div className="space-y-4 px-1">
             <p className="text-sm text-muted-foreground">
               Velg en eller flere leker du vil bytte med "{listingTitle}"
             </p>
@@ -225,7 +225,7 @@ const SwapOfferWizard = ({
                 Du har ingen aktive leker å bytte med
               </p>
             ) : (
-              <div className="grid grid-cols-2 gap-2 max-h-[65vh] overflow-y-auto pr-2">
+              <div className="grid grid-cols-2 gap-2 max-h-[65vh] overflow-y-auto pr-2 pl-1">
                 {userListings.map((listing) => {
                   const isSelected = selectedListings.includes(listing.id);
                   return (
