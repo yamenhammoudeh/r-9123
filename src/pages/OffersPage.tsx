@@ -12,6 +12,22 @@ const OffersPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
 
+  // Fetch current user's profile
+  const { data: currentUserProfile } = useQuery({
+    queryKey: ['current-user-profile', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('id', user?.id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user?.id,
+  });
+
   // Fetch received offers with offer items
   const { data: receivedOffers = [], isLoading: receivedLoading, refetch } = useQuery({
     queryKey: ['offers-received', user?.id],
@@ -72,7 +88,7 @@ const OffersPage = () => {
     };
   }, [user?.id, refetch]);
 
-  const OfferCard = ({ offer }: { offer: any }) => {
+  const OfferCard = ({ offer, currentUserProfile }: { offer: any; currentUserProfile: any }) => {
     const [timeLeft, setTimeLeft] = useState("");
     const [aiAssessment, setAiAssessment] = useState<string | null>(null);
     const [isLoadingAI, setIsLoadingAI] = useState(false);
@@ -115,7 +131,7 @@ const OffersPage = () => {
             body: {
               offeredValue,
               requestedValue,
-              userName: offer.from_profile?.full_name || 'venn'
+              userName: currentUserProfile?.full_name || 'venn'
             }
           });
 
@@ -126,11 +142,11 @@ const OffersPage = () => {
           // Fallback message
           const diff = offeredValue - requestedValue;
           if (diff > 0) {
-            setAiAssessment(`Hei ${offer.from_profile?.full_name}! 🎉 Du tilbyr ${diff} coins ekstra - superfint!`);
+            setAiAssessment(`Hei ${currentUserProfile?.full_name}! 🎉 Du tilbyr ${diff} coins ekstra - superfint!`);
           } else if (diff < 0) {
-            setAiAssessment(`Yo ${offer.from_profile?.full_name}! 💎 Du får ${Math.abs(diff)} coins ekstra verdi her!`);
+            setAiAssessment(`Yo ${currentUserProfile?.full_name}! 💎 Du får ${Math.abs(diff)} coins ekstra verdi her!`);
           } else {
-            setAiAssessment(`Hei ${offer.from_profile?.full_name}! 🤝 Perfekt balansert bytte!`);
+            setAiAssessment(`Hei ${currentUserProfile?.full_name}! 🤝 Perfekt balansert bytte!`);
           }
         } finally {
           setIsLoadingAI(false);
@@ -138,7 +154,7 @@ const OffersPage = () => {
       };
 
       getAiAssessment();
-    }, [offeredValue, requestedValue, offer.from_profile?.full_name]);
+    }, [offeredValue, requestedValue, currentUserProfile?.full_name]);
 
     return (
       <Card 
@@ -278,7 +294,7 @@ const OffersPage = () => {
             </div>
           ) : receivedOffers && receivedOffers.length > 0 ? (
             receivedOffers.map((offer: any) => (
-              <OfferCard key={offer.id} offer={offer} />
+              <OfferCard key={offer.id} offer={offer} currentUserProfile={currentUserProfile} />
             ))
           ) : (
             <Card className="bg-[hsl(var(--offer-card))] border-0 shadow-md">
