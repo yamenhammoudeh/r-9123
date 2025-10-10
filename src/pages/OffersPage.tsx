@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Clock, Info, ArrowRightLeft, Package } from "lucide-react";
+import { ArrowLeft, Clock, Info, ArrowRightLeft, Package, ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import CounterOfferModal from "@/components/CounterOfferModal";
 import { toast } from "sonner";
@@ -104,6 +104,7 @@ const OffersPage = () => {
     const [showDeclineDialog, setShowDeclineDialog] = useState(false);
     const [declineReason, setDeclineReason] = useState("");
     const [declineNote, setDeclineNote] = useState("");
+    const [isExpanded, setIsExpanded] = useState(false);
     const queryClient = useQueryClient();
 
     // Calculate values
@@ -212,9 +213,61 @@ const OffersPage = () => {
     return (
       <>
         <Card 
-          className="overflow-hidden bg-[hsl(var(--offer-card))] border-0 shadow-md"
+          className="overflow-hidden bg-[hsl(var(--offer-card))] border-0 shadow-md hover:shadow-lg transition-all"
         >
-          <CardContent className="p-5">
+          {/* Collapsed View */}
+          {!isExpanded && (
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                {/* Avatar */}
+                <Avatar className="h-10 w-10 border-2 border-white shadow-sm flex-shrink-0">
+                  <AvatarImage src={offer.from_profile?.avatar_url} />
+                  <AvatarFallback className="bg-primary text-white font-semibold">
+                    {offer.from_profile?.full_name?.[0]}
+                  </AvatarFallback>
+                </Avatar>
+
+                {/* Content */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <p className="font-semibold text-sm truncate">{offer.from_profile?.full_name}</p>
+                    <Badge variant="outline" className="text-xs">
+                      <Clock className="h-3 w-3 mr-1" />
+                      {timeLeft}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {offer.offer_items?.length || 0} leke{offer.offer_items?.length !== 1 ? 'r' : ''} for "{offer.listing?.title}"
+                  </p>
+                </div>
+
+                {/* Expand Button */}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="flex-shrink-0"
+                  onClick={() => setIsExpanded(true)}
+                >
+                  <ChevronDown className="h-5 w-5" />
+                </Button>
+              </div>
+            </CardContent>
+          )}
+
+          {/* Expanded View */}
+          {isExpanded && (
+            <CardContent className="p-5">
+              {/* Collapse Button */}
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="font-semibold text-sm">Detaljer</h3>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsExpanded(false)}
+                >
+                  <ChevronUp className="h-5 w-5" />
+                </Button>
+              </div>
             {/* Header with Avatar and Name */}
             <div className="flex items-center gap-3 mb-4">
               <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
@@ -391,6 +444,7 @@ const OffersPage = () => {
               </Button>
             </div>
           </CardContent>
+        )}
         </Card>
 
         {/* Listing Details Dialog */}
