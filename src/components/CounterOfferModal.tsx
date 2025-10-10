@@ -295,33 +295,53 @@ const CounterOfferModal = ({
           </div>
 
           {/* Offerer's Listings */}
-          {offererListings.length === 0 ? (
-            <p className="text-center text-muted-foreground py-8">
-              Kjøperen har ingen andre leker tilgjengelig
-            </p>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[400px] overflow-y-auto p-2">
-              {offererListings.map((listing) => (
-                <div
-                  key={listing.id}
-                  onClick={() => toggleListing(listing.id)}
-                  className={`relative cursor-pointer transition-all rounded-lg ${
-                    selectedListings.includes(listing.id)
-                      ? 'ring-4 ring-primary shadow-lg scale-105'
-                      : 'hover:scale-102'
-                  }`}
-                >
-                  <ToyCard listing={listing} showPrice={true} />
-                  {/* Selection Indicator */}
-                  {selectedListings.includes(listing.id) && (
-                    <div className="absolute top-2 right-2 bg-primary text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shadow-lg">
-                      ✓
-                    </div>
-                  )}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-gray-800">
+                  Velg leker fra {originalOffer.from_profile?.full_name}s liste
+                </h3>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Velg hvilke leker du vil ha i stedet
+                </p>
+              </div>
+              {selectedListings.length > 0 && (
+                <div className="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-semibold">
+                  {selectedListings.length} valgt
                 </div>
-              ))}
+              )}
             </div>
-          )}
+
+            {offererListings.length === 0 ? (
+              <div className="text-center py-12 bg-gray-50 rounded-lg">
+                <p className="text-muted-foreground">
+                  {originalOffer.from_profile?.full_name} har ingen andre leker tilgjengelig
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[400px] overflow-y-auto p-2 bg-gray-50 rounded-lg">
+                {offererListings.map((listing) => (
+                  <div
+                    key={listing.id}
+                    onClick={() => toggleListing(listing.id)}
+                    className={`relative cursor-pointer transition-all rounded-lg ${
+                      selectedListings.includes(listing.id)
+                        ? 'ring-4 ring-primary shadow-lg scale-105'
+                        : 'hover:scale-102'
+                    }`}
+                  >
+                    <ToyCard listing={listing} showPrice={true} />
+                    {/* Selection Indicator */}
+                    {selectedListings.includes(listing.id) && (
+                      <div className="absolute top-2 right-2 bg-primary text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shadow-lg">
+                        ✓
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Preview if items selected */}
           {selectedListings.length > 0 && (
