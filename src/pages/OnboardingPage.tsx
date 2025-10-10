@@ -172,7 +172,9 @@ const OnboardingPage = () => {
         >
           {currentSlide === slides.length - 1 ? (
             <>
-              Start Lekebytte! 😊
+              <span className="text-center">
+                Start<br/>Lekebytte!
+              </span>
               <ArrowRight className="w-6 h-6" />
             </>
           ) : (
