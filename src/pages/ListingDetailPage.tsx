@@ -14,6 +14,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import SwapOfferWizard from "@/components/SwapOfferWizard";
 import ReportDialog from "@/components/ReportDialog";
 import ReviewDialog from "@/components/ReviewDialog";
+import { playArcadeBackSound } from "@/lib/soundEffects";
 
 // Calculate distance between two coordinates using Haversine formula
 const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -260,7 +261,10 @@ const ListingDetailPage = () => {
           <Button 
             variant="outline" 
             size="icon" 
-            onClick={() => navigate('/')}
+            onClick={() => {
+              playArcadeBackSound();
+              navigate('/');
+            }}
             className="bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-12 w-12 backdrop-blur-sm"
           >
             <ArrowLeft className="h-6 w-6 text-gray-800" />
