@@ -160,11 +160,11 @@ const OnboardingPage = () => {
           {currentSlide === slides.length - 1 ? (
             <Button
               onClick={handleNext}
-              className="flex items-center gap-2"
+              className="flex items-center gap-3 px-12 py-7 text-xl font-bold shadow-elegant hover:scale-105 transition-all"
               size="lg"
             >
               Start Lekebytte!
-              <ArrowRight className="w-5 h-5" />
+              <ArrowRight className="w-6 h-6" />
             </Button>
           ) : (
             <Button
