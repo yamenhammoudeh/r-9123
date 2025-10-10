@@ -464,24 +464,36 @@ const AddListingPage = () => {
       }
       if (data?.enhancedImage) {
         console.log(`✅ AI enhancement complete in ${Date.now() - step3Start}ms`);
-        console.log(`🎉 Total process time: ${Date.now() - processStartTime}ms`);
         
-        setProcessedImages(prev => ({
-          ...prev,
-          enhanced: data.enhancedImage
-        }));
+        // Sjekk om dette er en fallback
+        if (data.fallback) {
+          console.log('⚠️ Using original image (AI not available in region)');
+          // Ikke vis feilmelding, bare behold original
+          setSelectedImageVersion('original');
+          toast({
+            title: "Originalbildet er klart! 📸",
+            description: "AI-studio ikke tilgjengelig akkurat nå, men bildet ditt fungerer perfekt!"
+          });
+        } else {
+          console.log(`🎉 Total process time: ${Date.now() - processStartTime}ms`);
+          
+          setProcessedImages(prev => ({
+            ...prev,
+            enhanced: data.enhancedImage
+          }));
 
-        // Auto-select enhanced version as default
-        setSelectedImageVersion('enhanced');
-        setFormData(prev => ({
-          ...prev,
-          image: data.enhancedImage
-        }));
-        
-        toast({
-          title: "✨ Studio-bilde klart!",
-          description: "Wow! Se hvor kult det ble! Studio-versjonen er valgt som hoved bildet 🎨"
-        });
+          // Auto-select enhanced version as default
+          setSelectedImageVersion('enhanced');
+          setFormData(prev => ({
+            ...prev,
+            image: data.enhancedImage
+          }));
+          
+          toast({
+            title: "✨ Studio-bilde klart!",
+            description: "Wow! Se hvor kult det ble! Studio-versjonen er valgt som hoved bildet 🎨"
+          });
+        }
       } else {
         console.error('❌ No enhanced image in response');
         throw new Error('Ugyldig respons fra AI');
@@ -501,24 +513,27 @@ const AddListingPage = () => {
         image: originalImageData
       }));
       
-      // Show specific error messages
-      let userMessage = "Ikke noe problem! Originalbildet fungerer helt fint 😊";
-      
-      if (errorMessage.includes('timeout')) {
-        userMessage = isMobileDevice() 
-          ? "Dette tok litt for lang tid. Prøv med bedre nettforbindelse 📶" 
-          : "AI tok for lang tid. Originalbildet fungerer fint 😊";
-      } else if (errorMessage.includes('too large')) {
-        userMessage = "Bildet er for stort. Prøv å ta et mindre bilde eller komprimer det først 📸";
-      } else if (errorMessage.includes('network') || errorMessage.includes('fetch')) {
-        userMessage = "Nettverksfeil. Sjekk internett-forbindelsen din 🌐";
+      // Ikke vis error toast for region-blokkering (håndtert av edge function nå)
+      if (!errorMessage.includes('region') && !errorMessage.includes('country') && !errorMessage.includes('available')) {
+        // Show specific error messages
+        let userMessage = "Ikke noe problem! Originalbildet fungerer helt fint 😊";
+        
+        if (errorMessage.includes('timeout')) {
+          userMessage = isMobileDevice() 
+            ? "Dette tok litt for lang tid. Prøv med bedre nettforbindelse 📶" 
+            : "AI tok for lang tid. Originalbildet fungerer fint 😊";
+        } else if (errorMessage.includes('too large')) {
+          userMessage = "Bildet er for stort. Prøv å ta et mindre bilde eller komprimer det først 📸";
+        } else if (errorMessage.includes('network') || errorMessage.includes('fetch')) {
+          userMessage = "Nettverksfeil. Sjekk internett-forbindelsen din 🌐";
+        }
+        
+        toast({
+          title: "AI-studio ikke tilgjengelig",
+          description: userMessage,
+          variant: "default"
+        });
       }
-      
-      toast({
-        title: "AI-studio ikke tilgjengelig",
-        description: userMessage,
-        variant: "default"
-      });
     } finally {
       setIsEnhancing(false);
       setUploadTime(null);

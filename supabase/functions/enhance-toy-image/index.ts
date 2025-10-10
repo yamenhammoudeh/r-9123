@@ -100,18 +100,20 @@ NEGATIVE PROMPT (AVOID):
       const errorText = await response.text();
       console.error('AI Gateway error:', response.status, errorText);
 
-      // Håndter region-begrensning for bildegenerering eksplisitt
+      // Håndter region-begrensning for bildegenerering - returner original som fallback
       if (
         response.status === 400 &&
         errorText &&
         errorText.includes('Image generation is not available in your country')
       ) {
+        console.log('⚠️ Region blocked - returning original image as fallback');
         return new Response(
           JSON.stringify({
-            error: 'AI-studio er ikke tilgjengelig i ditt område. Vi bruker originalbildet.',
-            code: 'IMAGE_GEN_REGION_BLOCKED'
+            enhancedImage: imageData,
+            fallback: true,
+            message: 'AI-studio er ikke tilgjengelig i ditt område. Bruker originalbildet.'
           }),
-          { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
       
