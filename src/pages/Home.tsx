@@ -38,7 +38,7 @@ const Logo = () => {
     <img 
       src={logoUrl} 
       alt="Logo" 
-      className="h-40 object-contain" 
+      className="h-60 object-contain" 
     />
   );
 };
