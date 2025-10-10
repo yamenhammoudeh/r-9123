@@ -41,6 +41,9 @@ const CoinsPurchase = () => {
     enabled: !!user?.id,
   });
 
+  const [expandedPackage, setExpandedPackage] = useState<number | null>(null);
+  const [showPaymentMethods, setShowPaymentMethods] = useState(false);
+
   const packages = [
     { coins: 10, price: 10, popular: false },
     { coins: 20, price: 18, popular: false },
@@ -302,54 +305,81 @@ const CoinsPurchase = () => {
 
         <h2 className="text-2xl font-bold text-center mb-6">Kjøp Coins</h2>
         
-        {/* Packages */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 mb-12">
-          {packages.map((pkg) => (
-            <Card
-              key={pkg.coins}
-              className={`cursor-pointer transition-all hover:shadow-lg ${
-                selectedPackage?.coins === pkg.coins
-                  ? 'ring-2 ring-primary'
-                  : ''
-              } ${pkg.popular ? 'border-primary' : ''}`}
-              onClick={() => setSelectedPackage(pkg)}
-            >
-              {pkg.popular && (
-                <div className="bg-primary text-primary-foreground text-center py-2 text-sm font-medium">
-                  Mest Populær
-                </div>
-              )}
-              <CardHeader className="text-center">
-                <div className="mx-auto bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mb-4">
-                  <Coins className="h-8 w-8 text-primary" />
-                </div>
-                <CardTitle className="text-3xl font-bold">{pkg.coins}</CardTitle>
-                <p className="text-muted-foreground">Coins</p>
-              </CardHeader>
-              <CardContent className="text-center">
-                <div className="text-2xl font-bold mb-2">{pkg.price} kr</div>
-                <p className="text-sm text-muted-foreground">
-                  {(pkg.price / pkg.coins).toFixed(2)} kr/coin
-                </p>
-                {selectedPackage?.coins === pkg.coins && (
-                  <Badge className="mt-4" variant="secondary">
-                    <Check className="h-3 w-3 mr-1" />
-                    Valgt
-                  </Badge>
+        {/* Packages - Compact Grid */}
+        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 mb-12">
+          {packages.map((pkg) => {
+            const isExpanded = expandedPackage === pkg.coins;
+            
+            return (
+              <Card
+                key={pkg.coins}
+                className={`cursor-pointer transition-all hover:shadow-lg ${
+                  isExpanded ? 'ring-2 ring-primary col-span-3 md:col-span-2' : ''
+                } ${pkg.popular ? 'border-primary' : ''}`}
+                onClick={() => {
+                  setExpandedPackage(isExpanded ? null : pkg.coins);
+                  setSelectedPackage(pkg);
+                  setShowPaymentMethods(false);
+                }}
+              >
+                {pkg.popular && !isExpanded && (
+                  <div className="bg-primary text-primary-foreground text-center py-1 text-xs font-medium">
+                    Populær
+                  </div>
                 )}
-              </CardContent>
-            </Card>
-          ))}
+                
+                {!isExpanded ? (
+                  // Compact View
+                  <CardContent className="p-4 text-center">
+                    <Coins className="h-6 w-6 text-primary mx-auto mb-2" />
+                    <div className="text-xl font-bold">{pkg.coins}</div>
+                    <div className="text-sm font-semibold text-muted-foreground">{pkg.price} kr</div>
+                  </CardContent>
+                ) : (
+                  // Expanded View
+                  <>
+                    {pkg.popular && (
+                      <div className="bg-primary text-primary-foreground text-center py-2 text-sm font-medium">
+                        Mest Populær
+                      </div>
+                    )}
+                    <CardHeader className="text-center pb-4">
+                      <div className="mx-auto bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+                        <Coins className="h-8 w-8 text-primary" />
+                      </div>
+                      <CardTitle className="text-3xl font-bold">{pkg.coins}</CardTitle>
+                      <p className="text-muted-foreground">Coins</p>
+                    </CardHeader>
+                    <CardContent className="text-center pt-0">
+                      <div className="text-2xl font-bold mb-2">{pkg.price} kr</div>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        {(pkg.price / pkg.coins).toFixed(2)} kr/coin
+                      </p>
+                      <Button 
+                        className="w-full"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowPaymentMethods(true);
+                        }}
+                      >
+                        Kjøp
+                      </Button>
+                    </CardContent>
+                  </>
+                )}
+              </Card>
+            );
+          })}
         </div>
 
         {/* Payment Methods */}
-        {selectedPackage && (
-          <Card className="mb-8">
+        {showPaymentMethods && selectedPackage && (
+          <Card className="mb-8 animate-in slide-in-from-top-4">
             <CardHeader>
               <CardTitle>Velg Betalingsmetode</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 {paymentMethods.map((method) => {
                   const Icon = method.icon;
                   return (
@@ -365,25 +395,24 @@ const CoinsPurchase = () => {
                   );
                 })}
               </div>
+              
+              {selectedMethod && (
+                <div className="text-center pt-4 border-t">
+                  <Button
+                    size="lg"
+                    className="px-12 py-6 text-lg"
+                    onClick={handlePurchase}
+                    disabled={loading}
+                  >
+                    {loading ? 'Behandler...' : `Betal ${selectedPackage.price} kr`}
+                  </Button>
+                  <p className="text-sm text-muted-foreground mt-4">
+                    Sikker betaling - dine data er beskyttet
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
-        )}
-
-        {/* Purchase Button */}
-        {selectedPackage && selectedMethod && (
-          <div className="text-center">
-            <Button
-              size="lg"
-              className="px-12 py-6 text-lg"
-              onClick={handlePurchase}
-              disabled={loading}
-            >
-              {loading ? 'Behandler...' : `Betal ${selectedPackage.price} kr`}
-            </Button>
-            <p className="text-sm text-muted-foreground mt-4">
-              Sikker betaling - dine data er beskyttet
-            </p>
-          </div>
         )}
 
         {/* Send Coins Dialog */}
