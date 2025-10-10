@@ -115,8 +115,8 @@ const OnboardingPage = () => {
       </div>
 
       {/* Slide Content */}
-      <div className="flex-1 flex flex-col items-center justify-center w-full gap-8">
-        <Carousel setApi={setApi} className="w-full max-w-4xl">
+      <div className="flex-1 flex flex-col items-center justify-center w-full gap-4 max-h-[calc(100vh-8rem)] overflow-hidden">
+        <Carousel setApi={setApi} className="w-full max-w-2xl">
           <CarouselContent>
             {slides.map((slide, index) => (
               <CarouselItem key={index}>
@@ -131,7 +131,7 @@ const OnboardingPage = () => {
         </Carousel>
 
         {/* Progress Indicators */}
-        <div className="flex justify-center gap-2">
+        <div className="flex justify-center gap-2 py-2">
           {slides.map((_, index) => (
             <div
               key={index}
@@ -145,7 +145,7 @@ const OnboardingPage = () => {
         </div>
 
         {/* Navigation Button - Centered */}
-        <div className="flex justify-center items-center gap-4">
+        <div className="flex justify-center items-center gap-4 pb-4">
           {currentSlide > 0 && (
             <Button
               variant="ghost"
@@ -162,12 +162,12 @@ const OnboardingPage = () => {
               <div className="absolute inset-0 bg-gradient-to-r from-primary via-secondary to-accent rounded-full blur-2xl opacity-60 group-hover:opacity-80 transition-opacity animate-pulse"></div>
               <Button
                 onClick={handleNext}
-                className="relative px-12 py-7 text-xl font-bold bg-white/20 backdrop-blur-xl border-2 border-white/30 rounded-full shadow-2xl hover:bg-white/30 hover:scale-105 transition-all text-foreground"
+                className="relative px-8 py-6 text-lg font-bold bg-white/20 backdrop-blur-xl border-2 border-white/30 rounded-full shadow-2xl hover:bg-white/30 hover:scale-105 transition-all text-foreground"
                 size="lg"
               >
-                <span className="flex items-center gap-3">
+                <span className="flex items-center gap-2">
                   Start Lekebytte!
-                  <ArrowRight className="w-6 h-6" />
+                  <ArrowRight className="w-5 h-5" />
                 </span>
               </Button>
             </div>
