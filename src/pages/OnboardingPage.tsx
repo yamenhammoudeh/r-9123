@@ -146,38 +146,42 @@ const OnboardingPage = () => {
       </div>
 
       {/* Navigation Buttons */}
-      <div className="flex justify-between items-center px-6 pb-8">
-        <Button
-          variant="ghost"
-          onClick={handleBack}
-          disabled={currentSlide === 0}
-          className="flex items-center gap-2"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Tilbake
-        </Button>
+      <div className="flex justify-center items-center px-6 pb-8 gap-4">
+        {currentSlide > 0 && (
+          <Button
+            variant="ghost"
+            onClick={handleBack}
+            className="flex items-center gap-2"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Tilbake
+          </Button>
+        )}
 
-        <Button
-          onClick={handleNext}
-          className={`flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all ${
-            currentSlide === slides.length - 1 ? 'text-base px-6' : ''
-          }`}
-          size="lg"
-        >
-          {currentSlide === slides.length - 1 ? (
-            <>
-              <span className="text-center leading-tight">
-                Start<br/>Lekebytte!
+        {currentSlide === slides.length - 1 ? (
+          <div className="relative group">
+            <div className="absolute inset-0 bg-gradient-to-r from-primary via-secondary to-accent rounded-full blur-2xl opacity-60 group-hover:opacity-80 transition-opacity animate-pulse"></div>
+            <Button
+              onClick={handleNext}
+              className="relative px-12 py-7 text-xl font-bold bg-white/20 backdrop-blur-xl border-2 border-white/30 rounded-full shadow-2xl hover:bg-white/30 hover:scale-105 transition-all text-foreground"
+              size="lg"
+            >
+              <span className="flex items-center gap-3">
+                Start Lekebytte!
+                <ArrowRight className="w-6 h-6" />
               </span>
-              <ArrowRight className="w-5 h-5" />
-            </>
-          ) : (
-            <>
-              Neste
-              <ChevronRight className="w-4 h-4" />
-            </>
-          )}
-        </Button>
+            </Button>
+          </div>
+        ) : (
+          <Button
+            onClick={handleNext}
+            className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all"
+            size="lg"
+          >
+            Neste
+            <ChevronRight className="w-4 h-4" />
+          </Button>
+        )}
       </div>
 
       {showCelebration && <CelebrationEffect onComplete={handleCelebrationComplete} />}
