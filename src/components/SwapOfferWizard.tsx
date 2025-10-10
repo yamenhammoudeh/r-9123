@@ -290,7 +290,7 @@ const SwapOfferWizard = ({
                           {listing.title}
                         </h3>
                         <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1">
-                          <p className="text-xs font-bold text-green-600">
+                          <p className="text-xs font-bold text-amber-600">
                             {listing.price || 0} Coins
                           </p>
                         </div>
@@ -329,7 +329,7 @@ const SwapOfferWizard = ({
                   <div className="flex items-center justify-between">
                     <div className="text-center">
                       <div className="text-xs text-gray-600">Ditt tilbud</div>
-                      <div className="text-2xl font-bold text-green-600">{totalCoins} Coins</div>
+                      <div className="text-2xl font-bold text-amber-600">{totalCoins} Coins</div>
                     </div>
                     
                     <div className="text-center px-4">
@@ -495,7 +495,7 @@ const SwapOfferWizard = ({
               {viewingListing.price && (
                 <div className="bg-green-50 rounded-lg p-3">
                   <p className="text-sm text-gray-600">Verdi</p>
-                  <p className="text-2xl font-bold text-green-600">{viewingListing.price} Coins</p>
+                  <p className="text-2xl font-bold text-amber-600">{viewingListing.price} Coins</p>
                 </div>
               )}
 
