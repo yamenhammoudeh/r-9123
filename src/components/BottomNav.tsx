@@ -130,7 +130,7 @@ const BottomNav = () => {
             }
             navigate('/add');
           }}
-          className="group relative -mt-8"
+          className="group relative -mt-8 overflow-hidden rounded-full"
         >
           {/* Glowing ring animation */}
           <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-pink-400 to-purple-400 rounded-full blur-xl opacity-50 group-hover:opacity-70 animate-pulse"></div>
@@ -141,13 +141,15 @@ const BottomNav = () => {
               shouldSpin ? 'rotate-[360deg]' : 'rotate-0'
             } group-hover:scale-110 group-active:scale-95`}
             style={{
-              background: 'linear-gradient(135deg, rgba(251, 191, 36, 0.9) 0%, rgba(236, 72, 153, 0.9) 50%, rgba(168, 85, 247, 0.9) 100%)',
-              boxShadow: '0 8px 32px rgba(251, 191, 36, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.3), inset 0 -1px 2px rgba(0, 0, 0, 0.1)'
+              background: 'radial-gradient(circle at center, rgba(251, 191, 36, 0.95) 0%, rgba(236, 72, 153, 0.95) 50%, rgba(168, 85, 247, 0.95) 100%)',
+              boxShadow: '0 8px 32px rgba(251, 191, 36, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.4), inset 0 -2px 4px rgba(0, 0, 0, 0.2)',
+              backgroundSize: 'cover',
+              backgroundPosition: 'center'
             }}
           >
             {/* Inner glow */}
-            <div className="absolute inset-1 rounded-full bg-gradient-to-br from-white/20 to-transparent overflow-hidden"></div>
-            <Plus className={`relative w-8 h-8 text-white drop-shadow-lg transition-transform duration-300 ${shouldSpin ? 'rotate-90' : 'rotate-0'}`} strokeWidth={3} />
+            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-white/25 to-transparent pointer-events-none"></div>
+            <Plus className={`relative z-10 w-8 h-8 text-white drop-shadow-lg transition-transform duration-300 ${shouldSpin ? 'rotate-90' : 'rotate-0'}`} strokeWidth={3} />
           </div>
         </button>
 
