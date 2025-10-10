@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeft, MapPin, Heart, Flag, Share2, MessageSquare, Star, ArrowLeftRight } from "lucide-react";
+import { ArrowLeft, MapPin, Heart, Flag, Share2, MessageSquare, Star, ArrowLeftRight, ZoomIn } from "lucide-react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import SwapOfferWizard from "@/components/SwapOfferWizard";
 import ReportDialog from "@/components/ReportDialog";
 import ReviewDialog from "@/components/ReviewDialog";
@@ -35,6 +36,8 @@ const ListingDetailPage = () => {
   const [showOfferDialog, setShowOfferDialog] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [showReviewDialog, setShowReviewDialog] = useState(false);
+  const [showImageZoom, setShowImageZoom] = useState(false);
+  const [zoomedImageIndex, setZoomedImageIndex] = useState(0);
   const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [distance, setDistance] = useState<number | null>(null);
   const [loadingLocation, setLoadingLocation] = useState(true);
@@ -221,12 +224,24 @@ const ListingDetailPage = () => {
             <CarouselContent>
               {listing.images.map((image, index) => (
                 <CarouselItem key={index}>
-                  <div className="aspect-square w-full overflow-hidden">
+                  <div className="aspect-square w-full overflow-hidden relative group">
                     <img
                       src={image}
                       alt={`${listing.title} - bilde ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
+                    {/* Zoom Button */}
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="absolute bottom-4 right-4 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-12 w-12 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => {
+                        setZoomedImageIndex(index);
+                        setShowImageZoom(true);
+                      }}
+                    >
+                      <ZoomIn className="h-6 w-6 text-gray-800" />
+                    </Button>
                   </div>
                 </CarouselItem>
               ))}
@@ -391,6 +406,19 @@ const ListingDetailPage = () => {
         </Card>
       </div>
 
+
+      {/* Image Zoom Dialog */}
+      <Dialog open={showImageZoom} onOpenChange={setShowImageZoom}>
+        <DialogContent className="max-w-4xl w-full p-0 bg-black/95">
+          <div className="relative w-full h-[80vh] flex items-center justify-center">
+            <img
+              src={listing.images?.[zoomedImageIndex]}
+              alt={`${listing.title} - zoomed`}
+              className="max-w-full max-h-full object-contain"
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {listing && (
         <>
