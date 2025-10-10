@@ -5,7 +5,9 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeft, Clock } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, Clock, Info, ArrowRightLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const OffersPage = () => {
@@ -92,6 +94,7 @@ const OffersPage = () => {
     const [timeLeft, setTimeLeft] = useState("");
     const [aiAssessment, setAiAssessment] = useState<string | null>(null);
     const [isLoadingAI, setIsLoadingAI] = useState(false);
+    const [viewingListing, setViewingListing] = useState<any>(null);
 
     // Calculate values
     const offeredValue = offer.offer_items?.reduce((sum: number, item: any) => 
@@ -157,111 +160,265 @@ const OffersPage = () => {
     }, [offeredValue, requestedValue, currentUserProfile?.full_name]);
 
     return (
-      <Card 
-        className="overflow-hidden cursor-pointer hover:shadow-lg transition-all bg-[hsl(var(--offer-card))] border-0 shadow-md"
-        onClick={() => navigate(`/offers/${offer.id}`)}
-      >
-        <CardContent className="p-5">
-          {/* Header with Avatar and Name */}
-          <div className="flex items-center gap-3 mb-4">
-            <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
-              <AvatarImage src={offer.from_profile?.avatar_url} />
-              <AvatarFallback className="bg-primary text-white font-semibold">
-                {offer.from_profile?.full_name?.[0]}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1">
-              <p className="font-semibold text-base">{offer.from_profile?.full_name}</p>
-              <p className="text-sm text-muted-foreground">
-                vil bytte for din <span className="font-medium text-foreground">{offer.listing?.title}</span>
-              </p>
+      <>
+        <Card 
+          className="overflow-hidden bg-[hsl(var(--offer-card))] border-0 shadow-md"
+        >
+          <CardContent className="p-5">
+            {/* Header with Avatar and Name */}
+            <div className="flex items-center gap-3 mb-4">
+              <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
+                <AvatarImage src={offer.from_profile?.avatar_url} />
+                <AvatarFallback className="bg-primary text-white font-semibold">
+                  {offer.from_profile?.full_name?.[0]}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1">
+                <p className="font-semibold text-base">{offer.from_profile?.full_name}</p>
+                <p className="text-sm text-muted-foreground">
+                  vil bytte for din leke
+                </p>
+              </div>
             </div>
-          </div>
 
-          {/* AI Assistant Assessment */}
-          {isLoadingAI ? (
-            <div className="mb-4 p-3 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-xl border border-purple-500/20">
-              <div className="flex items-center gap-2">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-500"></div>
-                <p className="text-sm text-muted-foreground">AI-assistenten tenker... 🤔</p>
-              </div>
-            </div>
-          ) : aiAssessment && (
-            <div className="mb-4 p-3 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-xl border border-purple-500/20">
-              <div className="flex items-start gap-2">
-                <span className="text-2xl">🤖</span>
-                <p className="text-sm font-medium text-foreground flex-1">{aiAssessment}</p>
-              </div>
-              <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
-                <span>💰 Du tilbyr: {offeredValue} coins</span>
-                <span>🎯 Ønsket: {requestedValue} coins</span>
-              </div>
-            </div>
-          )}
-
-          {/* Offered Items Grid */}
-          <div className="grid grid-cols-2 gap-3 mb-4">
-            {offer.offer_items?.slice(0, 4).map((item: any, idx: number) => (
-              <div key={item.id} className="relative">
-                <img
-                  src={item.listing?.images?.[0] || '/placeholder.svg'}
-                  alt={item.listing?.title}
-                  className="w-full h-28 object-cover rounded-xl"
-                />
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent rounded-b-xl p-2">
-                  <p className="text-white text-xs font-medium truncate">{item.listing?.title}</p>
+            {/* AI Assistant Assessment */}
+            {isLoadingAI ? (
+              <div className="mb-4 p-3 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-xl border border-purple-500/20">
+                <div className="flex items-center gap-2">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-500"></div>
+                  <p className="text-sm text-muted-foreground">AI-assistenten tenker... 🤔</p>
                 </div>
               </div>
-            ))}
-            {offer.offer_items?.length > 4 && (
-              <div className="bg-muted rounded-xl flex items-center justify-center h-28">
-                <p className="text-2xl font-bold text-muted-foreground">+{offer.offer_items.length - 4}</p>
+            ) : aiAssessment && (
+              <div className="mb-4 p-3 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-xl border border-purple-500/20">
+                <div className="flex items-start gap-2">
+                  <span className="text-2xl">🤖</span>
+                  <p className="text-sm font-medium text-foreground flex-1">{aiAssessment}</p>
+                </div>
+                <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
+                  <span>💰 Du tilbyr: {offeredValue} coins</span>
+                  <span>🎯 Ønsket: {requestedValue} coins</span>
+                </div>
               </div>
             )}
-          </div>
 
-          {/* Timer Badge */}
-          <div className="flex items-center justify-center gap-2 mb-4 bg-[hsl(var(--offer-timer))]/10 border border-[hsl(var(--offer-timer))]/30 rounded-lg py-2">
-            <Clock className="h-4 w-4 text-[hsl(var(--offer-timer))]" />
-            <span className="text-sm font-semibold text-[hsl(var(--offer-timer))]">
-              Utløper om {timeLeft}
-            </span>
-          </div>
+            {/* Swap Preview with Product Cards */}
+            <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-4 mb-4">
+              <div className="grid grid-cols-1 gap-4">
+                {/* What they're offering */}
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="text-xs font-medium text-orange-600 bg-orange-100 px-3 py-1 rounded-full">
+                      {offer.from_profile?.full_name} tilbyr
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {offer.offer_items?.map((item: any) => (
+                      <div 
+                        key={item.id} 
+                        className="rounded-md bg-white shadow-md overflow-hidden"
+                      >
+                        <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50 group">
+                          <img
+                            src={item.listing?.images?.[0] || '/placeholder.svg'}
+                            alt={item.listing?.title}
+                            className="object-cover w-full h-full"
+                          />
+                          {/* Info Button */}
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="absolute bottom-2 left-2 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-8 w-8 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setViewingListing(item.listing);
+                            }}
+                          >
+                            <Info className="h-4 w-4 text-gray-800" />
+                          </Button>
+                        </div>
+                        <div className="p-2">
+                          <h4 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">
+                            {item.listing?.title}
+                          </h4>
+                          {item.listing?.price && (
+                            <div className="flex items-center gap-1 text-amber-600 font-semibold text-[10px]">
+                              <span>{item.listing.price} 💰</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
-          {/* Action Buttons */}
-          <div className="grid grid-cols-3 gap-2">
-            <Button
-              variant="outline"
-              className="bg-[hsl(var(--offer-decline))] hover:bg-[hsl(var(--offer-decline))]/90 text-white border-0 font-semibold"
-              onClick={(e) => {
-                e.stopPropagation();
-                navigate(`/offers/${offer.id}`);
-              }}
-            >
-              Avslå
-            </Button>
-            <Button
-              variant="outline"
-              className="bg-[hsl(var(--offer-modify))] hover:bg-[hsl(var(--offer-modify))]/90 text-white border-0 font-semibold"
-              onClick={(e) => {
-                e.stopPropagation();
-                navigate(`/offers/${offer.id}`);
-              }}
-            >
-              Endre
-            </Button>
-            <Button
-              className="bg-[hsl(var(--offer-accept))] hover:bg-[hsl(var(--offer-accept))]/90 text-white border-0 font-semibold"
-              onClick={(e) => {
-                e.stopPropagation();
-                navigate(`/offers/${offer.id}`);
-              }}
-            >
-              Godta
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+                {/* Arrow separator */}
+                <div className="flex items-center justify-center py-2">
+                  <ArrowRightLeft className="h-6 w-6 text-orange-400 rotate-90" />
+                </div>
+                
+                {/* What you're giving (their listing) */}
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="text-xs font-medium text-green-600 bg-green-100 px-3 py-1 rounded-full">
+                      Din leke
+                    </div>
+                  </div>
+                  <div className="rounded-md bg-white shadow-md overflow-hidden max-w-[200px] mx-auto">
+                    <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-green-200 via-green-100 to-green-50 group">
+                      <img
+                        src={offer.listing?.images?.[0] || '/placeholder.svg'}
+                        alt={offer.listing?.title}
+                        className="object-cover w-full h-full"
+                      />
+                      {/* Info Button */}
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="absolute bottom-2 left-2 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-8 w-8 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setViewingListing(offer.listing);
+                        }}
+                      >
+                        <Info className="h-4 w-4 text-gray-800" />
+                      </Button>
+                    </div>
+                    <div className="p-2">
+                      <h4 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-2">
+                        {offer.listing?.title}
+                      </h4>
+                      {offer.listing?.price && (
+                        <div className="flex items-center gap-1 text-amber-600 font-semibold text-[10px]">
+                          <span>{offer.listing.price} 💰</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Timer Badge */}
+            <div className="flex items-center justify-center gap-2 mb-4 bg-[hsl(var(--offer-timer))]/10 border border-[hsl(var(--offer-timer))]/30 rounded-lg py-2">
+              <Clock className="h-4 w-4 text-[hsl(var(--offer-timer))]" />
+              <span className="text-sm font-semibold text-[hsl(var(--offer-timer))]">
+                Utløper om {timeLeft}
+              </span>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="grid grid-cols-3 gap-2">
+              <Button
+                variant="outline"
+                className="bg-[hsl(var(--offer-decline))] hover:bg-[hsl(var(--offer-decline))]/90 text-white border-0 font-semibold"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/offers/${offer.id}`);
+                }}
+              >
+                Avslå
+              </Button>
+              <Button
+                variant="outline"
+                className="bg-[hsl(var(--offer-modify))] hover:bg-[hsl(var(--offer-modify))]/90 text-white border-0 font-semibold"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/offers/${offer.id}`);
+                }}
+              >
+                Endre
+              </Button>
+              <Button
+                className="bg-[hsl(var(--offer-accept))] hover:bg-[hsl(var(--offer-accept))]/90 text-white border-0 font-semibold"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/offers/${offer.id}`);
+                }}
+              >
+                Godta
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Listing Details Dialog */}
+        <Dialog open={!!viewingListing} onOpenChange={() => setViewingListing(null)}>
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Produktdetaljer</DialogTitle>
+            </DialogHeader>
+            
+            {viewingListing && (
+              <div className="space-y-4">
+                {/* Image */}
+                <div className="relative aspect-square overflow-hidden rounded-lg bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
+                  <img
+                    src={viewingListing.images?.[0] || '/placeholder.svg'}
+                    alt={viewingListing.title}
+                    className="object-cover w-full h-full"
+                  />
+                </div>
+
+                {/* Title and Type */}
+                <div>
+                  <h3 className="text-xl font-bold text-gray-800">{viewingListing.title}</h3>
+                  <div className="flex gap-2 mt-2">
+                    <Badge variant="secondary">
+                      {viewingListing.listing_type === 'swap' ? 'Bytte' : viewingListing.listing_type === 'sell' ? 'Salg' : 'Gratis'}
+                    </Badge>
+                    {viewingListing.condition && (
+                      <Badge variant="outline">{viewingListing.condition}</Badge>
+                    )}
+                  </div>
+                </div>
+
+                {/* Price */}
+                {viewingListing.price && (
+                  <div className="bg-green-50 rounded-lg p-3">
+                    <p className="text-sm text-gray-600">Verdi</p>
+                    <p className="text-2xl font-bold text-green-600">{viewingListing.price} 💰</p>
+                  </div>
+                )}
+
+                {/* Description */}
+                {viewingListing.description && (
+                  <div>
+                    <h4 className="font-semibold text-sm mb-2">Beskrivelse</h4>
+                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                      {viewingListing.description}
+                    </p>
+                  </div>
+                )}
+
+                {/* Category */}
+                {viewingListing.category && (
+                  <div>
+                    <h4 className="font-semibold text-sm mb-2">Kategori</h4>
+                    <Badge>{viewingListing.category}</Badge>
+                  </div>
+                )}
+
+                {/* Location */}
+                {viewingListing.location && (
+                  <div>
+                    <h4 className="font-semibold text-sm mb-2">Plassering</h4>
+                    <p className="text-sm text-muted-foreground">{viewingListing.location}</p>
+                  </div>
+                )}
+
+                {/* Close Button */}
+                <Button 
+                  className="w-full" 
+                  onClick={() => setViewingListing(null)}
+                >
+                  Lukk
+                </Button>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+      </>
     );
   };
 
