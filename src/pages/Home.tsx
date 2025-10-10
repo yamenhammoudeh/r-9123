@@ -77,11 +77,8 @@ const Home = () => {
     <div className="min-h-screen bg-background pb-20">
       {/* Header */}
       <header className="flex items-center justify-between p-6 pb-8">
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex items-center">
           <Logo />
-          <h1 className="font-display text-xs text-primary">
-            {user ? 'Mine Leker' : 'Lekebytte'}
-          </h1>
         </div>
         <button 
           className="text-accent group relative"
