@@ -24,7 +24,7 @@ const OnboardingSlide = ({ image, title, description, highlight }: OnboardingSli
         {description}
       </p>
       {highlight && (
-        <div className="mt-4 px-6 py-3 rounded-full bg-gradient-to-r from-primary/20 via-secondary/20 to-accent/20 border-2 border-primary/30">
+        <div className="mt-6">
           {highlight}
         </div>
       )}

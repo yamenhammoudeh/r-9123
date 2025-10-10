@@ -50,9 +50,14 @@ const OnboardingPage = () => {
       title: "Alltid nye leker å leke med",
       description: "Selg gamle leker og få alltid noe nytt å leke med.",
       highlight: (
-        <p className="text-lg font-semibold text-primary">
-          🪙 Få 10 coins for hver leke du legger til!
-        </p>
+        <div className="flex items-center gap-3 px-6 py-4 bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 rounded-2xl border-2 border-amber-300 shadow-lg">
+          <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-full flex items-center justify-center shadow-md animate-pulse">
+            <span className="text-2xl">🪙</span>
+          </div>
+          <p className="text-lg font-bold bg-gradient-to-r from-amber-600 to-yellow-600 bg-clip-text text-transparent">
+            Få 10 coins for hver leke du legger til!
+          </p>
+        </div>
       ),
     },
   ];
@@ -140,7 +145,7 @@ const OnboardingPage = () => {
 
         <Button
           onClick={handleNext}
-          className="flex items-center gap-2 bg-gradient-to-r from-primary via-secondary to-accent hover:opacity-90"
+          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-lg"
           size="lg"
         >
           {currentSlide === slides.length - 1 ? "Start å utveksle!" : "Neste"}
