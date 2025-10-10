@@ -1,5 +1,5 @@
-import { NavLink } from "react-router-dom";
-import { Home, Search, MessageCircle, User } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { Home, Search, MessageCircle, User, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Badge } from "./ui/badge";
@@ -11,6 +11,7 @@ import { useEffect } from "react";
 const BottomNav = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const navigate = useNavigate();
   
   // Count pending offers expiring within 24 hours
   const { data: offerCount, refetch } = useQuery({
@@ -75,8 +76,50 @@ const BottomNav = () => {
 
   return (
     <footer className="fixed bottom-0 left-0 right-0 z-10 w-full rounded-t-2xl bg-white/80 p-4 backdrop-blur-sm">
-      <nav className="flex justify-around">
-        {navItems.map((item) => (
+      <nav className="flex justify-around items-end relative">
+        {navItems.slice(0, 2).map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            className={({ isActive }) =>
+              cn(
+                "flex flex-col items-center transition-colors",
+                isActive ? "text-primary" : "text-gray-400"
+              )
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <div className="relative">
+                  <item.icon className="w-7 h-7" strokeWidth={isActive ? 2.5 : 2} />
+                  {item.badge && item.badge > 0 && (
+                    <Badge 
+                      className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs bg-[hsl(var(--offer-decline))] text-white border-2 border-white"
+                    >
+                      {item.badge > 9 ? '9+' : item.badge}
+                    </Badge>
+                  )}
+                </div>
+                <span className={cn("text-xs mt-0.5", isActive && "font-bold")}>
+                  {item.label}
+                </span>
+              </>
+            )}
+          </NavLink>
+        ))}
+        
+        {/* Central Add Button */}
+        <button
+          onClick={() => navigate('/add-listing')}
+          className="group relative -mt-8"
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-primary via-secondary to-accent rounded-full blur-lg opacity-50 group-hover:opacity-75 transition-opacity"></div>
+          <div className="relative flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-full shadow-2xl border-4 border-white/30 backdrop-blur-xl group-hover:scale-110 transition-transform">
+            <Plus className="w-8 h-8 text-white" strokeWidth={3} />
+          </div>
+        </button>
+
+        {navItems.slice(2).map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
