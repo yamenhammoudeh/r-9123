@@ -17,8 +17,6 @@ import cameraImage from "@/assets/onboarding-camera.jpg";
 import exchangeImage from "@/assets/onboarding-exchange.jpg";
 import coinsImage from "@/assets/onboarding-coins.jpg";
 import rewardsImage from "@/assets/onboarding-rewards.jpg";
-import coinIcon from "@/assets/coin-icon.png";
-import giftIcon from "@/assets/gift-icon.png";
 
 const OnboardingPage = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -54,34 +52,8 @@ const OnboardingPage = () => {
     },
     {
       image: coinsImage,
-      title: "Tjen coins og få belønninger!",
-      description: "Få coins for hver aktivitet og bruk dem til å låse opp spesielle fordeler",
-      highlight: (
-        <div className="space-y-4 w-full max-w-md mx-auto px-4">
-          <div className="relative group">
-            <div className="absolute inset-0 bg-gradient-to-r from-amber-400 to-yellow-400 rounded-3xl blur-xl opacity-30 group-hover:opacity-50 transition-opacity"></div>
-            <div className="relative flex items-center gap-4 px-6 py-5 bg-white/20 backdrop-blur-xl rounded-3xl border border-white/30 shadow-2xl hover:shadow-amber-500/20 transition-all">
-              <div className="flex-shrink-0 w-16 h-16 relative">
-                <img src={coinIcon} alt="Coin" className="w-full h-full object-contain drop-shadow-2xl animate-pulse" />
-              </div>
-              <p className="text-lg font-bold text-foreground">
-                Få 10 coins for hver leke du legger til!
-              </p>
-            </div>
-          </div>
-          <div className="relative group">
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-indigo-400 rounded-3xl blur-xl opacity-30 group-hover:opacity-50 transition-opacity"></div>
-            <div className="relative flex items-center gap-4 px-6 py-5 bg-white/20 backdrop-blur-xl rounded-3xl border border-white/30 shadow-2xl hover:shadow-blue-500/20 transition-all">
-              <div className="flex-shrink-0 w-16 h-16 relative">
-                <img src={giftIcon} alt="Gift" className="w-full h-full object-contain drop-shadow-2xl" />
-              </div>
-              <p className="text-lg font-bold text-foreground">
-                Få 20 coins når du verver en venn!
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
+      title: "Tjen coins!",
+      description: "10 coins per leke, 20 for å verve en venn",
     },
     {
       image: rewardsImage,
@@ -152,7 +124,6 @@ const OnboardingPage = () => {
                   image={slide.image}
                   title={slide.title}
                   description={slide.description}
-                  highlight={slide.highlight}
                 />
               </CarouselItem>
             ))}
