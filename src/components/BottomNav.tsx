@@ -137,7 +137,7 @@ const BottomNav = () => {
           
           {/* Glass button with spinning animation */}
           <div 
-            className={`relative flex items-center justify-center w-16 h-16 rounded-full shadow-2xl border-4 border-white/40 backdrop-blur-xl transition-all duration-1000 ${
+            className={`relative flex items-center justify-center w-16 h-16 rounded-full shadow-2xl border-4 border-white/40 backdrop-blur-xl transition-all duration-1000 overflow-hidden ${
               shouldSpin ? 'rotate-[360deg]' : 'rotate-0'
             } group-hover:scale-110 group-active:scale-95`}
             style={{
@@ -146,7 +146,7 @@ const BottomNav = () => {
             }}
           >
             {/* Inner glow */}
-            <div className="absolute inset-1 rounded-full bg-gradient-to-br from-white/20 to-transparent"></div>
+            <div className="absolute inset-1 rounded-full bg-gradient-to-br from-white/20 to-transparent overflow-hidden"></div>
             <Plus className={`relative w-8 h-8 text-white drop-shadow-lg transition-transform duration-300 ${shouldSpin ? 'rotate-90' : 'rotate-0'}`} strokeWidth={3} />
           </div>
         </button>
