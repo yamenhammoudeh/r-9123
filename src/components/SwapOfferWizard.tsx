@@ -291,7 +291,7 @@ const SwapOfferWizard = ({
                         </h3>
                         <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1">
                           <p className="text-xs font-bold text-green-600">
-                            {listing.price || 0} 💰
+                            {listing.price || 0} Coins $
                           </p>
                         </div>
                       </div>
@@ -329,7 +329,7 @@ const SwapOfferWizard = ({
                   <div className="flex items-center justify-between">
                     <div className="text-center">
                       <div className="text-xs text-gray-600">Ditt tilbud</div>
-                      <div className="text-2xl font-bold text-green-600">{totalCoins} 💰</div>
+                      <div className="text-2xl font-bold text-green-600">{totalCoins} Coins $</div>
                     </div>
                     
                     <div className="text-center px-4">
@@ -353,7 +353,7 @@ const SwapOfferWizard = ({
                     
                     <div className="text-center">
                       <div className="text-xs text-gray-600">Ønsket leke</div>
-                      <div className="text-2xl font-bold text-gray-800">{targetPrice} 💰</div>
+                      <div className="text-2xl font-bold text-gray-800">{targetPrice} Coins $</div>
                     </div>
                   </div>
                 </div>
@@ -405,7 +405,7 @@ const SwapOfferWizard = ({
 
             {/* Coins */}
             <div>
-              <label className="text-sm font-medium">Legg til 💰 (valgfritt)</label>
+              <label className="text-sm font-medium">Legg til Coins $ (valgfritt)</label>
               <div className="flex items-center gap-3 mt-2">
                 <Button
                   type="button"
@@ -416,9 +416,9 @@ const SwapOfferWizard = ({
                   <Minus className="h-4 w-4" />
                 </Button>
                 <div className="flex-1 text-center">
-                  <div className="text-2xl font-bold">{coinAmount} 💰</div>
+                  <div className="text-2xl font-bold">{coinAmount} Coins $</div>
                   <div className="text-xs text-muted-foreground">
-                    Tilgjengelig: {profile?.coins || 0} 💰
+                    Tilgjengelig: {profile?.coins || 0} Coins $
                   </div>
                 </div>
                 <Button
@@ -495,7 +495,7 @@ const SwapOfferWizard = ({
               {viewingListing.price && (
                 <div className="bg-green-50 rounded-lg p-3">
                   <p className="text-sm text-gray-600">Verdi</p>
-                  <p className="text-2xl font-bold text-green-600">{viewingListing.price} 💰</p>
+                  <p className="text-2xl font-bold text-green-600">{viewingListing.price} Coins $</p>
                 </div>
               )}
 
