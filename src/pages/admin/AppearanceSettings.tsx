@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Palette, Save, Upload } from 'lucide-react';
+import { Palette, Save, Upload, X, Image as ImageIcon } from 'lucide-react';
 
 const AppearanceSettings = () => {
   const { toast } = useToast();
@@ -20,6 +20,9 @@ const AppearanceSettings = () => {
   });
   const [siteName, setSiteName] = useState('ToySwap');
   const [tagline, setTagline] = useState('Bytt, selg og gi bort leker');
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { isLoading } = useQuery({
     queryKey: ['appearance-settings'],
@@ -44,6 +47,9 @@ const AppearanceSettings = () => {
       }
       if (settingsMap.tagline) {
         setTagline(settingsMap.tagline);
+      }
+      if (settingsMap.logo_url) {
+        setLogoUrl(settingsMap.logo_url);
       }
 
       return data;
@@ -76,6 +82,13 @@ const AppearanceSettings = () => {
           updated_by: user?.id,
           updated_at: new Date().toISOString(),
         },
+        {
+          setting_key: 'logo_url',
+          setting_value: logoUrl,
+          category: 'appearance',
+          updated_by: user?.id,
+          updated_at: new Date().toISOString(),
+        },
       ], { onConflict: 'setting_key' });
     },
     onSuccess: () => {
@@ -86,6 +99,88 @@ const AppearanceSettings = () => {
       toast({ title: 'Feil', description: error.message, variant: 'destructive' });
     },
   });
+
+  const handleLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    try {
+      setUploading(true);
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast({ 
+          title: 'Feil', 
+          description: 'Vennligst velg en bildefil', 
+          variant: 'destructive' 
+        });
+        return;
+      }
+
+      // Validate file size (max 2MB)
+      if (file.size > 2 * 1024 * 1024) {
+        toast({ 
+          title: 'Feil', 
+          description: 'Bildet må være mindre enn 2MB', 
+          variant: 'destructive' 
+        });
+        return;
+      }
+
+      const fileExt = file.name.split('.').pop();
+      const fileName = `logo.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      // Delete old logo if exists
+      if (logoUrl) {
+        const oldPath = logoUrl.split('/').pop();
+        if (oldPath) {
+          await supabase.storage.from('site-logo').remove([oldPath]);
+        }
+      }
+
+      // Upload new logo
+      const { error: uploadError } = await supabase.storage
+        .from('site-logo')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('site-logo')
+        .getPublicUrl(filePath);
+
+      setLogoUrl(publicUrl);
+      toast({ title: 'Logo lastet opp!' });
+    } catch (error: any) {
+      toast({ 
+        title: 'Feil', 
+        description: error.message, 
+        variant: 'destructive' 
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleRemoveLogo = async () => {
+    try {
+      if (logoUrl) {
+        const oldPath = logoUrl.split('/').pop();
+        if (oldPath) {
+          await supabase.storage.from('site-logo').remove([oldPath]);
+        }
+      }
+      setLogoUrl(null);
+      toast({ title: 'Logo fjernet' });
+    } catch (error: any) {
+      toast({ 
+        title: 'Feil', 
+        description: error.message, 
+        variant: 'destructive' 
+      });
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -122,6 +217,69 @@ const AppearanceSettings = () => {
               placeholder="Bytt, selg og gi bort leker"
             />
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <ImageIcon className="h-5 w-5" />
+            Logo
+          </CardTitle>
+          <CardDescription>Last opp en logo som vises på toppen av websiden</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {logoUrl ? (
+            <div className="space-y-4">
+              <div className="relative inline-block">
+                <img 
+                  src={logoUrl} 
+                  alt="Site logo" 
+                  className="h-20 object-contain rounded-lg border"
+                />
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  className="absolute -top-2 -right-2 h-6 w-6 rounded-full"
+                  onClick={handleRemoveLogo}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+              <Button
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+              >
+                <Upload className="h-4 w-4 mr-2" />
+                Bytt logo
+              </Button>
+            </div>
+          ) : (
+            <div className="border-2 border-dashed rounded-lg p-8 text-center">
+              <ImageIcon className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground mb-4">
+                Ingen logo lastet opp ennå
+              </p>
+              <Button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+              >
+                <Upload className="h-4 w-4 mr-2" />
+                {uploading ? 'Laster opp...' : 'Last opp logo'}
+              </Button>
+            </div>
+          )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleLogoUpload}
+          />
+          <p className="text-xs text-muted-foreground">
+            Anbefalt: PNG eller SVG med transparent bakgrunn, maks 2MB
+          </p>
         </CardContent>
       </Card>
 
