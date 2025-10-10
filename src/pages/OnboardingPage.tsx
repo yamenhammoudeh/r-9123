@@ -115,7 +115,7 @@ const OnboardingPage = () => {
       </div>
 
       {/* Slide Content */}
-      <div className="flex-1 flex flex-col items-center justify-center w-full gap-4 max-h-[calc(100vh-8rem)] overflow-hidden">
+      <div className="flex-1 flex flex-col items-center justify-between w-full px-4 pt-16 pb-6">
         <Carousel setApi={setApi} className="w-full max-w-2xl">
           <CarouselContent>
             {slides.map((slide, index) => (
@@ -132,43 +132,45 @@ const OnboardingPage = () => {
           </CarouselContent>
         </Carousel>
 
-        {/* Progress Indicators */}
-        <div className="flex justify-center gap-2 py-2">
-          {slides.map((_, index) => (
-            <div
-              key={index}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                index === currentSlide
-                  ? "w-8 bg-primary"
-                  : "w-2 bg-muted"
-              }`}
-            />
-          ))}
-        </div>
+        <div className="w-full flex flex-col items-center gap-4">
+          {/* Progress Indicators */}
+          <div className="flex justify-center gap-2">
+            {slides.map((_, index) => (
+              <div
+                key={index}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  index === currentSlide
+                    ? "w-8 bg-primary"
+                    : "w-2 bg-muted"
+                }`}
+              />
+            ))}
+          </div>
 
-        {/* Navigation Button - Centered */}
-        <div className="flex justify-center items-center gap-4 pb-4">
-          {currentSlide > 0 && currentSlide < slides.length - 1 && (
-            <Button
-              variant="ghost"
-              onClick={handleBack}
-              className="flex items-center gap-2"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              Tilbake
-            </Button>
-          )}
+          {/* Navigation Button - Centered */}
+          <div className="flex justify-center items-center gap-4">
+            {currentSlide > 0 && currentSlide < slides.length - 1 && (
+              <Button
+                variant="ghost"
+                onClick={handleBack}
+                className="flex items-center gap-2"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Tilbake
+              </Button>
+            )}
 
-          {currentSlide < slides.length - 1 && (
-            <Button
-              onClick={handleNext}
-              className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all"
-              size="lg"
-            >
-              Neste
-              <ChevronRight className="w-4 h-4" />
-            </Button>
-          )}
+            {currentSlide < slides.length - 1 && (
+              <Button
+                onClick={handleNext}
+                className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all"
+                size="lg"
+              >
+                Neste
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
