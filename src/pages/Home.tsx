@@ -11,6 +11,38 @@ import { useUserLocation } from "@/hooks/useUserLocation";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { useEffect } from "react";
 
+const Logo = () => {
+  const { data: logoUrl } = useQuery({
+    queryKey: ['site-logo'],
+    queryFn: async (): Promise<string | null> => {
+      try {
+        const result = await supabase
+          .from('admin_settings' as any)
+          .select('setting_value')
+          .eq('setting_key', 'logo_url')
+          .maybeSingle();
+        
+        if ('error' in result && result.error) return null;
+        if (!('data' in result) || !result.data) return null;
+        
+        return (result.data as any).setting_value as string;
+      } catch {
+        return null;
+      }
+    },
+  });
+
+  if (!logoUrl) return null;
+
+  return (
+    <img 
+      src={logoUrl} 
+      alt="Logo" 
+      className="h-12 object-contain" 
+    />
+  );
+};
+
 const Home = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -45,9 +77,12 @@ const Home = () => {
     <div className="min-h-screen bg-background pb-20">
       {/* Header */}
       <header className="flex items-center justify-between p-6 pb-8">
-        <h1 className="font-display text-4xl text-primary">
-          {user ? 'Mine Leker' : 'Lekebytte'}
-        </h1>
+        <div className="flex items-center gap-3">
+          <Logo />
+          <h1 className="font-display text-4xl text-primary">
+            {user ? 'Mine Leker' : 'Lekebytte'}
+          </h1>
+        </div>
         <button 
           className="text-accent group relative"
           onClick={() => navigate(user ? '/profile' : '/auth')}
