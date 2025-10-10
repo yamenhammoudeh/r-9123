@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import OnboardingSlide from "@/components/OnboardingSlide";
+import CelebrationEffect from "@/components/CelebrationEffect";
+import { playArcadeStartSound } from "@/lib/soundEffects";
 import {
   Carousel,
   CarouselContent,
@@ -18,6 +20,8 @@ import rewardsImage from "@/assets/onboarding-rewards.jpg";
 const OnboardingPage = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [api, setApi] = useState<CarouselApi>();
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [fadeOut, setFadeOut] = useState(false);
   const navigate = useNavigate();
   const { completeOnboarding } = useOnboarding();
 
@@ -50,13 +54,23 @@ const OnboardingPage = () => {
       title: "Alltid nye leker å leke med",
       description: "Selg gamle leker og få alltid noe nytt å leke med.",
       highlight: (
-        <div className="flex items-center gap-3 px-6 py-4 bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 rounded-2xl border-2 border-amber-300 shadow-lg">
-          <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-full flex items-center justify-center shadow-md animate-pulse">
-            <span className="text-2xl">🪙</span>
+        <div className="space-y-3">
+          <div className="flex items-center gap-3 px-6 py-4 bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 rounded-2xl border-2 border-amber-300 shadow-lg">
+            <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-full flex items-center justify-center shadow-md animate-pulse">
+              <span className="text-2xl">🪙</span>
+            </div>
+            <p className="text-lg font-bold bg-gradient-to-r from-amber-600 to-yellow-600 bg-clip-text text-transparent">
+              Få 10 coins for hver leke du legger til!
+            </p>
           </div>
-          <p className="text-lg font-bold bg-gradient-to-r from-amber-600 to-yellow-600 bg-clip-text text-transparent">
-            Få 10 coins for hver leke du legger til!
-          </p>
+          <div className="flex items-center gap-3 px-6 py-4 bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 rounded-2xl border-2 border-blue-300 shadow-lg">
+            <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-full flex items-center justify-center shadow-md">
+              <span className="text-2xl">🎁</span>
+            </div>
+            <p className="text-lg font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              Få 20 coins når du verver en venn!
+            </p>
+          </div>
         </div>
       ),
     },
@@ -82,12 +96,18 @@ const OnboardingPage = () => {
   };
 
   const handleComplete = () => {
+    playArcadeStartSound();
+    setShowCelebration(true);
+    setFadeOut(true);
+  };
+
+  const handleCelebrationComplete = () => {
     completeOnboarding();
     navigate("/");
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-secondary/5 flex flex-col">
+    <div className={`min-h-screen bg-gradient-to-br from-background via-primary/5 to-secondary/5 flex flex-col transition-opacity duration-1000 ${fadeOut ? 'opacity-0' : 'opacity-100'}`}>
       {/* Skip Button */}
       <div className="absolute top-4 right-4 z-10">
         <Button 
@@ -145,13 +165,26 @@ const OnboardingPage = () => {
 
         <Button
           onClick={handleNext}
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-lg"
-          size="lg"
+          className={`flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all ${
+            currentSlide === slides.length - 1 ? 'text-xl px-10' : ''
+          }`}
+          size={currentSlide === slides.length - 1 ? "lg" : "lg"}
         >
-          {currentSlide === slides.length - 1 ? "Start å utveksle!" : "Neste"}
-          {currentSlide < slides.length - 1 && <ChevronRight className="w-4 h-4" />}
+          {currentSlide === slides.length - 1 ? (
+            <>
+              Start Lekebytte! 😊
+              <ArrowRight className="w-6 h-6" />
+            </>
+          ) : (
+            <>
+              Neste
+              <ChevronRight className="w-4 h-4" />
+            </>
+          )}
         </Button>
       </div>
+
+      {showCelebration && <CelebrationEffect onComplete={handleCelebrationComplete} />}
     </div>
   );
 };

@@ -486,6 +486,7 @@ export type Database = {
           meeting_address: string | null
           parent_approved: boolean | null
           parent_email: string | null
+          referral_code: string | null
           school_address: string | null
           school_name: string | null
           updated_at: string
@@ -503,6 +504,7 @@ export type Database = {
           meeting_address?: string | null
           parent_approved?: boolean | null
           parent_email?: string | null
+          referral_code?: string | null
           school_address?: string | null
           school_name?: string | null
           updated_at?: string
@@ -520,9 +522,58 @@ export type Database = {
           meeting_address?: string | null
           parent_approved?: boolean | null
           parent_email?: string | null
+          referral_code?: string | null
           school_address?: string | null
           school_name?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      referral_settings: {
+        Row: {
+          coins_for_referee: number
+          coins_for_referrer: number
+          id: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          coins_for_referee?: number
+          coins_for_referrer?: number
+          id?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          coins_for_referee?: number
+          coins_for_referrer?: number
+          id?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          coins_awarded: boolean | null
+          created_at: string | null
+          id: string
+          referee_id: string
+          referrer_id: string
+        }
+        Insert: {
+          coins_awarded?: boolean | null
+          created_at?: string | null
+          id?: string
+          referee_id: string
+          referrer_id: string
+        }
+        Update: {
+          coins_awarded?: boolean | null
+          created_at?: string | null
+          id?: string
+          referee_id?: string
+          referrer_id?: string
         }
         Relationships: []
       }

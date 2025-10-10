@@ -130,3 +130,45 @@ export const playRetroHappySound = () => {
     console.error('Error playing sound:', error);
   }
 };
+
+// Arcade game start sound - energetic and exciting
+export const playArcadeStartSound = () => {
+  try {
+    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    
+    // Create an energetic ascending melody
+    const notes = [
+      { freq: 262, time: 0 },      // C4
+      { freq: 330, time: 0.15 },   // E4
+      { freq: 392, time: 0.3 },    // G4
+      { freq: 523, time: 0.45 },   // C5 - triumphant high note
+    ];
+    
+    notes.forEach(note => {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      // Use square wave for arcade feel
+      oscillator.type = 'square';
+      oscillator.frequency.setValueAtTime(note.freq, audioContext.currentTime + note.time);
+      
+      // Punchy envelope for arcade excitement
+      gainNode.gain.setValueAtTime(0, audioContext.currentTime + note.time);
+      gainNode.gain.linearRampToValueAtTime(0.4, audioContext.currentTime + note.time + 0.01);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + note.time + 0.15);
+      
+      oscillator.start(audioContext.currentTime + note.time);
+      oscillator.stop(audioContext.currentTime + note.time + 0.15);
+    });
+    
+    // Cleanup
+    setTimeout(() => {
+      audioContext.close();
+    }, 700);
+  } catch (error) {
+    console.error('Error playing sound:', error);
+  }
+};

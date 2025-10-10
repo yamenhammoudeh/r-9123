@@ -101,12 +101,32 @@ export default {
           "0%, 100%": { transform: "scale(1)" },
           "50%": { transform: "scale(1.05)" },
         },
+        "confetti": {
+          "0%": {
+            transform: "translateY(0) rotate(0deg)",
+            opacity: "1",
+          },
+          "100%": {
+            transform: "translateY(100vh) rotate(720deg)",
+            opacity: "0",
+          },
+        },
+        "bounce-celebration": {
+          "0%, 100%": {
+            transform: "scale(1) translateY(0)",
+          },
+          "50%": {
+            transform: "scale(1.2) translateY(-20px)",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         fadeIn: "fadeIn 0.5s ease-out forwards",
         "bounce-subtle": "bounce-subtle 0.3s ease-in-out",
+        "confetti": "confetti 3s ease-out forwards",
+        "bounce-celebration": "bounce-celebration 1s ease-in-out infinite",
       },
     },
   },
