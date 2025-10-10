@@ -134,16 +134,24 @@ export const ImageVersionSelector = ({
                       className="w-full h-full object-contain"
                     />
                     {version.id === 'enhanced' && (
-                      <button
+                      <div
+                        role="button"
+                        tabIndex={0}
                         onClick={(e) => {
                           e.stopPropagation();
-                          setPreviewImage(version.image);
+                          setPreviewImage(version.image!);
                         }}
-                        className="absolute bottom-2 right-2 bg-black/50 hover:bg-black/70 text-white rounded-full p-2 transition-colors"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.stopPropagation();
+                            setPreviewImage(version.image!);
+                          }
+                        }}
+                        className="absolute bottom-2 right-2 bg-black/50 hover:bg-black/70 text-white rounded-full p-2 transition-colors cursor-pointer"
                         title="Forhåndsvisning"
                       >
                         <Maximize2 className="h-4 w-4" />
-                      </button>
+                      </div>
                     )}
                   </>
                 ) : (

@@ -17,6 +17,7 @@ import { removeBackground, loadImage } from "@/lib/backgroundRemoval";
 import { ImageVersionSelector } from "@/components/ImageVersionSelector";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { z } from "zod";
 const AddListingPage = () => {
   const {
     t
@@ -54,6 +55,23 @@ const AddListingPage = () => {
     price: "",
     estimatedPrice: "",
     location: ""
+  });
+
+  // Schema validation for secure input handling
+  const listingSubmitSchema = z.object({
+    title: z.string().trim().min(1, { message: "Tittel er påkrevd" }).max(120, { message: "Tittel er for lang" }),
+    description: z.string().trim().min(1, { message: "Beskrivelse er påkrevd" }).max(1200, { message: "Beskrivelse er for lang" }),
+    category: z.string().trim().min(1, { message: "Kategori er påkrevd" }),
+    condition: z.string().trim().min(1, { message: "Tilstand er påkrevd" }),
+    location: z.string().trim().min(1, { message: "Lokasjon er påkrevd" }).max(255, { message: "Lokasjon er for lang" }),
+    additionalOption: z.union([z.literal(""), z.literal("sell"), z.literal("giveaway")]),
+    price: z.string().optional(),
+  }).superRefine((data, ctx) => {
+    if (data.additionalOption === "sell") {
+      if (!data.price || isNaN(Number(data.price)) || Number(data.price) <= 0) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Pris må være et positivt tall", path: ["price"] });
+      }
+    }
   });
 
   // Automatically run AI analysis when entering step 2
@@ -726,6 +744,23 @@ const AddListingPage = () => {
       });
       return;
     }
+
+    // Zod validering (sikker/robust)
+    const validation = listingSubmitSchema.safeParse({
+      title: formData.title,
+      description: formData.description,
+      category: formData.category,
+      condition: formData.condition,
+      location: formData.location,
+      additionalOption: formData.additionalOption,
+      price: formData.price,
+    });
+    if (!validation.success) {
+      const msg = validation.error.errors?.[0]?.message || "Ugyldig data";
+      toast({ title: "Sjekk feltene", description: msg, variant: "destructive" });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       // Convert base64 image to blob for the main image
@@ -796,9 +831,10 @@ const AddListingPage = () => {
       navigate("/my-listings");
     } catch (error) {
       console.error("Error creating listing:", error);
+      const errMsg = (error as any)?.message || (error as any)?.error_description || "Kunne ikke publisere annonsen. Prøv igjen.";
       toast({
         title: "Feil",
-        description: "Kunne ikke publisere annonsen. Prøv igjen.",
+        description: errMsg,
         variant: "destructive"
       });
     } finally {
