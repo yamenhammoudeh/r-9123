@@ -6,7 +6,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowRight, ArrowLeft, Plus, Minus, ArrowRightLeft, Check } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ArrowRight, ArrowLeft, Plus, Minus, ArrowRightLeft, Check, Info } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ const SwapOfferWizard = ({
   const [selectedListings, setSelectedListings] = useState<string[]>([]);
   const [coinAmount, setCoinAmount] = useState(0);
   const [message, setMessage] = useState("");
+  const [viewingListingId, setViewingListingId] = useState<string | null>(null);
 
   // Fetch user's active listings
   const { data: userListings = [] } = useQuery({
@@ -81,6 +83,23 @@ const SwapOfferWizard = ({
       return data;
     },
     enabled: !!user?.id && open,
+  });
+
+  // Fetch viewing listing details
+  const { data: viewingListing } = useQuery({
+    queryKey: ['viewing-listing', viewingListingId],
+    queryFn: async () => {
+      if (!viewingListingId) return null;
+      const { data, error } = await supabase
+        .from('listings')
+        .select('*')
+        .eq('id', viewingListingId)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!viewingListingId,
   });
 
   const createOfferMutation = useMutation({
@@ -245,12 +264,24 @@ const SwapOfferWizard = ({
                       )}
                       
                       {/* Image */}
-                      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
+                      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50 group">
                         <img
                           src={listing.images?.[0] || '/placeholder.svg'}
                           alt={listing.title}
                           className="object-cover w-full h-full"
                         />
+                        {/* Info Button */}
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="absolute bottom-2 left-2 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-8 w-8 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setViewingListingId(listing.id);
+                          }}
+                        >
+                          <Info className="h-4 w-4 text-gray-800" />
+                        </Button>
                       </div>
                       
                       {/* Content */}
@@ -428,6 +459,83 @@ const SwapOfferWizard = ({
           </div>
         )}
       </DialogContent>
+
+      {/* Listing Details Dialog */}
+      <Dialog open={!!viewingListingId} onOpenChange={() => setViewingListingId(null)}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Produktdetaljer</DialogTitle>
+          </DialogHeader>
+          
+          {viewingListing && (
+            <div className="space-y-4">
+              {/* Image */}
+              <div className="relative aspect-square overflow-hidden rounded-lg bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
+                <img
+                  src={viewingListing.images?.[0] || '/placeholder.svg'}
+                  alt={viewingListing.title}
+                  className="object-cover w-full h-full"
+                />
+              </div>
+
+              {/* Title and Type */}
+              <div>
+                <h3 className="text-xl font-bold text-gray-800">{viewingListing.title}</h3>
+                <div className="flex gap-2 mt-2">
+                  <Badge variant="secondary">
+                    {viewingListing.listing_type === 'swap' ? 'Bytte' : viewingListing.listing_type === 'sell' ? 'Salg' : 'Gratis'}
+                  </Badge>
+                  {viewingListing.condition && (
+                    <Badge variant="outline">{viewingListing.condition}</Badge>
+                  )}
+                </div>
+              </div>
+
+              {/* Price */}
+              {viewingListing.price && (
+                <div className="bg-green-50 rounded-lg p-3">
+                  <p className="text-sm text-gray-600">Verdi</p>
+                  <p className="text-2xl font-bold text-green-600">{viewingListing.price} 💰</p>
+                </div>
+              )}
+
+              {/* Description */}
+              {viewingListing.description && (
+                <div>
+                  <h4 className="font-semibold text-sm mb-2">Beskrivelse</h4>
+                  <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                    {viewingListing.description}
+                  </p>
+                </div>
+              )}
+
+              {/* Category */}
+              {viewingListing.category && (
+                <div>
+                  <h4 className="font-semibold text-sm mb-2">Kategori</h4>
+                  <Badge>{viewingListing.category}</Badge>
+                </div>
+              )}
+
+              {/* Location */}
+              {viewingListing.location && (
+                <div>
+                  <h4 className="font-semibold text-sm mb-2">Plassering</h4>
+                  <p className="text-sm text-muted-foreground">{viewingListing.location}</p>
+                </div>
+              )}
+
+              {/* Close Button */}
+              <Button 
+                className="w-full" 
+                onClick={() => setViewingListingId(null)}
+              >
+                Lukk
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </Dialog>
   );
 };
