@@ -1,0 +1,267 @@
+import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { formatDistanceToNow } from "date-fns";
+import { nb } from "date-fns/locale";
+import { playRetroClickSound } from "@/lib/soundEffects";
+import { MapPin, Heart, MessageCircle, Share2, Bookmark, MoreVertical, ZoomIn, Coins, Gift } from "lucide-react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+
+interface ToyFeedCardProps {
+  listing: any;
+  onClick?: () => void;
+  userLocation?: { lat: number; lng: number } | null;
+}
+
+const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
+  const { t } = useTranslation();
+  const [showImageZoom, setShowImageZoom] = useState(false);
+  const [isLiked, setIsLiked] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+  const [showFullDescription, setShowFullDescription] = useState(false);
+
+  // Load like/save state from localStorage
+  useEffect(() => {
+    const likes = JSON.parse(localStorage.getItem('likedListings') || '[]');
+    const saves = JSON.parse(localStorage.getItem('savedListings') || '[]');
+    setIsLiked(likes.includes(listing.id));
+    setIsSaved(saves.includes(listing.id));
+  }, [listing.id]);
+
+  // Calculate distance using Haversine formula
+  const calculateDistance = () => {
+    if (!userLocation || !listing.latitude || !listing.longitude) {
+      return null;
+    }
+
+    const R = 6371; // Earth's radius in km
+    const dLat = (listing.latitude - userLocation.lat) * Math.PI / 180;
+    const dLon = (listing.longitude - userLocation.lng) * Math.PI / 180;
+    const a = 
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(userLocation.lat * Math.PI / 180) * Math.cos(listing.latitude * Math.PI / 180) *
+      Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const distance = R * c;
+
+    if (distance < 1) {
+      return `${Math.round(distance * 1000)}m unna`;
+    }
+    return `${Math.round(distance)}km unna`;
+  };
+
+  const toggleLike = () => {
+    const likes = JSON.parse(localStorage.getItem('likedListings') || '[]');
+    if (isLiked) {
+      const updated = likes.filter((id: string) => id !== listing.id);
+      localStorage.setItem('likedListings', JSON.stringify(updated));
+    } else {
+      likes.push(listing.id);
+      localStorage.setItem('likedListings', JSON.stringify(likes));
+    }
+    setIsLiked(!isLiked);
+  };
+
+  const toggleSave = () => {
+    const saves = JSON.parse(localStorage.getItem('savedListings') || '[]');
+    if (isSaved) {
+      const updated = saves.filter((id: string) => id !== listing.id);
+      localStorage.setItem('savedListings', JSON.stringify(updated));
+    } else {
+      saves.push(listing.id);
+      localStorage.setItem('savedListings', JSON.stringify(saves));
+    }
+    setIsSaved(!isSaved);
+  };
+
+  const handleCardClick = () => {
+    playRetroClickSound({
+      listing_type: listing.listing_type,
+      price: listing.price
+    });
+    onClick?.();
+  };
+
+  const getListingTypeBadge = () => {
+    if (listing.listing_type === 'sell' && listing.price) {
+      return (
+        <Badge variant="secondary" className="flex items-center gap-1">
+          <Coins className="w-3 h-3" />
+          {listing.price} kr
+        </Badge>
+      );
+    }
+    if (listing.listing_type === 'swap') {
+      return (
+        <Badge variant="secondary" className="flex items-center gap-1">
+          Til bytte
+        </Badge>
+      );
+    }
+    if (listing.listing_type === 'giveaway') {
+      return (
+        <Badge variant="secondary" className="flex items-center gap-1">
+          <Gift className="w-3 h-3" />
+          Gratis!
+        </Badge>
+      );
+    }
+    return null;
+  };
+
+  const description = listing.description || '';
+  const shouldTruncate = description.length > 100;
+  const displayDescription = showFullDescription || !shouldTruncate 
+    ? description 
+    : description.slice(0, 100) + '...';
+
+  const timeAgo = listing.created_at 
+    ? formatDistanceToNow(new Date(listing.created_at), { addSuffix: true, locale: nb })
+    : '';
+
+  const sellerName = listing.profiles?.full_name || 'Ukjent bruker';
+  const sellerInitial = sellerName.charAt(0).toUpperCase();
+
+  return (
+    <>
+      <div className="bg-card rounded-lg shadow-sm border border-border overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between p-3">
+          <div className="flex items-center gap-3">
+            <Avatar className="h-8 w-8">
+              <AvatarImage src="" />
+              <AvatarFallback className="text-xs font-semibold">{sellerInitial}</AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col">
+              <span className="text-sm font-semibold text-foreground">{sellerName}</span>
+              {calculateDistance() && (
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                  <MapPin className="w-3 h-3" />
+                  {calculateDistance()}
+                </span>
+              )}
+            </div>
+          </div>
+          <Button variant="ghost" size="icon" className="h-8 w-8">
+            <MoreVertical className="h-5 w-5" />
+          </Button>
+        </div>
+
+        {/* Image */}
+        <div 
+          className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50 cursor-pointer group"
+          onClick={handleCardClick}
+        >
+          <img
+            src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800'}
+            alt={listing.title}
+            className="object-cover w-full h-full"
+            onError={(e) => {
+              const target = e.target as HTMLImageElement;
+              target.src = 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800';
+            }}
+          />
+          {/* Zoom Button */}
+          <Button
+            variant="outline"
+            size="icon"
+            className="absolute bottom-3 right-3 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-10 w-10 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowImageZoom(true);
+            }}
+          >
+            <ZoomIn className="h-5 w-5 text-gray-800" />
+          </Button>
+        </div>
+
+        {/* Action Bar */}
+        <div className="flex items-center justify-between px-3 py-2">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9"
+              onClick={toggleLike}
+            >
+              <Heart 
+                className="h-6 w-6 transition-all" 
+                fill={isLiked ? "currentColor" : "none"}
+                color={isLiked ? "#ef4444" : "currentColor"}
+              />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9"
+              onClick={handleCardClick}
+            >
+              <MessageCircle className="h-6 w-6" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9"
+            >
+              <Share2 className="h-6 w-6" />
+            </Button>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9"
+            onClick={toggleSave}
+          >
+            <Bookmark 
+              className="h-6 w-6 transition-all" 
+              fill={isSaved ? "currentColor" : "none"}
+            />
+          </Button>
+        </div>
+
+        {/* Content */}
+        <div className="px-3 pb-3 space-y-2">
+          <div className="flex items-center gap-2">
+            <h3 className="font-bold text-base text-foreground">{listing.title}</h3>
+            {getListingTypeBadge()}
+          </div>
+          
+          {description && (
+            <p className="text-sm text-foreground">
+              {displayDescription}
+              {shouldTruncate && !showFullDescription && (
+                <button 
+                  onClick={() => setShowFullDescription(true)}
+                  className="text-muted-foreground ml-1 font-medium hover:text-foreground"
+                >
+                  se mer
+                </button>
+              )}
+            </p>
+          )}
+          
+          {timeAgo && (
+            <p className="text-xs text-muted-foreground uppercase">{timeAgo}</p>
+          )}
+        </div>
+      </div>
+
+      {/* Image Zoom Dialog */}
+      <Dialog open={showImageZoom} onOpenChange={setShowImageZoom}>
+        <DialogContent className="max-w-4xl w-full p-0 bg-black/95">
+          <div className="relative w-full h-[80vh] flex items-center justify-center">
+            <img
+              src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800'}
+              alt={`${listing.title} - zoomed`}
+              className="max-w-full max-h-full object-contain"
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+export default ToyFeedCard;

@@ -3,13 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { User } from "lucide-react";
+import { User, LayoutGrid, SquareStack } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ToyCard from "@/components/ToyCard";
+import ToyFeedCard from "@/components/ToyFeedCard";
 import { playRetroHappySound } from "@/lib/soundEffects";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { useOnboarding } from "@/hooks/useOnboarding";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 const Logo = () => {
   const { data: logoUrl } = useQuery({
@@ -49,6 +50,19 @@ const Home = () => {
   const navigate = useNavigate();
   const { location: userLocation } = useUserLocation();
   const { hasCompletedOnboarding } = useOnboarding();
+  
+  // View mode state (grid or feed)
+  const [viewMode, setViewMode] = useState<'grid' | 'feed'>(() => {
+    const saved = localStorage.getItem('homeViewMode');
+    return (saved as 'grid' | 'feed') || 'grid';
+  });
+
+  // Save view mode preference
+  const toggleViewMode = () => {
+    const newMode = viewMode === 'grid' ? 'feed' : 'grid';
+    setViewMode(newMode);
+    localStorage.setItem('homeViewMode', newMode);
+  };
 
   // Redirect to onboarding if first time visit
   useEffect(() => {
@@ -80,38 +94,78 @@ const Home = () => {
         <div className="flex items-center">
           <Logo />
         </div>
-        <button 
-          className="text-accent group relative"
-          onClick={() => navigate(user ? '/profile' : '/auth')}
-        >
-          <User 
-            className="w-9 h-9 transition-all duration-300 group-hover:scale-110 group-hover:rotate-12 animate-pulse" 
-            strokeWidth={2} 
-          />
-          {/* Animated ring effect */}
-          <span className="absolute inset-0 rounded-full border-2 border-accent animate-ping opacity-75"></span>
-          <span className="absolute inset-0 rounded-full bg-accent/20 animate-pulse"></span>
-        </button>
+        <div className="flex items-center gap-3">
+          {/* View Toggle Button */}
+          <button 
+            className="text-accent group relative"
+            onClick={toggleViewMode}
+          >
+            {viewMode === 'grid' ? (
+              <SquareStack 
+                className="w-9 h-9 transition-all duration-300 group-hover:scale-110 group-hover:rotate-12" 
+                strokeWidth={2} 
+              />
+            ) : (
+              <LayoutGrid 
+                className="w-9 h-9 transition-all duration-300 group-hover:scale-110 group-hover:rotate-12" 
+                strokeWidth={2} 
+              />
+            )}
+          </button>
+          
+          {/* Profile Button */}
+          <button 
+            className="text-accent group relative"
+            onClick={() => navigate(user ? '/profile' : '/auth')}
+          >
+            <User 
+              className="w-9 h-9 transition-all duration-300 group-hover:scale-110 group-hover:rotate-12 animate-pulse" 
+              strokeWidth={2} 
+            />
+            {/* Animated ring effect */}
+            <span className="absolute inset-0 rounded-full border-2 border-accent animate-ping opacity-75"></span>
+            <span className="absolute inset-0 rounded-full bg-accent/20 animate-pulse"></span>
+          </button>
+        </div>
       </header>
 
       {/* Main Content */}
       <main className="flex-grow px-6">
-        <div className="grid grid-cols-2 gap-4">
-          {listings.length > 0 ? (
-            listings.map((listing: any) => (
-              <ToyCard 
-                key={listing.id} 
-                listing={listing}
-                onClick={() => navigate(`/listing/${listing.id}`)}
-                userLocation={userLocation}
-              />
-            ))
-          ) : (
-            <p className="col-span-2 text-center text-muted-foreground py-8">
-              Ingen leker tilgjengelig
-            </p>
-          )}
-        </div>
+        {viewMode === 'grid' ? (
+          <div className="grid grid-cols-2 gap-4 transition-all duration-300">
+            {listings.length > 0 ? (
+              listings.map((listing: any) => (
+                <ToyCard 
+                  key={listing.id} 
+                  listing={listing}
+                  onClick={() => navigate(`/listing/${listing.id}`)}
+                  userLocation={userLocation}
+                />
+              ))
+            ) : (
+              <p className="col-span-2 text-center text-muted-foreground py-8">
+                Ingen leker tilgjengelig
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-6 max-w-2xl mx-auto transition-all duration-300">
+            {listings.length > 0 ? (
+              listings.map((listing: any) => (
+                <ToyFeedCard 
+                  key={listing.id} 
+                  listing={listing}
+                  onClick={() => navigate(`/listing/${listing.id}`)}
+                  userLocation={userLocation}
+                />
+              ))
+            ) : (
+              <p className="text-center text-muted-foreground py-8">
+                Ingen leker tilgjengelig
+              </p>
+            )}
+          </div>
+        )}
       </main>
 
     </div>
