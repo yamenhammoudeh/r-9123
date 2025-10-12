@@ -54,7 +54,7 @@ const Home = () => {
   // View mode state (grid or feed)
   const [viewMode, setViewMode] = useState<'grid' | 'feed'>(() => {
     const saved = localStorage.getItem('homeViewMode');
-    return (saved as 'grid' | 'feed') || 'grid';
+    return (saved as 'grid' | 'feed') || 'feed';
   });
 
   // Save view mode preference
