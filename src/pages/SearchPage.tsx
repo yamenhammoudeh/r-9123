@@ -11,7 +11,10 @@ import { ArrowLeft, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ViewToggle } from "@/components/ViewToggle";
-import { SearchFiltersComponent } from "@/components/SearchFilters";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Slider } from "@/components/ui/slider";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 import { ActiveFiltersChips } from "@/components/ActiveFiltersChips";
 import { SaveSearchDialog } from "@/components/SaveSearchDialog";
 import { useSearchFilters, defaultFilters, SearchFilters } from "@/hooks/useSearchFilters";
@@ -188,6 +191,53 @@ const SearchPage = () => {
 
   const [showSettings, setShowSettings] = useState(false);
 
+  const CATEGORIES = [
+    'Leker',
+    'Biler og kjøretøy',
+    'Dukker og tilbehør',
+    'Bygg og konstruksjon',
+    'Elektronikk',
+    'Spill og puslespill',
+    'Sport og utendørs',
+    'Babyprodukter',
+    'Bøker',
+    'Kunst og håndverk',
+  ];
+
+  const CONDITIONS = [
+    { value: 'new', label: 'Ny' },
+    { value: 'like_new', label: 'Som ny' },
+    { value: 'good', label: 'Brukt' },
+    { value: 'fair', label: 'Veldig brukt' },
+  ];
+
+  const LISTING_TYPES = [
+    { value: 'swap', label: 'Bytte' },
+    { value: 'sell', label: 'Salg' },
+    { value: 'giveaway', label: 'Gisbort' },
+  ];
+
+  const SORT_OPTIONS = [
+    { value: 'created_at_desc', label: 'Nyeste først' },
+    { value: 'created_at_asc', label: 'Eldste først' },
+    { value: 'price_asc', label: 'Laveste pris' },
+    { value: 'price_desc', label: 'Høyeste pris' },
+  ];
+
+  const toggleCategory = (category: string) => {
+    const newCategories = filters.categories.includes(category)
+      ? filters.categories.filter((c) => c !== category)
+      : [...filters.categories, category];
+    updateFilter('categories', newCategories);
+  };
+
+  const toggleListingType = (type: string) => {
+    const newTypes = filters.listingTypes.includes(type)
+      ? filters.listingTypes.filter((t) => t !== type)
+      : [...filters.listingTypes, type];
+    updateFilter('listingTypes', newTypes);
+  };
+
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Ultra Compact Header */}
@@ -238,20 +288,125 @@ const SearchPage = () => {
                 <div className="py-6 space-y-6">
                   {/* View Toggle */}
                   <div>
-                    <label className="text-sm font-medium mb-3 block">Visning</label>
-                    <ViewToggle view={view} onViewChange={setView} />
+                    <Label>Visning</Label>
+                    <div className="mt-3">
+                      <ViewToggle view={view} onViewChange={setView} />
+                    </div>
                   </div>
 
-                  <div className="border-t pt-6">
-                    <label className="text-sm font-medium mb-3 block">Filter</label>
-                    {/* Search Filters - rendered inline without the modal */}
-                    <div className="space-y-4">
-                      <SearchFiltersComponent
-                        filters={filters}
-                        onFiltersChange={setFilters}
-                        activeFilterCount={activeFilterCount}
+                  {/* Categories */}
+                  <div className="space-y-3 border-t pt-6">
+                    <Label>Kategorier</Label>
+                    <div className="grid grid-cols-2 gap-3">
+                      {CATEGORIES.map((category) => (
+                        <div key={category} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`cat-${category}`}
+                            checked={filters.categories.includes(category)}
+                            onCheckedChange={() => toggleCategory(category)}
+                          />
+                          <label
+                            htmlFor={`cat-${category}`}
+                            className="text-sm cursor-pointer leading-none"
+                          >
+                            {category}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Listing Types */}
+                  <div className="space-y-3 border-t pt-6">
+                    <Label>Type</Label>
+                    <div className="space-y-3">
+                      {LISTING_TYPES.map((type) => (
+                        <div key={type.value} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={type.value}
+                            checked={filters.listingTypes.includes(type.value)}
+                            onCheckedChange={() => toggleListingType(type.value)}
+                          />
+                          <label
+                            htmlFor={type.value}
+                            className="text-sm cursor-pointer leading-none"
+                          >
+                            {type.label}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Distance */}
+                  <div className="space-y-3 border-t pt-6">
+                    <Label>Maks avstand: {filters.maxDistance || 'Ingen grense'} km</Label>
+                    <Slider
+                      value={[filters.maxDistance || 50]}
+                      onValueChange={(value) => updateFilter('maxDistance', value[0])}
+                      max={100}
+                      step={5}
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* Price Range */}
+                  <div className="space-y-3 border-t pt-6">
+                    <Label>Prisintervall</Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Input
+                        type="number"
+                        placeholder="Min pris"
+                        value={filters.minPrice || ''}
+                        onChange={(e) => updateFilter('minPrice', e.target.value ? Number(e.target.value) : null)}
+                      />
+                      <Input
+                        type="number"
+                        placeholder="Maks pris"
+                        value={filters.maxPrice || ''}
+                        onChange={(e) => updateFilter('maxPrice', e.target.value ? Number(e.target.value) : null)}
                       />
                     </div>
+                  </div>
+
+                  {/* Condition */}
+                  <div className="space-y-3 border-t pt-6">
+                    <Label>Tilstand</Label>
+                    <Select
+                      value={filters.condition || ''}
+                      onValueChange={(value) => updateFilter('condition', value || null)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Velg tilstand" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CONDITIONS.map((condition) => (
+                          <SelectItem key={condition.value} value={condition.value}>
+                            {condition.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Sort By */}
+                  <div className="space-y-3 border-t pt-6">
+                    <Label>Sorter etter</Label>
+                    <Select
+                      value={filters.sortBy}
+                      onValueChange={(value) => updateFilter('sortBy', value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {SORT_OPTIONS.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   {/* Save Search */}
@@ -264,8 +419,8 @@ const SearchPage = () => {
 
                   {/* Active Filters */}
                   {hasActiveFilters() && (
-                    <div className="pt-4 border-t">
-                      <label className="text-sm font-medium mb-3 block">Aktive filter</label>
+                    <div className="pt-6 border-t">
+                      <Label className="mb-3 block">Aktive filter</Label>
                       <ActiveFiltersChips
                         filters={filters}
                         onRemoveFilter={handleRemoveFilter}
