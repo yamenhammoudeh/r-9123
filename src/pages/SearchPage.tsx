@@ -24,7 +24,7 @@ const SearchPage = () => {
   const { location: userLocation } = useUserLocation();
   const { filters, setFilters, updateFilter, resetFilters, hasActiveFilters } = useSearchFilters();
   const [view, setView] = useState<'grid' | 'feed'>(() => {
-    return (localStorage.getItem('search-view') as 'grid' | 'feed') || 'grid';
+    return (localStorage.getItem('search-view') as 'grid' | 'feed') || 'feed';
   });
 
   const debouncedQuery = useDebounce(filters.query, 500);
@@ -187,21 +187,21 @@ const SearchPage = () => {
 
   return (
     <div className="min-h-screen bg-background pb-20">
-      {/* Header */}
-      <header className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b shadow-sm">
-        <div className="p-4 space-y-4">
-          <div className="flex items-center justify-between">
+      {/* Compact Header */}
+      <header className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b">
+        <div className="p-3 space-y-3">
+          {/* Top Row: Back + Title */}
+          <div className="flex items-center gap-3">
             <button 
               onClick={() => navigate('/')}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-foreground"
+              className="flex h-9 w-9 items-center justify-center text-foreground"
             >
-              <ArrowLeft className="w-6 h-6" />
+              <ArrowLeft className="w-5 h-5" />
             </button>
-            <h1 className="font-display text-2xl text-primary">Søk Leker</h1>
-            <div className="w-10" />
+            <h1 className="font-display text-xl text-primary">Søk Leker</h1>
           </div>
 
-          {/* Search Input */}
+          {/* Compact Search Input */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -209,27 +209,27 @@ const SearchPage = () => {
               placeholder="Søk etter leker..."
               value={filters.query}
               onChange={(e) => updateFilter('query', e.target.value)}
-              className="pl-10"
+              className="pl-10 h-10 text-sm"
             />
           </div>
 
-          {/* Filters and View Toggle */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex gap-2 flex-1">
-              <SearchFiltersComponent
-                filters={filters}
-                onFiltersChange={setFilters}
-                activeFilterCount={activeFilterCount}
-              />
-              <SaveSearchDialog
-                filters={filters}
-                hasActiveFilters={hasActiveFilters()}
-              />
+          {/* Compact Action Buttons Row */}
+          <div className="flex items-center gap-2">
+            <SearchFiltersComponent
+              filters={filters}
+              onFiltersChange={setFilters}
+              activeFilterCount={activeFilterCount}
+            />
+            <SaveSearchDialog
+              filters={filters}
+              hasActiveFilters={hasActiveFilters()}
+            />
+            <div className="ml-auto">
+              <ViewToggle view={view} onViewChange={setView} />
             </div>
-            <ViewToggle view={view} onViewChange={setView} />
           </div>
 
-          {/* Active Filters Chips */}
+          {/* Active Filters Chips - Compact */}
           {hasActiveFilters() && (
             <ActiveFiltersChips
               filters={filters}
@@ -238,18 +238,18 @@ const SearchPage = () => {
             />
           )}
 
-          {/* Results Count */}
-          <p className="text-sm text-muted-foreground">
+          {/* Results Count - Compact */}
+          <p className="text-xs text-muted-foreground">
             {isLoading ? 'Søker...' : `${listings.length} resultater funnet`}
           </p>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow p-6">
+      <main className="flex-grow p-4">
         {isLoading ? (
-          <div className={view === 'grid' ? 'grid grid-cols-2 gap-4' : 'space-y-6'}>
-            {[...Array(6)].map((_, i) => (
+          <div className={view === 'grid' ? 'grid grid-cols-2 gap-4' : 'space-y-4'}>
+            {[...Array(4)].map((_, i) => (
               <div key={i} className="animate-pulse">
                 <div className={view === 'grid' ? 'aspect-square bg-muted rounded-md mb-1.5' : 'aspect-[4/5] bg-muted rounded-lg mb-3'} />
                 <div className="h-3 bg-muted rounded mb-1" />
@@ -270,7 +270,7 @@ const SearchPage = () => {
             ))}
           </div>
         ) : (
-          <div className="space-y-6 max-w-2xl mx-auto">
+          <div className="space-y-4">
             {listings.map((listing) => (
               <ToyFeedCard
                 key={listing.id}
