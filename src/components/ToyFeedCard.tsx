@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { nb } from "date-fns/locale";
@@ -8,6 +9,9 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import SwapOfferWizard from "@/components/SwapOfferWizard";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
 
 interface ToyFeedCardProps {
   listing: any;
@@ -17,10 +21,15 @@ interface ToyFeedCardProps {
 
 const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { toast } = useToast();
   const [showImageZoom, setShowImageZoom] = useState(false);
+  const [showOfferDialog, setShowOfferDialog] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(false);
+  const [likesCount, setLikesCount] = useState(listing.likes_count || 0);
 
   // Load like/save state from localStorage
   useEffect(() => {
@@ -52,28 +61,76 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
     return `${Math.round(distance)}km unna`;
   };
 
-  const toggleLike = () => {
+  const toggleLike = async () => {
+    if (!user) {
+      toast({
+        title: "Logg inn for å like",
+        description: "Du må være innlogget for å like produkter",
+      });
+      return;
+    }
+
+    const newLikedState = !isLiked;
+    setIsLiked(newLikedState);
+    setLikesCount(prev => newLikedState ? prev + 1 : prev - 1);
+
+    // Update localStorage
     const likes = JSON.parse(localStorage.getItem('likedListings') || '[]');
-    if (isLiked) {
-      const updated = likes.filter((id: string) => id !== listing.id);
-      localStorage.setItem('likedListings', JSON.stringify(updated));
-    } else {
+    if (newLikedState) {
       likes.push(listing.id);
       localStorage.setItem('likedListings', JSON.stringify(likes));
+    } else {
+      const updated = likes.filter((id: string) => id !== listing.id);
+      localStorage.setItem('likedListings', JSON.stringify(updated));
     }
-    setIsLiked(!isLiked);
   };
 
   const toggleSave = () => {
+    if (!user) {
+      toast({
+        title: "Logg inn for å lagre",
+        description: "Du må være innlogget for å lagre favoritter",
+      });
+      return;
+    }
+
     const saves = JSON.parse(localStorage.getItem('savedListings') || '[]');
     if (isSaved) {
       const updated = saves.filter((id: string) => id !== listing.id);
       localStorage.setItem('savedListings', JSON.stringify(updated));
+      toast({
+        title: "Fjernet fra favoritter",
+      });
     } else {
       saves.push(listing.id);
       localStorage.setItem('savedListings', JSON.stringify(saves));
+      toast({
+        title: "Lagt til favoritter",
+      });
     }
     setIsSaved(!isSaved);
+  };
+
+  const handleSwapClick = () => {
+    if (!user) {
+      toast({
+        title: "Logg inn for å bytte",
+        description: "Du må være innlogget for å bytte produkter",
+      });
+      return;
+    }
+    setShowOfferDialog(true);
+  };
+
+  const handleChatClick = () => {
+    if (!user) {
+      toast({
+        title: "Logg inn for å chatte",
+        description: "Du må være innlogget for å sende meldinger",
+      });
+      return;
+    }
+    navigate(`/chat/${listing.user_id}`);
   };
 
   const handleCardClick = () => {
@@ -90,13 +147,6 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
         <Badge variant="secondary" className="flex items-center gap-1">
           <Coins className="w-3 h-3" />
           {listing.price} kr
-        </Badge>
-      );
-    }
-    if (listing.listing_type === 'swap') {
-      return (
-        <Badge variant="secondary" className="flex items-center gap-1">
-          Til bytte
         </Badge>
       );
     }
@@ -164,18 +214,19 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
             }}
           />
           
-          {/* Til bytte Button - Top Right */}
-          <Button
-            className="absolute top-3 right-3 bg-yellow-400 hover:bg-yellow-500 text-black font-bold rounded-full px-4 py-2 h-auto text-sm shadow-lg"
-            onClick={(e) => {
-              e.stopPropagation();
-              // TODO: Open swap wizard for this product
-              console.log('Swap clicked for:', listing.id);
-            }}
-          >
-            <ArrowLeftRight className="h-4 w-4 mr-1" />
-            Til bytte
-          </Button>
+          {/* Til bytte Button - Top Right (only for swap listings) */}
+          {listing.listing_type === 'swap' && (
+            <Button
+              className="absolute top-3 right-3 bg-yellow-400 hover:bg-yellow-500 text-black font-bold rounded-full px-4 py-2 h-auto text-sm shadow-lg"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSwapClick();
+              }}
+            >
+              <ArrowLeftRight className="h-4 w-4 mr-1" />
+              Til bytte
+            </Button>
+          )}
 
           {/* Zoom Button - Bottom Right */}
           <Button
@@ -197,7 +248,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
             <Button
               variant="ghost"
               size="icon"
-              className="h-9 w-9"
+              className="h-9 w-9 flex-col gap-0"
               onClick={toggleLike}
             >
               <Heart 
@@ -205,12 +256,15 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
                 fill={isLiked ? "currentColor" : "none"}
                 color={isLiked ? "#ef4444" : "currentColor"}
               />
+              {likesCount > 0 && (
+                <span className="text-[10px] font-semibold">{likesCount}</span>
+              )}
             </Button>
             <Button
               variant="ghost"
               size="icon"
               className="h-9 w-9"
-              onClick={handleCardClick}
+              onClick={handleChatClick}
             >
               <MessageCircle className="h-6 w-6" />
             </Button>
@@ -220,7 +274,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
               className="h-9 w-9"
               onClick={(e) => {
                 e.stopPropagation();
-                console.log('Swap clicked for:', listing.id);
+                handleSwapClick();
               }}
             >
               <ArrowLeftRight className="h-6 w-6" />
@@ -278,6 +332,17 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Swap Offer Wizard */}
+      {listing && (
+        <SwapOfferWizard
+          open={showOfferDialog}
+          onOpenChange={setShowOfferDialog}
+          targetListingId={listing.id}
+          sellerId={listing.user_id}
+          listingTitle={listing.title}
+        />
+      )}
     </>
   );
 };
