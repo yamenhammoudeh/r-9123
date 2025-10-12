@@ -1181,48 +1181,48 @@ const AddListingPage = () => {
             </div>
 
             {formData.listingTypes.includes("sell") && <div className="space-y-2">
-                <label className="block text-xs font-semibold">Pris (kr)</label>
-                <div className="flex gap-2">
-                  <div className="flex-1">
-                    <Input 
-                      type="number" 
-                      placeholder="100" 
-                      value={formData.price} 
-                      onChange={e => setFormData({
-                        ...formData,
-                        price: e.target.value
-                      })} 
-                      required 
-                      className="h-9 text-sm" 
-                    />
-                  </div>
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-semibold">Pris (kr)</label>
                   <Button 
                     type="button"
                     size="sm"
                     variant="outline"
                     onClick={handleAIPriceEstimate}
-                    disabled={isEstimatingPrice || !formData.image || !formData.description}
-                    className="h-9 text-[10px] whitespace-nowrap"
+                    disabled={isEstimatingPrice || !formData.image}
+                    className="h-7 text-[10px] px-2"
                   >
                     {isEstimatingPrice ? (
                       <>
                         <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                        AI...
+                        AI jobber...
                       </>
                     ) : (
                       <>
                         <Sparkles className="w-3 h-3 mr-1" />
-                        Bruk AI
+                        Bruk AI estimat
                       </>
                     )}
                   </Button>
                 </div>
+                
+                <Input 
+                  type="number" 
+                  placeholder="100" 
+                  value={formData.price} 
+                  onChange={e => setFormData({
+                    ...formData,
+                    price: e.target.value
+                  })} 
+                  required 
+                  className="h-9 text-sm" 
+                />
+                
                 {formData.price && <p className="text-[10px] text-muted-foreground">
                   Vises som <span className="font-semibold text-primary">{formData.price} coins</span> for andre brukere
                 </p>}
                 
                 {priceEstimate && (
-                  <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-300 rounded-xl p-3 space-y-2">
+                  <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-300 rounded-xl p-3 space-y-2 animate-in fade-in duration-500">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2">
                         <div className="text-2xl">🎯</div>
@@ -1238,12 +1238,12 @@ const AddListingPage = () => {
                         onClick={() => setShowPriceReport(!showPriceReport)}
                         className="h-6 text-[10px] text-purple-700"
                       >
-                        {showPriceReport ? "Skjul rapport" : "Se rapport"}
+                        {showPriceReport ? "Skjul 📋" : "Se rapport 📊"}
                       </Button>
                     </div>
                     
                     {showPriceReport && (
-                      <div className="bg-white rounded-lg p-2.5 border border-purple-200">
+                      <div className="bg-white rounded-lg p-2.5 border border-purple-200 animate-in slide-in-from-top duration-300">
                         <p className="text-[10px] font-semibold text-purple-900 mb-1">📊 Basert på:</p>
                         <p className="text-[10px] text-purple-700 whitespace-pre-wrap">{priceEstimate.report}</p>
                       </div>
