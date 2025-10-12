@@ -7,10 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, ArrowLeft, Plus, Minus, ArrowRightLeft, Check, Info } from "lucide-react";
+import { ArrowRight, ArrowLeft, Plus, Minus, ArrowRightLeft, Check, Info, Sparkles } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { playRetroSuccessSound, playRetroHappySound } from "@/lib/soundEffects";
+import { useEffect, useRef } from "react";
 
 interface SwapOfferWizardProps {
   open: boolean;
@@ -35,6 +37,8 @@ const SwapOfferWizard = ({
   const [coinAmount, setCoinAmount] = useState(0);
   const [message, setMessage] = useState("");
   const [viewingListingId, setViewingListingId] = useState<string | null>(null);
+  const [showGoalAnimation, setShowGoalAnimation] = useState(false);
+  const previousPercentageRef = useRef(0);
 
   // Fetch user's active listings
   const { data: userListings = [] } = useQuery({
@@ -175,11 +179,16 @@ const SwapOfferWizard = ({
   };
 
   const toggleListing = (listingId: string) => {
+    const wasSelected = selectedListings.includes(listingId);
     setSelectedListings(prev =>
       prev.includes(listingId)
         ? prev.filter(id => id !== listingId)
         : [...prev, listingId]
     );
+    
+    if (!wasSelected) {
+      playRetroSuccessSound();
+    }
   };
 
   const handleSubmit = () => {
@@ -215,6 +224,16 @@ const SwapOfferWizard = ({
   const targetPrice = targetListing?.price || 0;
   const priceDifference = targetPrice - totalCoins;
   const percentageReached = targetPrice > 0 ? Math.min((totalCoins / targetPrice) * 100, 100) : 0;
+  
+  // Check if goal is reached
+  useEffect(() => {
+    if (percentageReached >= 100 && previousPercentageRef.current < 100) {
+      playRetroHappySound();
+      setShowGoalAnimation(true);
+      setTimeout(() => setShowGoalAnimation(false), 2000);
+    }
+    previousPercentageRef.current = percentageReached;
+  }, [percentageReached]);
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -239,9 +258,14 @@ const SwapOfferWizard = ({
               Velg en eller flere leker du vil bytte med "{listingTitle}"
             </p>
 
-            {/* Sticky Summary Bar - Rett under knappene */}
+            {/* Sticky Summary Bar - Rett under beskrivelsen */}
             {selectedListings.length > 0 && (
-              <div className="sticky top-0 bg-gradient-to-r from-green-50 to-emerald-50 rounded-md p-2 border border-green-200 z-10 shadow-sm">
+              <div className="sticky top-0 bg-gradient-to-r from-green-50 to-emerald-50 rounded p-2 border border-green-200 z-10 shadow-sm">
+                {showGoalAnimation && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-green-500/20 rounded animate-pulse z-20">
+                    <Sparkles className="h-6 w-6 text-green-600 animate-bounce" />
+                  </div>
+                )}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex-1">
                     <div className="flex items-center justify-between text-[9px] font-medium text-gray-600 mb-1">
@@ -281,6 +305,17 @@ const SwapOfferWizard = ({
                 </div>
               </div>
             )}
+            
+            {/* Next button - visible when items selected */}
+            {selectedListings.length > 0 && (
+              <Button
+                onClick={() => setStep(2)}
+                className="w-full"
+                size="sm"
+              >
+                Neste <ArrowRight className="ml-2 h-3 w-3" />
+              </Button>
+            )}
 
             {userListings.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">
@@ -295,7 +330,7 @@ const SwapOfferWizard = ({
                       key={listing.id}
                       onClick={() => toggleListing(listing.id)}
                       className={cn(
-                        "relative rounded-md bg-white shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg overflow-hidden h-fit",
+                        "relative rounded bg-white shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg overflow-hidden h-fit",
                         isSelected && "ring-2 ring-primary ring-offset-2"
                       )}
                     >
@@ -306,13 +341,19 @@ const SwapOfferWizard = ({
                         </div>
                       )}
                       
-                      {/* Image */}
+                      {/* Image with Price Overlay */}
                       <div className="relative aspect-[3/2] overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50 group">
                         <img
                           src={listing.images?.[0] || '/placeholder.svg'}
                           alt={listing.title}
                           className="object-cover w-full h-full"
                         />
+                        
+                        {/* Price Badge on Image */}
+                        <div className="absolute top-2 left-2 bg-green-600 text-white px-2 py-0.5 rounded-full text-[10px] font-bold shadow-lg">
+                          {listing.price || 0} 💰
+                        </div>
+                        
                         {/* Info Button - alltid synlig på mobil */}
                         <Button
                           variant="outline"
@@ -327,14 +368,11 @@ const SwapOfferWizard = ({
                         </Button>
                       </div>
                       
-                      {/* Content */}
-                      <div className="p-1.5">
-                        <h3 className="font-bold text-gray-800 text-[11px] mb-0.5 line-clamp-1">
+                      {/* Compact Title */}
+                      <div className="p-1">
+                        <h3 className="font-bold text-gray-800 text-[10px] line-clamp-1">
                           {listing.title}
                         </h3>
-                        <p className="text-[10px] font-bold text-green-600">
-                          {listing.price || 0} 💰
-                        </p>
                       </div>
                     </div>
                   );
@@ -342,18 +380,6 @@ const SwapOfferWizard = ({
               </div>
             )}
 
-            <div className="sticky bottom-0 bg-background border-t pt-3 flex justify-end gap-2">
-              <Button variant="outline" onClick={handleClose} size="sm">
-                Avbryt
-              </Button>
-              <Button
-                onClick={() => setStep(2)}
-                disabled={selectedListings.length === 0}
-                size="sm"
-              >
-                Neste <ArrowRight className="ml-2 h-3 w-3" />
-              </Button>
-            </div>
           </div>
         )}
 
