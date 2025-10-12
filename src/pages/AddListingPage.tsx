@@ -857,36 +857,36 @@ const AddListingPage = () => {
     }
   };
   return <div className="min-h-screen bg-gradient-to-b from-green-50 to-white pb-20">
-      {/* Header */}
-      <div className="bg-primary text-primary-foreground p-6 pb-8 rounded-b-3xl shadow-lg sticky top-0 z-10">
-        <div className="flex items-center gap-3 mb-4">
-          <Button size="icon" variant="ghost" onClick={handleBack} className="text-primary-foreground">
-            <ArrowLeft className="w-5 h-5" />
+      {/* Compact Header */}
+      <div className="bg-primary text-primary-foreground p-3 pb-4 rounded-b-3xl shadow-lg sticky top-0 z-10">
+        <div className="flex items-center gap-2 mb-2">
+          <Button size="icon" variant="ghost" onClick={handleBack} className="text-primary-foreground h-8 w-8">
+            <ArrowLeft className="w-4 h-4" />
           </Button>
           <div className="flex-1">
-            <h1 className="text-2xl font-bold">{t("addListing")}</h1>
-            <p className="text-sm opacity-90">Steg {step} av {totalSteps}</p>
+            <h1 className="text-lg font-bold">{t("addListing")}</h1>
+            <p className="text-xs opacity-90">Steg {step} av {totalSteps}</p>
           </div>
         </div>
-        <Progress value={progress} className="h-2" />
+        <Progress value={progress} className="h-1.5" />
       </div>
 
-      <div className="p-6">
+      <div className="p-3">
         {/* Step 1: Photo Upload */}
-        {step === 1 && <Card className="p-8 border-none shadow-lg space-y-6">
+        {step === 1 && <Card className="p-4 border-none shadow-lg space-y-3">
             <div>
-              <h2 className="text-xl font-bold mb-2">Last opp bilde</h2>
-              <p className="text-muted-foreground">
+              <h2 className="text-base font-bold mb-1">Last opp bilde</h2>
+              <p className="text-xs text-muted-foreground">
                 Ta et godt bilde av leken din
               </p>
             </div>
             
             <label className="block">
               <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-              <div className={`aspect-square rounded-2xl border-4 border-dashed cursor-pointer flex items-center justify-center transition-colors ${formData.image ? "border-primary bg-primary/5" : "border-muted-foreground/30 hover:border-primary"}`}>
-                {formData.image ? <img src={formData.image} alt="Preview" className="w-full h-full object-cover rounded-2xl" /> : <div className="text-center">
-                    <Camera className="w-16 h-16 mx-auto mb-3 text-muted-foreground" />
-                    <p className="font-semibold">Trykk for å laste opp</p>
+              <div className={`aspect-square rounded-xl border-2 border-dashed cursor-pointer flex items-center justify-center transition-colors ${formData.image ? "border-primary bg-primary/5" : "border-muted-foreground/30 hover:border-primary"}`}>
+                {formData.image ? <img src={formData.image} alt="Preview" className="w-full h-full object-cover rounded-xl" /> : <div className="text-center">
+                    <Camera className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
+                    <p className="font-semibold text-sm">Trykk for å laste opp</p>
                   </div>}
               </div>
             </label>
@@ -895,27 +895,27 @@ const AddListingPage = () => {
                 <ImageVersionSelector originalImage={processedImages.original!} backgroundRemovedImage={processedImages.backgroundRemoved} enhancedImage={processedImages.enhanced} selectedVersion={selectedImageVersion} onSelectVersion={handleSelectImageVersion} isEnhancing={isEnhancing} uploadTime={uploadTime} />
 
                 {/* Additional Images Upload */}
-                <div className="space-y-3 pt-4 border-t-2 border-dashed border-muted">
+                <div className="space-y-2 pt-2 border-t border-muted">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-sm font-semibold">Flere bilder (valgfritt)</h3>
-                      <p className="text-xs text-muted-foreground">Maks 20 bilder totalt</p>
+                      <h3 className="text-xs font-semibold">Flere bilder (valgfritt)</h3>
+                      <p className="text-[10px] text-muted-foreground">Maks 20 bilder totalt</p>
                     </div>
-                    <Badge variant="secondary">{additionalImages.length + 1}/20</Badge>
+                    <Badge variant="secondary" className="text-xs h-5">{additionalImages.length + 1}/20</Badge>
                   </div>
 
                   {additionalImages.length < 19 && <label className="block">
                       <input type="file" accept="image/*" multiple onChange={handleAdditionalImagesUpload} className="hidden" />
-                      <Button type="button" variant="outline" className="w-full h-12" onClick={e => e.currentTarget.previousElementSibling?.dispatchEvent(new MouseEvent('click'))}>
-                        <Camera className="w-4 h-4 mr-2" />
+                      <Button type="button" variant="outline" size="sm" className="w-full h-9 text-xs" onClick={e => e.currentTarget.previousElementSibling?.dispatchEvent(new MouseEvent('click'))}>
+                        <Camera className="w-3 h-3 mr-1.5" />
                         Legg til flere bilder
                       </Button>
                     </label>}
 
-                  {additionalImages.length > 0 && <div className="grid grid-cols-3 gap-2">
+                  {additionalImages.length > 0 && <div className="grid grid-cols-3 gap-1.5">
                       {additionalImages.map((file, index) => <div key={index} className="relative aspect-square">
-                          <img src={URL.createObjectURL(file)} alt={`Extra ${index + 1}`} className="w-full h-full object-cover rounded-lg border-2 border-muted" />
-                          <button type="button" onClick={() => removeAdditionalImage(index)} className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shadow-md hover:bg-destructive/90">
+                          <img src={URL.createObjectURL(file)} alt={`Extra ${index + 1}`} className="w-full h-full object-cover rounded-lg border border-muted" />
+                          <button type="button" onClick={() => removeAdditionalImage(index)} className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold shadow-md hover:bg-destructive/90">
                             ×
                           </button>
                         </div>)}
@@ -925,23 +925,23 @@ const AddListingPage = () => {
           </Card>}
 
         {/* Step 2: Title & Description */}
-        {step === 2 && <Card className="p-8 border-none shadow-lg space-y-6">
+        {step === 2 && <Card className="p-4 border-none shadow-lg space-y-3">
             <div>
-              <h2 className="text-xl font-bold mb-2">Beskriv leken din</h2>
-              <p className="text-muted-foreground">
+              <h2 className="text-base font-bold mb-1">Beskriv leken din</h2>
+              <p className="text-xs text-muted-foreground">
                 {isAnalyzing ? "AI skriver beskrivelse for deg..." : "Gi en god beskrivelse"}
               </p>
             </div>
 
-            {isAnalyzing && <div className="bg-gradient-to-r from-purple-100 to-pink-100 border-2 border-purple-300 rounded-xl p-6 space-y-4">
+            {isAnalyzing && <div className="bg-gradient-to-r from-purple-100 to-pink-100 border border-purple-300 rounded-lg p-3 space-y-2">
                 <div className="flex items-center justify-center">
-                  <LoadingSpinner size="lg" />
+                  <LoadingSpinner size="md" />
                 </div>
-                <div className="space-y-2 text-center">
-                  <p className="text-lg font-bold text-purple-900 animate-pulse">
+                <div className="space-y-1 text-center">
+                  <p className="text-sm font-bold text-purple-900 animate-pulse">
                     🎨 AI-magien er i gang!
                   </p>
-                  <p className="text-sm text-purple-700">
+                  <p className="text-xs text-purple-700">
                     Roboten vår ser på bildet ditt og skriver en superkul beskrivelse... Dette tar bare noen sekunder! 🚀✨
                   </p>
                 </div>
@@ -949,41 +949,41 @@ const AddListingPage = () => {
 
             {!isAnalyzing && <>
                 <div>
-                  <label className="block text-sm font-semibold mb-2">
+                  <label className="block text-xs font-semibold mb-1.5">
                     Tittel *
                   </label>
                   <Input placeholder="F.eks. LEGO City Politistasjon" value={formData.title} onChange={e => setFormData({
               ...formData,
               title: e.target.value
-            })} className="h-12" />
+            })} className="h-9 text-sm" />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold mb-2">
+                  <label className="block text-xs font-semibold mb-1.5">
                     Beskrivelse *
                   </label>
                   <Textarea placeholder="Fortell litt om leken... Er alle deler med? Hva er spesielt?" value={formData.description} onChange={e => setFormData({
               ...formData,
               description: e.target.value
-            })} className="min-h-32" />
+            })} className="min-h-24 text-sm" />
                 </div>
               </>}
           </Card>}
 
         {/* Step 3: Category */}
-        {step === 3 && <Card className="p-8 border-none shadow-lg">
-            <h2 className="text-xl font-bold mb-2">Velg kategori</h2>
-            <p className="text-muted-foreground mb-6">
+        {step === 3 && <Card className="p-4 border-none shadow-lg">
+            <h2 className="text-base font-bold mb-1">Velg kategori</h2>
+            <p className="text-xs text-muted-foreground mb-3">
               Hva slags ting er det?
             </p>
 
-            <div className="grid grid-cols-2 gap-3">
-              {categories.map(category => <Card key={category.id} className={`p-6 cursor-pointer transition-all border-2 ${formData.category === category.id ? "border-primary bg-primary/10 shadow-lg" : "border-muted hover:border-primary/50"}`} onClick={() => setFormData({
+            <div className="grid grid-cols-2 gap-2">
+              {categories.map(category => <Card key={category.id} className={`p-3 cursor-pointer transition-all border ${formData.category === category.id ? "border-primary bg-primary/10 shadow-lg" : "border-muted hover:border-primary/50"}`} onClick={() => setFormData({
             ...formData,
             category: category.id
           })}>
-                  <div className="text-4xl mb-2 text-center">{category.emoji}</div>
-                  <p className="font-semibold text-center text-sm">
+                  <div className="text-2xl mb-1 text-center">{category.emoji}</div>
+                  <p className="font-semibold text-center text-xs">
                     {category.name}
                   </p>
                 </Card>)}
@@ -991,98 +991,98 @@ const AddListingPage = () => {
           </Card>}
 
         {/* Step 4: Condition */}
-        {step === 4 && <Card className="p-8 border-none shadow-lg">
-            <h2 className="text-xl font-bold mb-2">Tilstand</h2>
-            <p className="text-muted-foreground mb-6">
+        {step === 4 && <Card className="p-4 border-none shadow-lg">
+            <h2 className="text-base font-bold mb-1">Tilstand</h2>
+            <p className="text-xs text-muted-foreground mb-3">
               Hvordan er tilstanden?
             </p>
 
-            <div className="space-y-3">
-              {conditions.map(condition => <Card key={condition.id} className={`p-4 cursor-pointer transition-all border-2 flex items-center gap-3 ${formData.condition === condition.id ? "border-primary bg-primary/10 shadow-md" : "border-muted hover:border-primary/50"}`} onClick={() => setFormData({
+            <div className="space-y-2">
+              {conditions.map(condition => <Card key={condition.id} className={`p-2.5 cursor-pointer transition-all border flex items-center gap-2 ${formData.condition === condition.id ? "border-primary bg-primary/10 shadow-md" : "border-muted hover:border-primary/50"}`} onClick={() => setFormData({
             ...formData,
             condition: condition.id
           })}>
-                  <div className="text-3xl">{condition.emoji}</div>
-                  <p className="font-semibold flex-1">{condition.label}</p>
-                  {formData.condition === condition.id && <Check className="w-5 h-5 text-primary" />}
+                  <div className="text-xl">{condition.emoji}</div>
+                  <p className="font-semibold flex-1 text-sm">{condition.label}</p>
+                  {formData.condition === condition.id && <Check className="w-4 h-4 text-primary" />}
                 </Card>)}
             </div>
           </Card>}
 
         {/* Step 5: Price & Location */}
-        {step === 5 && <Card className="p-8 border-none shadow-lg space-y-6">
+        {step === 5 && <Card className="p-4 border-none shadow-lg space-y-3">
             <div>
-              <h2 className="text-xl font-bold mb-2">Pris og sted</h2>
-              <p className="text-muted-foreground">
+              <h2 className="text-base font-bold mb-1">Pris og sted</h2>
+              <p className="text-xs text-muted-foreground">
                 Siste detaljer
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-xl p-6 space-y-4">
+            <div className="bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-lg p-3 space-y-2">
               <div>
-                <label className="block text-base font-semibold mb-2">
+                <label className="block text-xs font-semibold mb-1">
                   Bytting eller mer?
                 </label>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-[10px] text-muted-foreground">
                   Alle leker er til bytte. Velg i tillegg om du også vil selge eller gi bort.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-2">
                 {/* Bytte is always selected */}
-                <Button type="button" variant="default" className="h-auto py-3 px-4 cursor-default" disabled>
+                <Button type="button" variant="default" size="sm" className="h-auto py-2 px-3 cursor-default text-xs" disabled>
                   <div className="text-center">
-                    <div className="text-xl mb-1">🔄</div>
-                    <div className="font-semibold text-sm">Bytte</div>
+                    <div className="text-base mb-0.5">🔄</div>
+                    <div className="font-semibold text-[10px]">Bytte</div>
                   </div>
                 </Button>
                 
-                <Button type="button" variant={formData.additionalOption === "sell" ? "default" : "outline"} onClick={() => handleAdditionalOptionChange("sell")} className="h-auto py-3 flex-1 min-w-[120px]">
+                <Button type="button" size="sm" variant={formData.additionalOption === "sell" ? "default" : "outline"} onClick={() => handleAdditionalOptionChange("sell")} className="h-auto py-2 flex-1 min-w-[100px]">
                   <div className="text-center">
-                    <div className="text-2xl mb-1">💰</div>
-                    <div className="font-semibold text-sm">Selge</div>
+                    <div className="text-base mb-0.5">💰</div>
+                    <div className="font-semibold text-[10px]">Selge</div>
                   </div>
                 </Button>
                 
-                <Button type="button" variant={formData.additionalOption === "giveaway" ? "default" : "outline"} onClick={() => handleAdditionalOptionChange("giveaway")} className="h-auto py-3 flex-1 min-w-[120px]">
+                <Button type="button" size="sm" variant={formData.additionalOption === "giveaway" ? "default" : "outline"} onClick={() => handleAdditionalOptionChange("giveaway")} className="h-auto py-2 flex-1 min-w-[100px]">
                   <div className="text-center">
-                    <div className="text-2xl mb-1">🎁</div>
-                    <div className="font-semibold text-sm">Gis bort</div>
+                    <div className="text-base mb-0.5">🎁</div>
+                    <div className="font-semibold text-[10px]">Gis bort</div>
                   </div>
                 </Button>
               </div>
             </div>
 
-            {formData.additionalOption === "sell" && formData.estimatedPrice && formData.condition && <div className="bg-green-50 dark:bg-green-950/20 border-2 border-green-200 dark:border-green-800 rounded-xl p-4">
-                <div className="flex items-start gap-3">
-                  <Sparkles className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
+            {formData.additionalOption === "sell" && formData.estimatedPrice && formData.condition && <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-lg p-2.5">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5" />
                   <div>
-                    <p className="text-sm font-semibold text-green-900 dark:text-green-100">
+                    <p className="text-xs font-semibold text-green-900 dark:text-green-100">
                       AI-anbefalt pris
                     </p>
-                    <p className="text-2xl font-bold text-green-600 dark:text-green-400 my-1">
+                    <p className="text-lg font-bold text-green-600 dark:text-green-400 my-0.5">
                       {calculateEstimatedPrice()} Bytte-Coins
                     </p>
-                    <p className="text-xs text-green-700 dark:text-green-300">
+                    <p className="text-[10px] text-green-700 dark:text-green-300">
                       Basert på tilstand "{formData.condition}" og estimert nypris
                     </p>
                   </div>
                 </div>
               </div>}
 
-            {formData.additionalOption === "sell" && <div className="space-y-2">
-                <label className="block text-sm font-semibold">Pris i Bytte-Coins</label>
+            {formData.additionalOption === "sell" && <div className="space-y-1.5">
+                <label className="block text-xs font-semibold">Pris i Bytte-Coins</label>
                 <Input type="number" placeholder="120" value={formData.price} onChange={e => setFormData({
             ...formData,
             price: e.target.value
-          })} required className="h-12" />
+          })} required className="h-9 text-sm" />
               </div>}
 
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-semibold">
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-semibold">
                   Hvor er du? (ca. område)
                 </label>
-                <Button type="button" variant="ghost" size="sm" onClick={getCurrentLocation} disabled={isLoadingLocation} className="text-xs">
+                <Button type="button" variant="ghost" size="sm" onClick={getCurrentLocation} disabled={isLoadingLocation} className="text-[10px] h-7">
                   {isLoadingLocation ? <>
                       <Loader2 className="w-3 h-3 mr-1 animate-spin" />
                       Henter...
@@ -1095,37 +1095,37 @@ const AddListingPage = () => {
               <AddressAutocomplete value={formData.location} onChange={value => setFormData({
             ...formData,
             location: value
-          })} placeholder="F.eks. Figgenveien 8, 4332 Figgjo" className="h-12" />
+          })} placeholder="F.eks. Figgenveien 8, 4332 Figgjo" className="h-9 text-sm" />
             </div>
 
-            <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
-              <p className="text-sm text-blue-900 font-medium">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5">
+              <p className="text-xs text-blue-900 font-medium">
                 ℹ️ Foreldrene dine og admin vil bli varslet når du publiserer
               </p>
             </div>
           </Card>}
 
         {/* Action Buttons */}
-        <div className="mt-6 flex gap-3">
-          {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 h-14 text-base">
+        <div className="mt-3 flex gap-2">
+          {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 h-11 text-sm">
               Tilbake
             </Button>}
-          <Button onClick={step === totalSteps ? handleSubmit : handleNext} className="flex-1 h-14 text-base" disabled={isSubmitting || step === 1 && isEnhancing || step === 2 && isAnalyzing}>
+          <Button onClick={step === totalSteps ? handleSubmit : handleNext} className="flex-1 h-11 text-sm" disabled={isSubmitting || step === 1 && isEnhancing || step === 2 && isAnalyzing}>
             {isSubmitting ? <>
-                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
                 Publiserer...
               </> : step === 1 && isEnhancing ? <>
-                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
                 Venter på Studio-bilde...
               </> : step === 2 && isAnalyzing ? <>
-                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
                 AI skriver beskrivelse...
               </> : step === totalSteps ? <>
-                <Check className="w-5 h-5 mr-2" />
+                <Check className="w-4 h-4 mr-1.5" />
                 Publiser
               </> : <>
                 Neste
-                <ArrowRight className="w-5 h-5 ml-2" />
+                <ArrowRight className="w-4 h-4 ml-1.5" />
               </>}
           </Button>
         </div>
