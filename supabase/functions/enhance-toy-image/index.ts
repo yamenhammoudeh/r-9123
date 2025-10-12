@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -25,9 +26,23 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY er ikke konfigurert');
     }
 
-    console.log('Forbedrer bilde med AI...');
+    // Initialize Supabase client
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const prompt = `Create a high-end studio photo in 2048x2048 pixels featuring an oversized version of the uploaded product image.
+    console.log('Henter prompt fra admin settings...');
+
+    // Fetch custom prompt from admin_settings
+    const { data: promptSetting, error: promptError } = await supabase
+      .from('admin_settings')
+      .select('setting_value')
+      .eq('category', 'ai')
+      .eq('setting_key', 'image_enhancement_prompt')
+      .single();
+
+    // Default prompt if none is configured
+    const defaultPrompt = `Create a high-end studio photo in 2048x2048 pixels featuring an oversized version of the uploaded product image.
 
 CRITICAL NON-NEGOTIABLES:
 - Do not alter the product's shape, proportions, color, logo, label text, or materials in any way
@@ -66,6 +81,9 @@ NEGATIVE PROMPT (AVOID):
 - No extra props unrelated to the product label
 - No fake stickers, highlights, or watermarks
 - No pixelation, blur, or loss of detail`;
+
+    const prompt = promptSetting?.setting_value || defaultPrompt;
+    console.log('Forbedrer bilde med AI...');
 
     const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',

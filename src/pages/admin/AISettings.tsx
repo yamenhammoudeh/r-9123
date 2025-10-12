@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -30,6 +31,7 @@ const AISettings = () => {
     deepseek_endpoint: '',
     custom_endpoint: '',
     custom_api_key: '',
+    image_enhancement_prompt: '',
   });
 
   const { isLoading } = useQuery({
@@ -59,6 +61,7 @@ const AISettings = () => {
         deepseek_endpoint: settingsMap.deepseek_endpoint || '',
         custom_endpoint: settingsMap.custom_endpoint || '',
         custom_api_key: settingsMap.custom_api_key || '',
+        image_enhancement_prompt: settingsMap.image_enhancement_prompt || '',
       });
 
       return data;
@@ -270,6 +273,31 @@ const AISettings = () => {
               </Select>
             </div>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Bildeforbedring Prompt</CardTitle>
+          <CardDescription>
+            Rediger AI-prompten som brukes til å generere profesjonelle studio-bilder
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="imageEnhancementPrompt">Studio Bilde Prompt</Label>
+            <Textarea
+              id="imageEnhancementPrompt"
+              value={settings.image_enhancement_prompt}
+              onChange={(e) => setSettings({ ...settings, image_enhancement_prompt: e.target.value })}
+              placeholder="Skriv inn prompten for bildeforbedring..."
+              className="min-h-[300px] font-mono text-sm"
+            />
+            <p className="text-sm text-muted-foreground">
+              Denne prompten brukes av AI-en til å generere profesjonelle studio-bilder av produktene.
+              La feltet være tomt for å bruke standard prompten.
+            </p>
+          </div>
         </CardContent>
       </Card>
     </div>
