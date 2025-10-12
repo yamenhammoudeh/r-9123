@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { User, LayoutGrid, SquareStack } from "lucide-react";
+import { User, LayoutGrid, SquareStack, Coins } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ToyCard from "@/components/ToyCard";
 import ToyFeedCard from "@/components/ToyFeedCard";
@@ -67,11 +67,10 @@ const CoinsDisplay = () => {
   if (!profile) return null;
 
   return (
-    <Badge 
-      className="absolute -top-1 -right-1 h-5 px-1.5 flex items-center justify-center text-[10px] font-bold bg-yellow-400 text-yellow-900 border-2 border-white shadow-lg"
-    >
-      {profile.coins}
-    </Badge>
+    <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-yellow-400 text-yellow-900 px-1.5 py-0.5 rounded-full border-2 border-white shadow-lg">
+      <Coins className="w-3 h-3" />
+      <span className="text-[10px] font-bold">{profile.coins}</span>
+    </div>
   );
 };
 

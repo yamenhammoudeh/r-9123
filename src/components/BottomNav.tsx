@@ -104,9 +104,9 @@ const BottomNav = () => {
               <>
                 <div className="relative">
                   <item.icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 2} />
-                  {item.badge && item.badge > 0 && (
+                  {item.badge !== undefined && item.badge > 0 && (
                     <Badge 
-                      className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px] bg-[hsl(var(--offer-decline))] text-white border-2 border-white"
+                      className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px] bg-red-500 text-white border-2 border-white"
                     >
                       {item.badge > 9 ? '9+' : item.badge}
                     </Badge>
@@ -165,9 +165,9 @@ const BottomNav = () => {
               <>
                 <div className="relative">
                   <item.icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 2} />
-                  {item.badge && item.badge > 0 && (
+                  {item.badge !== undefined && item.badge > 0 && (
                     <Badge 
-                      className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px] bg-[hsl(var(--offer-decline))] text-white border-2 border-white"
+                      className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px] bg-red-500 text-white border-2 border-white"
                     >
                       {item.badge > 9 ? '9+' : item.badge}
                     </Badge>

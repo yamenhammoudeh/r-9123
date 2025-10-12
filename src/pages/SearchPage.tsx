@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { ArrowLeft, MapPin, Search, SlidersHorizontal } from "lucide-react";
+import { MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ViewToggle } from "@/components/ViewToggle";
@@ -243,15 +243,8 @@ const SearchPage = () => {
       {/* Ultra Compact Header */}
       <header className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b">
         <div className="p-2.5">
-          {/* Single Row: Back + Search + Settings */}
+          {/* Single Row: Search + Settings */}
           <div className="flex items-center gap-2">
-            <button 
-              onClick={() => navigate('/')}
-              className="flex h-9 w-9 items-center justify-center text-foreground shrink-0"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            
             {/* Compact Search Input */}
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
