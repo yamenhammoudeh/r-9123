@@ -61,7 +61,45 @@ const AISettings = () => {
         deepseek_endpoint: settingsMap.deepseek_endpoint || '',
         custom_endpoint: settingsMap.custom_endpoint || '',
         custom_api_key: settingsMap.custom_api_key || '',
-        image_enhancement_prompt: settingsMap.image_enhancement_prompt || '',
+        image_enhancement_prompt: settingsMap.image_enhancement_prompt || `Create a high-end studio photo in 2048x2048 pixels featuring an oversized version of the uploaded product image.
+
+CRITICAL NON-NEGOTIABLES:
+- Do not alter the product's shape, proportions, color, logo, label text, or materials in any way
+- The product must remain exactly as shown in the uploaded image
+- Preserve label, text, and design 100% with no distortions, blurring, or reinterpretations
+
+SCENE COMPOSITION:
+- Place the product centrally on a glossy, clean studio surface that creates a soft reflection beneath the product
+- Show the product in a strong, confident, slightly 3D studio perspective
+- Only one main product should be visible in each image
+- Optionally add a few toys elements or product-related things (such as sparkles, toys, smilies) that are clearly linked to the product label, placed neatly beside the product for realism
+- Maintain consistent scale and ratio across all products so they appear at the same relative size when displayed in a webshop grid
+
+LIGHTING AND BACKGROUND:
+- Directional light from the upper-left corner with soft shadows falling consistently to the right and downward
+- White with a very subtle top-to-bottom gradient, blending into light gray near the edges, identical for all product shots
+- Soft, natural, and contained fully within the frame
+- Uniform look across all products, with clean edges, reflection on the surface, and consistency in product size and ratio
+
+MOOD AND TONE:
+- Luxurious, editorial, photorealistic studio style
+- Sharp, clean, crisp with realistic depth and subtle reflection
+- Suitable for professional webshop, food product marketing, and packaging campaigns
+
+OUTPUT REQUIREMENTS:
+- 1:1 (square format)
+- 2048x2048 pixels
+- High sharpness with visible depth and a clear 3D effect
+- Ready for professional advertising and online store display
+
+NEGATIVE PROMPT (AVOID):
+- Do not change, redraw, or modify any text, logo, or label
+- Do not alter packaging colors or tones
+- No floating objects or unrealistic elements
+- No distortions, bending, or warping
+- No extra props unrelated to the product label
+- No fake stickers, highlights, or watermarks
+- No pixelation, blur, or loss of detail`,
       });
 
       return data;
