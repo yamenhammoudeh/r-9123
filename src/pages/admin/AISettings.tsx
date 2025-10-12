@@ -32,6 +32,15 @@ const AISettings = () => {
     custom_endpoint: '',
     custom_api_key: '',
     image_enhancement_prompt: '',
+    sms_provider: 'twilio',
+    twilio_account_sid: '',
+    twilio_auth_token: '',
+    twilio_phone_number: '',
+    vonage_api_key: '',
+    vonage_api_secret: '',
+    vonage_from_number: '',
+    messagebird_api_key: '',
+    messagebird_originator: '',
   });
 
   const { isLoading } = useQuery({
@@ -61,6 +70,15 @@ const AISettings = () => {
         deepseek_endpoint: settingsMap.deepseek_endpoint || '',
         custom_endpoint: settingsMap.custom_endpoint || '',
         custom_api_key: settingsMap.custom_api_key || '',
+        sms_provider: settingsMap.sms_provider || 'twilio',
+        twilio_account_sid: settingsMap.twilio_account_sid || '',
+        twilio_auth_token: settingsMap.twilio_auth_token || '',
+        twilio_phone_number: settingsMap.twilio_phone_number || '',
+        vonage_api_key: settingsMap.vonage_api_key || '',
+        vonage_api_secret: settingsMap.vonage_api_secret || '',
+        vonage_from_number: settingsMap.vonage_from_number || '',
+        messagebird_api_key: settingsMap.messagebird_api_key || '',
+        messagebird_originator: settingsMap.messagebird_originator || '',
         image_enhancement_prompt: settingsMap.image_enhancement_prompt || `Create a high-end studio photo in 2048x2048 pixels featuring an oversized version of the uploaded product image.
 
 CRITICAL NON-NEGOTIABLES:
@@ -336,6 +354,133 @@ NEGATIVE PROMPT (AVOID):
               La feltet være tomt for å bruke standard prompten.
             </p>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>SMS Tjenester</CardTitle>
+          <CardDescription>Konfigurasjon for SMS-verifisering av telefonnummer</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>SMS Leverandør</Label>
+            <Select
+              value={settings.sms_provider}
+              onValueChange={(value) => setSettings({ ...settings, sms_provider: value })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="twilio">Twilio</SelectItem>
+                <SelectItem value="vonage">Vonage (Nexmo)</SelectItem>
+                <SelectItem value="messagebird">MessageBird</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {settings.sms_provider === 'twilio' && (
+            <>
+              <div className="space-y-2">
+                <Label>Twilio Account SID</Label>
+                <Input
+                  type="password"
+                  value={settings.twilio_account_sid}
+                  onChange={(e) => setSettings({ ...settings, twilio_account_sid: e.target.value })}
+                  placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Twilio Auth Token</Label>
+                <Input
+                  type="password"
+                  value={settings.twilio_auth_token}
+                  onChange={(e) => setSettings({ ...settings, twilio_auth_token: e.target.value })}
+                  placeholder="********************************"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Twilio Telefonnummer</Label>
+                <Input
+                  value={settings.twilio_phone_number}
+                  onChange={(e) => setSettings({ ...settings, twilio_phone_number: e.target.value })}
+                  placeholder="+1234567890"
+                />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Opprett en Twilio konto på{' '}
+                <a href="https://www.twilio.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  twilio.com
+                </a>
+              </p>
+            </>
+          )}
+
+          {settings.sms_provider === 'vonage' && (
+            <>
+              <div className="space-y-2">
+                <Label>Vonage API Key</Label>
+                <Input
+                  type="password"
+                  value={settings.vonage_api_key}
+                  onChange={(e) => setSettings({ ...settings, vonage_api_key: e.target.value })}
+                  placeholder="********************************"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Vonage API Secret</Label>
+                <Input
+                  type="password"
+                  value={settings.vonage_api_secret}
+                  onChange={(e) => setSettings({ ...settings, vonage_api_secret: e.target.value })}
+                  placeholder="********************************"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Fra-nummer / Brand Name</Label>
+                <Input
+                  value={settings.vonage_from_number}
+                  onChange={(e) => setSettings({ ...settings, vonage_from_number: e.target.value })}
+                  placeholder="+1234567890 eller ToySwap"
+                />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Opprett en Vonage konto på{' '}
+                <a href="https://www.vonage.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  vonage.com
+                </a>
+              </p>
+            </>
+          )}
+
+          {settings.sms_provider === 'messagebird' && (
+            <>
+              <div className="space-y-2">
+                <Label>MessageBird API Key</Label>
+                <Input
+                  type="password"
+                  value={settings.messagebird_api_key}
+                  onChange={(e) => setSettings({ ...settings, messagebird_api_key: e.target.value })}
+                  placeholder="********************************"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Avsender (Originator)</Label>
+                <Input
+                  value={settings.messagebird_originator}
+                  onChange={(e) => setSettings({ ...settings, messagebird_originator: e.target.value })}
+                  placeholder="ToySwap eller +1234567890"
+                />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Opprett en MessageBird konto på{' '}
+                <a href="https://www.messagebird.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  messagebird.com
+                </a>
+              </p>
+            </>
+          )}
         </CardContent>
       </Card>
     </div>
