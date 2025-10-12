@@ -754,6 +754,102 @@ export type Database = {
           },
         ]
       }
+      saved_searches: {
+        Row: {
+          categories: string[] | null
+          condition: string | null
+          created_at: string
+          id: string
+          last_notified_at: string | null
+          listing_types: string[] | null
+          max_distance: number | null
+          max_price: number | null
+          min_price: number | null
+          notification_frequency: string | null
+          notifications_enabled: boolean | null
+          search_name: string
+          search_query: string | null
+          sort_by: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          categories?: string[] | null
+          condition?: string | null
+          created_at?: string
+          id?: string
+          last_notified_at?: string | null
+          listing_types?: string[] | null
+          max_distance?: number | null
+          max_price?: number | null
+          min_price?: number | null
+          notification_frequency?: string | null
+          notifications_enabled?: boolean | null
+          search_name: string
+          search_query?: string | null
+          sort_by?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          categories?: string[] | null
+          condition?: string | null
+          created_at?: string
+          id?: string
+          last_notified_at?: string | null
+          listing_types?: string[] | null
+          max_distance?: number | null
+          max_price?: number | null
+          min_price?: number | null
+          notification_frequency?: string | null
+          notifications_enabled?: boolean | null
+          search_name?: string
+          search_query?: string | null
+          sort_by?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      search_notifications: {
+        Row: {
+          id: string
+          listing_id: string
+          read: boolean | null
+          saved_search_id: string
+          sent_at: string
+        }
+        Insert: {
+          id?: string
+          listing_id: string
+          read?: boolean | null
+          saved_search_id: string
+          sent_at?: string
+        }
+        Update: {
+          id?: string
+          listing_id?: string
+          read?: boolean | null
+          saved_search_id?: string
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "search_notifications_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "search_notifications_saved_search_id_fkey"
+            columns: ["saved_search_id"]
+            isOneToOne: false
+            referencedRelation: "saved_searches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_follows: {
         Row: {
           created_at: string | null
