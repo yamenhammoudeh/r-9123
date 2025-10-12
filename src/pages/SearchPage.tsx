@@ -6,7 +6,8 @@ import ToyFeedCard from "@/components/ToyFeedCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, MapPin, Search } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { ArrowLeft, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ViewToggle } from "@/components/ViewToggle";
@@ -185,62 +186,101 @@ const SearchPage = () => {
     filters.condition,
   ].filter(Boolean).length;
 
+  const [showSettings, setShowSettings] = useState(false);
+
   return (
     <div className="min-h-screen bg-background pb-20">
-      {/* Compact Header */}
+      {/* Ultra Compact Header */}
       <header className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b">
-        <div className="p-3 space-y-3">
-          {/* Top Row: Back + Title */}
-          <div className="flex items-center gap-3">
+        <div className="p-2.5">
+          {/* Single Row: Back + Search + Settings */}
+          <div className="flex items-center gap-2">
             <button 
               onClick={() => navigate('/')}
-              className="flex h-9 w-9 items-center justify-center text-foreground"
+              className="flex h-9 w-9 items-center justify-center text-foreground shrink-0"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
-            <h1 className="font-display text-xl text-primary">Søk Leker</h1>
-          </div>
-
-          {/* Compact Search Input */}
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder="Søk etter leker..."
-              value={filters.query}
-              onChange={(e) => updateFilter('query', e.target.value)}
-              className="pl-10 h-10 text-sm"
-            />
-          </div>
-
-          {/* Compact Action Buttons Row */}
-          <div className="flex items-center gap-2">
-            <SearchFiltersComponent
-              filters={filters}
-              onFiltersChange={setFilters}
-              activeFilterCount={activeFilterCount}
-            />
-            <SaveSearchDialog
-              filters={filters}
-              hasActiveFilters={hasActiveFilters()}
-            />
-            <div className="ml-auto">
-              <ViewToggle view={view} onViewChange={setView} />
+            
+            {/* Compact Search Input */}
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Søk etter leker..."
+                value={filters.query}
+                onChange={(e) => updateFilter('query', e.target.value)}
+                className="pl-9 pr-3 h-9 text-sm border-muted"
+              />
             </div>
+
+            {/* Settings Icon */}
+            <Sheet open={showSettings} onOpenChange={setShowSettings}>
+              <SheetTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  size="icon"
+                  className="h-9 w-9 shrink-0 relative"
+                >
+                  <SlidersHorizontal className="h-5 w-5" />
+                  {activeFilterCount > 0 && (
+                    <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-medium">
+                      {activeFilterCount}
+                    </span>
+                  )}
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="bottom" className="h-[85vh] overflow-y-auto">
+                <SheetHeader>
+                  <SheetTitle>Innstillinger og Filter</SheetTitle>
+                </SheetHeader>
+                
+                <div className="py-6 space-y-6">
+                  {/* View Toggle */}
+                  <div>
+                    <label className="text-sm font-medium mb-3 block">Visning</label>
+                    <ViewToggle view={view} onViewChange={setView} />
+                  </div>
+
+                  <div className="border-t pt-6">
+                    <label className="text-sm font-medium mb-3 block">Filter</label>
+                    {/* Search Filters - rendered inline without the modal */}
+                    <div className="space-y-4">
+                      <SearchFiltersComponent
+                        filters={filters}
+                        onFiltersChange={setFilters}
+                        activeFilterCount={activeFilterCount}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Save Search */}
+                  <div className="border-t pt-6">
+                    <SaveSearchDialog
+                      filters={filters}
+                      hasActiveFilters={hasActiveFilters()}
+                    />
+                  </div>
+
+                  {/* Active Filters */}
+                  {hasActiveFilters() && (
+                    <div className="pt-4 border-t">
+                      <label className="text-sm font-medium mb-3 block">Aktive filter</label>
+                      <ActiveFiltersChips
+                        filters={filters}
+                        onRemoveFilter={handleRemoveFilter}
+                        onClearAll={resetFilters}
+                      />
+                    </div>
+                  )}
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
 
-          {/* Active Filters Chips - Compact */}
-          {hasActiveFilters() && (
-            <ActiveFiltersChips
-              filters={filters}
-              onRemoveFilter={handleRemoveFilter}
-              onClearAll={resetFilters}
-            />
-          )}
-
-          {/* Results Count - Compact */}
-          <p className="text-xs text-muted-foreground">
-            {isLoading ? 'Søker...' : `${listings.length} resultater funnet`}
+          {/* Results Count - Ultra Compact */}
+          <p className="text-xs text-muted-foreground mt-1.5 ml-11">
+            {isLoading ? 'Søker...' : `${listings.length} resultater`}
           </p>
         </div>
       </header>
