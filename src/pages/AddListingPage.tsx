@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { Camera, ArrowLeft, ArrowRight, Check, Loader2, Sparkles, MapPin } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { categories } from "@/data/demoListings";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -30,6 +30,20 @@ const AddListingPage = () => {
   const {
     user
   } = useAuth();
+
+  // Fetch categories from database
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('categories')
+        .select('*')
+        .order('display_order');
+      
+      if (error) throw error;
+      return data;
+    }
+  });
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -1089,9 +1103,9 @@ const AddListingPage = () => {
             </p>
 
             <div className="grid grid-cols-2 gap-2">
-              {categories.map(category => <Card key={category.id} className={`p-3 cursor-pointer transition-all border ${formData.category === category.id ? "border-primary bg-primary/10 shadow-lg" : "border-muted hover:border-primary/50"}`} onClick={() => setFormData({
+              {categories.map((category: any) => <Card key={category.id} className={`p-3 cursor-pointer transition-all border ${formData.category === category.name ? "border-primary bg-primary/10 shadow-lg" : "border-muted hover:border-primary/50"}`} onClick={() => setFormData({
             ...formData,
-            category: category.id
+            category: category.name
           })}>
                   <div className="text-2xl mb-1 text-center">{category.emoji}</div>
                   <p className="font-semibold text-center text-xs">

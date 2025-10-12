@@ -42,6 +42,7 @@ import EmailSettings from "./pages/admin/EmailSettings";
 import AISettings from "./pages/admin/AISettings";
 import LanguageManagement from "./pages/admin/LanguageManagement";
 import BackupManagement from "./pages/admin/BackupManagement";
+import CategoryManagement from "./pages/admin/CategoryManagement";
 import CoinsPurchase from "./pages/CoinsPurchase";
 import FAQPage from "./pages/FAQPage";
 import SupportPage from "./pages/SupportPage";
@@ -102,6 +103,7 @@ const App = () => (
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="users" element={<UserManagement />} />
               <Route path="listings" element={<ListingManagement />} />
+              <Route path="categories" element={<CategoryManagement />} />
               <Route path="payments" element={<PaymentSettings />} />
               <Route path="cms/pages" element={<PageManagement />} />
               <Route path="cms/faq" element={<FAQManagement />} />

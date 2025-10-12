@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -14,19 +16,6 @@ interface SearchFiltersProps {
   onFiltersChange: (filters: SearchFiltersType) => void;
   activeFilterCount: number;
 }
-
-const CATEGORIES = [
-  'Leker',
-  'Biler og kjøretøy',
-  'Dukker og tilbehør',
-  'Bygg og konstruksjon',
-  'Elektronikk',
-  'Spill og puslespill',
-  'Sport og utendørs',
-  'Babyprodukter',
-  'Bøker',
-  'Kunst og håndverk',
-];
 
 const CONDITIONS = [
   { value: 'new', label: 'Ny' },
@@ -55,6 +44,20 @@ export const SearchFiltersComponent = ({
 }: SearchFiltersProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [localFilters, setLocalFilters] = useState(filters);
+
+  // Fetch categories from database
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('categories')
+        .select('*')
+        .order('display_order');
+      
+      if (error) throw error;
+      return data;
+    }
+  });
 
   const handleApply = () => {
     onFiltersChange(localFilters);
@@ -110,18 +113,18 @@ export const SearchFiltersComponent = ({
           <div className="space-y-2">
             <Label>Kategorier</Label>
             <div className="grid grid-cols-2 gap-3">
-              {CATEGORIES.map((category) => (
-                <div key={category} className="flex items-center space-x-2">
+              {categories.map((category: any) => (
+                <div key={category.id} className="flex items-center space-x-2">
                   <Checkbox
-                    id={category}
-                    checked={localFilters.categories.includes(category)}
-                    onCheckedChange={() => toggleCategory(category)}
+                    id={category.id}
+                    checked={localFilters.categories.includes(category.name)}
+                    onCheckedChange={() => toggleCategory(category.name)}
                   />
                   <label
-                    htmlFor={category}
+                    htmlFor={category.id}
                     className="text-sm cursor-pointer leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                   >
-                    {category}
+                    {category.emoji} {category.name}
                   </label>
                 </div>
               ))}
