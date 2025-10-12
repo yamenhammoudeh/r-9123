@@ -15,6 +15,7 @@ import MessagesPage from "./pages/MessagesPage";
 import ProfilePage from "./pages/ProfilePage";
 import AuthPage from "./pages/AuthPage";
 import ListingDetailPage from "./pages/ListingDetailPage";
+import ListingSuccessPage from "./pages/ListingSuccessPage";
 import MapPage from "./pages/MapPage";
 import ChatPage from "./pages/ChatPage";
 import MyListingsPage from "./pages/MyListingsPage";
@@ -63,6 +64,7 @@ const App = () => (
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/listing/:id" element={<ListingDetailPage />} />
             <Route path="/listing/:id/edit" element={<ProtectedRoute><EditListingPage /></ProtectedRoute>} />
+            <Route path="/listing-success/:listingId" element={<ProtectedRoute><ListingSuccessPage /></ProtectedRoute>} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/user/:userId" element={<PublicProfilePage />} />
             <Route path="/messages/:conversationId" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />

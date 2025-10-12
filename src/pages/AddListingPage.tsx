@@ -18,6 +18,7 @@ import { ImageVersionSelector } from "@/components/ImageVersionSelector";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { z } from "zod";
+import { playRetroHappySound } from "@/lib/soundEffects";
 const AddListingPage = () => {
   const {
     t
@@ -701,7 +702,7 @@ const AddListingPage = () => {
   const removeAdditionalImage = (index: number) => {
     setAdditionalImages(prev => prev.filter((_, i) => i !== index));
   };
-  const handleSubmit = async () => {
+  const handleSubmit = async (): Promise<string | null> => {
     if (!user) {
       toast({
         title: "Ikke logget inn",
@@ -709,7 +710,7 @@ const AddListingPage = () => {
         variant: "destructive"
       });
       navigate("/auth");
-      return;
+      return null;
     }
     if (!formData.image) {
       toast({
@@ -717,7 +718,7 @@ const AddListingPage = () => {
         description: "Vennligst last opp et bilde",
         variant: "destructive"
       });
-      return;
+      return null;
     }
     if (!formData.title || !formData.description) {
       toast({
@@ -725,7 +726,7 @@ const AddListingPage = () => {
         description: "Tittel og beskrivelse må fylles ut",
         variant: "destructive"
       });
-      return;
+      return null;
     }
     if (!formData.category) {
       toast({
@@ -733,7 +734,7 @@ const AddListingPage = () => {
         description: "Vennligst velg en kategori",
         variant: "destructive"
       });
-      return;
+      return null;
     }
     if (!formData.condition) {
       toast({
@@ -741,7 +742,7 @@ const AddListingPage = () => {
         description: "Vennligst velg tilstand på leken",
         variant: "destructive"
       });
-      return;
+      return null;
     }
     if (!formData.location) {
       toast({
@@ -749,7 +750,7 @@ const AddListingPage = () => {
         description: "Vennligst angi hvor du er",
         variant: "destructive"
       });
-      return;
+      return null;
     }
     if (formData.additionalOption === "sell" && !formData.price) {
       toast({
@@ -757,7 +758,7 @@ const AddListingPage = () => {
         description: "Vennligst angi en pris",
         variant: "destructive"
       });
-      return;
+      return null;
     }
 
     // Zod validering (sikker/robust)
@@ -773,7 +774,7 @@ const AddListingPage = () => {
     if (!validation.success) {
       const msg = validation.error.errors?.[0]?.message || "Ugyldig data";
       toast({ title: "Sjekk feltene", description: msg, variant: "destructive" });
-      return;
+      return null;
     }
 
     setIsSubmitting(true);
@@ -823,6 +824,7 @@ const AddListingPage = () => {
 
       // Insert listing into database
       const {
+        data: insertData,
         error: insertError
       } = await supabase.from('listings').insert({
         user_id: user.id,
@@ -837,13 +839,15 @@ const AddListingPage = () => {
         location: formData.location,
         images: allImageUrls,
         status: 'active' // Always published immediately
-      });
+      }).select().single();
+      
       if (insertError) throw insertError;
-      toast({
-        title: "Suksess! 🎉",
-        description: `Din annonse er publisert med ${allImageUrls.length} ${allImageUrls.length === 1 ? 'bilde' : 'bilder'}!`
-      });
-      navigate("/my-listings");
+      
+      // Play happy retro sound
+      playRetroHappySound();
+      
+      // Return listing ID for success page
+      return insertData?.id || null;
     } catch (error) {
       console.error("Error creating listing:", error);
       const errMsg = (error as any)?.message || (error as any)?.error_description || "Kunne ikke publisere annonsen. Prøv igjen.";
@@ -852,23 +856,31 @@ const AddListingPage = () => {
         description: errMsg,
         variant: "destructive"
       });
+      return null;
     } finally {
       setIsSubmitting(false);
     }
   };
+  
+  const handlePublishClick = async () => {
+    const listingId = await handleSubmit();
+    if (listingId) {
+      navigate(`/listing-success/${listingId}`);
+    }
+  };
   return <div className="min-h-screen bg-gradient-to-b from-green-50 to-white pb-20">
       {/* Compact Header */}
-      <div className="bg-primary text-primary-foreground p-3 pb-4 rounded-b-3xl shadow-lg sticky top-0 z-10">
-        <div className="flex items-center gap-2 mb-2">
-          <Button size="icon" variant="ghost" onClick={handleBack} className="text-primary-foreground h-8 w-8">
-            <ArrowLeft className="w-4 h-4" />
+      <div className="bg-primary text-primary-foreground p-2 pb-3 rounded-b-2xl shadow-lg sticky top-0 z-10">
+        <div className="flex items-center gap-2 mb-1.5">
+          <Button size="icon" variant="ghost" onClick={handleBack} className="text-primary-foreground h-7 w-7">
+            <ArrowLeft className="w-3.5 h-3.5" />
           </Button>
           <div className="flex-1">
-            <h1 className="text-lg font-bold">{t("addListing")}</h1>
-            <p className="text-xs opacity-90">Steg {step} av {totalSteps}</p>
+            <h1 className="text-base font-bold">{t("addListing")}</h1>
+            <p className="text-[10px] opacity-90">Steg {step} av {totalSteps}</p>
           </div>
         </div>
-        <Progress value={progress} className="h-1.5" />
+        <Progress value={progress} className="h-1" />
       </div>
 
       <div className="p-3">
@@ -1018,63 +1030,73 @@ const AddListingPage = () => {
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-lg p-3 space-y-2">
+            <div className="space-y-2">
               <div>
                 <label className="block text-xs font-semibold mb-1">
-                  Bytting eller mer?
+                  Hva vil du gjøre?
                 </label>
-                <p className="text-[10px] text-muted-foreground">
-                  Alle leker er til bytte. Velg i tillegg om du også vil selge eller gi bort.
+                <p className="text-[10px] text-muted-foreground mb-2">
+                  Du kan ikke både selge og gi bort samtidig
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {/* Bytte is always selected */}
-                <Button type="button" variant="default" size="sm" className="h-auto py-2 px-3 cursor-default text-xs" disabled>
+              <div className="grid grid-cols-3 gap-2">
+                <Button 
+                  type="button" 
+                  size="sm" 
+                  variant={formData.additionalOption === "" ? "default" : "outline"} 
+                  onClick={() => setFormData(prev => ({ ...prev, additionalOption: "", price: "" }))}
+                  className="h-auto py-2.5 px-2"
+                >
                   <div className="text-center">
-                    <div className="text-base mb-0.5">🔄</div>
+                    <div className="text-xl mb-0.5">🔄</div>
                     <div className="font-semibold text-[10px]">Bytte</div>
                   </div>
                 </Button>
                 
-                <Button type="button" size="sm" variant={formData.additionalOption === "sell" ? "default" : "outline"} onClick={() => handleAdditionalOptionChange("sell")} className="h-auto py-2 flex-1 min-w-[100px]">
+                <Button 
+                  type="button" 
+                  size="sm" 
+                  variant={formData.additionalOption === "sell" ? "default" : "outline"} 
+                  onClick={() => setFormData(prev => ({ ...prev, additionalOption: "sell" }))}
+                  className="h-auto py-2.5 px-2"
+                >
                   <div className="text-center">
-                    <div className="text-base mb-0.5">💰</div>
+                    <div className="text-xl mb-0.5">💰</div>
                     <div className="font-semibold text-[10px]">Selge</div>
                   </div>
                 </Button>
                 
-                <Button type="button" size="sm" variant={formData.additionalOption === "giveaway" ? "default" : "outline"} onClick={() => handleAdditionalOptionChange("giveaway")} className="h-auto py-2 flex-1 min-w-[100px]">
+                <Button 
+                  type="button" 
+                  size="sm" 
+                  variant={formData.additionalOption === "giveaway" ? "default" : "outline"} 
+                  onClick={() => setFormData(prev => ({ ...prev, additionalOption: "giveaway", price: "" }))}
+                  className="h-auto py-2.5 px-2"
+                >
                   <div className="text-center">
-                    <div className="text-base mb-0.5">🎁</div>
-                    <div className="font-semibold text-[10px]">Gis bort</div>
+                    <div className="text-xl mb-0.5">🎁</div>
+                    <div className="font-semibold text-[10px]">Gi bort</div>
                   </div>
                 </Button>
               </div>
             </div>
 
-            {formData.additionalOption === "sell" && formData.estimatedPrice && formData.condition && <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-lg p-2.5">
-                <div className="flex items-start gap-2">
-                  <Sparkles className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5" />
-                  <div>
-                    <p className="text-xs font-semibold text-green-900 dark:text-green-100">
-                      AI-anbefalt pris
-                    </p>
-                    <p className="text-lg font-bold text-green-600 dark:text-green-400 my-0.5">
-                      {calculateEstimatedPrice()} Bytte-Coins
-                    </p>
-                    <p className="text-[10px] text-green-700 dark:text-green-300">
-                      Basert på tilstand "{formData.condition}" og estimert nypris
-                    </p>
-                  </div>
-                </div>
-              </div>}
-
             {formData.additionalOption === "sell" && <div className="space-y-1.5">
-                <label className="block text-xs font-semibold">Pris i Bytte-Coins</label>
-                <Input type="number" placeholder="120" value={formData.price} onChange={e => setFormData({
-            ...formData,
-            price: e.target.value
-          })} required className="h-9 text-sm" />
+                <label className="block text-xs font-semibold">Pris (kr)</label>
+                <Input 
+                  type="number" 
+                  placeholder="100" 
+                  value={formData.price} 
+                  onChange={e => setFormData({
+                    ...formData,
+                    price: e.target.value
+                  })} 
+                  required 
+                  className="h-9 text-sm" 
+                />
+                {formData.price && <p className="text-[10px] text-muted-foreground">
+                  Vises som <span className="font-semibold text-primary">{formData.price} coins</span> for andre brukere
+                </p>}
               </div>}
 
             <div>
@@ -1110,7 +1132,7 @@ const AddListingPage = () => {
           {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 h-11 text-sm">
               Tilbake
             </Button>}
-          <Button onClick={step === totalSteps ? handleSubmit : handleNext} className="flex-1 h-11 text-sm" disabled={isSubmitting || step === 1 && isEnhancing || step === 2 && isAnalyzing}>
+          <Button onClick={step === totalSteps ? handlePublishClick : handleNext} className="flex-1 h-11 text-sm" disabled={isSubmitting || step === 1 && isEnhancing || step === 2 && isAnalyzing}>
             {isSubmitting ? <>
                 <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
                 Publiserer...
