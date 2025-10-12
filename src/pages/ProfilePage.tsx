@@ -138,6 +138,12 @@ const ProfilePage = () => {
         </Button>
         <h1 className="text-xl font-semibold">{t("profile")}</h1>
         <div className="flex gap-2">
+          {/* Coins Display */}
+          <div className="flex items-center gap-1 bg-yellow-100 text-yellow-800 px-3 py-1.5 rounded-full border border-yellow-300">
+            <Coins className="h-4 w-4" />
+            <span className="font-bold text-sm">{profile?.coins || 0}</span>
+          </div>
+          
           <Button
             variant="ghost"
             size="icon"

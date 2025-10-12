@@ -67,7 +67,7 @@ const CoinsDisplay = () => {
   if (!profile) return null;
 
   return (
-    <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-yellow-400 text-yellow-900 px-1.5 py-0.5 rounded-full border-2 border-white shadow-lg">
+    <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-yellow-400 text-yellow-900 px-1.5 py-0.5 rounded-full border-2 border-white shadow-lg z-10">
       <Coins className="w-3 h-3" />
       <span className="text-[10px] font-bold">{profile.coins}</span>
     </div>
