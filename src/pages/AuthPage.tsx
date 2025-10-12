@@ -16,16 +16,22 @@ const AuthPage = () => {
   
   const [isLoading, setIsLoading] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [loginMethod, setLoginMethod] = useState<'email' | 'phone'>('email');
+  const [showOtpInput, setShowOtpInput] = useState(false);
   
   // Login form
   const [loginEmail, setLoginEmail] = useState("");
+  const [loginPhone, setLoginPhone] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [otpCode, setOtpCode] = useState("");
   
   // Signup form
   const [signupEmail, setSignupEmail] = useState("");
+  const [signupPhone, setSignupPhone] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
   const [signupFullName, setSignupFullName] = useState("");
   const [signupRole, setSignupRole] = useState<'child' | 'parent'>('child');
+  const [signupMethod, setSignupMethod] = useState<'email' | 'phone'>('email');
   
   // Reset password
   const [resetEmail, setResetEmail] = useState("");

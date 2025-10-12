@@ -13,6 +13,7 @@ import { toast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { FollowersListDialog } from "@/components/FollowersListDialog";
 import { FollowingListDialog } from "@/components/FollowingListDialog";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 export default function PublicProfilePage() {
   const { userId } = useParams<{ userId: string }>();
@@ -232,7 +233,10 @@ export default function PublicProfilePage() {
         </div>
 
         <div className="mt-4 mb-6">
-          <h2 className="text-2xl font-bold">{profile.full_name}</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-2xl font-bold">{profile.full_name}</h2>
+            <VerifiedBadge verified={profile.phone_verified} size="lg" />
+          </div>
           {profile.location && (
             <p className="text-muted-foreground flex items-center gap-1 mt-1">
               <MapPin className="h-4 w-4" />

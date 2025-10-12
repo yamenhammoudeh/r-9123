@@ -17,6 +17,7 @@ import { ProfileQRDialog } from "@/components/ProfileQRDialog";
 import { isSoundMuted, setSoundMuted, playArcadeBackSound } from "@/lib/soundEffects";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SavedSearchesList } from "@/components/SavedSearchesList";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 const ProfilePage = () => {
   const { t } = useTranslation();
@@ -207,6 +208,7 @@ const ProfilePage = () => {
         <div className="mb-4">
           <div className="flex items-center gap-2 mb-2">
             <h2 className="text-2xl font-bold">{profile?.full_name || user?.email}</h2>
+            <VerifiedBadge verified={profile?.phone_verified} size="lg" />
             <div className="flex items-center gap-1 bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full border border-yellow-300">
               <Coins className="h-4 w-4" />
               <span className="font-bold text-sm">{profile?.coins || 0}</span>

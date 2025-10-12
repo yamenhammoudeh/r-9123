@@ -8,7 +8,10 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   signUp: (email: string, password: string, fullName: string, role: 'child' | 'parent' | 'admin') => Promise<void>;
+  signUpWithPhone: (phone: string, password: string, fullName: string, role: 'child' | 'parent' | 'admin') => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
+  signInWithPhone: (phone: string, password: string) => Promise<void>;
+  verifyOtp: (phone: string, token: string) => Promise<void>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updatePassword: (newPassword: string) => Promise<void>;
@@ -83,6 +86,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const signUpWithPhone = async (phone: string, password: string, fullName: string, role: 'child' | 'parent' | 'admin') => {
+    try {
+      const { error } = await supabase.auth.signUp({
+        phone,
+        password,
+        options: {
+          data: {
+            full_name: fullName,
+            role: role
+          }
+        }
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "SMS sendt!",
+        description: "Skriv inn verifiseringskoden fra SMS",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Feil ved registrering",
+        description: error.message,
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
   const signIn = async (email: string, password: string) => {
     try {
       const { error } = await supabase.auth.signInWithPassword({
@@ -99,6 +131,61 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (error: any) {
       toast({
         title: "Feil ved innlogging",
+        description: error.message,
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  const signInWithPhone = async (phone: string, password: string) => {
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        phone,
+        password,
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "SMS sendt!",
+        description: "Skriv inn verifiseringskoden",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Feil ved innlogging",
+        description: error.message,
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  const verifyOtp = async (phone: string, token: string) => {
+    try {
+      const { error } = await supabase.auth.verifyOtp({
+        phone,
+        token,
+        type: 'sms'
+      });
+
+      if (error) throw error;
+
+      // Update profile with phone verification
+      if (user) {
+        await supabase
+          .from('profiles')
+          .update({ phone_verified: true, phone_number: phone })
+          .eq('id', user.id);
+      }
+
+      toast({
+        title: "Verifisert!",
+        description: "Telefonnummeret ditt er nå verifisert",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Feil ved verifisering",
         description: error.message,
         variant: "destructive",
       });
@@ -169,7 +256,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, signUp, signIn, signOut, resetPassword, updatePassword, isLoading }}>
+    <AuthContext.Provider value={{ 
+      user, 
+      session, 
+      signUp, 
+      signUpWithPhone,
+      signIn, 
+      signInWithPhone,
+      verifyOtp,
+      signOut, 
+      resetPassword, 
+      updatePassword, 
+      isLoading 
+    }}>
       {children}
     </AuthContext.Provider>
   );

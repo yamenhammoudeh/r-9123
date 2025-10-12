@@ -584,6 +584,8 @@ export type Database = {
           meeting_address: string | null
           parent_approved: boolean | null
           parent_email: string | null
+          phone_number: string | null
+          phone_verified: boolean | null
           referral_code: string | null
           school_address: string | null
           school_name: string | null
@@ -602,6 +604,8 @@ export type Database = {
           meeting_address?: string | null
           parent_approved?: boolean | null
           parent_email?: string | null
+          phone_number?: string | null
+          phone_verified?: boolean | null
           referral_code?: string | null
           school_address?: string | null
           school_name?: string | null
@@ -620,6 +624,8 @@ export type Database = {
           meeting_address?: string | null
           parent_approved?: boolean | null
           parent_email?: string | null
+          phone_number?: string | null
+          phone_verified?: boolean | null
           referral_code?: string | null
           school_address?: string | null
           school_name?: string | null
