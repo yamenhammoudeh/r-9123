@@ -101,18 +101,18 @@ export const ProfileQRDialog = ({ open, onOpenChange, userId }: ProfileQRDialogP
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
+        {/* Back Button - Top Left Corner */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => onOpenChange(false)}
+          className="absolute left-4 top-4 z-50 rounded-full"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+
         <DialogHeader>
-          <DialogTitle className="text-center flex items-center justify-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => onOpenChange(false)}
-              className="absolute left-2 top-2"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            Del min profil
-          </DialogTitle>
+          <DialogTitle className="text-center pt-2">Del min profil</DialogTitle>
           <DialogDescription className="text-center">
             Skann QR-koden for å besøke min profil
           </DialogDescription>
