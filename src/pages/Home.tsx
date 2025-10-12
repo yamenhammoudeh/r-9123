@@ -11,6 +11,7 @@ import { playRetroHappySound } from "@/lib/soundEffects";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 
 const Logo = () => {
   const { data: logoUrl } = useQuery({
@@ -41,6 +42,36 @@ const Logo = () => {
       alt="Logo" 
       className="h-12 object-contain" 
     />
+  );
+};
+
+// Coins Display Component
+const CoinsDisplay = () => {
+  const { user } = useAuth();
+  
+  const { data: profile } = useQuery({
+    queryKey: ['profile-coins', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('coins')
+        .eq('id', user!.id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user
+  });
+
+  if (!profile) return null;
+
+  return (
+    <Badge 
+      className="absolute -top-1 -right-1 h-5 px-1.5 flex items-center justify-center text-[10px] font-bold bg-yellow-400 text-yellow-900 border-2 border-white shadow-lg"
+    >
+      {profile.coins}
+    </Badge>
   );
 };
 
@@ -113,7 +144,7 @@ const Home = () => {
             )}
           </button>
           
-          {/* Profile Button */}
+          {/* Profile Button with Coins Badge */}
           <button 
             className="text-accent group relative"
             onClick={() => navigate(user ? '/profile' : '/auth')}
@@ -125,6 +156,11 @@ const Home = () => {
             {/* Animated ring effect */}
             <span className="absolute inset-0 rounded-full border-2 border-accent animate-ping opacity-75"></span>
             <span className="absolute inset-0 rounded-full bg-accent/20 animate-pulse"></span>
+            
+            {/* Coins Badge */}
+            {user && (
+              <CoinsDisplay />
+            )}
           </button>
         </div>
       </header>

@@ -72,8 +72,8 @@ const App = () => (
             <Route path="/page/:slug" element={<CMSPage />} />
             
             <Route path="/" element={<MobileLayout />}>
-              <Route index element={<Home />} />
-              <Route path="/search" element={<SearchPage />} />
+              <Route index element={<SearchPage />} />
+              <Route path="/my-toys" element={<Home />} />
             </Route>
 
             <Route element={<ProtectedRoute><MobileLayout /></ProtectedRoute>}>

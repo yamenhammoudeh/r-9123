@@ -80,14 +80,14 @@ const BottomNav = () => {
   }, []);
 
   const navItems = [
-    { to: "/", icon: Home, label: "Hjem" },
-    { to: "/search", icon: Search, label: "Søk" },
+    { to: "/my-toys", icon: Home, label: "Mine leker" },
+    { to: "/", icon: Search, label: "Søk" },
     { to: "/offers", icon: MessageCircle, label: "Bytter", badge: offerCount },
     { to: "/messages", icon: MessageCircle, label: "Chat" },
   ];
 
   return (
-    <footer className="fixed bottom-0 left-0 right-0 z-10 w-full rounded-t-2xl bg-white/80 p-4 backdrop-blur-sm">
+    <footer className="fixed bottom-0 left-0 right-0 z-10 w-full rounded-t-2xl bg-white/80 p-2 backdrop-blur-sm">
       <nav className="flex justify-around items-end relative">
         {navItems.slice(0, 2).map((item) => (
           <NavLink
@@ -103,16 +103,16 @@ const BottomNav = () => {
             {({ isActive }) => (
               <>
                 <div className="relative">
-                  <item.icon className="w-7 h-7" strokeWidth={isActive ? 2.5 : 2} />
+                  <item.icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 2} />
                   {item.badge && item.badge > 0 && (
                     <Badge 
-                      className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs bg-[hsl(var(--offer-decline))] text-white border-2 border-white"
+                      className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px] bg-[hsl(var(--offer-decline))] text-white border-2 border-white"
                     >
                       {item.badge > 9 ? '9+' : item.badge}
                     </Badge>
                   )}
                 </div>
-                <span className={cn("text-xs mt-0.5", isActive && "font-bold")}>
+                <span className={cn("text-[10px] mt-0.5", isActive && "font-bold")}>
                   {item.label}
                 </span>
               </>
@@ -130,26 +130,23 @@ const BottomNav = () => {
             }
             navigate('/add');
           }}
-          className="group relative -mt-8 overflow-hidden rounded-full"
+          className="group relative -mt-6 overflow-hidden rounded-full"
         >
           {/* Glowing ring animation */}
-          <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-pink-400 to-purple-400 rounded-full blur-xl opacity-50 group-hover:opacity-70 animate-pulse"></div>
+          <div className="absolute inset-0 bg-primary rounded-full blur-lg opacity-40 group-hover:opacity-60 animate-pulse"></div>
           
           {/* Glass button with spinning animation */}
           <div 
-            className={`relative flex items-center justify-center w-16 h-16 rounded-full shadow-2xl border-4 border-white/40 backdrop-blur-xl transition-all duration-1000 overflow-hidden ${
+            className={`relative flex items-center justify-center w-14 h-14 rounded-full shadow-2xl border-4 border-white/40 backdrop-blur-xl transition-all duration-1000 overflow-hidden ${
               shouldSpin ? 'rotate-[360deg]' : 'rotate-0'
-            } group-hover:scale-110 group-active:scale-95`}
+            } group-hover:scale-110 group-active:scale-95 bg-primary`}
             style={{
-              background: 'radial-gradient(circle at center, rgba(251, 191, 36, 0.95) 0%, rgba(236, 72, 153, 0.95) 50%, rgba(168, 85, 247, 0.95) 100%)',
-              boxShadow: '0 8px 32px rgba(251, 191, 36, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.4), inset 0 -2px 4px rgba(0, 0, 0, 0.2)',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
+              boxShadow: '0 6px 24px hsl(var(--primary) / 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.4), inset 0 -2px 4px rgba(0, 0, 0, 0.2)'
             }}
           >
             {/* Inner glow */}
             <div className="absolute inset-0 rounded-full bg-gradient-to-br from-white/25 to-transparent pointer-events-none"></div>
-            <Plus className={`relative z-10 w-8 h-8 text-white drop-shadow-lg transition-transform duration-300 ${shouldSpin ? 'rotate-90' : 'rotate-0'}`} strokeWidth={3} />
+            <Plus className={`relative z-10 w-7 h-7 text-white drop-shadow-lg transition-transform duration-300 ${shouldSpin ? 'rotate-90' : 'rotate-0'}`} strokeWidth={3} />
           </div>
         </button>
 
@@ -167,16 +164,16 @@ const BottomNav = () => {
             {({ isActive }) => (
               <>
                 <div className="relative">
-                  <item.icon className="w-7 h-7" strokeWidth={isActive ? 2.5 : 2} />
+                  <item.icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 2} />
                   {item.badge && item.badge > 0 && (
                     <Badge 
-                      className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs bg-[hsl(var(--offer-decline))] text-white border-2 border-white"
+                      className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px] bg-[hsl(var(--offer-decline))] text-white border-2 border-white"
                     >
                       {item.badge > 9 ? '9+' : item.badge}
                     </Badge>
                   )}
                 </div>
-                <span className={cn("text-xs mt-0.5", isActive && "font-bold")}>
+                <span className={cn("text-[10px] mt-0.5", isActive && "font-bold")}>
                   {item.label}
                 </span>
               </>
