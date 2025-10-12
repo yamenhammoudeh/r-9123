@@ -63,7 +63,7 @@ const SwapOfferWizard = ({
     queryFn: async () => {
       const { data, error } = await supabase
         .from('listings')
-        .select('price, listing_type')
+        .select('*')
         .eq('id', targetListingId)
         .single();
       
@@ -258,63 +258,62 @@ const SwapOfferWizard = ({
               Velg en eller flere leker du vil bytte med "{listingTitle}"
             </p>
 
-            {/* Sticky Summary Bar - Rett under beskrivelsen */}
+            {/* Sticky Summary Bar + Next Button */}
             {selectedListings.length > 0 && (
-              <div className="sticky top-0 bg-gradient-to-r from-green-50 to-emerald-50 rounded p-2 border border-green-200 z-10 shadow-sm">
-                {showGoalAnimation && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-green-500/20 rounded animate-pulse z-20">
-                    <Sparkles className="h-6 w-6 text-green-600 animate-bounce" />
-                  </div>
-                )}
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between text-[9px] font-medium text-gray-600 mb-1">
-                      <span>Dine leker</span>
-                      <span>Målet</span>
+              <div className="sticky top-0 bg-background z-10 space-y-2 pb-2">
+                <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded p-2 border border-green-200 shadow-sm">
+                  {showGoalAnimation && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-green-500/20 rounded animate-pulse z-20">
+                      <Sparkles className="h-6 w-6 text-green-600 animate-bounce" />
                     </div>
-                    <div className="relative h-3 bg-gray-200 rounded-full overflow-hidden">
-                      <div 
-                        className="absolute h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-500 flex items-center justify-center"
-                        style={{ width: `${percentageReached}%` }}
-                      >
-                        {percentageReached > 20 && (
-                          <span className="text-white text-[8px] font-bold">
-                            {Math.round(percentageReached)}%
-                          </span>
-                        )}
+                  )}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between text-[9px] font-medium text-gray-600 mb-1">
+                        <span>Dine leker</span>
+                        <span>Målet</span>
+                      </div>
+                      <div className="relative h-3 bg-gray-200 rounded-full overflow-hidden">
+                        <div 
+                          className="absolute h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-500 flex items-center justify-center"
+                          style={{ width: `${percentageReached}%` }}
+                        >
+                          {percentageReached > 20 && (
+                            <span className="text-white text-[8px] font-bold">
+                              {Math.round(percentageReached)}%
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[9px]">
-                    <div className="text-center">
-                      <div className="text-green-600 font-bold text-sm">{totalCoins}💰</div>
-                    </div>
-                    <div className="text-gray-400">→</div>
-                    <div className="text-center">
-                      <div className="text-gray-800 font-bold text-sm">{targetPrice}💰</div>
-                    </div>
-                    {priceDifference !== 0 && (
-                      <div className={cn(
-                        "font-semibold text-[9px]",
-                        priceDifference > 0 ? "text-orange-600" : "text-emerald-600"
-                      )}>
-                        {priceDifference > 0 ? `−${priceDifference}` : `+${Math.abs(priceDifference)}`}
+                    <div className="flex items-center gap-1.5 text-[9px]">
+                      <div className="text-center">
+                        <div className="text-green-600 font-bold text-sm">{totalCoins}💰</div>
                       </div>
-                    )}
+                      <div className="text-gray-400">→</div>
+                      <div className="text-center">
+                        <div className="text-gray-800 font-bold text-sm">{targetPrice}💰</div>
+                      </div>
+                      {priceDifference !== 0 && (
+                        <div className={cn(
+                          "font-semibold text-[9px]",
+                          priceDifference > 0 ? "text-orange-600" : "text-emerald-600"
+                        )}>
+                          {priceDifference > 0 ? `−${priceDifference}` : `+${Math.abs(priceDifference)}`}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
+                
+                <Button
+                  onClick={() => setStep(2)}
+                  className="w-full"
+                  size="sm"
+                >
+                  Neste <ArrowRight className="ml-2 h-3 w-3" />
+                </Button>
               </div>
-            )}
-            
-            {/* Next button - visible when items selected */}
-            {selectedListings.length > 0 && (
-              <Button
-                onClick={() => setStep(2)}
-                className="w-full"
-                size="sm"
-              >
-                Neste <ArrowRight className="ml-2 h-3 w-3" />
-              </Button>
             )}
 
             {userListings.length === 0 ? (
@@ -399,7 +398,8 @@ const SwapOfferWizard = ({
                     {selectedListingsData.map(l => (
                       <div 
                         key={l.id} 
-                        className="rounded bg-white shadow-sm overflow-hidden"
+                        className="rounded bg-white shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+                        onClick={() => setViewingListingId(l.id)}
                       >
                         <div className="relative aspect-[3/2] overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
                           <img
@@ -429,11 +429,16 @@ const SwapOfferWizard = ({
                   <div className="text-[9px] font-medium text-green-600 bg-green-100 px-1.5 py-0.5 rounded-full mb-1 inline-block">
                     Du får
                   </div>
-                  <div className="rounded bg-white shadow-sm overflow-hidden">
+                  <div 
+                    className="rounded bg-white shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+                    onClick={() => setViewingListingId(targetListingId)}
+                  >
                     <div className="relative aspect-[3/2] overflow-hidden bg-gradient-to-br from-green-200 via-green-100 to-green-50">
-                      <div className="w-full h-full flex items-center justify-center text-2xl">
-                        🎁
-                      </div>
+                      <img
+                        src={targetListing?.images?.[0] || '/placeholder.svg'}
+                        alt={listingTitle}
+                        className="object-cover w-full h-full"
+                      />
                       <div className="absolute top-1 left-1 bg-green-600 text-white px-1.5 py-0.5 rounded-full text-[8px] font-bold shadow-lg">
                         {targetPrice} 💰
                       </div>
