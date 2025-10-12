@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Edit, Trash2, Eye } from "lucide-react";
+import { ArrowLeft, Edit, Trash2, Eye, Archive, ShoppingBag } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   AlertDialog,
@@ -68,9 +68,35 @@ const MyListingsPage = () => {
     }
   });
 
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      const { error } = await supabase
+        .from('listings')
+        .update({ status })
+        .eq('id', id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['my-listings'] });
+      toast({
+        title: "Oppdatert!",
+        description: "Status er endret",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Feil",
+        description: "Kunne ikke oppdatere status",
+        variant: "destructive"
+      });
+    }
+  });
+
   const activeListings = listings?.filter(l => l.status === 'active') || [];
   const pendingListings = listings?.filter(l => l.status === 'pending') || [];
-  const archivedListings = listings?.filter(l => l.status === 'archived' || l.status === 'sold') || [];
+  const soldListings = listings?.filter(l => l.status === 'sold' || l.status === 'swapped') || [];
+  const inactiveListings = listings?.filter(l => l.status === 'inactive') || [];
 
   const ListingCard = ({ listing }: { listing: any }) => (
     <Card>
@@ -87,7 +113,11 @@ const MyListingsPage = () => {
             <h3 className="font-semibold mb-1">{listing.title}</h3>
             <div className="flex gap-2 mb-2 flex-wrap">
               <Badge variant={listing.status === 'active' ? 'default' : 'secondary'}>
-                {listing.status === 'active' ? 'Aktiv' : listing.status === 'pending' ? 'Venter' : 'Arkivert'}
+                {listing.status === 'active' ? 'Aktiv' : 
+                 listing.status === 'pending' ? 'Venter' : 
+                 listing.status === 'sold' ? 'Solgt' :
+                 listing.status === 'swapped' ? 'Byttet' :
+                 listing.status === 'inactive' ? 'Inaktiv' : 'Ukjent'}
               </Badge>
               <Badge variant="outline">
                 {listing.listing_type === 'swap' ? 'Bytte' : listing.listing_type === 'sell' ? 'Selges' : 'Gis bort'}
@@ -98,10 +128,44 @@ const MyListingsPage = () => {
                 <Eye className="h-4 w-4 mr-1" />
                 Se
               </Button>
-              <Button size="sm" variant="outline" onClick={() => navigate(`/listing/${listing.id}/edit`)} className="w-full sm:w-auto">
-                <Edit className="h-4 w-4 mr-1" />
-                Rediger
-              </Button>
+              {listing.status === 'active' && (
+                <Button size="sm" variant="outline" onClick={() => navigate(`/listing/${listing.id}/edit`)} className="w-full sm:w-auto">
+                  <Edit className="h-4 w-4 mr-1" />
+                  Rediger
+                </Button>
+              )}
+              {listing.status === 'active' && (
+                <>
+                  <Button 
+                    size="sm" 
+                    variant="outline" 
+                    onClick={() => updateStatusMutation.mutate({ id: listing.id, status: 'sold' })} 
+                    className="w-full sm:w-auto"
+                  >
+                    <ShoppingBag className="h-4 w-4 mr-1" />
+                    Solgt
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="outline" 
+                    onClick={() => updateStatusMutation.mutate({ id: listing.id, status: 'inactive' })} 
+                    className="w-full sm:w-auto"
+                  >
+                    <Archive className="h-4 w-4 mr-1" />
+                    Deaktiver
+                  </Button>
+                </>
+              )}
+              {(listing.status === 'inactive' || listing.status === 'sold' || listing.status === 'swapped') && (
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  onClick={() => updateStatusMutation.mutate({ id: listing.id, status: 'active' })} 
+                  className="w-full sm:w-auto"
+                >
+                  Aktiver igjen
+                </Button>
+              )}
               <Button size="sm" variant="destructive" onClick={() => setDeleteId(listing.id)} className="w-full sm:w-auto">
                 <Trash2 className="h-4 w-4 mr-1" />
                 Slett
@@ -126,10 +190,11 @@ const MyListingsPage = () => {
 
       <div className="container py-6">
         <Tabs defaultValue="active" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="active">Aktive ({activeListings.length})</TabsTrigger>
             <TabsTrigger value="pending">Venter ({pendingListings.length})</TabsTrigger>
-            <TabsTrigger value="archived">Arkiv ({archivedListings.length})</TabsTrigger>
+            <TabsTrigger value="sold">Solgt ({soldListings.length})</TabsTrigger>
+            <TabsTrigger value="inactive">Inaktive ({inactiveListings.length})</TabsTrigger>
           </TabsList>
           
           <TabsContent value="active" className="space-y-4 mt-4">
@@ -148,11 +213,19 @@ const MyListingsPage = () => {
             )}
           </TabsContent>
           
-          <TabsContent value="archived" className="space-y-4 mt-4">
-            {archivedListings.length === 0 ? (
-              <p className="text-center text-muted-foreground py-8">Ingen arkiverte annonser</p>
+          <TabsContent value="sold" className="space-y-4 mt-4">
+            {soldListings.length === 0 ? (
+              <p className="text-center text-muted-foreground py-8">Ingen solgte/byttede annonser</p>
             ) : (
-              archivedListings.map(listing => <ListingCard key={listing.id} listing={listing} />)
+              soldListings.map(listing => <ListingCard key={listing.id} listing={listing} />)
+            )}
+          </TabsContent>
+
+          <TabsContent value="inactive" className="space-y-4 mt-4">
+            {inactiveListings.length === 0 ? (
+              <p className="text-center text-muted-foreground py-8">Ingen inaktive annonser</p>
+            ) : (
+              inactiveListings.map(listing => <ListingCard key={listing.id} listing={listing} />)
             )}
           </TabsContent>
         </Tabs>

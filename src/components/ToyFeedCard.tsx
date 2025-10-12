@@ -295,17 +295,23 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
         {/* Content */}
         <div className="px-3 pb-3 space-y-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 cursor-pointer" onClick={handleCardClick}>
             <h3 className="font-bold text-base text-foreground">{listing.title}</h3>
             {getListingTypeBadge()}
           </div>
           
           {description && (
-            <p className="text-sm text-foreground">
+            <p 
+              className="text-sm text-foreground cursor-pointer"
+              onClick={handleCardClick}
+            >
               {displayDescription}
               {shouldTruncate && !showFullDescription && (
                 <button 
-                  onClick={() => setShowFullDescription(true)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowFullDescription(true);
+                  }}
                   className="text-muted-foreground ml-1 font-medium hover:text-foreground"
                 >
                   se mer

@@ -105,7 +105,7 @@ const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardP
           </Button>
         </div>
         <div className="p-2">
-          <h3 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">{listing.title}</h3>
+          <h3 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1 cursor-pointer" onClick={handleClick}>{listing.title}</h3>
           {getPriceDisplay()}
           <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1">
             {/* Distance */}

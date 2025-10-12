@@ -286,8 +286,17 @@ const ListingDetailPage = () => {
           <CardContent className="p-6 space-y-6">
             {/* Title Section */}
             <div>
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <h1 className="text-2xl font-bold text-[#0EA5E9]">{listing.title}</h1>
+                {listing.status === 'sold' && (
+                  <Badge variant="destructive" className="text-sm">SOLGT</Badge>
+                )}
+                {listing.status === 'swapped' && (
+                  <Badge variant="destructive" className="text-sm">BYTTET</Badge>
+                )}
+                {listing.status === 'inactive' && (
+                  <Badge variant="secondary" className="text-sm">INAKTIV</Badge>
+                )}
                 <div className="flex gap-1">
                   {listing.listing_type === 'swap' && <span className="text-xl">🔄</span>}
                   {listing.condition && <span className="text-xl">⭐</span>}
