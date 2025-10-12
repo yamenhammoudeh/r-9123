@@ -234,17 +234,60 @@ const SwapOfferWizard = ({
         </DialogHeader>
 
         {step === 1 && (
-          <div className="space-y-4 px-1">
-            <p className="text-sm text-muted-foreground">
+          <div className="space-y-2 px-1 flex flex-col h-full">
+            <p className="text-xs text-muted-foreground">
               Velg en eller flere leker du vil bytte med "{listingTitle}"
             </p>
+
+            {/* Sticky Summary Bar - Rett under knappene */}
+            {selectedListings.length > 0 && (
+              <div className="sticky top-0 bg-gradient-to-r from-green-50 to-emerald-50 rounded-md p-2 border border-green-200 z-10 shadow-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between text-[9px] font-medium text-gray-600 mb-1">
+                      <span>Dine leker</span>
+                      <span>Målet</span>
+                    </div>
+                    <div className="relative h-3 bg-gray-200 rounded-full overflow-hidden">
+                      <div 
+                        className="absolute h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-500 flex items-center justify-center"
+                        style={{ width: `${percentageReached}%` }}
+                      >
+                        {percentageReached > 20 && (
+                          <span className="text-white text-[8px] font-bold">
+                            {Math.round(percentageReached)}%
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[9px]">
+                    <div className="text-center">
+                      <div className="text-green-600 font-bold text-sm">{totalCoins}💰</div>
+                    </div>
+                    <div className="text-gray-400">→</div>
+                    <div className="text-center">
+                      <div className="text-gray-800 font-bold text-sm">{targetPrice}💰</div>
+                    </div>
+                    {priceDifference !== 0 && (
+                      <div className={cn(
+                        "font-semibold text-[9px]",
+                        priceDifference > 0 ? "text-orange-600" : "text-emerald-600"
+                      )}>
+                        {priceDifference > 0 ? `−${priceDifference}` : `+${Math.abs(priceDifference)}`}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {userListings.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">
                 Du har ingen aktive leker å bytte med
               </p>
             ) : (
-              <div className="grid grid-cols-2 gap-2 max-h-[65vh] overflow-y-auto pr-2 pl-1">
+              <div className="grid grid-cols-2 gap-2 overflow-y-auto pr-2 pl-1 flex-1">
                 {userListings.map((listing) => {
                   const isSelected = selectedListings.includes(listing.id);
                   return (
@@ -299,64 +342,7 @@ const SwapOfferWizard = ({
               </div>
             )}
 
-            {/* Total Value Display */}
-            {selectedListings.length > 0 && (
-              <div className="bg-gradient-to-r from-green-50 to-emerald-100 rounded-lg p-3 space-y-2 border-t-2 border-green-200 mt-3">
-                {/* Progress Bar */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[10px] font-medium text-gray-700">
-                    <span>Dine leker</span>
-                    <span>Målet</span>
-                  </div>
-                  <div className="relative h-5 bg-gray-200 rounded-full overflow-hidden">
-                    <div 
-                      className="absolute h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-500 flex items-center justify-end pr-2"
-                      style={{ width: `${percentageReached}%` }}
-                    >
-                      {percentageReached > 15 && (
-                        <span className="text-white text-[10px] font-bold">
-                          {Math.round(percentageReached)}%
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Value Display */}
-                <div className="flex items-center justify-between pt-1">
-                <div className="text-center">
-                  <div className="text-[10px] text-gray-600">Ditt tilbud</div>
-                  <div className="text-xl font-bold text-green-600">{totalCoins} 💰</div>
-                </div>
-                  
-                  <div className="text-center px-2">
-                    {priceDifference > 0 ? (
-                      <>
-                        <div className="text-[10px] text-orange-600 font-medium">Mangler</div>
-                        <div className="text-base font-bold text-orange-600">-{priceDifference}</div>
-                      </>
-                    ) : priceDifference < 0 ? (
-                      <>
-                        <div className="text-[10px] text-emerald-600 font-medium">Over!</div>
-                        <div className="text-base font-bold text-emerald-600">+{Math.abs(priceDifference)}</div>
-                      </>
-                    ) : (
-                      <>
-                        <div className="text-[10px] text-green-600 font-medium">Perfekt!</div>
-                        <div className="text-base font-bold text-green-600">✓</div>
-                      </>
-                    )}
-                  </div>
-                  
-                <div className="text-center">
-                  <div className="text-[10px] text-gray-600">Ønsket leke</div>
-                  <div className="text-xl font-bold text-gray-800">{targetPrice} 💰</div>
-                </div>
-                </div>
-              </div>
-            )}
-
-            <div className="sticky bottom-0 bg-background border-t pt-3 flex justify-end gap-2 mt-3">
+            <div className="sticky bottom-0 bg-background border-t pt-3 flex justify-end gap-2">
               <Button variant="outline" onClick={handleClose} size="sm">
                 Avbryt
               </Button>
