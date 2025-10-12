@@ -51,12 +51,17 @@ const AddListingPage = () => {
     description: "",
     category: "",
     condition: "",
-    additionalOption: "" as "" | "sell" | "giveaway",
-    // Bytte is always included
+    listingTypes: ["swap"] as ("swap" | "sell" | "giveaway")[],
     price: "",
     estimatedPrice: "",
     location: ""
   });
+  const [isEstimatingPrice, setIsEstimatingPrice] = useState(false);
+  const [priceEstimate, setPriceEstimate] = useState<{
+    price: number;
+    report: string;
+  } | null>(null);
+  const [showPriceReport, setShowPriceReport] = useState(false);
 
   // Schema validation for secure input handling
   const listingSubmitSchema = z.object({
@@ -65,10 +70,15 @@ const AddListingPage = () => {
     category: z.string().trim().min(1, { message: "Kategori er påkrevd" }),
     condition: z.string().trim().min(1, { message: "Tilstand er påkrevd" }),
     location: z.string().trim().min(1, { message: "Lokasjon er påkrevd" }).max(255, { message: "Lokasjon er for lang" }),
-    additionalOption: z.union([z.literal(""), z.literal("sell"), z.literal("giveaway")]),
+    listingTypes: z.array(z.enum(["swap", "sell", "giveaway"])).min(1, { message: "Velg minst én handling" }),
     price: z.string().optional(),
   }).superRefine((data, ctx) => {
-    if (data.additionalOption === "sell") {
+    // Cannot select both sell and giveaway
+    if (data.listingTypes.includes("sell") && data.listingTypes.includes("giveaway")) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Du kan ikke velge både selge og gi bort samtidig", path: ["listingTypes"] });
+    }
+    // Price required if sell is selected
+    if (data.listingTypes.includes("sell")) {
       if (!data.price || isNaN(Number(data.price)) || Number(data.price) <= 0) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Pris må være et positivt tall", path: ["price"] });
       }
@@ -183,12 +193,80 @@ const AddListingPage = () => {
     const percentage = percentages[formData.condition] || 0.3;
     return Math.round(newPrice * percentage);
   };
-  const handleAdditionalOptionChange = (option: "sell" | "giveaway") => {
-    setFormData(prev => ({
-      ...prev,
-      additionalOption: prev.additionalOption === option ? "" : option,
-      price: prev.additionalOption === option ? "" : prev.price
-    }));
+  const handleListingTypeToggle = (type: "swap" | "sell" | "giveaway") => {
+    setFormData(prev => {
+      const currentTypes = prev.listingTypes;
+      let newTypes: ("swap" | "sell" | "giveaway")[];
+      
+      if (currentTypes.includes(type)) {
+        // Remove type if already selected (but keep at least swap)
+        newTypes = currentTypes.filter(t => t !== type);
+        if (newTypes.length === 0) newTypes = ["swap"];
+      } else {
+        // Add type
+        newTypes = [...currentTypes, type];
+        // Remove giveaway if sell is being added, or vice versa
+        if (type === "sell" && newTypes.includes("giveaway")) {
+          newTypes = newTypes.filter(t => t !== "giveaway");
+        } else if (type === "giveaway" && newTypes.includes("sell")) {
+          newTypes = newTypes.filter(t => t !== "sell");
+        }
+      }
+      
+      return {
+        ...prev,
+        listingTypes: newTypes,
+        price: newTypes.includes("sell") ? prev.price : ""
+      };
+    });
+  };
+
+  const handleAIPriceEstimate = async () => {
+    if (!formData.image || !formData.description || !formData.condition) {
+      toast({
+        title: "Mangler informasjon",
+        description: "Vennligst legg til bilde, beskrivelse og tilstand først",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsEstimatingPrice(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('estimate-toy-price', {
+        body: {
+          imageData: formData.image,
+          title: formData.title,
+          description: formData.description,
+          condition: formData.condition,
+          category: formData.category
+        }
+      });
+
+      if (error) throw error;
+
+      if (data?.price && data?.report) {
+        setPriceEstimate({
+          price: data.price,
+          report: data.report
+        });
+        setFormData(prev => ({ ...prev, price: data.price.toString() }));
+        setShowPriceReport(true);
+        toast({
+          title: "🎯 Prisestimat klart!",
+          description: `AI foreslår ${data.price} kr basert på markedspris`,
+        });
+      }
+    } catch (error) {
+      console.error('Price estimate error:', error);
+      toast({
+        title: "Kunne ikke estimere pris",
+        description: "Prøv igjen senere",
+        variant: "destructive"
+      });
+    } finally {
+      setIsEstimatingPrice(false);
+    }
   };
   const totalSteps = 5;
   const progress = step / totalSteps * 100;
@@ -752,7 +830,7 @@ const AddListingPage = () => {
       });
       return null;
     }
-    if (formData.additionalOption === "sell" && !formData.price) {
+    if (formData.listingTypes.includes("sell") && !formData.price) {
       toast({
         title: "Mangler pris",
         description: "Vennligst angi en pris",
@@ -768,7 +846,7 @@ const AddListingPage = () => {
       category: formData.category,
       condition: formData.condition,
       location: formData.location,
-      additionalOption: formData.additionalOption,
+      listingTypes: formData.listingTypes,
       price: formData.price,
     });
     if (!validation.success) {
@@ -822,6 +900,28 @@ const AddListingPage = () => {
       // Combine all image URLs with main image first
       const allImageUrls = [mainPublicUrl, ...additionalImageUrls];
 
+      // Determine listing_type and additional_option based on selections
+      const hasSwap = formData.listingTypes.includes("swap");
+      const hasSell = formData.listingTypes.includes("sell");
+      const hasGiveaway = formData.listingTypes.includes("giveaway");
+      
+      let listingType = 'swap'; // Default
+      let additionalOption = null;
+      
+      if (hasSwap && hasSell) {
+        listingType = 'swap';
+        additionalOption = 'sell';
+      } else if (hasSwap && hasGiveaway) {
+        listingType = 'swap';
+        additionalOption = 'giveaway';
+      } else if (hasSell) {
+        listingType = 'sell';
+        additionalOption = null;
+      } else if (hasGiveaway) {
+        listingType = 'giveaway';
+        additionalOption = null;
+      }
+      
       // Insert listing into database
       const {
         data: insertData,
@@ -832,10 +932,9 @@ const AddListingPage = () => {
         description: formData.description,
         category: formData.category,
         condition: formData.condition,
-        listing_type: 'swap',
-        // Always swap
-        additional_option: formData.additionalOption || null,
-        price: formData.additionalOption === "sell" ? parseFloat(formData.price) : null,
+        listing_type: listingType,
+        additional_option: additionalOption,
+        price: hasSell ? parseFloat(formData.price) : null,
         location: formData.location,
         images: allImageUrls,
         status: 'active' // Always published immediately
@@ -1043,8 +1142,8 @@ const AddListingPage = () => {
                 <Button 
                   type="button" 
                   size="sm" 
-                  variant={formData.additionalOption === "" ? "default" : "outline"} 
-                  onClick={() => setFormData(prev => ({ ...prev, additionalOption: "", price: "" }))}
+                  variant={formData.listingTypes.includes("swap") ? "default" : "outline"} 
+                  onClick={() => handleListingTypeToggle("swap")}
                   className="h-auto py-2.5 px-2"
                 >
                   <div className="text-center">
@@ -1056,8 +1155,8 @@ const AddListingPage = () => {
                 <Button 
                   type="button" 
                   size="sm" 
-                  variant={formData.additionalOption === "sell" ? "default" : "outline"} 
-                  onClick={() => setFormData(prev => ({ ...prev, additionalOption: "sell" }))}
+                  variant={formData.listingTypes.includes("sell") ? "default" : "outline"} 
+                  onClick={() => handleListingTypeToggle("sell")}
                   className="h-auto py-2.5 px-2"
                 >
                   <div className="text-center">
@@ -1069,8 +1168,8 @@ const AddListingPage = () => {
                 <Button 
                   type="button" 
                   size="sm" 
-                  variant={formData.additionalOption === "giveaway" ? "default" : "outline"} 
-                  onClick={() => setFormData(prev => ({ ...prev, additionalOption: "giveaway", price: "" }))}
+                  variant={formData.listingTypes.includes("giveaway") ? "default" : "outline"} 
+                  onClick={() => handleListingTypeToggle("giveaway")}
                   className="h-auto py-2.5 px-2"
                 >
                   <div className="text-center">
@@ -1081,22 +1180,76 @@ const AddListingPage = () => {
               </div>
             </div>
 
-            {formData.additionalOption === "sell" && <div className="space-y-1.5">
+            {formData.listingTypes.includes("sell") && <div className="space-y-2">
                 <label className="block text-xs font-semibold">Pris (kr)</label>
-                <Input 
-                  type="number" 
-                  placeholder="100" 
-                  value={formData.price} 
-                  onChange={e => setFormData({
-                    ...formData,
-                    price: e.target.value
-                  })} 
-                  required 
-                  className="h-9 text-sm" 
-                />
+                <div className="flex gap-2">
+                  <div className="flex-1">
+                    <Input 
+                      type="number" 
+                      placeholder="100" 
+                      value={formData.price} 
+                      onChange={e => setFormData({
+                        ...formData,
+                        price: e.target.value
+                      })} 
+                      required 
+                      className="h-9 text-sm" 
+                    />
+                  </div>
+                  <Button 
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={handleAIPriceEstimate}
+                    disabled={isEstimatingPrice || !formData.image || !formData.description}
+                    className="h-9 text-[10px] whitespace-nowrap"
+                  >
+                    {isEstimatingPrice ? (
+                      <>
+                        <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                        AI...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3 h-3 mr-1" />
+                        Bruk AI
+                      </>
+                    )}
+                  </Button>
+                </div>
                 {formData.price && <p className="text-[10px] text-muted-foreground">
                   Vises som <span className="font-semibold text-primary">{formData.price} coins</span> for andre brukere
                 </p>}
+                
+                {priceEstimate && (
+                  <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-300 rounded-xl p-3 space-y-2">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="text-2xl">🎯</div>
+                        <div>
+                          <p className="text-xs font-bold text-purple-900">AI-anbefalt pris</p>
+                          <p className="text-lg font-bold text-purple-600">{priceEstimate.price} kr</p>
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setShowPriceReport(!showPriceReport)}
+                        className="h-6 text-[10px] text-purple-700"
+                      >
+                        {showPriceReport ? "Skjul rapport" : "Se rapport"}
+                      </Button>
+                    </div>
+                    
+                    {showPriceReport && (
+                      <div className="bg-white rounded-lg p-2.5 border border-purple-200">
+                        <p className="text-[10px] font-semibold text-purple-900 mb-1">📊 Basert på:</p>
+                        <p className="text-[10px] text-purple-700 whitespace-pre-wrap">{priceEstimate.report}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>}
 
             <div>
