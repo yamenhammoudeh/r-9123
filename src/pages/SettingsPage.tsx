@@ -8,11 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Camera, Loader2 } from "lucide-react";
+import { ArrowLeft, Camera, Loader2, Bell } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AvatarSelector } from "@/components/AvatarSelector";
 import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
+import { Switch } from "@/components/ui/switch";
 
 const SettingsPage = () => {
   const navigate = useNavigate();
@@ -30,6 +31,9 @@ const SettingsPage = () => {
   const [meetingAddress, setMeetingAddress] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [notificationMessages, setNotificationMessages] = useState(true);
+  const [notificationOffers, setNotificationOffers] = useState(true);
+  const [notificationSearches, setNotificationSearches] = useState(true);
 
   const { data: profile } = useQuery({
     queryKey: ['profile', user?.id],
@@ -48,6 +52,9 @@ const SettingsPage = () => {
       setHomeAddress(data.home_address || '');
       setSchoolAddress(data.school_address || '');
       setMeetingAddress(data.meeting_address || '');
+      setNotificationMessages(data.notification_messages ?? true);
+      setNotificationOffers(data.notification_offers ?? true);
+      setNotificationSearches(data.notification_searches ?? true);
       
       return data;
     },
@@ -64,7 +71,10 @@ const SettingsPage = () => {
           location: location,
           home_address: homeAddress,
           school_address: schoolAddress,
-          meeting_address: meetingAddress
+          meeting_address: meetingAddress,
+          notification_messages: notificationMessages,
+          notification_offers: notificationOffers,
+          notification_searches: notificationSearches
         })
         .eq('id', user!.id);
 
@@ -237,6 +247,56 @@ const SettingsPage = () => {
                 Lagre endringer
               </Button>
             </form>
+          </CardContent>
+        </Card>
+
+        {/* Notifications */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Bell className="h-5 w-5" />
+              Varslinger
+            </CardTitle>
+            <CardDescription>Velg hvilke varsler du vil motta</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label htmlFor="notification-messages">Nye meldinger</Label>
+                <p className="text-sm text-muted-foreground">Få varsel når du mottar nye meldinger</p>
+              </div>
+              <Switch
+                id="notification-messages"
+                checked={notificationMessages}
+                onCheckedChange={setNotificationMessages}
+              />
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label htmlFor="notification-offers">Nye tilbud</Label>
+                <p className="text-sm text-muted-foreground">Få varsel når du mottar nye tilbud</p>
+              </div>
+              <Switch
+                id="notification-offers"
+                checked={notificationOffers}
+                onCheckedChange={setNotificationOffers}
+              />
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label htmlFor="notification-searches">Søketreff</Label>
+                <p className="text-sm text-muted-foreground">Få varsel når det finnes nye treff på lagrede søk</p>
+              </div>
+              <Switch
+                id="notification-searches"
+                checked={notificationSearches}
+                onCheckedChange={setNotificationSearches}
+              />
+            </div>
+            <Button onClick={handleUpdateProfile} disabled={updateProfileMutation.isPending}>
+              {updateProfileMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Lagre innstillinger
+            </Button>
           </CardContent>
         </Card>
 

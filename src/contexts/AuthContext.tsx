@@ -3,6 +3,7 @@ import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
+import { registerToken, removeToken } from "@/lib/notifications";
 
 interface AuthContextType {
   user: User | null;
@@ -34,12 +35,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setSession(session);
         setUser(session?.user ?? null);
         
-        if (event === 'SIGNED_IN') {
+        if (event === 'SIGNED_IN' && session?.user) {
           queryClient.invalidateQueries();
+          // Register FCM token after sign in
+          setTimeout(() => {
+            registerToken(session.user.id);
+          }, 0);
         }
         
         if (event === 'SIGNED_OUT') {
           queryClient.clear();
+          // Remove FCM token on sign out
+          setTimeout(() => {
+            removeToken();
+          }, 0);
         }
       }
     );
@@ -49,6 +58,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setSession(session);
       setUser(session?.user ?? null);
       setIsLoading(false);
+      
+      // Register token if already signed in
+      if (session?.user) {
+        setTimeout(() => {
+          registerToken(session.user.id);
+        }, 0);
+      }
     });
 
     return () => subscription.unsubscribe();

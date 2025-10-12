@@ -260,6 +260,33 @@ export type Database = {
           },
         ]
       }
+      fcm_tokens: {
+        Row: {
+          created_at: string
+          id: string
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          platform: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       listings: {
         Row: {
           additional_option: string | null
@@ -582,6 +609,9 @@ export type Database = {
           id: string
           location: string | null
           meeting_address: string | null
+          notification_messages: boolean | null
+          notification_offers: boolean | null
+          notification_searches: boolean | null
           parent_approved: boolean | null
           parent_email: string | null
           phone_number: string | null
@@ -602,6 +632,9 @@ export type Database = {
           id: string
           location?: string | null
           meeting_address?: string | null
+          notification_messages?: boolean | null
+          notification_offers?: boolean | null
+          notification_searches?: boolean | null
           parent_approved?: boolean | null
           parent_email?: string | null
           phone_number?: string | null
@@ -622,6 +655,9 @@ export type Database = {
           id?: string
           location?: string | null
           meeting_address?: string | null
+          notification_messages?: boolean | null
+          notification_offers?: boolean | null
+          notification_searches?: boolean | null
           parent_approved?: boolean | null
           parent_email?: string | null
           phone_number?: string | null

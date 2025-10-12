@@ -128,14 +128,37 @@ serve(async (req) => {
           .from("search_notifications")
           .insert(searchNotifications);
 
-        // Create a user notification
-        await supabaseClient.from("notifications").insert({
-          user_id: search.user_id,
-          type: `search_alert_${search.notification_frequency}`,
-          title: "Nye treff på lagret søk! 🎯",
-          message: `Du har ${newListings.length} nye ${newListings.length === 1 ? 'treff' : 'treff'} på "${search.search_name}"`,
-          link_url: `/search?savedSearchId=${search.id}`,
-        });
+        // Check notification preferences
+        const { data: userProfile } = await supabaseClient
+          .from("profiles")
+          .select("notification_searches")
+          .eq("id", search.user_id)
+          .single();
+
+        if (userProfile?.notification_searches !== false) {
+          // Create a user notification
+          await supabaseClient.from("notifications").insert({
+            user_id: search.user_id,
+            type: `search_alert_${search.notification_frequency}`,
+            title: "Nye treff på lagret søk! 🎯",
+            message: `Du har ${newListings.length} nye ${newListings.length === 1 ? 'treff' : 'treff'} på "${search.search_name}"`,
+            link_url: `/search?savedSearchId=${search.id}`,
+          });
+
+          // Send push notification
+          await supabaseClient.functions.invoke("send-notification", {
+            body: {
+              userIds: [search.user_id],
+              title: "Nye treff på lagret søk! 🎯",
+              body: `Du har ${newListings.length} nye ${newListings.length === 1 ? 'treff' : 'treff'} på "${search.search_name}"`,
+              data: {
+                type: "search_match",
+                searchId: search.id,
+                url: `/search?savedSearchId=${search.id}`,
+              },
+            },
+          });
+        }
 
         // Update last_notified_at
         await supabaseClient

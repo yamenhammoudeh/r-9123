@@ -3,8 +3,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
+import { setupNotificationListeners, requestPermissions } from "./lib/notifications";
 import MobileLayout from "./components/MobileLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
@@ -64,6 +65,21 @@ const ScrollToTop = () => {
   return null;
 };
 
+// Component to set up notifications
+const NotificationSetup = () => {
+  const navigate = useNavigate();
+  
+  useEffect(() => {
+    // Request permissions on app start
+    requestPermissions();
+    
+    // Setup notification listeners
+    setupNotificationListeners(navigate);
+  }, [navigate]);
+  
+  return null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -72,6 +88,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <ScrollToTop />
+          <NotificationSetup />
           <Routes>
             <Route path="/onboarding" element={<OnboardingPage />} />
             <Route path="/auth" element={<AuthPage />} />
