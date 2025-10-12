@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { nb } from "date-fns/locale";
 import { playRetroClickSound } from "@/lib/soundEffects";
-import { MapPin, Heart, MessageCircle, Share2, Bookmark, MoreVertical, ZoomIn, Coins, Gift } from "lucide-react";
+import { MapPin, Heart, MessageCircle, ArrowLeftRight, Bookmark, MoreVertical, ZoomIn, Coins, Gift } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -163,11 +163,25 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
               target.src = 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800';
             }}
           />
-          {/* Zoom Button */}
+          
+          {/* Til bytte Button - Top Right */}
+          <Button
+            className="absolute top-3 right-3 bg-yellow-400 hover:bg-yellow-500 text-black font-bold rounded-full px-4 py-2 h-auto text-sm shadow-lg"
+            onClick={(e) => {
+              e.stopPropagation();
+              // TODO: Open swap wizard for this product
+              console.log('Swap clicked for:', listing.id);
+            }}
+          >
+            <ArrowLeftRight className="h-4 w-4 mr-1" />
+            Til bytte
+          </Button>
+
+          {/* Zoom Button - Bottom Right */}
           <Button
             variant="outline"
             size="icon"
-            className="absolute bottom-3 right-3 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-10 w-10 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
+            className="absolute bottom-3 right-3 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-10 w-10 backdrop-blur-sm transition-opacity"
             onClick={(e) => {
               e.stopPropagation();
               setShowImageZoom(true);
@@ -204,8 +218,12 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
               variant="ghost"
               size="icon"
               className="h-9 w-9"
+              onClick={(e) => {
+                e.stopPropagation();
+                console.log('Swap clicked for:', listing.id);
+              }}
             >
-              <Share2 className="h-6 w-6" />
+              <ArrowLeftRight className="h-6 w-6" />
             </Button>
           </div>
           <Button
