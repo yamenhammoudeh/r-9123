@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { QRCodeSVG } from "qrcode.react";
-import { Share2, Copy, Check, Download } from "lucide-react";
+import { Share2, Copy, Check, Download, ArrowLeft } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
@@ -102,7 +102,17 @@ export const ProfileQRDialog = ({ open, onOpenChange, userId }: ProfileQRDialogP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-center">Del min profil</DialogTitle>
+          <DialogTitle className="text-center flex items-center justify-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => onOpenChange(false)}
+              className="absolute left-2 top-2"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            Del min profil
+          </DialogTitle>
           <DialogDescription className="text-center">
             Skann QR-koden for å besøke min profil
           </DialogDescription>

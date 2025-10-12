@@ -138,12 +138,6 @@ const ProfilePage = () => {
         </Button>
         <h1 className="text-xl font-semibold">{t("profile")}</h1>
         <div className="flex gap-2">
-          {/* Coins Display */}
-          <div className="flex items-center gap-1 bg-yellow-100 text-yellow-800 px-3 py-1.5 rounded-full border border-yellow-300">
-            <Coins className="h-4 w-4" />
-            <span className="font-bold text-sm">{profile?.coins || 0}</span>
-          </div>
-          
           <Button
             variant="ghost"
             size="icon"
@@ -211,7 +205,13 @@ const ProfilePage = () => {
       {/* Profile Info */}
       <div className="px-6 mt-20">
         <div className="mb-4">
-          <h2 className="text-2xl font-bold">{profile?.full_name || user?.email}</h2>
+          <div className="flex items-center gap-2 mb-2">
+            <h2 className="text-2xl font-bold">{profile?.full_name || user?.email}</h2>
+            <div className="flex items-center gap-1 bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full border border-yellow-300">
+              <Coins className="h-4 w-4" />
+              <span className="font-bold text-sm">{profile?.coins || 0}</span>
+            </div>
+          </div>
           <p className="text-muted-foreground">📍 {profile?.location || 'Norge'}</p>
         </div>
 

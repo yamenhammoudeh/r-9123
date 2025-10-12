@@ -431,7 +431,17 @@ const CoinsPurchase = () => {
         <Dialog open={showSendDialog} onOpenChange={setShowSendDialog}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Send Coins til Venn</DialogTitle>
+              <DialogTitle className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setShowSendDialog(false)}
+                  className="absolute left-2 top-2"
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                </Button>
+                Send Coins til Venn
+              </DialogTitle>
             </DialogHeader>
 
             <div className="space-y-4">
@@ -512,7 +522,17 @@ const CoinsPurchase = () => {
         <Dialog open={showQRScanner} onOpenChange={setShowQRScanner}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Skann QR-kode</DialogTitle>
+              <DialogTitle className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setShowQRScanner(false)}
+                  className="absolute left-2 top-2"
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                </Button>
+                Skann QR-kode
+              </DialogTitle>
             </DialogHeader>
             <div id="qr-reader" className="w-full"></div>
             <Button variant="outline" onClick={() => setShowQRScanner(false)}>
