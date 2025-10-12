@@ -218,9 +218,9 @@ const SwapOfferWizard = ({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto text-sm">
         <DialogHeader>
-          <DialogTitle className="text-xl">Foreslå bytte</DialogTitle>
+          <DialogTitle className="text-base md:text-xl">Foreslå bytte</DialogTitle>
           
           {/* Progress Bar */}
           <div className="flex items-center gap-2 mt-4">
@@ -264,36 +264,34 @@ const SwapOfferWizard = ({
                       )}
                       
                       {/* Image */}
-                      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50 group">
+                      <div className="relative aspect-[3/2] overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50 group">
                         <img
                           src={listing.images?.[0] || '/placeholder.svg'}
                           alt={listing.title}
                           className="object-cover w-full h-full"
                         />
-                        {/* Info Button */}
+                        {/* Info Button - alltid synlig på mobil */}
                         <Button
                           variant="outline"
                           size="icon"
-                          className="absolute bottom-2 left-2 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-8 w-8 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="absolute bottom-1.5 left-1.5 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-7 w-7 backdrop-blur-sm md:opacity-0 md:group-hover:opacity-100 transition-opacity"
                           onClick={(e) => {
                             e.stopPropagation();
                             setViewingListingId(listing.id);
                           }}
                         >
-                          <Info className="h-4 w-4 text-gray-800" />
+                          <Info className="h-3 w-3 text-gray-800" />
                         </Button>
                       </div>
                       
                       {/* Content */}
-                      <div className="p-2">
-                        <h3 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">
+                      <div className="p-1.5">
+                        <h3 className="font-bold text-gray-800 text-[11px] mb-0.5 line-clamp-1">
                           {listing.title}
                         </h3>
-                        <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1">
-                          <p className="text-xs font-bold text-green-600">
-                            {listing.price || 0} 💰
-                          </p>
-                        </div>
+                        <p className="text-[10px] font-bold text-green-600">
+                          {listing.price || 0} 💰
+                        </p>
                       </div>
                     </div>
                   );
@@ -303,96 +301,95 @@ const SwapOfferWizard = ({
 
             {/* Total Value Display */}
             {selectedListings.length > 0 && (
-              <div className="sticky bottom-0 bg-background border-t-2 border-green-300 pt-4 mt-4">
-                <div className="bg-gradient-to-r from-green-50 to-emerald-100 rounded-lg p-4 space-y-3">
-                  {/* Progress Bar */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs font-medium text-gray-700">
-                      <span>Dine leker</span>
-                      <span>Målet</span>
-                    </div>
-                    <div className="relative h-6 bg-gray-200 rounded-full overflow-hidden">
-                      <div 
-                        className="absolute h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-500 flex items-center justify-end pr-2"
-                        style={{ width: `${percentageReached}%` }}
-                      >
-                        {percentageReached > 15 && (
-                          <span className="text-white text-xs font-bold">
-                            {Math.round(percentageReached)}%
-                          </span>
-                        )}
-                      </div>
-                    </div>
+              <div className="bg-gradient-to-r from-green-50 to-emerald-100 rounded-lg p-3 space-y-2 border-t-2 border-green-200 mt-3">
+                {/* Progress Bar */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] font-medium text-gray-700">
+                    <span>Dine leker</span>
+                    <span>Målet</span>
                   </div>
-
-                  {/* Value Display */}
-                  <div className="flex items-center justify-between">
-                  <div className="text-center">
-                    <div className="text-xs text-gray-600">Ditt tilbud</div>
-                    <div className="text-2xl font-bold text-green-600">{totalCoins} 💰</div>
-                  </div>
-                    
-                    <div className="text-center px-4">
-                      {priceDifference > 0 ? (
-                        <>
-                          <div className="text-xs text-orange-600 font-medium">Mangler</div>
-                          <div className="text-xl font-bold text-orange-600">-{priceDifference}</div>
-                        </>
-                      ) : priceDifference < 0 ? (
-                        <>
-                          <div className="text-xs text-emerald-600 font-medium">Over målet!</div>
-                          <div className="text-xl font-bold text-emerald-600">+{Math.abs(priceDifference)}</div>
-                        </>
-                      ) : (
-                        <>
-                          <div className="text-xs text-green-600 font-medium">Perfekt!</div>
-                          <div className="text-xl font-bold text-green-600">✓</div>
-                        </>
+                  <div className="relative h-5 bg-gray-200 rounded-full overflow-hidden">
+                    <div 
+                      className="absolute h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-500 flex items-center justify-end pr-2"
+                      style={{ width: `${percentageReached}%` }}
+                    >
+                      {percentageReached > 15 && (
+                        <span className="text-white text-[10px] font-bold">
+                          {Math.round(percentageReached)}%
+                        </span>
                       )}
                     </div>
-                    
-                  <div className="text-center">
-                    <div className="text-xs text-gray-600">Ønsket leke</div>
-                    <div className="text-2xl font-bold text-gray-800">{targetPrice} 💰</div>
                   </div>
+                </div>
+
+                {/* Value Display */}
+                <div className="flex items-center justify-between pt-1">
+                <div className="text-center">
+                  <div className="text-[10px] text-gray-600">Ditt tilbud</div>
+                  <div className="text-xl font-bold text-green-600">{totalCoins} 💰</div>
+                </div>
+                  
+                  <div className="text-center px-2">
+                    {priceDifference > 0 ? (
+                      <>
+                        <div className="text-[10px] text-orange-600 font-medium">Mangler</div>
+                        <div className="text-base font-bold text-orange-600">-{priceDifference}</div>
+                      </>
+                    ) : priceDifference < 0 ? (
+                      <>
+                        <div className="text-[10px] text-emerald-600 font-medium">Over!</div>
+                        <div className="text-base font-bold text-emerald-600">+{Math.abs(priceDifference)}</div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="text-[10px] text-green-600 font-medium">Perfekt!</div>
+                        <div className="text-base font-bold text-green-600">✓</div>
+                      </>
+                    )}
                   </div>
+                  
+                <div className="text-center">
+                  <div className="text-[10px] text-gray-600">Ønsket leke</div>
+                  <div className="text-xl font-bold text-gray-800">{targetPrice} 💰</div>
+                </div>
                 </div>
               </div>
             )}
 
-            <div className="flex justify-end gap-2 pt-4">
-              <Button variant="outline" onClick={handleClose}>
+            <div className="sticky bottom-0 bg-background border-t pt-3 flex justify-end gap-2 mt-3">
+              <Button variant="outline" onClick={handleClose} size="sm">
                 Avbryt
               </Button>
               <Button
                 onClick={() => setStep(2)}
                 disabled={selectedListings.length === 0}
+                size="sm"
               >
-                Neste <ArrowRight className="ml-2 h-4 w-4" />
+                Neste <ArrowRight className="ml-2 h-3 w-3" />
               </Button>
             </div>
           </div>
         )}
 
         {step === 2 && (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {/* Swap Preview */}
-            <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-4">
-              <p className="text-sm font-semibold mb-4 text-gray-700">Oppsummering av bytte:</p>
+            <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-3">
+              <p className="text-xs md:text-sm font-semibold mb-3 text-gray-700">Oppsummering av bytte:</p>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {/* What you're giving */}
                 <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="text-xs font-medium text-orange-600 bg-orange-100 px-3 py-1 rounded-full">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="text-[10px] font-medium text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full">
                       Du gir
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-1.5">
                     {selectedListingsData.map(l => (
                       <div 
                         key={l.id} 
-                        className="rounded-md bg-white shadow-md overflow-hidden"
+                        className="rounded-md bg-white shadow-sm overflow-hidden"
                       >
                         <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
                           <img
@@ -401,11 +398,11 @@ const SwapOfferWizard = ({
                             className="object-cover w-full h-full"
                           />
                         </div>
-                        <div className="p-2">
-                          <h4 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">
+                        <div className="p-1.5">
+                          <h4 className="font-bold text-gray-800 text-[11px] mb-0.5 line-clamp-1">
                             {l.title}
                           </h4>
-                          <div className="flex items-center gap-1 text-amber-600 font-semibold text-[10px]">
+                          <div className="flex items-center gap-0.5 text-amber-600 font-semibold text-[10px]">
                             <span>{l.price} 💰</span>
                           </div>
                         </div>
@@ -424,22 +421,22 @@ const SwapOfferWizard = ({
                 
                 {/* What you're getting */}
                 <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="text-xs font-medium text-green-600 bg-green-100 px-3 py-1 rounded-full">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="text-[10px] font-medium text-green-600 bg-green-100 px-2 py-0.5 rounded-full">
                       Du får
                     </div>
                   </div>
-                  <div className="rounded-md bg-white shadow-md overflow-hidden max-w-[200px]">
+                  <div className="rounded-md bg-white shadow-sm overflow-hidden max-w-[180px]">
                     <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-green-200 via-green-100 to-green-50">
-                      <div className="w-full h-full flex items-center justify-center text-4xl">
+                      <div className="w-full h-full flex items-center justify-center text-3xl">
                         🎁
                       </div>
                     </div>
-                    <div className="p-2">
-                      <h4 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-2">
+                    <div className="p-1.5">
+                      <h4 className="font-bold text-gray-800 text-[11px] mb-0.5 line-clamp-2">
                         {listingTitle}
                       </h4>
-                      <div className="flex items-center gap-1 text-amber-600 font-semibold text-[10px]">
+                      <div className="flex items-center gap-0.5 text-amber-600 font-semibold text-[10px]">
                         <span>{targetPrice} 💰</span>
                       </div>
                     </div>
@@ -450,53 +447,54 @@ const SwapOfferWizard = ({
 
             {/* Coins */}
             <div>
-              <label className="text-sm font-medium">Legg til 💰 (valgfritt)</label>
-              <div className="flex items-center gap-3 mt-2">
+              <label className="text-xs font-medium">Legg til 💰 (valgfritt)</label>
+              <div className="flex items-center gap-2 mt-2">
                 <Button
                   type="button"
                   variant="outline"
-                  size="icon"
+                  size="sm"
                   onClick={() => setCoinAmount(Math.max(0, coinAmount - 10))}
                 >
-                  <Minus className="h-4 w-4" />
+                  <Minus className="h-3 w-3" />
                 </Button>
                 <div className="flex-1 text-center">
-                  <div className="text-2xl font-bold">{coinAmount} 💰</div>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="text-xl md:text-2xl font-bold">{coinAmount} 💰</div>
+                  <div className="text-[10px] text-muted-foreground">
                     Tilgjengelig: {profile?.coins || 0} 💰
                   </div>
                 </div>
                 <Button
                   type="button"
                   variant="outline"
-                  size="icon"
+                  size="sm"
                   onClick={() => setCoinAmount(Math.min(profile?.coins || 0, coinAmount + 10))}
                   disabled={coinAmount >= (profile?.coins || 0)}
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-3 w-3" />
                 </Button>
               </div>
             </div>
 
             {/* Message */}
             <div>
-              <label className="text-sm font-medium">Melding (valgfritt)</label>
+              <label className="text-xs font-medium">Melding (valgfritt)</label>
               <Textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Skriv en melding til selgeren..."
-                className="mt-2"
-                rows={3}
+                className="mt-2 text-sm"
+                rows={2}
               />
             </div>
 
-            <div className="flex justify-between gap-2 pt-4">
-              <Button variant="outline" onClick={() => setStep(1)}>
-                <ArrowLeft className="mr-2 h-4 w-4" /> Tilbake
+            <div className="sticky bottom-0 bg-background border-t pt-3 flex justify-between gap-2 mt-3">
+              <Button variant="outline" onClick={() => setStep(1)} size="sm">
+                <ArrowLeft className="mr-2 h-3 w-3" /> Tilbake
               </Button>
               <Button
                 onClick={handleSubmit}
                 disabled={createOfferMutation.isPending}
+                size="sm"
               >
                 {createOfferMutation.isPending ? "Sender..." : "Send tilbud"}
               </Button>

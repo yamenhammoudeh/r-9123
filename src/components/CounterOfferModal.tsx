@@ -191,33 +191,33 @@ const CounterOfferModal = ({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto text-sm">
         <DialogHeader>
-          <DialogTitle className="text-xl">Foreslå endring</DialogTitle>
-          <p className="text-sm text-muted-foreground mt-2">
+          <DialogTitle className="text-base md:text-xl">Foreslå endring</DialogTitle>
+          <p className="text-xs text-muted-foreground mt-2">
             Velg leker fra kjøperens liste du vil bytte med
           </p>
         </DialogHeader>
 
         <div className="space-y-4">
           {/* Original Offer Preview */}
-          <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4 border-2 border-purple-200">
-            <p className="text-sm font-semibold mb-3 text-center text-purple-700">
+          <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-3 border-2 border-purple-200">
+            <p className="text-xs md:text-sm font-semibold mb-2 text-center text-purple-700">
               Opprinnelig tilbud fra {originalOffer.from_profile?.full_name}
             </p>
             
-            <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 gap-3">
               {/* What they're offering */}
               {originalOfferItems.length > 0 && (
                 <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="text-xs font-medium text-purple-600 bg-purple-100 px-3 py-1 rounded-full">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="text-[10px] font-medium text-purple-600 bg-purple-100 px-2 py-0.5 rounded-full">
                       De tilbyr
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-1.5">
                     {originalOfferItems.map((item: any) => (
-                      <div key={item.id} className="rounded-md bg-white shadow-md overflow-hidden">
+                      <div key={item.id} className="rounded-md bg-white shadow-sm overflow-hidden">
                         <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-purple-200 via-purple-100 to-purple-50">
                           <img
                             src={item.listing?.images?.[0] || '/placeholder.svg'}
@@ -225,12 +225,12 @@ const CounterOfferModal = ({
                             className="object-cover w-full h-full"
                           />
                         </div>
-                        <div className="p-2">
-                          <h4 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1">
+                        <div className="p-1.5">
+                          <h4 className="font-bold text-gray-800 text-[11px] mb-0.5 line-clamp-1">
                             {item.listing?.title}
                           </h4>
                           {item.listing?.price && (
-                            <div className="flex items-center gap-1 text-amber-600 font-semibold text-[10px]">
+                            <div className="flex items-center gap-0.5 text-amber-600 font-semibold text-[10px]">
                               <Coins className="w-3 h-3" />
                               <span>{item.listing.price}</span>
                             </div>
@@ -420,50 +420,51 @@ const CounterOfferModal = ({
 
           {/* Coins */}
           <div>
-            <label className="text-sm font-medium">Be om ekstra coins (valgfritt)</label>
-            <div className="flex items-center gap-3 mt-2">
+            <label className="text-xs font-medium">Be om ekstra coins (valgfritt)</label>
+            <div className="flex items-center gap-2 mt-2">
               <Button
                 type="button"
                 variant="outline"
-                size="icon"
+                size="sm"
                 onClick={() => setCoinAmount(Math.max(0, coinAmount - 10))}
               >
-                <Minus className="h-4 w-4" />
+                <Minus className="h-3 w-3" />
               </Button>
               <div className="flex-1 text-center">
-                <div className="text-2xl font-bold">{coinAmount}</div>
-                <div className="text-xs text-muted-foreground">coins</div>
+                <div className="text-xl md:text-2xl font-bold">{coinAmount}</div>
+                <div className="text-[10px] text-muted-foreground">coins</div>
               </div>
               <Button
                 type="button"
                 variant="outline"
-                size="icon"
+                size="sm"
                 onClick={() => setCoinAmount(coinAmount + 10)}
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3 w-3" />
               </Button>
             </div>
           </div>
 
           {/* Message */}
           <div>
-            <label className="text-sm font-medium">Melding (valgfritt)</label>
+            <label className="text-xs font-medium">Melding (valgfritt)</label>
             <Textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Forklart hvorfor du foreslår denne endringen..."
-              className="mt-2"
-              rows={3}
+              className="mt-2 text-sm"
+              rows={2}
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-4">
-            <Button variant="outline" onClick={handleClose}>
+          <div className="sticky bottom-0 bg-background border-t pt-3 flex justify-end gap-2 mt-3">
+            <Button variant="outline" onClick={handleClose} size="sm">
               Avbryt
             </Button>
             <Button
               onClick={handleSubmit}
               disabled={createCounterOfferMutation.isPending || selectedListings.length === 0}
+              size="sm"
             >
               {createCounterOfferMutation.isPending ? "Sender..." : "Send mottilbud"}
             </Button>
