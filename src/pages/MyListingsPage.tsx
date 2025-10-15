@@ -295,7 +295,7 @@ const MyListingsPage = () => {
             {activeListings.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Ingen aktive annonser</p>
             ) : (
-              <div className={view === 'grid' ? 'grid grid-cols-2 gap-4' : 'space-y-4'}>
+              <div className={view === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4' : 'space-y-4'}>
                 {activeListings.map(listing => <ListingCardWithActions key={listing.id} listing={listing} />)}
               </div>
             )}
@@ -305,7 +305,7 @@ const MyListingsPage = () => {
             {pendingListings.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Ingen ventende annonser</p>
             ) : (
-              <div className={view === 'grid' ? 'grid grid-cols-2 gap-4' : 'space-y-4'}>
+              <div className={view === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4' : 'space-y-4'}>
                 {pendingListings.map(listing => <ListingCardWithActions key={listing.id} listing={listing} />)}
               </div>
             )}
@@ -315,7 +315,7 @@ const MyListingsPage = () => {
             {soldListings.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Ingen solgte/byttede annonser</p>
             ) : (
-              <div className={view === 'grid' ? 'grid grid-cols-2 gap-4' : 'space-y-4'}>
+              <div className={view === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4' : 'space-y-4'}>
                 {soldListings.map(listing => <ListingCardWithActions key={listing.id} listing={listing} />)}
               </div>
             )}
@@ -325,7 +325,7 @@ const MyListingsPage = () => {
             {inactiveListings.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Ingen inaktive annonser</p>
             ) : (
-              <div className={view === 'grid' ? 'grid grid-cols-2 gap-4' : 'space-y-4'}>
+              <div className={view === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4' : 'space-y-4'}>
                 {inactiveListings.map(listing => <ListingCardWithActions key={listing.id} listing={listing} />)}
               </div>
             )}
