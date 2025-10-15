@@ -206,7 +206,7 @@ const Home = () => {
       {/* Main Content */}
       <main className="flex-grow px-6">
         {viewMode === 'grid' ? (
-          <div className="grid grid-cols-2 gap-4 transition-all duration-300">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 transition-all duration-300">
             {listings.length > 0 ? (
               listings.map((listing: any) => (
                 <ToyCard 
@@ -217,7 +217,7 @@ const Home = () => {
                 />
               ))
             ) : (
-              <p className="col-span-2 text-center text-muted-foreground py-8">
+              <p className="col-span-2 sm:col-span-3 md:col-span-4 lg:col-span-5 xl:col-span-6 text-center text-muted-foreground py-8">
                 Ingen leker tilgjengelig
               </p>
             )}
