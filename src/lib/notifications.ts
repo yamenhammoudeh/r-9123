@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -12,7 +13,15 @@ export interface NotificationPayload {
   };
 }
 
+// Check if we're on a native platform
+const isNativePlatform = () => Capacitor.isNativePlatform();
+
 export const requestPermissions = async (): Promise<boolean> => {
+  if (!isNativePlatform()) {
+    console.log('Push notifications only available on native platforms');
+    return false;
+  }
+  
   try {
     const result = await PushNotifications.requestPermissions();
     
@@ -29,6 +38,10 @@ export const requestPermissions = async (): Promise<boolean> => {
 };
 
 export const registerToken = async (userId: string): Promise<void> => {
+  if (!isNativePlatform()) {
+    return; // Skip on web
+  }
+  
   try {
     // Get platform
     const platform = getPlatform();
@@ -63,6 +76,10 @@ export const registerToken = async (userId: string): Promise<void> => {
 };
 
 export const setupNotificationListeners = (navigate: (path: string) => void): void => {
+  if (!isNativePlatform()) {
+    return; // Skip on web
+  }
+  
   // Notification received while app is in foreground
   PushNotifications.addListener('pushNotificationReceived', (notification) => {
     console.log('Push notification received: ', notification);
@@ -108,6 +125,10 @@ export const navigateFromNotification = (data: any, navigate: (path: string) => 
 };
 
 export const removeToken = async (): Promise<void> => {
+  if (!isNativePlatform()) {
+    return; // Skip on web
+  }
+  
   try {
     const { data: tokens } = await supabase
       .from('fcm_tokens')
