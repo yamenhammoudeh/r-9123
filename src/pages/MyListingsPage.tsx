@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Edit, Trash2, Eye, Archive, ShoppingBag, LayoutGrid, SquareStack } from "lucide-react";
+import { ArrowLeft, Edit, Trash2, Eye, Archive, ShoppingBag, LayoutGrid, SquareStack, Rocket, Sparkles, PartyPopper } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import ToyCard from "@/components/ToyCard";
 import ToyFeedCard from "@/components/ToyFeedCard";
@@ -206,6 +206,52 @@ const MyListingsPage = () => {
       )}
     </div>
   );
+
+  // If not logged in, show fun message for kids
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-primary/5 via-background to-accent/5 flex items-center justify-center p-6 pb-20">
+        <div className="max-w-md text-center space-y-6 animate-bounce-subtle">
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Sparkles className="w-32 h-32 text-primary/20 animate-pulse" />
+            </div>
+            <Rocket className="w-24 h-24 mx-auto text-primary relative z-10 animate-bounce" />
+          </div>
+          
+          <div className="space-y-3">
+            <h1 className="text-3xl font-bold text-foreground flex items-center justify-center gap-2">
+              <PartyPopper className="w-8 h-8 text-accent" />
+              Hei der! 👋
+              <PartyPopper className="w-8 h-8 text-accent" />
+            </h1>
+            <p className="text-lg text-muted-foreground leading-relaxed">
+              Oi oi! 🎮 For å se lekene dine må du først{" "}
+              <span className="font-bold text-primary">logge inn</span>! 🌟
+            </p>
+            <p className="text-base text-muted-foreground">
+              Det er <span className="font-bold text-accent">superkjapt</span> og{" "}
+              <span className="font-bold text-accent">megagøy</span>! 🚀✨
+            </p>
+          </div>
+
+          <Button 
+            onClick={() => navigate('/auth')}
+            size="lg"
+            className="text-lg px-8 py-6 animate-bounce-subtle shadow-lg"
+          >
+            <Sparkles className="w-5 h-5 mr-2" />
+            Logg inn nå! 🎉
+          </Button>
+
+          <p className="text-sm text-muted-foreground/60 mt-4">
+            Har du ikke konto? Ingen stress! 😎<br />
+            Du kan lage en på <span className="font-semibold">5 sekunder!</span> ⚡
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background pb-20">
