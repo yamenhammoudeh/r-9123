@@ -6,8 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Edit, Trash2, Eye, Archive, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Edit, Trash2, Eye, Archive, ShoppingBag, LayoutGrid, SquareStack } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import ToyCard from "@/components/ToyCard";
+import ToyFeedCard from "@/components/ToyFeedCard";
+import { useUserLocation } from "@/hooks/useUserLocation";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,6 +29,10 @@ const MyListingsPage = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const { location: userLocation } = useUserLocation();
+  const [view, setView] = useState<'grid' | 'feed'>(() => {
+    return (localStorage.getItem('my-listings-view') as 'grid' | 'feed') || 'grid';
+  });
 
   const { data: listings, isLoading } = useQuery({
     queryKey: ['my-listings', user?.id],
@@ -98,83 +105,106 @@ const MyListingsPage = () => {
   const soldListings = listings?.filter(l => l.status === 'sold' || l.status === 'swapped') || [];
   const inactiveListings = listings?.filter(l => l.status === 'inactive') || [];
 
-  const ListingCard = ({ listing }: { listing: any }) => (
-    <Card>
-      <CardContent className="p-4">
-        <div className="flex gap-4">
-          {listing.images && listing.images[0] && (
-            <img
-              src={listing.images[0]}
-              alt={listing.title}
-              className="w-24 h-24 object-cover rounded flex-shrink-0"
+  const toggleView = () => {
+    const newView = view === 'grid' ? 'feed' : 'grid';
+    setView(newView);
+    localStorage.setItem('my-listings-view', newView);
+  };
+
+  const ActionButtons = ({ listing }: { listing: any }) => (
+    <div className="flex flex-wrap gap-2 mt-2">
+      <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); navigate(`/listing/${listing.id}`); }} className="text-xs h-8">
+        <Eye className="h-3 w-3 mr-1" />
+        Se
+      </Button>
+      {listing.status === 'active' && (
+        <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); navigate(`/listing/${listing.id}/edit`); }} className="text-xs h-8">
+          <Edit className="h-3 w-3 mr-1" />
+          Rediger
+        </Button>
+      )}
+      {listing.status === 'active' && (
+        <>
+          <Button 
+            size="sm" 
+            variant="outline" 
+            onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'sold' }); }} 
+            className="text-xs h-8"
+          >
+            <ShoppingBag className="h-3 w-3 mr-1" />
+            Solgt
+          </Button>
+          <Button 
+            size="sm" 
+            variant="outline" 
+            onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'inactive' }); }} 
+            className="text-xs h-8"
+          >
+            <Archive className="h-3 w-3 mr-1" />
+            Deaktiver
+          </Button>
+        </>
+      )}
+      {(listing.status === 'inactive' || listing.status === 'sold' || listing.status === 'swapped') && (
+        <Button 
+          size="sm" 
+          variant="outline" 
+          onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'active' }); }} 
+          className="text-xs h-8"
+        >
+          Aktiver igjen
+        </Button>
+      )}
+      <Button size="sm" variant="destructive" onClick={(e) => { e.stopPropagation(); setDeleteId(listing.id); }} className="text-xs h-8">
+        <Trash2 className="h-3 w-3 mr-1" />
+        Slett
+      </Button>
+    </div>
+  );
+
+  const ListingCardWithActions = ({ listing }: { listing: any }) => (
+    <div className="space-y-2">
+      {view === 'grid' ? (
+        <div>
+          <ToyCard
+            listing={listing}
+            onClick={() => navigate(`/listing/${listing.id}`)}
+            showPrice={true}
+            userLocation={userLocation}
+          />
+          <div className="mt-2 flex gap-1 flex-wrap">
+            <Badge variant={listing.status === 'active' ? 'default' : 'secondary'} className="text-[10px]">
+              {listing.status === 'active' ? 'Aktiv' : 
+               listing.status === 'pending' ? 'Venter' : 
+               listing.status === 'sold' ? 'Solgt' :
+               listing.status === 'swapped' ? 'Byttet' :
+               listing.status === 'inactive' ? 'Inaktiv' : 'Ukjent'}
+            </Badge>
+          </div>
+          <ActionButtons listing={listing} />
+        </div>
+      ) : (
+        <Card>
+          <CardContent className="p-0">
+            <ToyFeedCard
+              listing={listing}
+              onClick={() => navigate(`/listing/${listing.id}`)}
+              userLocation={userLocation}
             />
-          )}
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold mb-1">{listing.title}</h3>
-            <div className="flex gap-2 mb-2 flex-wrap">
-              <Badge variant={listing.status === 'active' ? 'default' : 'secondary'}>
+            <div className="px-4 pb-3">
+              <Badge variant={listing.status === 'active' ? 'default' : 'secondary'} className="text-xs mb-2">
                 {listing.status === 'active' ? 'Aktiv' : 
                  listing.status === 'pending' ? 'Venter' : 
                  listing.status === 'sold' ? 'Solgt' :
                  listing.status === 'swapped' ? 'Byttet' :
                  listing.status === 'inactive' ? 'Inaktiv' : 'Ukjent'}
               </Badge>
-              <Badge variant="outline">
-                {listing.listing_type === 'swap' ? 'Bytte' : listing.listing_type === 'sell' ? 'Selges' : 'Gis bort'}
-              </Badge>
+              <ActionButtons listing={listing} />
             </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <Button size="sm" variant="outline" onClick={() => navigate(`/listing/${listing.id}`)} className="w-full sm:w-auto">
-                <Eye className="h-4 w-4 mr-1" />
-                Se
-              </Button>
-              {listing.status === 'active' && (
-                <Button size="sm" variant="outline" onClick={() => navigate(`/listing/${listing.id}/edit`)} className="w-full sm:w-auto">
-                  <Edit className="h-4 w-4 mr-1" />
-                  Rediger
-                </Button>
-              )}
-              {listing.status === 'active' && (
-                <>
-                  <Button 
-                    size="sm" 
-                    variant="outline" 
-                    onClick={() => updateStatusMutation.mutate({ id: listing.id, status: 'sold' })} 
-                    className="w-full sm:w-auto"
-                  >
-                    <ShoppingBag className="h-4 w-4 mr-1" />
-                    Solgt
-                  </Button>
-                  <Button 
-                    size="sm" 
-                    variant="outline" 
-                    onClick={() => updateStatusMutation.mutate({ id: listing.id, status: 'inactive' })} 
-                    className="w-full sm:w-auto"
-                  >
-                    <Archive className="h-4 w-4 mr-1" />
-                    Deaktiver
-                  </Button>
-                </>
-              )}
-              {(listing.status === 'inactive' || listing.status === 'sold' || listing.status === 'swapped') && (
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  onClick={() => updateStatusMutation.mutate({ id: listing.id, status: 'active' })} 
-                  className="w-full sm:w-auto"
-                >
-                  Aktiver igjen
-                </Button>
-              )}
-              <Button size="sm" variant="destructive" onClick={() => setDeleteId(listing.id)} className="w-full sm:w-auto">
-                <Trash2 className="h-4 w-4 mr-1" />
-                Slett
-              </Button>
-            </div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+          </CardContent>
+        </Card>
+      )}
+    </div>
   );
 
   return (
@@ -185,6 +215,24 @@ const MyListingsPage = () => {
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="font-semibold">Mine annonser</h1>
+          <div className="ml-auto">
+            <button 
+              className="text-accent group relative"
+              onClick={toggleView}
+            >
+              {view === 'grid' ? (
+                <SquareStack 
+                  className="w-6 h-6 transition-all duration-300 group-hover:scale-110 group-hover:rotate-12" 
+                  strokeWidth={2} 
+                />
+              ) : (
+                <LayoutGrid 
+                  className="w-6 h-6 transition-all duration-300 group-hover:scale-110 group-hover:rotate-12" 
+                  strokeWidth={2} 
+                />
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -197,35 +245,43 @@ const MyListingsPage = () => {
             <TabsTrigger value="inactive">Inaktive ({inactiveListings.length})</TabsTrigger>
           </TabsList>
           
-          <TabsContent value="active" className="space-y-4 mt-4">
+          <TabsContent value="active" className="mt-4">
             {activeListings.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Ingen aktive annonser</p>
             ) : (
-              activeListings.map(listing => <ListingCard key={listing.id} listing={listing} />)
+              <div className={view === 'grid' ? 'grid grid-cols-2 gap-4' : 'space-y-4'}>
+                {activeListings.map(listing => <ListingCardWithActions key={listing.id} listing={listing} />)}
+              </div>
             )}
           </TabsContent>
           
-          <TabsContent value="pending" className="space-y-4 mt-4">
+          <TabsContent value="pending" className="mt-4">
             {pendingListings.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Ingen ventende annonser</p>
             ) : (
-              pendingListings.map(listing => <ListingCard key={listing.id} listing={listing} />)
+              <div className={view === 'grid' ? 'grid grid-cols-2 gap-4' : 'space-y-4'}>
+                {pendingListings.map(listing => <ListingCardWithActions key={listing.id} listing={listing} />)}
+              </div>
             )}
           </TabsContent>
           
-          <TabsContent value="sold" className="space-y-4 mt-4">
+          <TabsContent value="sold" className="mt-4">
             {soldListings.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Ingen solgte/byttede annonser</p>
             ) : (
-              soldListings.map(listing => <ListingCard key={listing.id} listing={listing} />)
+              <div className={view === 'grid' ? 'grid grid-cols-2 gap-4' : 'space-y-4'}>
+                {soldListings.map(listing => <ListingCardWithActions key={listing.id} listing={listing} />)}
+              </div>
             )}
           </TabsContent>
 
-          <TabsContent value="inactive" className="space-y-4 mt-4">
+          <TabsContent value="inactive" className="mt-4">
             {inactiveListings.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Ingen inaktive annonser</p>
             ) : (
-              inactiveListings.map(listing => <ListingCard key={listing.id} listing={listing} />)
+              <div className={view === 'grid' ? 'grid grid-cols-2 gap-4' : 'space-y-4'}>
+                {inactiveListings.map(listing => <ListingCardWithActions key={listing.id} listing={listing} />)}
+              </div>
             )}
           </TabsContent>
         </Tabs>
