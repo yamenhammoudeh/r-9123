@@ -1,22 +1,20 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import OnboardingSlide from "@/components/OnboardingSlide";
 import CelebrationEffect from "@/components/CelebrationEffect";
 import { playArcadeStartSound } from "@/lib/soundEffects";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   type CarouselApi,
 } from "@/components/ui/carousel";
-import splashImage from "@/assets/onboarding-splash.jpg";
-import cameraImage from "@/assets/onboarding-camera.jpg";
-import exchangeImage from "@/assets/onboarding-exchange.jpg";
-import coinsImage from "@/assets/onboarding-coins.jpg";
-import rewardsImage from "@/assets/onboarding-rewards.jpg";
 
 const OnboardingPage = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -26,6 +24,20 @@ const OnboardingPage = () => {
   const navigate = useNavigate();
   const { completeOnboarding } = useOnboarding();
 
+  const { data: slides = [], isLoading } = useQuery({
+    queryKey: ["onboarding-slides"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("onboarding_slides")
+        .select("*")
+        .eq("active", true)
+        .order("slide_order", { ascending: true });
+      
+      if (error) throw error;
+      return data;
+    },
+  });
+
   useEffect(() => {
     if (!api) return;
 
@@ -34,33 +46,6 @@ const OnboardingPage = () => {
     });
   }, [api]);
 
-  const slides = [
-    {
-      image: splashImage,
-      title: "Velkommen!",
-      description: "Den enkleste måten å bytte leker på",
-    },
-    {
-      image: cameraImage,
-      title: "Ta et bilde - vi gjør resten",
-      description: "Appen genererer automatisk profesjonelle bilder, beskrivelser, adresse og pris fra ett enkelt bilde",
-    },
-    {
-      image: exchangeImage,
-      title: "Finn leker du vil ha",
-      description: "Bla gjennom leker i nærheten og foreslå bytte eller kjøp",
-    },
-    {
-      image: coinsImage,
-      title: "Tjen coins!",
-      description: "10 coins per leke, 20 for å verve en venn",
-    },
-    {
-      image: rewardsImage,
-      title: "Alltid nye leker å leke med",
-      description: "Selg gamle leker og få alltid noe nytt å leke med.",
-    },
-  ];
 
   const handleNext = () => {
     if (currentSlide < slides.length - 1) {
@@ -92,6 +77,18 @@ const OnboardingPage = () => {
     navigate("/");
   };
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-secondary/5 flex items-center justify-center p-4">
+        <div className="w-full max-w-2xl space-y-6">
+          <Skeleton className="w-full aspect-[4/3] rounded-2xl" />
+          <Skeleton className="h-8 w-3/4 mx-auto" />
+          <Skeleton className="h-16 w-full" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`min-h-screen bg-gradient-to-br from-background via-primary/5 to-secondary/5 flex flex-col transition-opacity duration-1000 ${fadeOut ? 'opacity-0' : 'opacity-100'}`}>
       {/* Slide Counter */}
@@ -116,15 +113,23 @@ const OnboardingPage = () => {
 
       {/* Slide Content */}
       <div className="flex-1 flex flex-col items-center justify-between w-full px-4 pt-16 pb-6">
-        <Carousel setApi={setApi} className="w-full max-w-2xl">
+        <Carousel 
+          setApi={setApi} 
+          className="w-full max-w-2xl"
+          opts={{
+            align: "center",
+            loop: false,
+          }}
+        >
           <CarouselContent>
             {slides.map((slide, index) => (
-              <CarouselItem key={index}>
+              <CarouselItem key={slide.id}>
                 <OnboardingSlide
-                  image={slide.image}
+                  image={slide.image_url}
                   title={slide.title}
                   description={slide.description}
-                  showButton={index === slides.length - 1}
+                  showButton={index === slides.length - 1 && !!slide.button_text}
+                  buttonText={slide.button_text || undefined}
                   onButtonClick={handleNext}
                 />
               </CarouselItem>

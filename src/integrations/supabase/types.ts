@@ -555,6 +555,42 @@ export type Database = {
           },
         ]
       }
+      onboarding_slides: {
+        Row: {
+          active: boolean
+          button_text: string | null
+          created_at: string
+          description: string
+          id: string
+          image_url: string
+          slide_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          button_text?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          image_url: string
+          slide_order: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          button_text?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string
+          slide_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       parent_child_links: {
         Row: {
           child_id: string

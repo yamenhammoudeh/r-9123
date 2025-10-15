@@ -50,6 +50,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
     { icon: Brain, label: 'AI Tjenester', path: '/admin/settings/ai' },
     { icon: Languages, label: 'Språk', path: '/admin/settings/languages' },
     { icon: Database, label: 'Backup', path: '/admin/backup' },
+    { icon: FileText, label: 'Onboarding', path: '/admin/onboarding' },
   ];
 
   const handleSignOut = async () => {

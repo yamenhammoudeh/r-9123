@@ -45,6 +45,7 @@ import LanguageManagement from "./pages/admin/LanguageManagement";
 import BackupManagement from "./pages/admin/BackupManagement";
 import AuthenticationSettings from "./pages/admin/AuthenticationSettings";
 import CategoryManagement from "./pages/admin/CategoryManagement";
+import OnboardingManagement from "./pages/admin/OnboardingManagement";
 import CoinsPurchase from "./pages/CoinsPurchase";
 import FAQPage from "./pages/FAQPage";
 import SupportPage from "./pages/SupportPage";
@@ -144,6 +145,7 @@ const App = () => (
               <Route path="settings/ai" element={<AISettings />} />
               <Route path="settings/languages" element={<LanguageManagement />} />
               <Route path="backup" element={<BackupManagement />} />
+              <Route path="onboarding" element={<OnboardingManagement />} />
               <Route index element={<Navigate to="/admin/dashboard" replace />} />
             </Routes></AdminLayout></ProtectedAdminRoute>} />
           </Routes>
