@@ -205,13 +205,27 @@ const ListingDetailModal = ({ open, onOpenChange, listingId }: ListingDetailModa
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogOverlay className="bg-black/80" />
-      <DialogContent className="h-[95vh] max-h-[95vh] w-full max-w-full m-0 p-0 rounded-t-3xl overflow-hidden border-0 sm:rounded-t-3xl">
+      <DialogContent className="h-[95vh] max-h-[95vh] w-full max-w-full m-0 p-0 rounded-t-3xl overflow-hidden border-0 sm:rounded-t-3xl [&>button]:hidden">
+        {/* Custom Close Button - Centered and Sticky */}
+        <div className="sticky top-0 z-50 flex justify-center pt-4 pb-2 bg-gradient-to-b from-background to-transparent pointer-events-none">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => onOpenChange(false)}
+            className="pointer-events-auto bg-background hover:bg-muted border-2 shadow-2xl rounded-full h-12 w-12"
+          >
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </Button>
+        </div>
+        
         <motion.div
           initial={{ y: "100%" }}
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="h-full overflow-y-auto bg-background"
+          className="h-full overflow-y-auto bg-background -mt-16 pt-16"
         >
           {isLoading ? (
             <div className="h-full flex items-center justify-center">
