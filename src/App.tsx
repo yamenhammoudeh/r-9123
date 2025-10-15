@@ -107,7 +107,7 @@ const App = () => (
             
             <Route path="/" element={<MobileLayout />}>
               <Route index element={<SearchPage />} />
-              <Route path="/my-toys" element={<Home />} />
+              <Route path="/my-toys" element={<MyListingsPage />} />
             </Route>
 
             <Route element={<ProtectedRoute><MobileLayout /></ProtectedRoute>}>
