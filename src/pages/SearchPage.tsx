@@ -463,6 +463,8 @@ const SearchPage = () => {
               <ToyFeedCard
                 key={listing.id}
                 listing={listing}
+                onClick={() => navigate(`/listing/${listing.id}`)}
+                userLocation={userLocation}
               />
             ))}
           </div>
