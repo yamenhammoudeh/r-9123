@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import ToyCard from "@/components/ToyCard";
 import ToyFeedCard from "@/components/ToyFeedCard";
+import ListingDetailModal from "@/components/ListingDetailModal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,6 +36,8 @@ const SearchPage = () => {
   const [view, setView] = useState<'grid' | 'feed'>(() => {
     return (localStorage.getItem('search-view') as 'grid' | 'feed') || 'feed';
   });
+  const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
+  const [showDetailModal, setShowDetailModal] = useState(false);
 
   const debouncedQuery = useDebounce(filters.query, 500);
 
@@ -489,7 +492,10 @@ const SearchPage = () => {
               <ToyCard
                 key={listing.id}
                 listing={listing}
-                onClick={() => navigate(`/listing/${listing.id}`)}
+                onClick={() => {
+                  setSelectedListingId(listing.id);
+                  setShowDetailModal(true);
+                }}
                 showPrice={true}
                 userLocation={userLocation}
               />
@@ -501,7 +507,10 @@ const SearchPage = () => {
               <ToyFeedCard
                 key={listing.id}
                 listing={listing}
-                onClick={() => navigate(`/listing/${listing.id}`)}
+                onClick={() => {
+                  setSelectedListingId(listing.id);
+                  setShowDetailModal(true);
+                }}
                 userLocation={userLocation}
               />
             ))}
@@ -540,6 +549,15 @@ const SearchPage = () => {
           Se på kart
         </Button>
       </div>
+
+      {/* Listing Detail Modal */}
+      {selectedListingId && (
+        <ListingDetailModal
+          open={showDetailModal}
+          onOpenChange={setShowDetailModal}
+          listingId={selectedListingId}
+        />
+      )}
     </div>
   );
 };
