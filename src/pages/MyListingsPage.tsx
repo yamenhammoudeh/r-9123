@@ -210,26 +210,26 @@ const MyListingsPage = () => {
   // If not logged in, show fun message for kids
   if (!user) {
     return (
-      <div className="h-screen overflow-hidden bg-gradient-to-b from-primary/5 via-background to-accent/5 flex items-center justify-center p-6">
-        <div className="max-w-md text-center space-y-6">
+      <div className="h-screen overflow-hidden bg-gradient-to-b from-primary/5 via-background to-accent/5 flex items-center justify-center p-4">
+        <div className="max-w-md text-center space-y-3">
           <div className="relative">
             <div className="absolute inset-0 flex items-center justify-center">
-              <Sparkles className="w-32 h-32 text-primary/20 animate-pulse" />
+              <Sparkles className="w-20 h-20 text-primary/20 animate-pulse" />
             </div>
-            <Rocket className="w-24 h-24 mx-auto text-primary relative z-10 animate-bounce" />
+            <Rocket className="w-16 h-16 mx-auto text-primary relative z-10 animate-bounce" />
           </div>
           
-          <div className="space-y-3">
-            <h1 className="text-3xl font-bold text-foreground flex items-center justify-center gap-2">
-              <PartyPopper className="w-8 h-8 text-accent" />
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold text-foreground flex items-center justify-center gap-1.5">
+              <PartyPopper className="w-6 h-6 text-accent" />
               Hei der! 👋
-              <PartyPopper className="w-8 h-8 text-accent" />
+              <PartyPopper className="w-6 h-6 text-accent" />
             </h1>
-            <p className="text-lg text-muted-foreground leading-relaxed">
+            <p className="text-base text-muted-foreground leading-snug">
               Oi oi! 🎮 For å se lekene dine må du først{" "}
               <span className="font-bold text-primary">logge inn</span>! 🌟
             </p>
-            <p className="text-base text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Det er <span className="font-bold text-accent">superkjapt</span> og{" "}
               <span className="font-bold text-accent">megagøy</span>! 🚀✨
             </p>
@@ -237,14 +237,14 @@ const MyListingsPage = () => {
 
           <Button 
             onClick={() => navigate('/auth')}
-            size="lg"
-            className="text-lg px-8 py-6 shadow-lg"
+            size="default"
+            className="text-base px-6 py-4 shadow-lg mt-2"
           >
-            <Sparkles className="w-5 h-5 mr-2" />
+            <Sparkles className="w-4 h-4 mr-2" />
             Logg inn nå! 🎉
           </Button>
 
-          <p className="text-sm text-muted-foreground/60 mt-4">
+          <p className="text-xs text-muted-foreground/60 mt-2">
             Har du ikke konto? Ingen stress! 😎<br />
             Du kan lage en på <span className="font-semibold">5 sekunder!</span> ⚡
           </p>
