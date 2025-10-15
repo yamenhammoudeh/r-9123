@@ -90,7 +90,11 @@ const Home = () => {
   // View mode state (grid or feed)
   const [viewMode, setViewMode] = useState<'grid' | 'feed'>(() => {
     const saved = localStorage.getItem('homeViewMode');
-    return (saved as 'grid' | 'feed') || 'feed';
+    if (saved) {
+      return saved as 'grid' | 'feed';
+    }
+    // Auto-detect: Grid for tablet/desktop (>= 640px), Feed for mobile
+    return window.innerWidth >= 640 ? 'grid' : 'feed';
   });
 
   // Save view mode preference
