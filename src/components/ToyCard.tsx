@@ -78,24 +78,11 @@ const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardP
             }}
           />
           
-          {/* Til bytte Button - Top Right */}
-          <Button
-            className="absolute top-2 right-2 bg-yellow-400 hover:bg-yellow-500 text-black font-bold rounded-full px-3 py-1 h-auto text-xs shadow-lg"
-            onClick={(e) => {
-              e.stopPropagation();
-              // TODO: Open swap wizard for this product
-              console.log('Swap clicked for:', listing.id);
-            }}
-          >
-            <ArrowLeftRight className="h-3 w-3 mr-1" />
-            Til bytte
-          </Button>
-
           {/* Zoom Button - Bottom Right */}
           <Button
             variant="outline"
             size="icon"
-            className="absolute bottom-2 right-2 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-8 w-8 backdrop-blur-sm transition-opacity"
+            className="absolute bottom-2 right-2 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-8 w-8 backdrop-blur-sm transition-opacity z-10"
             onClick={(e) => {
               e.stopPropagation();
               setShowImageZoom(true);
