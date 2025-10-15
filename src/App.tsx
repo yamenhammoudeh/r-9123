@@ -43,6 +43,7 @@ import EmailSettings from "./pages/admin/EmailSettings";
 import AISettings from "./pages/admin/AISettings";
 import LanguageManagement from "./pages/admin/LanguageManagement";
 import BackupManagement from "./pages/admin/BackupManagement";
+import AuthenticationSettings from "./pages/admin/AuthenticationSettings";
 import CategoryManagement from "./pages/admin/CategoryManagement";
 import CoinsPurchase from "./pages/CoinsPurchase";
 import FAQPage from "./pages/FAQPage";
@@ -137,6 +138,7 @@ const App = () => (
               <Route path="cms/pages" element={<PageManagement />} />
               <Route path="cms/faq" element={<FAQManagement />} />
               <Route path="support" element={<SupportManagement />} />
+              <Route path="settings/authentication" element={<AuthenticationSettings />} />
               <Route path="settings/appearance" element={<AppearanceSettings />} />
               <Route path="settings/email" element={<EmailSettings />} />
               <Route path="settings/ai" element={<AISettings />} />

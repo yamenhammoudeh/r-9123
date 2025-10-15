@@ -20,7 +20,8 @@ import {
   LogOut,
   Menu,
   X,
-  FolderTree
+  FolderTree,
+  Shield
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -43,6 +44,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
     { icon: FileText, label: 'Sider', path: '/admin/cms/pages' },
     { icon: HelpCircle, label: 'FAQ', path: '/admin/cms/faq' },
     { icon: Headphones, label: 'Support', path: '/admin/support' },
+    { icon: Shield, label: 'Autentisering', path: '/admin/settings/authentication' },
     { icon: Palette, label: 'Utseende', path: '/admin/settings/appearance' },
     { icon: Mail, label: 'E-post', path: '/admin/settings/email' },
     { icon: Brain, label: 'AI Tjenester', path: '/admin/settings/ai' },

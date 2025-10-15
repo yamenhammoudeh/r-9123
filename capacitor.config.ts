@@ -12,7 +12,9 @@ const config: CapacitorConfig = {
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert']
     }
-  }
+  },
+  // Deep link configuration for OAuth
+  appUrlScheme: 'no.toyswap.app'
 };
 
 export default config;

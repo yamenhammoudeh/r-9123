@@ -12,10 +12,14 @@ interface AuthContextType {
   signUpWithPhone: (phone: string, password: string, fullName: string, role: 'child' | 'parent' | 'admin') => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signInWithPhone: (phone: string, password: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  signInWithFacebook: () => Promise<void>;
+  signInWithApple: () => Promise<void>;
   verifyOtp: (phone: string, token: string) => Promise<void>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updatePassword: (newPassword: string) => Promise<void>;
+  getEnabledProviders: () => Promise<string[]>;
   isLoading: boolean;
 }
 
@@ -271,6 +275,108 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const signInWithGoogle = async () => {
+    try {
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      const redirectTo = isMobile 
+        ? 'no.toyswap.app://auth-callback'
+        : `${window.location.origin}/auth/callback`;
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          skipBrowserRedirect: isMobile,
+        }
+      });
+
+      if (error) throw error;
+    } catch (error: any) {
+      toast({
+        title: "Feil ved Google-innlogging",
+        description: error.message,
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  const signInWithFacebook = async () => {
+    try {
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      const redirectTo = isMobile 
+        ? 'no.toyswap.app://auth-callback'
+        : `${window.location.origin}/auth/callback`;
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo,
+          skipBrowserRedirect: isMobile,
+        }
+      });
+
+      if (error) throw error;
+    } catch (error: any) {
+      toast({
+        title: "Feil ved Facebook-innlogging",
+        description: error.message,
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  const signInWithApple = async () => {
+    try {
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      const redirectTo = isMobile 
+        ? 'no.toyswap.app://auth-callback'
+        : `${window.location.origin}/auth/callback`;
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'apple',
+        options: {
+          redirectTo,
+          skipBrowserRedirect: isMobile,
+        }
+      });
+
+      if (error) throw error;
+    } catch (error: any) {
+      toast({
+        title: "Feil ved Apple-innlogging",
+        description: error.message,
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  const getEnabledProviders = async (): Promise<string[]> => {
+    try {
+      const { data, error } = await supabase
+        .from('admin_settings')
+        .select('setting_key, setting_value')
+        .eq('category', 'auth')
+        .like('setting_key', '%_enabled');
+
+      if (error) throw error;
+
+      const enabled = data
+        ?.filter(setting => {
+          const value = setting.setting_value as { enabled?: boolean } | null;
+          return value?.enabled === true;
+        })
+        .map(setting => setting.setting_key.replace('_enabled', '')) || [];
+
+      return enabled;
+    } catch (error) {
+      console.error('Error fetching enabled providers:', error);
+      return ['email']; // Always return email as fallback
+    }
+  };
+
   return (
     <AuthContext.Provider value={{ 
       user, 
@@ -279,10 +385,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       signUpWithPhone,
       signIn, 
       signInWithPhone,
+      signInWithGoogle,
+      signInWithFacebook,
+      signInWithApple,
       verifyOtp,
       signOut, 
       resetPassword, 
-      updatePassword, 
+      updatePassword,
+      getEnabledProviders,
       isLoading 
     }}>
       {children}
