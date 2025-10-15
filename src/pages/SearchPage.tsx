@@ -20,6 +20,9 @@ import { SaveSearchDialog } from "@/components/SaveSearchDialog";
 import { useSearchFilters, defaultFilters, SearchFilters } from "@/hooks/useSearchFilters";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { useDebounce } from "@/hooks/useDebounce";
+import { NewListingsBanner } from "@/components/NewListingsBanner";
+import { useQueryClient } from "@tanstack/react-query";
+import { playRetroHappySound } from "@/lib/soundEffects";
 
 const SearchPage = () => {
   const { t } = useTranslation();
@@ -27,6 +30,8 @@ const SearchPage = () => {
   const [searchParams] = useSearchParams();
   const { location: userLocation } = useUserLocation();
   const { filters, setFilters, updateFilter, resetFilters, hasActiveFilters } = useSearchFilters();
+  const queryClient = useQueryClient();
+  const [newListingsCount, setNewListingsCount] = useState(0);
   const [view, setView] = useState<'grid' | 'feed'>(() => {
     return (localStorage.getItem('search-view') as 'grid' | 'feed') || 'feed';
   });
@@ -70,6 +75,36 @@ const SearchPage = () => {
   useEffect(() => {
     localStorage.setItem('search-view', view);
   }, [view]);
+
+  // Setup realtime subscription for new listings
+  useEffect(() => {
+    const channel = supabase
+      .channel('search-listings-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'listings',
+          filter: 'status=eq.active'
+        },
+        () => {
+          setNewListingsCount(prev => prev + 1);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  // Refresh listings handler
+  const handleRefresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['search-listings'] });
+    setNewListingsCount(0);
+    playRetroHappySound();
+  };
 
   const { data: listings = [], isLoading } = useQuery({
     queryKey: ['search-listings', debouncedQuery, filters.categories, filters.listingTypes, filters.maxDistance, filters.minPrice, filters.maxPrice, filters.condition, filters.sortBy],
@@ -240,6 +275,9 @@ const SearchPage = () => {
 
   return (
     <div className="min-h-screen bg-background pb-20">
+      {/* New Listings Banner */}
+      <NewListingsBanner count={newListingsCount} onRefresh={handleRefresh} />
+      
       {/* Ultra Compact Header */}
       <header className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b">
         <div className="p-2.5">

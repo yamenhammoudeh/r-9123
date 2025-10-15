@@ -12,6 +12,8 @@ import { useUserLocation } from "@/hooks/useUserLocation";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { NewListingsBanner } from "@/components/NewListingsBanner";
+import { useQueryClient } from "@tanstack/react-query";
 
 const Logo = () => {
   const { data: logoUrl } = useQuery({
@@ -80,6 +82,10 @@ const Home = () => {
   const navigate = useNavigate();
   const { location: userLocation } = useUserLocation();
   const { hasCompletedOnboarding } = useOnboarding();
+  const queryClient = useQueryClient();
+  
+  // New listings counter
+  const [newListingsCount, setNewListingsCount] = useState(0);
   
   // View mode state (grid or feed)
   const [viewMode, setViewMode] = useState<'grid' | 'feed'>(() => {
@@ -117,8 +123,41 @@ const Home = () => {
     }
   });
 
+  // Setup realtime subscription for new listings
+  useEffect(() => {
+    const channel = supabase
+      .channel('home-listings-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'listings',
+          filter: 'status=eq.active'
+        },
+        () => {
+          setNewListingsCount(prev => prev + 1);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  // Refresh listings handler
+  const handleRefresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['home-listings'] });
+    setNewListingsCount(0);
+    playRetroHappySound();
+  };
+
   return (
     <div className="min-h-screen bg-background pb-20">
+      {/* New Listings Banner */}
+      <NewListingsBanner count={newListingsCount} onRefresh={handleRefresh} />
+      
       {/* Header */}
       <header className="flex items-center justify-between p-6 pb-8">
         <div className="flex items-center">
