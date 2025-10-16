@@ -203,7 +203,7 @@ const CounterOfferModal = ({
           {/* Original Offer Preview */}
           <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-3 border-2 border-purple-200">
             <p className="text-xs md:text-sm font-semibold mb-2 text-center text-purple-700">
-              Opprinnelig tilbud fra {originalOffer.from_profile?.full_name}
+              Opprinnelig tilbud fra {originalOffer.from_user?.full_name}
             </p>
             
             <div className="grid grid-cols-1 gap-3">
@@ -265,19 +265,19 @@ const CounterOfferModal = ({
                 <div className="rounded-md bg-white shadow-md overflow-hidden max-w-[200px] mx-auto">
                   <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-green-200 via-green-100 to-green-50">
                     <img
-                      src={originalOffer.target_listing?.images?.[0] || '/placeholder.svg'}
-                      alt={originalOffer.target_listing?.title}
+                      src={originalOffer.listings?.images?.[0] || '/placeholder.svg'}
+                      alt={originalOffer.listings?.title}
                       className="object-cover w-full h-full"
                     />
                   </div>
                   <div className="p-2">
                     <h4 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-2">
-                      {originalOffer.target_listing?.title}
+                      {originalOffer.listings?.title}
                     </h4>
-                    {originalOffer.target_listing?.price && (
+                    {originalOffer.listings?.price && (
                       <div className="flex items-center gap-1 text-amber-600 font-semibold text-[10px]">
                         <Coins className="w-3 h-3" />
-                        <span>{originalOffer.target_listing.price}</span>
+                        <span>{originalOffer.listings.price}</span>
                       </div>
                     )}
                   </div>
@@ -299,7 +299,7 @@ const CounterOfferModal = ({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-gray-800">
-                  Velg leker fra {originalOffer.from_profile?.full_name}s liste
+                  Velg leker fra {originalOffer.from_user?.full_name}s liste
                 </h3>
                 <p className="text-xs text-muted-foreground mt-1">
                   Velg hvilke leker du vil ha i stedet
@@ -315,7 +315,7 @@ const CounterOfferModal = ({
             {offererListings.length === 0 ? (
               <div className="text-center py-12 bg-gray-50 rounded-lg">
                 <p className="text-muted-foreground">
-                  {originalOffer.from_profile?.full_name} har ingen andre leker tilgjengelig
+                  {originalOffer.from_user?.full_name} har ingen andre leker tilgjengelig
                 </p>
               </div>
             ) : (
@@ -396,19 +396,19 @@ const CounterOfferModal = ({
                   <div className="rounded-md bg-white shadow-md overflow-hidden max-w-[200px] mx-auto">
                     <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-green-200 via-green-100 to-green-50">
                       <img
-                        src={originalOffer.target_listing?.images?.[0] || '/placeholder.svg'}
-                        alt={originalOffer.target_listing?.title}
+                        src={originalOffer.listings?.images?.[0] || '/placeholder.svg'}
+                        alt={originalOffer.listings?.title}
                         className="object-cover w-full h-full"
                       />
                     </div>
                     <div className="p-2">
                       <h4 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-2">
-                        {originalOffer.target_listing?.title}
+                        {originalOffer.listings?.title}
                       </h4>
-                      {originalOffer.target_listing?.price && (
+                      {originalOffer.listings?.price && (
                         <div className="flex items-center gap-1 text-amber-600 font-semibold text-[10px]">
                           <Coins className="w-3 h-3" />
-                          <span>{originalOffer.target_listing.price}</span>
+                          <span>{originalOffer.listings.price}</span>
                         </div>
                       )}
                     </div>
