@@ -227,10 +227,10 @@ const Home = () => {
             )}
           </div>
         ) : (
-          <div className="flex flex-col gap-6 max-w-2xl mx-auto transition-all duration-300">
+          <div className="flex flex-col gap-6 mx-auto transition-all duration-300" style={{ width: '96%', maxWidth: '100%' }}>
             {listings.length > 0 ? (
               listings.map((listing: any) => (
-                <ToyFeedCard 
+                <ToyFeedCard
                   key={listing.id} 
                   listing={listing}
                   onClick={() => navigate(`/listing/${listing.id}`)}

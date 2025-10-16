@@ -613,7 +613,7 @@ const SearchPage = () => {
             ))}
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-3 mx-auto" style={{ width: '96%', maxWidth: '100%' }}>
             {listings.map((listing) => (
               <ToyFeedCard
                 key={listing.id}
