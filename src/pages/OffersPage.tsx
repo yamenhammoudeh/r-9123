@@ -243,6 +243,8 @@ const OffersPage = () => {
     if (type === "received" && !offer.viewed) {
       markAsViewedMutation.mutate(offer.id);
     }
+    // Scroll to top when opening offer
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const getNewOffersCount = (offers: any[]) => {
@@ -502,11 +504,11 @@ const OffersPage = () => {
           </TabsList>
 
           <TabsContent value="received" className="mt-0">
-            <AnimatePresence mode="popLayout">
+            <AnimatePresence mode="wait">
               {sortedReceived.length === 0 ? (
-                <EmptyState type="received" />
+                <EmptyState key="empty-received" type="received" />
               ) : (
-                <div className="space-y-3">
+                <div key="content-received" className="space-y-3">
                   {sortedReceived.map((offer) => (
                     <OfferCard key={offer.id} offer={offer} isSent={false} />
                   ))}
@@ -516,11 +518,11 @@ const OffersPage = () => {
           </TabsContent>
 
           <TabsContent value="sent" className="mt-0">
-            <AnimatePresence mode="popLayout">
+            <AnimatePresence mode="wait">
               {sortedSent.length === 0 ? (
-                <EmptyState type="sent" />
+                <EmptyState key="empty-sent" type="sent" />
               ) : (
-                <div className="space-y-3">
+                <div key="content-sent" className="space-y-3">
                   {sortedSent.map((offer) => (
                     <OfferCard key={offer.id} offer={offer} isSent={true} />
                   ))}
