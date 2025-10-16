@@ -55,7 +55,7 @@ const MessagesPage = () => {
 
           const { data: listing } = await supabase
             .from('listings')
-            .select('images')
+            .select('images, title')
             .eq('id', cp.conversations.listing_id)
             .maybeSingle();
 
@@ -65,6 +65,7 @@ const MessagesPage = () => {
             lastMessage: lastMessage?.content,
             lastMessageTime: lastMessage?.created_at,
             listingImage: listing?.images?.[0],
+            listingTitle: listing?.title,
           };
         })
       );
@@ -227,13 +228,32 @@ const MessagesPage = () => {
               onClick={() => setSelectedConversation(null)}
               className="text-primary-foreground"
             >
-              <MessageCircle className="h-5 w-5" />
+              <ArrowLeft className="h-5 w-5" />
             </Button>
-            <Avatar className="w-10 h-10">
+            
+            {selectedConvDetails?.listingImage && (
+              <img 
+                src={selectedConvDetails.listingImage} 
+                alt={selectedConvDetails.listingTitle || 'Produkt'}
+                className="w-10 h-10 rounded object-cover"
+              />
+            )}
+            
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold truncate">
+                {selectedConvDetails?.otherUser?.full_name || 'Unknown'}
+              </h3>
+              {selectedConvDetails?.listingTitle && (
+                <p className="text-xs text-primary-foreground/80 truncate">
+                  {selectedConvDetails.listingTitle}
+                </p>
+              )}
+            </div>
+            
+            <Avatar className="w-10 h-10 flex-shrink-0">
               <AvatarImage src={selectedConvDetails?.otherUser?.avatar_url} />
               <AvatarFallback>{selectedConvDetails?.otherUser?.full_name?.[0] || '?'}</AvatarFallback>
             </Avatar>
-            <h3 className="font-semibold">{selectedConvDetails?.otherUser?.full_name || 'Unknown'}</h3>
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
