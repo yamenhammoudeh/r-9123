@@ -14,10 +14,10 @@ export const VintagePriceTag = ({
   const { formatPrice } = useCurrency();
   
   const positionClasses = {
-    "top-left": "top-3 left-3",
-    "top-right": "top-3 right-3",
-    "bottom-left": "bottom-3 left-3",
-    "bottom-right": "bottom-3 right-3",
+    "top-left": "top-2 left-2",
+    "top-right": "top-2 right-2",
+    "bottom-left": "bottom-2 left-2",
+    "bottom-right": "bottom-2 right-2",
   };
 
   return (
@@ -25,29 +25,32 @@ export const VintagePriceTag = ({
       className={`absolute ${positionClasses[position]} z-10 ${className}`}
       style={{
         width: "auto",
-        minWidth: "80px",
+        minWidth: "70px",
+        maxWidth: "90px",
+        transform: "rotate(-15deg)",
       }}
     >
       <div 
-        className="relative overflow-hidden"
+        className="relative overflow-hidden flex items-center"
         style={{
           background: "#f5f1e8",
-          borderRadius: "6px",
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.1)",
+          borderRadius: "4px",
+          boxShadow: "0 2px 6px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.15)",
         }}
       >
-        {/* Top red stripe */}
+        {/* Left red stripe */}
         <div 
           style={{
-            height: "14px",
+            width: "10px",
             background: "#e63946",
-            width: "100%",
+            height: "100%",
+            minHeight: "50px",
           }}
         />
         
         {/* Price text with paper texture overlay */}
         <div 
-          className="relative px-3 py-2"
+          className="relative flex-1 px-2 py-1.5"
           style={{
             backgroundImage: `
               linear-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px),
@@ -69,7 +72,7 @@ export const VintagePriceTag = ({
             className="relative text-center font-black leading-none"
             style={{
               color: "#1a1a1a",
-              fontSize: "clamp(1.5rem, 4vw, 2rem)",
+              fontSize: "1.25rem",
               fontFamily: "'Arial Black', 'Helvetica', sans-serif",
               letterSpacing: "-0.02em",
               textShadow: "0 1px 1px rgba(0, 0, 0, 0.1)",
@@ -79,12 +82,13 @@ export const VintagePriceTag = ({
           </div>
         </div>
         
-        {/* Bottom red stripe */}
+        {/* Right red stripe */}
         <div 
           style={{
-            height: "14px",
+            width: "10px",
             background: "#e63946",
-            width: "100%",
+            height: "100%",
+            minHeight: "50px",
           }}
         />
       </div>
