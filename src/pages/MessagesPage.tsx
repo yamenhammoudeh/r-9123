@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
@@ -22,6 +22,7 @@ const MessagesPage = () => {
   const [message, setMessage] = useState("");
   const [showListingModal, setShowListingModal] = useState(false);
   const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch conversations
   const { data: conversations = [] } = useQuery({
@@ -96,6 +97,13 @@ const MessagesPage = () => {
     },
     enabled: !!selectedConversation,
   });
+
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    if (messages.length > 0) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages]);
 
   // Send message mutation
   const sendMessageMutation = useMutation({
@@ -222,10 +230,10 @@ const MessagesPage = () => {
         )}
       </div>
 
-      {/* Chat Modal for Mobile */}
+      {/* Chat Modal for Mobile - Full Screen */}
       {selectedConversation && (
         <div className="fixed inset-0 bg-background z-[100] flex flex-col">
-          <div className="bg-primary text-primary-foreground p-4 flex items-center gap-3">
+          <div className="bg-primary text-primary-foreground p-4 flex items-center gap-3 flex-shrink-0">
             <Button
               variant="ghost"
               size="icon"
@@ -267,8 +275,8 @@ const MessagesPage = () => {
             </Avatar>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 pb-20">
-            <div className="space-y-3 min-h-full flex flex-col justify-end">
+          <div className="flex-1 overflow-y-auto p-4 pb-2">
+            <div className="space-y-3">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -288,10 +296,11 @@ const MessagesPage = () => {
                   </div>
                 </div>
               ))}
+              <div ref={messagesEndRef} />
             </div>
           </div>
 
-          <div className="fixed bottom-0 left-0 right-0 p-4 border-t bg-background/95 backdrop-blur-sm shadow-lg z-10">
+          <div className="p-4 border-t bg-background flex-shrink-0 pb-safe">
             <div className="flex gap-2">
               <Input
                 placeholder="Skriv en melding..."
