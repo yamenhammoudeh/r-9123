@@ -363,6 +363,16 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
                 color={isLiked ? "#ef4444" : "currentColor"}
               />
             </Button>
+            
+            {/* Likes Display - inline */}
+            <div className="flex-shrink-0">
+              <LikesDisplay 
+                likes={likes} 
+                followerIds={followerIds}
+                totalLikes={likesCount}
+              />
+            </div>
+
             <Button
               variant="ghost"
               size="icon"
@@ -394,15 +404,6 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
               fill={isSaved ? "currentColor" : "none"}
             />
           </Button>
-        </div>
-
-        {/* Likes Display */}
-        <div className="px-3 pt-2">
-          <LikesDisplay 
-            likes={likes} 
-            followerIds={followerIds}
-            totalLikes={likesCount}
-          />
         </div>
 
         {/* Content */}
