@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { MapPin, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useDebounce } from "@/hooks/useDebounce";
 
 interface GooglePlacesAutocompleteProps {
   value: string;
@@ -10,6 +11,19 @@ interface GooglePlacesAutocompleteProps {
   placeholder?: string;
   className?: string;
   onClick?: (e: React.MouseEvent) => void;
+}
+
+interface NominatimSuggestion {
+  place_id: number;
+  display_name: string;
+  address: {
+    road?: string;
+    house_number?: string;
+    postcode?: string;
+    city?: string;
+    town?: string;
+    village?: string;
+  };
 }
 
 export function GooglePlacesAutocomplete({
@@ -20,6 +34,73 @@ export function GooglePlacesAutocomplete({
   onClick,
 }: GooglePlacesAutocompleteProps) {
   const [isFetchingLocation, setIsFetchingLocation] = useState(false);
+  const [suggestions, setSuggestions] = useState<NominatimSuggestion[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
+  const debouncedValue = useDebounce(value, 500);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+        setShowSuggestions(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Fetch autocomplete suggestions
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!debouncedValue || debouncedValue.length < 3) {
+        setSuggestions([]);
+        return;
+      }
+
+      setIsLoadingSuggestions(true);
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
+            debouncedValue
+          )}&countrycodes=no&addressdetails=1&limit=5`,
+          {
+            headers: {
+              'Accept': 'application/json',
+            }
+          }
+        );
+
+        if (!response.ok) throw new Error("Search failed");
+
+        const data = await response.json();
+        setSuggestions(data);
+        setShowSuggestions(true);
+      } catch (error) {
+        console.error("Error fetching suggestions:", error);
+      } finally {
+        setIsLoadingSuggestions(false);
+      }
+    };
+
+    fetchSuggestions();
+  }, [debouncedValue]);
+
+  const formatAddress = (address: NominatimSuggestion['address']) => {
+    const road = address?.road || "";
+    const houseNumber = address?.house_number || "";
+    const postcode = address?.postcode || "";
+    const city = address?.city || address?.town || address?.village || "";
+    
+    return `${road} ${houseNumber}, ${postcode} ${city}`.trim();
+  };
+
+  const handleSuggestionClick = (suggestion: NominatimSuggestion) => {
+    const formattedAddress = formatAddress(suggestion.address);
+    onChange(formattedAddress);
+    setShowSuggestions(false);
+  };
 
   const handleAutoFetchLocation = async () => {
     if (!navigator.geolocation) {
@@ -36,24 +117,19 @@ export function GooglePlacesAutocomplete({
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         try {
-          // Use Nominatim (OpenStreetMap) for free geocoding
           const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${position.coords.latitude}&lon=${position.coords.longitude}&accept-language=no`
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${position.coords.latitude}&lon=${position.coords.longitude}&accept-language=no`,
+            {
+              headers: {
+                'Accept': 'application/json',
+              }
+            }
           );
           
-          if (!response.ok) {
-            throw new Error("Geocoding failed");
-          }
+          if (!response.ok) throw new Error("Geocoding failed");
 
           const data = await response.json();
-          
-          // Format address in Norwegian style: "Gatenavn 123, 1234 Poststed"
-          const road = data.address?.road || "";
-          const houseNumber = data.address?.house_number || "";
-          const postcode = data.address?.postcode || "";
-          const city = data.address?.city || data.address?.town || data.address?.village || "";
-          
-          const formattedAddress = `${road} ${houseNumber}, ${postcode} ${city}`.trim();
+          const formattedAddress = formatAddress(data.address);
           onChange(formattedAddress);
           
           setIsFetchingLocation(false);
@@ -87,14 +163,36 @@ export function GooglePlacesAutocomplete({
   };
 
   return (
-    <div className="relative flex gap-2">
-      <Input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className={className}
-        onClick={onClick}
-      />
+    <div ref={wrapperRef} className="relative flex gap-2">
+      <div className="relative flex-1">
+        <Input
+          value={value}
+          onChange={(e) => {
+            onChange(e.target.value);
+            setShowSuggestions(true);
+          }}
+          placeholder={placeholder}
+          className={className}
+          onClick={onClick}
+        />
+        {showSuggestions && suggestions.length > 0 && (
+          <div className="absolute z-50 w-full mt-1 bg-background border rounded-md shadow-lg max-h-60 overflow-auto">
+            {suggestions.map((suggestion) => (
+              <button
+                key={suggestion.place_id}
+                type="button"
+                className="w-full px-4 py-2 text-left text-sm hover:bg-accent transition-colors"
+                onClick={() => handleSuggestionClick(suggestion)}
+              >
+                {suggestion.display_name}
+              </button>
+            ))}
+          </div>
+        )}
+        {isLoadingSuggestions && (
+          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
+        )}
+      </div>
       <Button
         type="button"
         variant="outline"
