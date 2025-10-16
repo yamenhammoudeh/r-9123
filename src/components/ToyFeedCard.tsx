@@ -216,7 +216,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
           
           {/* Time ago - Bottom Left */}
           {timeAgo && (
-            <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white px-2 py-1 rounded text-xs">
+            <div className="absolute bottom-3 left-3 bg-black/30 backdrop-blur-sm text-white px-2 py-1 rounded text-xs">
               {timeAgo}
             </div>
           )}
