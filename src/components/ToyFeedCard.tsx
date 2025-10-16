@@ -401,17 +401,17 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
             }}
           />
           
-          {/* Price Tag - Top Left (styled like the reference image) */}
-          {listing.listing_type === 'sell' && listing.price && (
-            <div className="absolute top-3 left-3 bg-gradient-to-r from-yellow-400 to-yellow-500 text-black font-bold px-4 py-2 rounded-lg shadow-lg transform -rotate-2 flex items-center gap-1.5">
+          {/* Price Tag - Top Left (styled like the reference image) - Show for ALL listings with price */}
+          {listing.price && listing.price > 0 && (
+            <div className="absolute top-3 left-3 bg-gradient-to-r from-yellow-400 to-yellow-500 text-black font-bold px-4 py-2 rounded-lg shadow-lg transform -rotate-2 flex items-center gap-1.5 z-10">
               <Coins className="h-5 w-5" />
               <span className="text-lg">{listing.price}</span>
             </div>
           )}
           
-          {/* Giveaway Tag */}
-          {listing.listing_type === 'giveaway' && (
-            <div className="absolute top-3 left-3 bg-gradient-to-r from-green-400 to-green-500 text-white font-bold px-4 py-2 rounded-lg shadow-lg transform -rotate-2 flex items-center gap-1.5">
+          {/* Giveaway Tag - only for giveaways without price */}
+          {listing.listing_type === 'giveaway' && (!listing.price || listing.price === 0) && (
+            <div className="absolute top-3 left-3 bg-gradient-to-r from-green-400 to-green-500 text-white font-bold px-4 py-2 rounded-lg shadow-lg transform -rotate-2 flex items-center gap-1.5 z-10">
               <Gift className="h-5 w-5" />
               <span className="text-lg">Gratis!</span>
             </div>
