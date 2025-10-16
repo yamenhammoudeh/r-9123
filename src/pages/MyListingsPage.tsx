@@ -6,7 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Edit, Trash2, Eye, Archive, ShoppingBag, LayoutGrid, SquareStack, Rocket, Sparkles, PartyPopper } from "lucide-react";
+import { ArrowLeft, Edit, Trash2, Eye, Archive, ShoppingBag, LayoutGrid, SquareStack, Rocket, Sparkles, PartyPopper, MoreVertical, User } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import ToyCard from "@/components/ToyCard";
 import ToyFeedCard from "@/components/ToyFeedCard";
@@ -112,53 +119,57 @@ const MyListingsPage = () => {
   };
 
   const ActionButtons = ({ listing }: { listing: any }) => (
-    <div className="flex flex-wrap gap-2 mt-2">
-      <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); navigate(`/listing/${listing.id}`); }} className="text-xs h-8">
-        <Eye className="h-3 w-3 mr-1" />
+    <div className="flex gap-2 mt-2">
+      <Button 
+        size="sm" 
+        variant="outline" 
+        onClick={(e) => { e.stopPropagation(); navigate(`/listing/${listing.id}`); }} 
+        className="flex-1 h-9 rounded-full"
+      >
+        <Eye className="h-4 w-4 mr-1.5" />
         Se
       </Button>
-      {listing.status === 'active' && (
-        <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); navigate(`/listing/${listing.id}/edit`); }} className="text-xs h-8">
-          <Edit className="h-3 w-3 mr-1" />
-          Rediger
-        </Button>
-      )}
-      {listing.status === 'active' && (
-        <>
-          <Button 
-            size="sm" 
-            variant="outline" 
-            onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'sold' }); }} 
-            className="text-xs h-8"
-          >
-            <ShoppingBag className="h-3 w-3 mr-1" />
-            Solgt
+      
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+          <Button size="sm" variant="outline" className="h-9 w-9 rounded-full p-0">
+            <MoreVertical className="h-4 w-4" />
           </Button>
-          <Button 
-            size="sm" 
-            variant="outline" 
-            onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'inactive' }); }} 
-            className="text-xs h-8"
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-48">
+          {listing.status === 'active' && (
+            <>
+              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); navigate(`/listing/${listing.id}/edit`); }}>
+                <Edit className="h-4 w-4 mr-2" />
+                Rediger
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'sold' }); }}>
+                <ShoppingBag className="h-4 w-4 mr-2" />
+                Marker som solgt
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'inactive' }); }}>
+                <Archive className="h-4 w-4 mr-2" />
+                Deaktiver
+              </DropdownMenuItem>
+            </>
+          )}
+          {(listing.status === 'inactive' || listing.status === 'sold' || listing.status === 'swapped') && (
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'active' }); }}>
+              <Rocket className="h-4 w-4 mr-2" />
+              Aktiver igjen
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem 
+            onClick={(e) => { e.stopPropagation(); setDeleteId(listing.id); }}
+            className="text-destructive focus:text-destructive"
           >
-            <Archive className="h-3 w-3 mr-1" />
-            Deaktiver
-          </Button>
-        </>
-      )}
-      {(listing.status === 'inactive' || listing.status === 'sold' || listing.status === 'swapped') && (
-        <Button 
-          size="sm" 
-          variant="outline" 
-          onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'active' }); }} 
-          className="text-xs h-8"
-        >
-          Aktiver igjen
-        </Button>
-      )}
-      <Button size="sm" variant="destructive" onClick={(e) => { e.stopPropagation(); setDeleteId(listing.id); }} className="text-xs h-8">
-        <Trash2 className="h-3 w-3 mr-1" />
-        Slett
-      </Button>
+            <Trash2 className="h-4 w-4 mr-2" />
+            Slett
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 
@@ -261,7 +272,7 @@ const MyListingsPage = () => {
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="font-semibold">Mine annonser</h1>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
             <button 
               className="text-accent group relative"
               onClick={toggleView}
@@ -278,6 +289,14 @@ const MyListingsPage = () => {
                 />
               )}
             </button>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => navigate('/profile')}
+              className="rounded-full"
+            >
+              <User className="h-5 w-5" />
+            </Button>
           </div>
         </div>
       </div>
