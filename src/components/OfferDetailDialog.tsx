@@ -24,16 +24,12 @@ const OfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailDialo
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  // Return early if no offer is selected
-  if (!offer) {
-    return null;
-  }
-
   const isIncoming = type === "received";
   const steps = isIncoming ? ["Oversikt", "Detaljer", "Avgjørelse"] : ["Detaljer"];
 
   const acceptMutation = useMutation({
     mutationFn: async () => {
+      if (!offer) return;
       const { error } = await supabase
         .from("offers")
         .update({ status: "accepted" })
@@ -46,7 +42,7 @@ const OfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailDialo
         queryClient.invalidateQueries({ queryKey: ["offers"] });
         toast({ title: "Tilbud godtatt! 🎉", description: "Du vil nå bli videreført til å avtale møte." });
         onOpenChange(false);
-        navigate(`/arrange-meeting/${offer.id}`);
+        if (offer) navigate(`/arrange-meeting/${offer.id}`);
       }, 2000);
     },
     onError: () => {
@@ -56,6 +52,7 @@ const OfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailDialo
 
   const declineMutation = useMutation({
     mutationFn: async () => {
+      if (!offer) return;
       const { error } = await supabase
         .from("offers")
         .update({ status: "rejected" })
@@ -71,6 +68,11 @@ const OfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailDialo
       toast({ title: "Feil", description: "Kunne ikke avslå tilbud", variant: "destructive" });
     },
   });
+
+  // Return early if no offer - AFTER all hooks
+  if (!offer) {
+    return null;
+  }
 
   const getOfferTypeIcon = (offerType: string) => {
     if (offerType === "swap") return <Gift className="w-5 h-5" />;
