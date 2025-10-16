@@ -164,15 +164,15 @@ const CurrencySettings = () => {
   };
 
   const handleAdd = () => {
-    if (!formData.name || !formData.code) {
-      toast.error('Navn og kode er påkrevd');
+    if (!formData.name) {
+      toast.error('Navn er påkrevd');
       return;
     }
     
     createMutation.mutate({
       name: formData.name,
-      code: formData.code.toUpperCase(),
-      symbol: formData.symbol || null,
+      code: (formData.code ?? '').toUpperCase(),
+      symbol: (formData.symbol ?? '').trim() === '' ? null : formData.symbol,
     });
   };
 
@@ -181,11 +181,11 @@ const CurrencySettings = () => {
     
     updateMutation.mutate({
       id: editingCurrency.id,
-      updates: {
-        name: editingCurrency.name,
-        code: editingCurrency.code.toUpperCase(),
-        symbol: editingCurrency.symbol || null,
-      },
+        updates: {
+          name: editingCurrency.name,
+          code: (editingCurrency.code ?? '').toUpperCase(),
+          symbol: (editingCurrency.symbol ?? '').trim() === '' ? null : editingCurrency.symbol,
+        },
     });
   };
 

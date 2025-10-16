@@ -5,6 +5,7 @@ import { MapPin, Coins, ZoomIn, ArrowLeftRight } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ZoomableImage } from "@/components/ZoomableImage";
 import { Button } from "@/components/ui/button";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface ToyCardProps {
   listing: any;
@@ -16,6 +17,7 @@ interface ToyCardProps {
 const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardProps) => {
   const { t } = useTranslation();
   const [showImageZoom, setShowImageZoom] = useState(false);
+  const { currentCurrency, formatPrice } = useCurrency();
 
   // Calculate distance using Haversine formula
   const calculateDistance = () => {
@@ -43,7 +45,12 @@ const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardP
     if (!showPrice) return null;
     
     if (listing.listing_type === 'sell' && listing.price) {
-      return <p className="text-xs text-primary font-bold">${listing.price}</p>;
+      return (
+        <p className="text-xs text-primary font-bold flex items-center gap-1">
+          {currentCurrency?.code === 'coins' && <Coins className="w-3 h-3" />}
+          {formatPrice(Number(listing.price))}
+        </p>
+      );
     }
     if (listing.listing_type === 'swap') {
       return <p className="text-xs text-primary font-bold">Bytte</p>;
@@ -105,7 +112,7 @@ const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardP
             )}
             
             {/* Coin Value */}
-            {listing.price && (
+            {currentCurrency?.code === 'coins' && listing.price && (
               <div className="flex items-center gap-1 text-amber-600 font-semibold">
                 <Coins className="w-3 h-3" />
                 <span>{listing.price}</span>

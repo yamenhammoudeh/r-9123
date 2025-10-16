@@ -12,7 +12,7 @@ export const VintagePriceTag = ({
   className = "", 
   position = "top-left" 
 }: VintagePriceTagProps) => {
-  const { currentCurrency } = useCurrency();
+  const { currentCurrency, formatPrice } = useCurrency();
   
   const positionClasses = {
     "top-left": "top-2 left-2",
@@ -106,16 +106,8 @@ export const VintagePriceTag = ({
                 <span>{price}</span>
                 <Coins className="h-4 w-4" style={{ color: "#f59e0b" }} />
               </>
-            ) : currentCurrency ? (
-              <>
-                {currentCurrency.symbol && (
-                  <span className="mr-0.5">{currentCurrency.symbol}</span>
-                )}
-                <span>{price}</span>
-                <span className="ml-0.5 text-sm">{currentCurrency.code}</span>
-              </>
             ) : (
-              <span>{price}</span>
+              <span>{formatPrice(price)}</span>
             )}
           </div>
         </div>

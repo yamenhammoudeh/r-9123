@@ -42,7 +42,9 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
   
   const [currency, setCurrencyState] = useState<string>(() => {
     const saved = localStorage.getItem('preferredCurrency');
-    return saved || defaultCurrency?.code || 'coins';
+    // Respect even an empty string as a valid saved choice
+    if (saved !== null) return saved;
+    return 'coins';
   });
 
   const setCurrency = (newCurrency: string) => {
@@ -57,18 +59,18 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
     const userSelected = localStorage.getItem('preferredCurrencyUserSelected') === 'true';
     const defaultCode = defaultCurrency?.code;
 
-    // If no saved preference, adopt default
-    if (!saved && defaultCode) {
+    // If no saved preference at all, adopt default (allow empty string as a valid default)
+    if (saved === null && defaultCode !== undefined) {
       setCurrencyState(defaultCode);
       localStorage.setItem('preferredCurrency', defaultCode);
       localStorage.setItem('preferredCurrencyUserSelected', 'false');
       return;
     }
 
-    // If saved is invalid/inactive, fall back to default
-    if (saved) {
+    // If saved exists but is invalid/inactive, fall back to default
+    if (saved !== null) {
       const exists = currencies.some(c => c.code === saved && c.is_active);
-      if (!exists && defaultCode) {
+      if (!exists && defaultCode !== undefined) {
         setCurrencyState(defaultCode);
         localStorage.setItem('preferredCurrency', defaultCode);
         localStorage.setItem('preferredCurrencyUserSelected', 'false');
@@ -77,7 +79,7 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
     }
 
     // If saved was not explicitly chosen by user and admin changed default, adopt new default
-    if (!userSelected && defaultCode && saved && saved !== defaultCode) {
+    if (saved !== null && !userSelected && defaultCode !== undefined && saved !== defaultCode) {
       setCurrencyState(defaultCode);
       localStorage.setItem('preferredCurrency', defaultCode);
       localStorage.setItem('preferredCurrencyUserSelected', 'false');
@@ -88,16 +90,20 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
 
   const formatPrice = (price: number): string => {
     if (!currentCurrency) return `${price}`;
-    
+
     if (currentCurrency.code === 'coins') {
       return `${price} coins`;
     }
-    
-    if (currentCurrency.symbol) {
-      return `${currentCurrency.symbol} ${price} ${currentCurrency.code}`;
+
+    const parts: string[] = [];
+    if (currentCurrency.symbol && currentCurrency.symbol.trim() !== '') {
+      parts.push(currentCurrency.symbol);
     }
-    
-    return `${price} ${currentCurrency.code}`;
+    parts.push(`${price}`);
+    if (currentCurrency.code && currentCurrency.code.trim() !== '') {
+      parts.push(currentCurrency.code);
+    }
+    return parts.join(' ');
   };
 
   return (

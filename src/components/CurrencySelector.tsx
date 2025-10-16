@@ -27,8 +27,8 @@ export const CurrencySelector = () => {
                   </>
                 ) : (
                   <>
-                    {curr.symbol && <span>{curr.symbol}</span>}
-                    <span>{curr.code}</span>
+                    {curr.symbol && curr.symbol.trim() !== '' && <span>{curr.symbol}</span>}
+                    <span>{curr.code && curr.code.trim() !== '' ? curr.code : curr.name}</span>
                   </>
                 )}
               </div>
