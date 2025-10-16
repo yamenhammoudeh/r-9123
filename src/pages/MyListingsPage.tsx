@@ -265,10 +265,15 @@ const MyListingsPage = () => {
     <div className="min-h-screen bg-background pb-20">
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
         <div className="container flex items-center gap-4 py-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="font-semibold">Mine annonser</h1>
+          <div className="flex items-center gap-3">
+            <img 
+              src="/icon-192.png" 
+              alt="Logo" 
+              className="h-8 w-8 cursor-pointer"
+              onClick={() => navigate('/')}
+            />
+            <h1 className="font-semibold">Mine annonser</h1>
+          </div>
           <div className="ml-auto flex items-center gap-2">
             <button 
               className="text-accent group relative"
