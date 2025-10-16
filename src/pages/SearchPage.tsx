@@ -91,6 +91,12 @@ const SearchPage = () => {
     const sort = searchParams.get('sort');
     if (sort) urlFilters.sortBy = sort;
     
+    // Check for seller filter
+    const seller = searchParams.get('seller');
+    if (seller) {
+      // Handled separately in the query
+    }
+    
     if (Object.keys(urlFilters).length > 0) {
       setFilters({ ...defaultFilters, ...urlFilters });
     }
@@ -132,12 +138,18 @@ const SearchPage = () => {
   };
 
   const { data: listings = [], isLoading } = useQuery({
-    queryKey: ['search-listings', debouncedQuery, filters.categories, filters.listingTypes, filters.maxDistance, filters.searchLocation, filters.minPrice, filters.maxPrice, filters.condition, filters.sortBy],
+    queryKey: ['search-listings', debouncedQuery, filters.categories, filters.listingTypes, filters.maxDistance, filters.searchLocation, filters.minPrice, filters.maxPrice, filters.condition, filters.sortBy, searchParams.get('seller')],
     queryFn: async () => {
       let query = supabase
         .from('listings')
         .select('*, profiles:user_id(id, full_name, avatar_url, location), likes_count')
         .eq('status', 'active');
+
+      // Filter by seller if specified
+      const sellerParam = searchParams.get('seller');
+      if (sellerParam) {
+        query = query.eq('user_id', sellerParam);
+      }
 
       // Text search
       if (debouncedQuery) {

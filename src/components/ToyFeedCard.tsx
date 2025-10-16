@@ -4,8 +4,10 @@ import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { nb } from "date-fns/locale";
 import { playRetroClickSound } from "@/lib/soundEffects";
-import { MapPin, Heart, MessageCircle, ArrowLeftRight, Bookmark, MoreVertical, ZoomIn, Coins, Gift } from "lucide-react";
+import { MapPin, Heart, MessageCircle, ArrowLeftRight, Bookmark, MoreVertical, ZoomIn, Coins, Gift, User, Eye, EyeOff, FolderPlus } from "lucide-react";
 import { ChatDialog } from "./ChatDialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import PublicProfileDialog from "./PublicProfileDialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -36,6 +38,8 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
   const [likes, setLikes] = useState<any[]>([]);
   const [followerIds, setFollowerIds] = useState<string[]>([]);
   const [chatDialogOpen, setChatDialogOpen] = useState(false);
+  const [showProfileDialog, setShowProfileDialog] = useState(false);
+  const [hiddenUsers, setHiddenUsers] = useState<string[]>([]);
 
   // Check if user has liked this listing and fetch all likes
   useEffect(() => {
@@ -103,6 +107,12 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
     checkUserSave();
   }, [listing.id, user]);
+
+  // Load hidden users from localStorage
+  useEffect(() => {
+    const hidden = JSON.parse(localStorage.getItem('hiddenUsers') || '[]');
+    setHiddenUsers(hidden);
+  }, []);
 
   // Calculate distance using Haversine formula
   const calculateDistance = () => {
@@ -235,6 +245,51 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
     setChatDialogOpen(true);
   };
 
+  const handleHideUser = () => {
+    const hidden = JSON.parse(localStorage.getItem('hiddenUsers') || '[]');
+    if (!hidden.includes(listing.user_id)) {
+      hidden.push(listing.user_id);
+      localStorage.setItem('hiddenUsers', JSON.stringify(hidden));
+      setHiddenUsers(hidden);
+      toast({
+        title: "Bruker skjult",
+        description: "Leker fra denne brukeren vil ikke vises lenger. Du kan angre dette i innstillinger.",
+      });
+      window.location.reload(); // Refresh to hide listings
+    }
+  };
+
+  const handleViewSellerProfile = () => {
+    setShowProfileDialog(true);
+  };
+
+  const handleViewSellerListings = () => {
+    navigate(`/search?seller=${listing.user_id}`);
+  };
+
+  const handleSaveToFolder = () => {
+    if (!user) {
+      toast({
+        title: "Logg inn for å lagre",
+        description: "Du må være innlogget for å lagre i mapper",
+      });
+      return;
+    }
+    
+    // Simple implementation - save to favorites
+    // TODO: Implement folder system in future update
+    const saves = JSON.parse(localStorage.getItem('savedListings') || '[]');
+    if (!saves.includes(listing.id)) {
+      saves.push(listing.id);
+      localStorage.setItem('savedListings', JSON.stringify(saves));
+      setIsSaved(true);
+      toast({
+        title: "Lagret til favoritter",
+        description: "Mappeorganisering kommer snart!",
+      });
+    }
+  };
+
   const handleCardClick = () => {
     playRetroClickSound({
       listing_type: listing.listing_type,
@@ -296,9 +351,33 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
               )}
             </div>
           </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8">
-            <MoreVertical className="h-5 w-5" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8">
+                <MoreVertical className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem onClick={handleViewSellerProfile}>
+                <User className="mr-2 h-4 w-4" />
+                <span>Vis profil</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleViewSellerListings}>
+                <Eye className="mr-2 h-4 w-4" />
+                <span>Vis alle leker fra selger</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleSaveToFolder}>
+                <FolderPlus className="mr-2 h-4 w-4" />
+                <span>Lagre i mappe</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleHideUser} className="text-destructive">
+                <EyeOff className="mr-2 h-4 w-4" />
+                <span>Skjul leker fra denne brukeren</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         {/* Image */}
@@ -470,6 +549,13 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
         sellerId={listing.user_id}
         listingTitle={listing.title}
         listingImage={listing.images?.[0]}
+      />
+
+      {/* Public Profile Dialog */}
+      <PublicProfileDialog
+        open={showProfileDialog}
+        onOpenChange={setShowProfileDialog}
+        userId={listing.user_id}
       />
     </>
   );
