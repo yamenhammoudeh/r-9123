@@ -156,9 +156,20 @@ export function GooglePlacesAutocomplete({
       },
       (error) => {
         setIsFetchingLocation(false);
+        // Handle different error types
+        let errorMessage = "Kunne ikke hente posisjon";
+        
+        if (error.code === error.PERMISSION_DENIED) {
+          errorMessage = "Du må gi tillatelse til å bruke din posisjon i nettleserinnstillingene";
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          errorMessage = "Posisjonsinformasjon er ikke tilgjengelig";
+        } else if (error.code === error.TIMEOUT) {
+          errorMessage = "Forespørsel om posisjon tok for lang tid";
+        }
+        
         toast({
-          title: "Tilgang nektet",
-          description: "Du må gi tillatelse til å bruke din posisjon",
+          title: "Kunne ikke hente posisjon",
+          description: errorMessage,
           variant: "destructive",
         });
       },
