@@ -486,6 +486,7 @@ export type Database = {
           status: string
           swap_listing_id: string | null
           to_user_id: string
+          viewed: boolean | null
         }
         Insert: {
           coin_amount?: number | null
@@ -501,6 +502,7 @@ export type Database = {
           status?: string
           swap_listing_id?: string | null
           to_user_id: string
+          viewed?: boolean | null
         }
         Update: {
           coin_amount?: number | null
@@ -516,6 +518,7 @@ export type Database = {
           status?: string
           swap_listing_id?: string | null
           to_user_id?: string
+          viewed?: boolean | null
         }
         Relationships: [
           {

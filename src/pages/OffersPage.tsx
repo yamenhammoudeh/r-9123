@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import OfferDetailDialog from "@/components/OfferDetailDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,6 +46,8 @@ const OffersPage = () => {
   const queryClient = useQueryClient();
   const [sortBy, setSortBy] = useState<'date' | 'type'>('date');
   const [deleteOfferId, setDeleteOfferId] = useState<string | null>(null);
+  const [selectedOffer, setSelectedOffer] = useState<any>(null);
+  const [offerDialogType, setOfferDialogType] = useState<"received" | "sent">("received");
 
   // Fetch received offers
   const { data: receivedOffers = [] } = useQuery({
@@ -110,6 +113,20 @@ const OffersPage = () => {
       return offersWithItems;
     },
     enabled: !!user
+  });
+
+  // Mark offer as viewed mutation
+  const markAsViewedMutation = useMutation({
+    mutationFn: async (offerId: string) => {
+      const { error } = await supabase
+        .from("offers")
+        .update({ viewed: true })
+        .eq("id", offerId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['offers-received'] });
+    },
   });
 
   const deleteMutation = useMutation({
@@ -218,6 +235,18 @@ const OffersPage = () => {
     }
   };
 
+  const handleOfferClick = (offer: any, type: "received" | "sent") => {
+    setSelectedOffer(offer);
+    setOfferDialogType(type);
+    if (type === "received" && !offer.viewed) {
+      markAsViewedMutation.mutate(offer.id);
+    }
+  };
+
+  const getNewOffersCount = (offers: any[]) => {
+    return offers?.filter(o => !o.viewed).length || 0;
+  };
+
   const getStatusBadge = (status: string) => {
     const badges: Record<string, { label: string; variant: any; className: string }> = {
       pending: { label: 'Venter', variant: 'secondary', className: 'bg-yellow-100 text-yellow-800' },
@@ -252,6 +281,7 @@ const OffersPage = () => {
     const profile = isSent ? offer.to_profile : offer.from_profile;
     const isExpired = new Date(offer.expires_at) < new Date();
     const isPending = offer.status === 'pending';
+    const isNew = !isSent && !offer.viewed;
 
     return (
       <motion.div
@@ -259,8 +289,21 @@ const OffersPage = () => {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ duration: 0.2 }}
+        onClick={() => handleOfferClick(offer, isSent ? "sent" : "received")}
+        className="cursor-pointer"
       >
-        <Card className="overflow-hidden hover:shadow-lg transition-all">
+        <Card className="overflow-hidden hover:shadow-lg transition-all relative">
+          {isNew && (
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              className="absolute -top-2 -right-2 z-10"
+            >
+              <Badge className="bg-gradient-to-r from-pink-500 to-purple-500 text-white font-bold animate-pulse shadow-lg">
+                NY
+              </Badge>
+            </motion.div>
+          )}
           <CardContent className="p-4">
             <div className="flex items-start gap-3">
               <Avatar className="h-12 w-12 border-2 border-primary/20">
@@ -305,30 +348,8 @@ const OffersPage = () => {
               </div>
 
               <div className="flex flex-col gap-2">
-                {!isSent && isPending && !isExpired && (
-                  <div className="flex gap-1">
-                    <Button
-                      size="sm"
-                      variant="default"
-                      className="h-8 px-3"
-                      onClick={() => acceptMutation.mutate(offer.id)}
-                    >
-                      <CheckCircle2 className="h-3 w-3 mr-1" />
-                      Godta
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 px-3"
-                      onClick={() => declineMutation.mutate(offer.id)}
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </div>
-                )}
-
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
+                  <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                     <Button size="sm" variant="ghost" className="h-8 w-8 p-0">
                       <MoreVertical className="h-4 w-4" />
                     </Button>
@@ -439,6 +460,7 @@ const OffersPage = () => {
               {activeReceived.length > 0 && (
                 <Badge variant="secondary" className="ml-1 h-5 min-w-5 px-1.5">
                   {activeReceived.length}
+                  {getNewOffersCount(activeReceived) > 0 && ` • ${getNewOffersCount(activeReceived)} nye`}
                 </Badge>
               )}
             </TabsTrigger>
@@ -498,6 +520,13 @@ const OffersPage = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <OfferDetailDialog
+        open={!!selectedOffer}
+        onOpenChange={(open) => !open && setSelectedOffer(null)}
+        offer={selectedOffer}
+        type={offerDialogType}
+      />
     </div>
   );
 };
