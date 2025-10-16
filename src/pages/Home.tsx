@@ -227,7 +227,7 @@ const Home = () => {
             )}
           </div>
         ) : (
-          <div className="flex flex-col gap-6 mx-auto transition-all duration-300" style={{ width: '96%', maxWidth: '100%' }}>
+          <div className="flex flex-col gap-6 mx-auto transition-all duration-300" style={{ width: '99%', maxWidth: '100%' }}>
             {listings.length > 0 ? (
               listings.map((listing: any) => (
                 <ToyFeedCard
