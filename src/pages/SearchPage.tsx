@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { MapPin, Search, SlidersHorizontal, Blocks, Car, Baby, Hammer, Smartphone, Puzzle, Bike, Book, Palette } from "lucide-react";
+import { MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ViewToggle } from "@/components/ViewToggle";
@@ -249,18 +249,19 @@ const SearchPage = () => {
 
   const [showSettings, setShowSettings] = useState(false);
 
-  const CATEGORIES = [
-    { name: 'Leker', icon: Blocks },
-    { name: 'Biler og kjøretøy', icon: Car },
-    { name: 'Dukker og tilbehør', icon: Baby },
-    { name: 'Bygg og konstruksjon', icon: Hammer },
-    { name: 'Elektronikk', icon: Smartphone },
-    { name: 'Spill og puslespill', icon: Puzzle },
-    { name: 'Sport og utendørs', icon: Bike },
-    { name: 'Babyprodukter', icon: Baby },
-    { name: 'Bøker', icon: Book },
-    { name: 'Kunst og håndverk', icon: Palette },
-  ];
+  // Fetch categories from database
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('categories')
+        .select('*')
+        .order('display_order', { ascending: true });
+      
+      if (error) throw error;
+      return data;
+    }
+  });
 
   const CONDITIONS = [
     { value: 'new', label: 'Ny' },
@@ -361,25 +362,22 @@ const SearchPage = () => {
                   <div className="space-y-3 border-t pt-6">
                     <Label>Kategorier</Label>
                     <div className="grid grid-cols-2 gap-3">
-                      {CATEGORIES.map((category) => {
-                        const Icon = category.icon;
-                        return (
-                          <div key={category.name} className="flex items-center space-x-2">
-                            <Checkbox
-                              id={`cat-${category.name}`}
-                              checked={filters.categories.includes(category.name)}
-                              onCheckedChange={() => toggleCategory(category.name)}
-                            />
-                            <label
-                              htmlFor={`cat-${category.name}`}
-                              className="text-sm cursor-pointer leading-none flex items-center gap-2"
-                            >
-                              <Icon className="h-4 w-4 text-muted-foreground" />
-                              {category.name}
-                            </label>
-                          </div>
-                        );
-                      })}
+                      {categories.map((category: any) => (
+                        <div key={category.id} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`cat-${category.id}`}
+                            checked={filters.categories.includes(category.name)}
+                            onCheckedChange={() => toggleCategory(category.name)}
+                          />
+                          <label
+                            htmlFor={`cat-${category.id}`}
+                            className="text-sm cursor-pointer leading-none flex items-center gap-2"
+                          >
+                            {category.emoji && <span className="text-base">{category.emoji}</span>}
+                            {category.name}
+                          </label>
+                        </div>
+                      ))}
                     </div>
                   </div>
 
