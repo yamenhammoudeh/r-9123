@@ -266,12 +266,6 @@ const MyListingsPage = () => {
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
         <div className="container flex items-center gap-4 py-3">
           <div className="flex items-center gap-3">
-            <img 
-              src="/icon-192.png" 
-              alt="Logo" 
-              className="h-8 w-8 cursor-pointer"
-              onClick={() => navigate('/')}
-            />
             <h1 className="font-semibold">Mine annonser</h1>
           </div>
           <div className="ml-auto flex items-center gap-2">
@@ -305,11 +299,19 @@ const MyListingsPage = () => {
 
       <div className="container py-6">
         <Tabs defaultValue="active" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="active">Aktive ({activeListings.length})</TabsTrigger>
-            <TabsTrigger value="pending">Venter ({pendingListings.length})</TabsTrigger>
-            <TabsTrigger value="sold">Solgt ({soldListings.length})</TabsTrigger>
-            <TabsTrigger value="inactive">Inaktive ({inactiveListings.length})</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4 h-auto">
+            <TabsTrigger value="active" className="text-xs sm:text-sm py-2 px-2">
+              Aktive ({activeListings.length})
+            </TabsTrigger>
+            <TabsTrigger value="pending" className="text-xs sm:text-sm py-2 px-2">
+              Venter ({pendingListings.length})
+            </TabsTrigger>
+            <TabsTrigger value="sold" className="text-xs sm:text-sm py-2 px-2">
+              Solgt ({soldListings.length})
+            </TabsTrigger>
+            <TabsTrigger value="inactive" className="text-xs sm:text-sm py-2 px-2">
+              Inaktive ({inactiveListings.length})
+            </TabsTrigger>
           </TabsList>
           
           <TabsContent value="active" className="mt-4">
