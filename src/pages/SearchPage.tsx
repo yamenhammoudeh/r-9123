@@ -39,6 +39,7 @@ const SearchPage = () => {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showMapDialog, setShowMapDialog] = useState(false);
+  const [localFilters, setLocalFilters] = useState(filters);
 
   // Fetch logo from admin settings
   const { data: logoUrl } = useQuery({
@@ -289,17 +290,27 @@ const SearchPage = () => {
   ];
 
   const toggleCategory = (category: string) => {
-    const newCategories = filters.categories.includes(category)
-      ? filters.categories.filter((c) => c !== category)
-      : [...filters.categories, category];
-    updateFilter('categories', newCategories);
+    const newCategories = localFilters.categories.includes(category)
+      ? localFilters.categories.filter((c) => c !== category)
+      : [...localFilters.categories, category];
+    setLocalFilters({ ...localFilters, categories: newCategories });
   };
 
   const toggleListingType = (type: string) => {
-    const newTypes = filters.listingTypes.includes(type)
-      ? filters.listingTypes.filter((t) => t !== type)
-      : [...filters.listingTypes, type];
-    updateFilter('listingTypes', newTypes);
+    const newTypes = localFilters.listingTypes.includes(type)
+      ? localFilters.listingTypes.filter((t) => t !== type)
+      : [...localFilters.listingTypes, type];
+    setLocalFilters({ ...localFilters, listingTypes: newTypes });
+  };
+
+  const handleApplyFilters = () => {
+    setFilters(localFilters);
+    setShowSettings(false);
+  };
+
+  const handleResetFilters = () => {
+    setLocalFilters(defaultFilters);
+    setFilters(defaultFilters);
   };
 
   return (
@@ -371,7 +382,7 @@ const SearchPage = () => {
                         <div key={category.id} className="flex items-center space-x-2">
                           <Checkbox
                             id={`cat-${category.id}`}
-                            checked={filters.categories.includes(category.name)}
+                            checked={localFilters.categories.includes(category.name)}
                             onCheckedChange={() => toggleCategory(category.name)}
                           />
                           <label
@@ -394,7 +405,7 @@ const SearchPage = () => {
                         <div key={type.value} className="flex items-center space-x-2">
                           <Checkbox
                             id={type.value}
-                            checked={filters.listingTypes.includes(type.value)}
+                            checked={localFilters.listingTypes.includes(type.value)}
                             onCheckedChange={() => toggleListingType(type.value)}
                           />
                           <label
@@ -443,14 +454,14 @@ const SearchPage = () => {
                       <Input
                         type="number"
                         placeholder="Min pris"
-                        value={filters.minPrice || ''}
-                        onChange={(e) => updateFilter('minPrice', e.target.value ? Number(e.target.value) : null)}
+                        value={localFilters.minPrice || ''}
+                        onChange={(e) => setLocalFilters({ ...localFilters, minPrice: e.target.value ? Number(e.target.value) : null })}
                       />
                       <Input
                         type="number"
                         placeholder="Maks pris"
-                        value={filters.maxPrice || ''}
-                        onChange={(e) => updateFilter('maxPrice', e.target.value ? Number(e.target.value) : null)}
+                        value={localFilters.maxPrice || ''}
+                        onChange={(e) => setLocalFilters({ ...localFilters, maxPrice: e.target.value ? Number(e.target.value) : null })}
                       />
                     </div>
                   </div>
@@ -459,8 +470,8 @@ const SearchPage = () => {
                   <div className="space-y-3 border-t pt-6">
                     <Label>Tilstand</Label>
                     <Select
-                      value={filters.condition || ''}
-                      onValueChange={(value) => updateFilter('condition', value || null)}
+                      value={localFilters.condition || ''}
+                      onValueChange={(value) => setLocalFilters({ ...localFilters, condition: value || null })}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Velg tilstand" />
@@ -479,8 +490,8 @@ const SearchPage = () => {
                   <div className="space-y-3 border-t pt-6">
                     <Label>Sorter etter</Label>
                     <Select
-                      value={filters.sortBy}
-                      onValueChange={(value) => updateFilter('sortBy', value)}
+                      value={localFilters.sortBy}
+                      onValueChange={(value) => setLocalFilters({ ...localFilters, sortBy: value })}
                     >
                       <SelectTrigger>
                         <SelectValue />
@@ -514,6 +525,25 @@ const SearchPage = () => {
                       />
                     </div>
                   )}
+
+                  {/* Apply and Reset Buttons */}
+                  <div className="border-t pt-6 flex gap-3 sticky bottom-0 bg-background pb-4">
+                    <Button 
+                      onClick={handleApplyFilters}
+                      className="flex-1"
+                      size="lg"
+                    >
+                      Bruk filtre
+                    </Button>
+                    <Button 
+                      onClick={handleResetFilters}
+                      variant="outline"
+                      className="flex-1"
+                      size="lg"
+                    >
+                      Nullstill
+                    </Button>
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>
