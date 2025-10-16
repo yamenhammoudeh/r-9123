@@ -107,7 +107,7 @@ export const AreaMapDialog = ({
                 value={[distance || 0]}
                 onValueChange={([value]) => setDistance(value || null)}
                 max={100}
-                step={5}
+                step={0.5}
                 className="w-full"
               />
               <p className="text-xs text-muted-foreground">
