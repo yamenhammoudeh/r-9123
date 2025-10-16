@@ -509,8 +509,18 @@ const SearchPage = () => {
                   {/* Save Search */}
                   <div className="border-t pt-6">
                     <SaveSearchDialog
-                      filters={filters}
-                      hasActiveFilters={hasActiveFilters()}
+                      filters={localFilters}
+                      hasActiveFilters={
+                        localFilters.query !== '' ||
+                        localFilters.categories.length > 0 ||
+                        localFilters.listingTypes.length > 0 ||
+                        localFilters.maxDistance !== null ||
+                        localFilters.searchAddress !== '' ||
+                        localFilters.minPrice !== null ||
+                        localFilters.maxPrice !== null ||
+                        localFilters.condition !== null ||
+                        localFilters.sortBy !== 'created_at_desc'
+                      }
                     />
                   </div>
 
