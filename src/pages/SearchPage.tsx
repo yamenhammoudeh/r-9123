@@ -613,7 +613,7 @@ const SearchPage = () => {
             ))}
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {listings.map((listing) => (
               <ToyFeedCard
                 key={listing.id}

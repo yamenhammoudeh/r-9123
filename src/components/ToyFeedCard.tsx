@@ -325,16 +325,30 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
   return (
     <>
-      <div className="bg-card rounded-lg shadow-sm border border-border overflow-hidden">
+      <div className="bg-card rounded-md shadow-sm border border-border overflow-hidden mx-1">
         {/* Header */}
-        <div className="flex items-center justify-between p-3">
-          <div className="flex items-center gap-3">
-            <Avatar className="h-8 w-8">
-              <AvatarImage src="" />
-              <AvatarFallback className="text-xs font-semibold">{sellerInitial}</AvatarFallback>
+        <div className="flex items-center justify-between p-2.5">
+          <div className="flex items-center gap-2.5">
+            <Avatar 
+              className="h-9 w-9 cursor-pointer ring-2 ring-primary/20" 
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowProfileDialog(true);
+              }}
+            >
+              <AvatarImage src={listing.profiles?.avatar_url || ""} />
+              <AvatarFallback className="text-xs font-semibold bg-primary/10">{sellerInitial}</AvatarFallback>
             </Avatar>
             <div className="flex flex-col">
-              <span className="text-sm font-semibold text-foreground">{sellerName}</span>
+              <span 
+                className="text-sm font-semibold text-foreground cursor-pointer hover:underline"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowProfileDialog(true);
+                }}
+              >
+                {sellerName}
+              </span>
               {calculateDistance() && (
                 <span className="text-xs text-muted-foreground flex items-center gap-1">
                   <MapPin className="w-3 h-3" />
@@ -387,6 +401,22 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
             }}
           />
           
+          {/* Price Tag - Top Left (styled like the reference image) */}
+          {listing.listing_type === 'sell' && listing.price && (
+            <div className="absolute top-3 left-3 bg-gradient-to-r from-yellow-400 to-yellow-500 text-black font-bold px-4 py-2 rounded-lg shadow-lg transform -rotate-2 flex items-center gap-1.5">
+              <Coins className="h-5 w-5" />
+              <span className="text-lg">{listing.price}</span>
+            </div>
+          )}
+          
+          {/* Giveaway Tag */}
+          {listing.listing_type === 'giveaway' && (
+            <div className="absolute top-3 left-3 bg-gradient-to-r from-green-400 to-green-500 text-white font-bold px-4 py-2 rounded-lg shadow-lg transform -rotate-2 flex items-center gap-1.5">
+              <Gift className="h-5 w-5" />
+              <span className="text-lg">Gratis!</span>
+            </div>
+          )}
+          
           {/* Time ago - Bottom Left */}
           {timeAgo && (
             <div className="absolute bottom-3 left-3 bg-black/30 backdrop-blur-sm text-white px-2 py-1 rounded text-xs">
@@ -397,7 +427,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
           {/* Til bytte Button - Top Right (only for swap listings) */}
           {listing.listing_type === 'swap' && (
             <Button
-              className="absolute top-3 right-3 bg-yellow-400 hover:bg-yellow-500 text-black font-bold rounded-full px-4 py-2 h-auto text-sm shadow-lg"
+              className="absolute top-3 right-3 bg-yellow-400 hover:bg-yellow-500 text-black font-bold rounded-full px-4 py-2 h-auto text-sm shadow-lg transform -rotate-2"
               onClick={(e) => {
                 e.stopPropagation();
                 handleSwapClick();
