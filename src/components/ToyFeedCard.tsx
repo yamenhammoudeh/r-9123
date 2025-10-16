@@ -221,7 +221,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
     setShowOfferDialog(true);
   };
 
-  const handleChatClick = () => {
+  const handleChatClick = async () => {
     if (!user) {
       toast({
         title: "Logg inn for å chatte",
@@ -229,7 +229,50 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
       });
       return;
     }
-    navigate(`/chat/${listing.user_id}`);
+
+    try {
+      // Check if conversation already exists
+      const { data: existingConversation } = await supabase
+        .from('conversation_participants')
+        .select('conversation_id')
+        .eq('user_id', user.id)
+        .single();
+
+      let conversationId = existingConversation?.conversation_id;
+
+      // If no conversation exists, create one
+      if (!conversationId) {
+        const { data: newConversation, error: convError } = await supabase
+          .from('conversations')
+          .insert({
+            listing_id: listing.id
+          })
+          .select()
+          .single();
+
+        if (convError) throw convError;
+        conversationId = newConversation.id;
+
+        // Add both participants
+        const { error: participantsError } = await supabase
+          .from('conversation_participants')
+          .insert([
+            { conversation_id: conversationId, user_id: user.id },
+            { conversation_id: conversationId, user_id: listing.user_id }
+          ]);
+
+        if (participantsError) throw participantsError;
+      }
+
+      navigate(`/chat/${conversationId}`);
+    } catch (error) {
+      console.error('Error creating conversation:', error);
+      toast({
+        title: "Feil",
+        description: "Kunne ikke åpne chat",
+        variant: "destructive"
+      });
+    }
   };
 
   const handleCardClick = () => {
