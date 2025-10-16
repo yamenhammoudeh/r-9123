@@ -328,7 +328,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
   return (
     <>
-      <div className="bg-card rounded-sm shadow-sm border border-border overflow-hidden mx-1">
+      <div className="bg-card rounded-sm shadow-sm border border-border overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between p-2.5">
           <div className="flex items-center gap-2.5">
