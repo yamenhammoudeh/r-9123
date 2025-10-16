@@ -39,6 +39,26 @@ const SearchPage = () => {
   const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
 
+  // Fetch logo from admin settings
+  const { data: logoUrl } = useQuery({
+    queryKey: ['site-logo'],
+    queryFn: async (): Promise<string | null> => {
+      try {
+        const { data, error } = await supabase
+          .from('admin_settings')
+          .select('setting_value')
+          .eq('setting_key', 'logo_url')
+          .maybeSingle();
+        
+        if (error) return null;
+        return data?.setting_value as string || null;
+      } catch (error) {
+        console.error('Error fetching logo:', error);
+        return null;
+      }
+    }
+  });
+
   const debouncedQuery = useDebounce(filters.query, 500);
 
   // Load filters from URL params on mount
@@ -284,6 +304,18 @@ const SearchPage = () => {
       {/* Ultra Compact Header */}
       <header className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b">
         <div className="p-2.5">
+          {/* Logo */}
+          {logoUrl && (
+            <div className="flex justify-center mb-2">
+              <img 
+                src={logoUrl} 
+                alt="Logo" 
+                className="h-12 cursor-pointer object-contain"
+                onClick={() => navigate('/')}
+              />
+            </div>
+          )}
+          
           {/* Single Row: Search + Settings */}
           <div className="flex items-center gap-2">
             {/* Compact Search Input */}
