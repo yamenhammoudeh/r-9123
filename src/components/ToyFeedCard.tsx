@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import SwapOfferWizard from "@/components/SwapOfferWizard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ToyFeedCardProps {
   listing: any;
@@ -31,13 +32,51 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [likesCount, setLikesCount] = useState(listing.likes_count || 0);
 
-  // Load like/save state from localStorage
+  // Check if user has liked this listing
   useEffect(() => {
-    const likes = JSON.parse(localStorage.getItem('likedListings') || '[]');
-    const saves = JSON.parse(localStorage.getItem('savedListings') || '[]');
-    setIsLiked(likes.includes(listing.id));
-    setIsSaved(saves.includes(listing.id));
-  }, [listing.id]);
+    const checkUserLike = async () => {
+      if (!user) {
+        setIsLiked(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('likes')
+        .select('id')
+        .eq('listing_id', listing.id)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (!error && data) {
+        setIsLiked(true);
+      }
+    };
+
+    checkUserLike();
+  }, [listing.id, user]);
+
+  // Load save state from favorites table
+  useEffect(() => {
+    const checkUserSave = async () => {
+      if (!user) {
+        setIsSaved(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('favorites')
+        .select('id')
+        .eq('listing_id', listing.id)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (!error && data) {
+        setIsSaved(true);
+      }
+    };
+
+    checkUserSave();
+  }, [listing.id, user]);
 
   // Calculate distance using Haversine formula
   const calculateDistance = () => {
@@ -71,17 +110,38 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
     }
 
     const newLikedState = !isLiked;
+    const previousCount = likesCount;
+    
+    // Optimistic update
     setIsLiked(newLikedState);
     setLikesCount(prev => newLikedState ? prev + 1 : prev - 1);
 
-    // Update localStorage
-    const likes = JSON.parse(localStorage.getItem('likedListings') || '[]');
-    if (newLikedState) {
-      likes.push(listing.id);
-      localStorage.setItem('likedListings', JSON.stringify(likes));
-    } else {
-      const updated = likes.filter((id: string) => id !== listing.id);
-      localStorage.setItem('likedListings', JSON.stringify(updated));
+    try {
+      if (newLikedState) {
+        const { error } = await supabase
+          .from('likes')
+          .insert({ user_id: user.id, listing_id: listing.id });
+        
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('likes')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('listing_id', listing.id);
+        
+        if (error) throw error;
+      }
+    } catch (error) {
+      console.error('Error toggling like:', error);
+      // Revert on error
+      setIsLiked(!newLikedState);
+      setLikesCount(previousCount);
+      toast({
+        title: "Feil",
+        description: "Kunne ikke like produktet. Prøv igjen.",
+        variant: "destructive",
+      });
     }
   };
 

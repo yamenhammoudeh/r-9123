@@ -136,7 +136,7 @@ const SearchPage = () => {
     queryFn: async () => {
       let query = supabase
         .from('listings')
-        .select('*, profiles:user_id(full_name, location)')
+        .select('*, profiles:user_id(id, full_name, avatar_url, location), likes_count')
         .eq('status', 'active');
 
       // Text search

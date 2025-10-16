@@ -287,6 +287,35 @@ export type Database = {
         }
         Relationships: []
       }
+      likes: {
+        Row: {
+          created_at: string
+          id: string
+          listing_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          listing_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          listing_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "likes_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listings: {
         Row: {
           additional_option: string | null
@@ -297,6 +326,7 @@ export type Database = {
           id: string
           images: string[]
           latitude: number | null
+          likes_count: number
           listing_type: string
           location: string
           longitude: number | null
@@ -315,6 +345,7 @@ export type Database = {
           id?: string
           images?: string[]
           latitude?: number | null
+          likes_count?: number
           listing_type: string
           location: string
           longitude?: number | null
@@ -333,6 +364,7 @@ export type Database = {
           id?: string
           images?: string[]
           latitude?: number | null
+          likes_count?: number
           listing_type?: string
           location?: string
           longitude?: number | null
