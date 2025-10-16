@@ -103,8 +103,8 @@ export const VintagePriceTag = ({
           >
             {currency === 'coins' ? (
               <>
-                <Coins className="h-4 w-4" style={{ color: "#1a1a1a" }} />
                 <span>{price}</span>
+                <Coins className="h-4 w-4" style={{ color: "#1a1a1a" }} />
               </>
             ) : (
               <span>{formatPrice(price)}</span>
