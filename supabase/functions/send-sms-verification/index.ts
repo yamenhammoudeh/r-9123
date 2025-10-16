@@ -62,13 +62,19 @@ serve(async (req) => {
       .single();
 
     if (!twilioSettings?.setting_value) {
-      throw new Error('SMS configuration not found. Please contact admin.');
+      return new Response(
+        JSON.stringify({ error: 'SMS-tjenesten er ikke konfigurert. Vennligst kontakt administrator.' }),
+        { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     const { account_sid, auth_token, phone_number: twilioPhone } = twilioSettings.setting_value as any;
 
     if (!account_sid || !auth_token || !twilioPhone) {
-      throw new Error('SMS gateway not configured. Please contact admin.');
+      return new Response(
+        JSON.stringify({ error: 'SMS-tjenesten er ikke konfigurert. Vennligst kontakt administrator.' }),
+        { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     // Generate 6-digit verification code

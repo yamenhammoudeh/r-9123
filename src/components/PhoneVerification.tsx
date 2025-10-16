@@ -80,9 +80,16 @@ export const PhoneVerification = ({ phoneNumber: initialPhone, isVerified, onVer
       }
     } catch (error: any) {
       console.error('Error sending code:', error);
+      
+      // Check if it's a configuration error
+      const errorMessage = error.message || '';
+      const isConfigError = errorMessage.includes('not configured') || errorMessage.includes('configuration');
+      
       toast({
         title: 'Feil',
-        description: error.message || 'Kunne ikke sende verifiseringskode',
+        description: isConfigError 
+          ? 'SMS-tjenesten er ikke konfigurert ennå. Vennligst kontakt administrator.'
+          : 'Kunne ikke sende verifiseringskode. Prøv igjen senere.',
         variant: 'destructive',
       });
     } finally {
