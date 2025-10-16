@@ -177,14 +177,17 @@ const MyListingsPage = () => {
     <div className="space-y-2">
       {view === 'grid' ? (
         <div>
-          <ToyCard
-            listing={listing}
-            onClick={() => navigate(`/listing/${listing.id}`)}
-            showPrice={true}
-            userLocation={userLocation}
-          />
-          <div className="mt-2 flex gap-1 flex-wrap">
-            <Badge variant={listing.status === 'active' ? 'default' : 'secondary'} className="text-[10px]">
+          <div className="relative">
+            <ToyCard
+              listing={listing}
+              onClick={() => navigate(`/listing/${listing.id}`)}
+              showPrice={true}
+              userLocation={userLocation}
+            />
+            <Badge 
+              variant={listing.status === 'active' ? 'default' : 'secondary'} 
+              className="absolute top-2 right-2 text-[10px] shadow-md"
+            >
               {listing.status === 'active' ? 'Aktiv' : 
                listing.status === 'pending' ? 'Venter' : 
                listing.status === 'sold' ? 'Solgt' :
@@ -197,19 +200,24 @@ const MyListingsPage = () => {
       ) : (
         <Card>
           <CardContent className="p-0">
-            <ToyFeedCard
-              listing={listing}
-              onClick={() => navigate(`/listing/${listing.id}`)}
-              userLocation={userLocation}
-            />
-            <div className="px-4 pb-3">
-              <Badge variant={listing.status === 'active' ? 'default' : 'secondary'} className="text-xs mb-2">
+            <div className="relative">
+              <ToyFeedCard
+                listing={listing}
+                onClick={() => navigate(`/listing/${listing.id}`)}
+                userLocation={userLocation}
+              />
+              <Badge 
+                variant={listing.status === 'active' ? 'default' : 'secondary'} 
+                className="absolute top-2 right-2 text-xs shadow-md"
+              >
                 {listing.status === 'active' ? 'Aktiv' : 
                  listing.status === 'pending' ? 'Venter' : 
                  listing.status === 'sold' ? 'Solgt' :
                  listing.status === 'swapped' ? 'Byttet' :
                  listing.status === 'inactive' ? 'Inaktiv' : 'Ukjent'}
               </Badge>
+            </div>
+            <div className="px-4 pb-3">
               <ActionButtons listing={listing} />
             </div>
           </CardContent>
