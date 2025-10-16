@@ -1,0 +1,214 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { MessageSquare, Save, Send } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+
+const SMSSettings = () => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [settings, setSettings] = useState({
+    account_sid: '',
+    auth_token: '',
+    phone_number: '',
+  });
+  const [testPhone, setTestPhone] = useState('');
+  const [isTesting, setIsTesting] = useState(false);
+
+  const { isLoading } = useQuery({
+    queryKey: ['sms-settings'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('admin_settings')
+        .select('*')
+        .eq('category', 'sms')
+        .eq('setting_key', 'twilio_config')
+        .single();
+
+      if (error && error.code !== 'PGRST116') throw error;
+
+      if (data?.setting_value) {
+        const config = data.setting_value as any;
+        setSettings({
+          account_sid: config.account_sid || '',
+          auth_token: config.auth_token || '',
+          phone_number: config.phone_number || '',
+        });
+      }
+
+      return data;
+    },
+  });
+
+  const saveSettingsMutation = useMutation({
+    mutationFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+
+      await supabase.from('admin_settings').upsert({
+        setting_key: 'twilio_config',
+        setting_value: settings,
+        category: 'sms',
+        updated_by: user?.id,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'setting_key' });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['sms-settings'] });
+      toast({ title: 'SMS-innstillinger lagret' });
+    },
+    onError: (error: any) => {
+      toast({ title: 'Feil', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const handleTestSMS = async () => {
+    if (!testPhone) {
+      toast({
+        title: 'Mangler telefonnummer',
+        description: 'Vennligst oppgi et telefonnummer for test',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setIsTesting(true);
+    try {
+      const response = await supabase.functions.invoke('send-sms-verification', {
+        body: { phone_number: testPhone.replace(/\s/g, '') },
+      });
+
+      if (response.error) throw response.error;
+
+      toast({
+        title: 'Test-SMS sendt! ✓',
+        description: `En test-SMS ble sendt til ${testPhone}`,
+      });
+    } catch (error: any) {
+      toast({
+        title: 'Feil ved sending',
+        description: error.message || 'Kunne ikke sende test-SMS',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsTesting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold">SMS-innstillinger</h2>
+          <p className="text-muted-foreground">Konfigurer Twilio for SMS-verifisering</p>
+        </div>
+        <Button onClick={() => saveSettingsMutation.mutate()}>
+          <Save className="h-4 w-4 mr-2" />
+          Lagre
+        </Button>
+      </div>
+
+      <Alert>
+        <MessageSquare className="h-4 w-4" />
+        <AlertDescription>
+          Du trenger en Twilio-konto for å sende SMS. Opprett konto på{' '}
+          <a
+            href="https://www.twilio.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium underline"
+          >
+            twilio.com
+          </a>
+        </AlertDescription>
+      </Alert>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <MessageSquare className="h-5 w-5" />
+            Twilio-konfigurasjon
+          </CardTitle>
+          <CardDescription>
+            Legg inn dine Twilio API-detaljer fra Twilio Console
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>Account SID</Label>
+            <Input
+              type="text"
+              value={settings.account_sid}
+              onChange={(e) => setSettings({ ...settings, account_sid: e.target.value })}
+              placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            />
+            <p className="text-xs text-muted-foreground">
+              Finnes i Twilio Console under Account Info
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Auth Token</Label>
+            <Input
+              type="password"
+              value={settings.auth_token}
+              onChange={(e) => setSettings({ ...settings, auth_token: e.target.value })}
+              placeholder="********************************"
+            />
+            <p className="text-xs text-muted-foreground">
+              Hemmelig nøkkel fra Twilio Console
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Twilio Phone Number</Label>
+            <Input
+              type="tel"
+              value={settings.phone_number}
+              onChange={(e) => setSettings({ ...settings, phone_number: e.target.value })}
+              placeholder="+1234567890"
+            />
+            <p className="text-xs text-muted-foreground">
+              Telefonnummeret du har registrert i Twilio
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Test SMS</CardTitle>
+          <CardDescription>
+            Send en test-SMS for å sjekke at konfigurasjonen fungerer
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex gap-2">
+            <Input
+              type="tel"
+              placeholder="+47 XXX XX XXX"
+              value={testPhone}
+              onChange={(e) => setTestPhone(e.target.value)}
+            />
+            <Button onClick={handleTestSMS} disabled={isTesting}>
+              {isTesting ? (
+                'Sender...'
+              ) : (
+                <>
+                  <Send className="h-4 w-4 mr-2" />
+                  Send test
+                </>
+              )}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default SMSSettings;

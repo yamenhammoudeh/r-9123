@@ -46,6 +46,7 @@ import BackupManagement from "./pages/admin/BackupManagement";
 import AuthenticationSettings from "./pages/admin/AuthenticationSettings";
 import CategoryManagement from "./pages/admin/CategoryManagement";
 import OnboardingManagement from "./pages/admin/OnboardingManagement";
+import SMSSettings from "./pages/admin/SMSSettings";
 import CoinsPurchase from "./pages/CoinsPurchase";
 import FAQPage from "./pages/FAQPage";
 import SupportPage from "./pages/SupportPage";
@@ -142,6 +143,7 @@ const App = () => (
               <Route path="settings/authentication" element={<AuthenticationSettings />} />
               <Route path="settings/appearance" element={<AppearanceSettings />} />
               <Route path="settings/email" element={<EmailSettings />} />
+              <Route path="settings/sms" element={<SMSSettings />} />
               <Route path="settings/ai" element={<AISettings />} />
               <Route path="settings/languages" element={<LanguageManagement />} />
               <Route path="backup" element={<BackupManagement />} />

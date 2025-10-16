@@ -8,12 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Camera, Loader2, Bell } from "lucide-react";
+import { ArrowLeft, Camera, Loader2, Bell, Mail, Phone } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AvatarSelector } from "@/components/AvatarSelector";
 import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
 import { Switch } from "@/components/ui/switch";
+import { PhoneVerification } from "@/components/PhoneVerification";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const SettingsPage = () => {
   const navigate = useNavigate();
@@ -32,6 +34,8 @@ const SettingsPage = () => {
   const [hideHomeAddress, setHideHomeAddress] = useState(false);
   const [hideSchoolAddress, setHideSchoolAddress] = useState(false);
   const [hideMeetingAddress, setHideMeetingAddress] = useState(false);
+  const [newEmail, setNewEmail] = useState("");
+  const [isChangingEmail, setIsChangingEmail] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [notificationMessages, setNotificationMessages] = useState(true);
@@ -61,6 +65,9 @@ const SettingsPage = () => {
       setNotificationMessages(data.notification_messages ?? true);
       setNotificationOffers(data.notification_offers ?? true);
       setNotificationSearches(data.notification_searches ?? true);
+      if (user?.email) {
+        setNewEmail(user.email);
+      }
       
       return data;
     },
@@ -137,6 +144,37 @@ const SettingsPage = () => {
       setConfirmPassword("");
     } catch (error) {
       console.error("Password update error:", error);
+    }
+  };
+
+  const handleChangeEmail = async () => {
+    if (!newEmail || newEmail === user?.email) {
+      toast({
+        title: "Ingen endring",
+        description: "E-postadressen er den samme",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsChangingEmail(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ email: newEmail });
+      
+      if (error) throw error;
+
+      toast({
+        title: "Bekreftelse sendt!",
+        description: "Sjekk både gammel og ny e-post for å bekrefte endringen",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Feil",
+        description: error.message || "Kunne ikke endre e-post",
+        variant: "destructive"
+      });
+    } finally {
+      setIsChangingEmail(false);
     }
   };
 
@@ -292,6 +330,57 @@ const SettingsPage = () => {
                 Lagre endringer
               </Button>
             </form>
+          </CardContent>
+        </Card>
+
+        {/* Contact Information */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Phone className="h-5 w-5" />
+              Kontaktinformasjon
+            </CardTitle>
+            <CardDescription>Administrer telefonnummer og e-postadresse</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-4">
+              <h3 className="font-medium">Telefonnummer</h3>
+              <PhoneVerification
+                phoneNumber={profile?.phone_number}
+                isVerified={profile?.phone_verified}
+                onVerified={() => queryClient.invalidateQueries({ queryKey: ['profile'] })}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="font-medium flex items-center gap-2">
+                <Mail className="h-4 w-4" />
+                E-postadresse
+              </h3>
+              <div className="space-y-2">
+                <Label htmlFor="email">E-post</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  placeholder="din@epost.no"
+                />
+                <Alert>
+                  <AlertDescription className="text-sm">
+                    Du vil motta en bekreftelses-e-post til både gammel og ny adresse. E-posten endres først når du har bekreftet endringen via lenken i e-posten.
+                  </AlertDescription>
+                </Alert>
+                <Button
+                  onClick={handleChangeEmail}
+                  disabled={isChangingEmail || newEmail === user?.email}
+                  variant="outline"
+                >
+                  {isChangingEmail && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Send bekreftelses-e-post
+                </Button>
+              </div>
+            </div>
           </CardContent>
         </Card>
 

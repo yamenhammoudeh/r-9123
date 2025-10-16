@@ -21,7 +21,8 @@ import {
   Menu,
   X,
   FolderTree,
-  Shield
+  Shield,
+  MessageSquare
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -47,6 +48,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
     { icon: Shield, label: 'Autentisering', path: '/admin/settings/authentication' },
     { icon: Palette, label: 'Utseende', path: '/admin/settings/appearance' },
     { icon: Mail, label: 'E-post', path: '/admin/settings/email' },
+    { icon: MessageSquare, label: 'SMS', path: '/admin/settings/sms' },
     { icon: Brain, label: 'AI Tjenester', path: '/admin/settings/ai' },
     { icon: Languages, label: 'Språk', path: '/admin/settings/languages' },
     { icon: Database, label: 'Backup', path: '/admin/backup' },

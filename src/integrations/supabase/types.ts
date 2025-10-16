@@ -636,6 +636,42 @@ export type Database = {
           },
         ]
       }
+      phone_verification_attempts: {
+        Row: {
+          attempt_count: number
+          created_at: string
+          expires_at: string
+          id: string
+          last_attempt_at: string
+          phone_number: string
+          user_id: string
+          verification_code: string
+          verified: boolean
+        }
+        Insert: {
+          attempt_count?: number
+          created_at?: string
+          expires_at: string
+          id?: string
+          last_attempt_at?: string
+          phone_number: string
+          user_id: string
+          verification_code: string
+          verified?: boolean
+        }
+        Update: {
+          attempt_count?: number
+          created_at?: string
+          expires_at?: string
+          id?: string
+          last_attempt_at?: string
+          phone_number?: string
+          user_id?: string
+          verification_code?: string
+          verified?: boolean
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
