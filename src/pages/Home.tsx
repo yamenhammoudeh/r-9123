@@ -163,7 +163,7 @@ const Home = () => {
       <NewListingsBanner count={newListingsCount} onRefresh={handleRefresh} />
       
       {/* Header */}
-      <header className="flex items-center justify-between p-6 pb-8">
+      <header className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b flex items-center justify-between p-6 pb-4">
         <div className="flex items-center">
           <Logo />
         </div>
@@ -208,7 +208,7 @@ const Home = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow px-1">
+      <main className="flex-grow" style={{ paddingLeft: '5px', paddingRight: '5px' }}>
         {viewMode === 'grid' ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 transition-all duration-300">
             {listings.length > 0 ? (

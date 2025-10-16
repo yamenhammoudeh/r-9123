@@ -586,7 +586,7 @@ const SearchPage = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow p-1">
+      <main className="flex-grow" style={{ padding: '5px' }}>
         {isLoading ? (
           <div className={view === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4' : 'space-y-4'}>
             {[...Array(4)].map((_, i) => (
