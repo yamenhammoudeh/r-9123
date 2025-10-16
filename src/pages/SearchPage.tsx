@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { MapPin, Search, SlidersHorizontal } from "lucide-react";
+import { MapPin, Search, SlidersHorizontal, Check, RotateCcw } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ViewToggle } from "@/components/ViewToggle";
@@ -533,6 +533,7 @@ const SearchPage = () => {
                       className="flex-1"
                       size="lg"
                     >
+                      <Check className="mr-2 h-5 w-5" />
                       Bruk filtre
                     </Button>
                     <Button 
@@ -541,6 +542,7 @@ const SearchPage = () => {
                       className="flex-1"
                       size="lg"
                     >
+                      <RotateCcw className="mr-2 h-5 w-5" />
                       Nullstill
                     </Button>
                   </div>
