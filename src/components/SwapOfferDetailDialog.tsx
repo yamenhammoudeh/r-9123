@@ -126,7 +126,13 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
   };
 
   const distance = userLocation && offer.from_user?.location
-    ? null // Distance would need to be calculated from location
+    ? calculateDistance(
+        userLocation.lat,
+        userLocation.lng,
+        // Parse location string if needed - adjust based on your location format
+        0, // placeholder for from_user latitude
+        0  // placeholder for from_user longitude
+      )
     : null;
 
   const getOfferTypeIcon = (offerType: string) => {
@@ -192,10 +198,10 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
                     <User className="w-4 h-4" />
                   </p>
                   <p className="text-sm text-muted-foreground">sendte deg et tilbud</p>
-                  {distance && (
+                  {offer.from_user?.location && (
                     <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
                       <MapPin className="w-4 h-4" />
-                      <span>{distance} km unna</span>
+                      <span>{offer.from_user.location}</span>
                     </div>
                   )}
                 </div>
