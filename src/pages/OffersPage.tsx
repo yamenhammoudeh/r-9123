@@ -332,12 +332,12 @@ const OffersPage = () => {
 
                 <div className="flex items-center gap-2">
                   <img 
-                    src={offer.listing?.images?.[0] || '/placeholder.svg'} 
-                    alt={offer.listing?.title}
+                    src={offer.listings?.images?.[0] || '/placeholder.svg'} 
+                    alt={offer.listings?.title}
                     className="w-12 h-12 object-cover rounded-md"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium truncate">{offer.listing?.title}</p>
+                    <p className="text-xs font-medium truncate">{offer.listings?.title}</p>
                     {offer.offer_items && offer.offer_items.length > 0 && (
                       <p className="text-xs text-muted-foreground">
                         {offer.offer_items.length} leke{offer.offer_items.length > 1 ? 'r' : ''}
