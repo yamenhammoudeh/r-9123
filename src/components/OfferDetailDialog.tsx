@@ -24,6 +24,11 @@ const OfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailDialo
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  // Return early if no offer is selected
+  if (!offer) {
+    return null;
+  }
+
   const isIncoming = type === "received";
   const steps = isIncoming ? ["Oversikt", "Detaljer", "Avgjørelse"] : ["Detaljer"];
 
