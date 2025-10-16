@@ -237,21 +237,14 @@ const ProfilePage = () => {
           </button>
         </div>
 
-        {/* Coins and Rating Badges */}
-        <div className="flex gap-2 flex-wrap mb-4">
-          <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200">
-            <Coins className="h-3 w-3 mr-1" />
-            {profile?.coins || 0} Bytte-Coins
-          </Badge>
-          <p className="text-xs text-muted-foreground mt-1">
-            (1 Bytte-Coin = 1 NOK)
-          </p>
-          {stats && stats.avgRating !== '0.0' && (
+        {/* Rating Badge */}
+        {stats && stats.avgRating !== '0.0' && (
+          <div className="mb-4">
             <Badge className="bg-purple-100 text-purple-800 hover:bg-purple-200">
               ⭐ {stats.avgRating} ({stats.reviews})
             </Badge>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Parent Approved Badge */}
         {profile?.parent_email && (
