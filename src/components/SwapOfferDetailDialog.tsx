@@ -359,7 +359,15 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto relative pt-12">
+          {/* Close button centered at top with white circle */}
+          <button
+            onClick={() => onOpenChange(false)}
+            className="absolute -top-4 left-1/2 -translate-x-1/2 z-50 bg-white rounded-full p-2 shadow-lg hover:shadow-xl transition-shadow border border-gray-200"
+          >
+            <X className="h-5 w-5 text-gray-600" />
+          </button>
+
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3">
               <div className="flex items-center gap-2">
