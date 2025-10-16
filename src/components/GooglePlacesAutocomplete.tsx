@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { MapPin, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -165,15 +165,16 @@ export function GooglePlacesAutocomplete({
   return (
     <div ref={wrapperRef} className="relative flex gap-2">
       <div className="relative flex-1">
-        <Input
+        <Textarea
           value={value}
           onChange={(e) => {
             onChange(e.target.value);
             setShowSuggestions(true);
           }}
           placeholder={placeholder}
-          className={className}
+          className={`min-h-[60px] resize-none ${className}`}
           onClick={onClick}
+          rows={2}
         />
         {showSuggestions && suggestions.length > 0 && (
           <div className="absolute z-50 w-full mt-1 bg-background border rounded-md shadow-lg max-h-60 overflow-auto">
@@ -190,7 +191,7 @@ export function GooglePlacesAutocomplete({
           </div>
         )}
         {isLoadingSuggestions && (
-          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
+          <Loader2 className="absolute right-3 top-3 h-4 w-4 animate-spin text-muted-foreground" />
         )}
       </div>
       <Button
@@ -199,7 +200,7 @@ export function GooglePlacesAutocomplete({
         size="icon"
         onClick={handleAutoFetchLocation}
         disabled={isFetchingLocation}
-        className="shrink-0"
+        className="shrink-0 self-start"
         title="Hent min posisjon"
       >
         {isFetchingLocation ? (

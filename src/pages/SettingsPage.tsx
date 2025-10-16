@@ -29,6 +29,9 @@ const SettingsPage = () => {
   const [homeAddress, setHomeAddress] = useState("");
   const [schoolAddress, setSchoolAddress] = useState("");
   const [meetingAddress, setMeetingAddress] = useState("");
+  const [hideHomeAddress, setHideHomeAddress] = useState(false);
+  const [hideSchoolAddress, setHideSchoolAddress] = useState(false);
+  const [hideMeetingAddress, setHideMeetingAddress] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [notificationMessages, setNotificationMessages] = useState(true);
@@ -52,6 +55,9 @@ const SettingsPage = () => {
       setHomeAddress(data.home_address || '');
       setSchoolAddress(data.school_address || '');
       setMeetingAddress(data.meeting_address || '');
+      setHideHomeAddress(data.hide_home_address ?? false);
+      setHideSchoolAddress(data.hide_school_address ?? false);
+      setHideMeetingAddress(data.hide_meeting_address ?? false);
       setNotificationMessages(data.notification_messages ?? true);
       setNotificationOffers(data.notification_offers ?? true);
       setNotificationSearches(data.notification_searches ?? true);
@@ -72,6 +78,9 @@ const SettingsPage = () => {
           home_address: homeAddress,
           school_address: schoolAddress,
           meeting_address: meetingAddress,
+          hide_home_address: hideHomeAddress,
+          hide_school_address: hideSchoolAddress,
+          hide_meeting_address: hideMeetingAddress,
           notification_messages: notificationMessages,
           notification_offers: notificationOffers,
           notification_searches: notificationSearches
@@ -219,7 +228,19 @@ const SettingsPage = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="home-address">Hjemmeadresse</Label>
+                <div className="flex items-center justify-between mb-1">
+                  <Label htmlFor="home-address">Hjemmeadresse</Label>
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="hide-home-address" className="text-xs text-muted-foreground cursor-pointer">
+                      Skjul i annonser
+                    </Label>
+                    <Switch
+                      id="hide-home-address"
+                      checked={hideHomeAddress}
+                      onCheckedChange={setHideHomeAddress}
+                    />
+                  </div>
+                </div>
                 <GooglePlacesAutocomplete
                   value={homeAddress}
                   onChange={setHomeAddress}
@@ -227,7 +248,19 @@ const SettingsPage = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="school-address">Skoleadresse</Label>
+                <div className="flex items-center justify-between mb-1">
+                  <Label htmlFor="school-address">Skoleadresse</Label>
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="hide-school-address" className="text-xs text-muted-foreground cursor-pointer">
+                      Skjul i annonser
+                    </Label>
+                    <Switch
+                      id="hide-school-address"
+                      checked={hideSchoolAddress}
+                      onCheckedChange={setHideSchoolAddress}
+                    />
+                  </div>
+                </div>
                 <GooglePlacesAutocomplete
                   value={schoolAddress}
                   onChange={setSchoolAddress}
@@ -235,7 +268,19 @@ const SettingsPage = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="meeting-address">Møteadresse</Label>
+                <div className="flex items-center justify-between mb-1">
+                  <Label htmlFor="meeting-address">Møteadresse</Label>
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="hide-meeting-address" className="text-xs text-muted-foreground cursor-pointer">
+                      Skjul i annonser
+                    </Label>
+                    <Switch
+                      id="hide-meeting-address"
+                      checked={hideMeetingAddress}
+                      onCheckedChange={setHideMeetingAddress}
+                    />
+                  </div>
+                </div>
                 <GooglePlacesAutocomplete
                   value={meetingAddress}
                   onChange={setMeetingAddress}

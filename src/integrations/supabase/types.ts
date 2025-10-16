@@ -644,6 +644,9 @@ export type Database = {
           cover_image_url: string | null
           created_at: string
           full_name: string
+          hide_home_address: boolean | null
+          hide_meeting_address: boolean | null
+          hide_school_address: boolean | null
           home_address: string | null
           id: string
           location: string | null
@@ -667,6 +670,9 @@ export type Database = {
           cover_image_url?: string | null
           created_at?: string
           full_name: string
+          hide_home_address?: boolean | null
+          hide_meeting_address?: boolean | null
+          hide_school_address?: boolean | null
           home_address?: string | null
           id: string
           location?: string | null
@@ -690,6 +696,9 @@ export type Database = {
           cover_image_url?: string | null
           created_at?: string
           full_name?: string
+          hide_home_address?: boolean | null
+          hide_meeting_address?: boolean | null
+          hide_school_address?: boolean | null
           home_address?: string | null
           id?: string
           location?: string | null
