@@ -57,8 +57,8 @@ const OffersPage = () => {
         .from('offers')
         .select(`
           *,
-          from_profile:profiles!offers_from_user_id_fkey(id, full_name, avatar_url),
-          listing:listings!offers_listing_id_fkey(id, title, images, price)
+          from_user:profiles!offers_from_user_id_fkey(id, full_name, avatar_url, location),
+          listings!offers_listing_id_fkey(id, title, images, price)
         `)
         .eq('to_user_id', user!.id)
         .neq('status', 'deleted')
@@ -70,7 +70,7 @@ const OffersPage = () => {
         (data || []).map(async (offer) => {
           const { data: items } = await supabase
             .from('offer_items')
-            .select('*, listing:listings(*)')
+            .select('*, listings(*)')
             .eq('offer_id', offer.id);
           
           return { ...offer, offer_items: items || [] };
@@ -90,8 +90,8 @@ const OffersPage = () => {
         .from('offers')
         .select(`
           *,
-          to_profile:profiles!offers_to_user_id_fkey(id, full_name, avatar_url),
-          listing:listings!offers_listing_id_fkey(id, title, images, price)
+          to_user:profiles!offers_to_user_id_fkey(id, full_name, avatar_url, location),
+          listings!offers_listing_id_fkey(id, title, images, price)
         `)
         .eq('from_user_id', user!.id)
         .neq('status', 'deleted')
@@ -103,7 +103,7 @@ const OffersPage = () => {
         (data || []).map(async (offer) => {
           const { data: items } = await supabase
             .from('offer_items')
-            .select('*, listing:listings(*)')
+            .select('*, listings(*)')
             .eq('offer_id', offer.id);
           
           return { ...offer, offer_items: items || [] };
@@ -278,7 +278,7 @@ const OffersPage = () => {
   };
 
   const OfferCard = ({ offer, isSent }: { offer: OfferWithDetails; isSent: boolean }) => {
-    const profile = isSent ? offer.to_profile : offer.from_profile;
+    const profile = isSent ? offer.to_user : offer.from_user;
     const isExpired = new Date(offer.expires_at) < new Date();
     const isPending = offer.status === 'pending';
     const isNew = !isSent && !offer.viewed;
