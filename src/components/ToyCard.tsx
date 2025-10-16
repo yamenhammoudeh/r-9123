@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { playRetroClickSound } from "@/lib/soundEffects";
 import { MapPin, Coins, ZoomIn, ArrowLeftRight } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { ZoomableImage } from "@/components/ZoomableImage";
 import { Button } from "@/components/ui/button";
 
 interface ToyCardProps {
@@ -117,13 +118,10 @@ const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardP
       {/* Image Zoom Dialog */}
       <Dialog open={showImageZoom} onOpenChange={setShowImageZoom}>
         <DialogContent className="max-w-4xl w-full p-0 bg-black/95">
-          <div className="relative w-full h-[80vh] flex items-center justify-center">
-            <img
-              src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}
-              alt={`${listing.title} - zoomed`}
-              className="max-w-full max-h-full object-contain"
-            />
-          </div>
+          <ZoomableImage
+            src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}
+            alt={`${listing.title} - zoomed`}
+          />
         </DialogContent>
       </Dialog>
     </>

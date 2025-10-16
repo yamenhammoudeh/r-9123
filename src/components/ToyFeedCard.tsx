@@ -8,6 +8,7 @@ import { MapPin, Heart, MessageCircle, ArrowLeftRight, Bookmark, MoreVertical, Z
 import { ChatDialog } from "./ChatDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import PublicProfileDialog from "./PublicProfileDialog";
+import { ZoomableImage } from "@/components/ZoomableImage";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -511,13 +512,10 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
       {/* Image Zoom Dialog */}
       <Dialog open={showImageZoom} onOpenChange={setShowImageZoom}>
         <DialogContent className="max-w-4xl w-full p-0 bg-black/95">
-          <div className="relative w-full h-[80vh] flex items-center justify-center">
-            <img
-              src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800'}
-              alt={`${listing.title} - zoomed`}
-              className="max-w-full max-h-full object-contain"
-            />
-          </div>
+          <ZoomableImage
+            src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800'}
+            alt={`${listing.title} - zoomed`}
+          />
         </DialogContent>
       </Dialog>
 

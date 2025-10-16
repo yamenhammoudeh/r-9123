@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogOverlay } from "@/components/ui/dialog";
 import SwapOfferWizard from "@/components/SwapOfferWizard";
 import ReportDialog from "@/components/ReportDialog";
 import ReviewDialog from "@/components/ReviewDialog";
+import { ZoomableImage } from "@/components/ZoomableImage";
 import { motion, AnimatePresence } from "framer-motion";
 
 // Calculate distance between two coordinates using Haversine formula
@@ -443,13 +444,10 @@ const ListingDetailModal = ({ open, onOpenChange, listingId }: ListingDetailModa
               {/* Image Zoom Dialog */}
               <Dialog open={showImageZoom} onOpenChange={setShowImageZoom}>
                 <DialogContent className="max-w-4xl w-full p-0 bg-black/95">
-                  <div className="relative w-full h-[80vh] flex items-center justify-center">
-                    <img
-                      src={listing.images?.[zoomedImageIndex]}
-                      alt={`${listing.title} - zoomed`}
-                      className="max-w-full max-h-full object-contain"
-                    />
-                  </div>
+                  <ZoomableImage
+                    src={listing.images?.[zoomedImageIndex] || ''}
+                    alt={`${listing.title} - zoomed`}
+                  />
                 </DialogContent>
               </Dialog>
 
