@@ -377,7 +377,7 @@ const SearchPage = () => {
                   )}
                 </Button>
               </SheetTrigger>
-              <SheetContent side="bottom" className="h-[85vh] overflow-y-auto touch-pan-y overscroll-contain max-w-[95vw] mx-auto">
+              <SheetContent side="bottom" className="h-[85vh] w-[95vw] max-w-[95vw] mx-auto overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain">
                 <SheetHeader>
                   <SheetTitle>Innstillinger og Filter</SheetTitle>
                 </SheetHeader>
@@ -554,10 +554,10 @@ const SearchPage = () => {
                   )}
 
                   {/* Apply and Reset Buttons */}
-                  <div className="border-t pt-6 flex gap-3 sticky bottom-0 bg-background pb-4">
+                  <div className="border-t pt-6 flex gap-3 sticky bottom-0 bg-background pb-4 max-w-full overflow-x-hidden">
                     <Button 
                       onClick={handleApplyFilters}
-                      className="flex-1"
+                      className="flex-1 min-w-0"
                       size="lg"
                     >
                       <Check className="mr-2 h-5 w-5" />
@@ -566,7 +566,7 @@ const SearchPage = () => {
                     <Button 
                       onClick={handleResetFilters}
                       variant="outline"
-                      className="flex-1"
+                      className="flex-1 min-w-0"
                       size="lg"
                     >
                       <RotateCcw className="mr-2 h-5 w-5" />
