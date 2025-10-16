@@ -224,26 +224,60 @@ export type Database = {
           },
         ]
       }
+      favorite_folders: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           created_at: string
+          folder_id: string | null
           id: string
           listing_id: string
           user_id: string
         }
         Insert: {
           created_at?: string
+          folder_id?: string | null
           id?: string
           listing_id: string
           user_id: string
         }
         Update: {
           created_at?: string
+          folder_id?: string | null
           id?: string
           listing_id?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "favorites_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "favorite_folders"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "favorites_listing_id_fkey"
             columns: ["listing_id"]

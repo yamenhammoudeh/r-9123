@@ -17,6 +17,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { LikesDisplay } from "./LikesDisplay";
+import { SaveToFolderDialog } from "./SaveToFolderDialog";
 
 interface ToyFeedCardProps {
   listing: any;
@@ -39,6 +40,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
   const [followerIds, setFollowerIds] = useState<string[]>([]);
   const [chatDialogOpen, setChatDialogOpen] = useState(false);
   const [showProfileDialog, setShowProfileDialog] = useState(false);
+  const [showFolderDialog, setShowFolderDialog] = useState(false);
   const [hiddenUsers, setHiddenUsers] = useState<string[]>([]);
 
   // Check if user has liked this listing and fetch all likes
@@ -276,18 +278,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
       return;
     }
     
-    // Simple implementation - save to favorites
-    // TODO: Implement folder system in future update
-    const saves = JSON.parse(localStorage.getItem('savedListings') || '[]');
-    if (!saves.includes(listing.id)) {
-      saves.push(listing.id);
-      localStorage.setItem('savedListings', JSON.stringify(saves));
-      setIsSaved(true);
-      toast({
-        title: "Lagret til favoritter",
-        description: "Mappeorganisering kommer snart!",
-      });
-    }
+    setShowFolderDialog(true);
   };
 
   const handleCardClick = () => {
@@ -556,6 +547,13 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
         open={showProfileDialog}
         onOpenChange={setShowProfileDialog}
         userId={listing.user_id}
+      />
+
+      {/* Save to Folder Dialog */}
+      <SaveToFolderDialog
+        open={showFolderDialog}
+        onOpenChange={setShowFolderDialog}
+        listingId={listing.id}
       />
     </>
   );
