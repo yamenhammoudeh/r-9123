@@ -24,6 +24,8 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { NewListingsBanner } from "@/components/NewListingsBanner";
 import { useQueryClient } from "@tanstack/react-query";
 import { playRetroHappySound } from "@/lib/soundEffects";
+import MapView from "@/components/MapView";
+import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
 
 const SearchPage = () => {
   const { t } = useTranslation();
@@ -248,6 +250,8 @@ const SearchPage = () => {
   ].filter(Boolean).length;
 
   const [showSettings, setShowSettings] = useState(false);
+  const [searchAddress, setSearchAddress] = useState("");
+  const [searchLocation, setSearchLocation] = useState<{ lat: number; lng: number } | null>(null);
 
   // Fetch categories from database
   const { data: categories = [] } = useQuery({
@@ -403,16 +407,45 @@ const SearchPage = () => {
                     </div>
                   </div>
 
-                  {/* Distance */}
-                  <div className="space-y-3 border-t pt-6">
-                    <Label>Maks avstand: {filters.maxDistance || 'Ingen grense'} km</Label>
-                    <Slider
-                      value={[filters.maxDistance || 50]}
-                      onValueChange={(value) => updateFilter('maxDistance', value[0])}
-                      max={100}
-                      step={5}
-                      className="w-full"
-                    />
+                  {/* Location and Max Distance */}
+                  <div className="space-y-4 border-t pt-6">
+                    <Label>Område i kart</Label>
+                    
+                    {/* Address Input */}
+                    <div className="space-y-2">
+                      <GooglePlacesAutocomplete
+                        value={searchAddress}
+                        onChange={(value, location) => {
+                          setSearchAddress(value);
+                          if (location) {
+                            setSearchLocation({ lat: location.latitude, lng: location.longitude });
+                          }
+                        }}
+                        placeholder="Skriv inn adresse..."
+                      />
+                    </div>
+
+                    {/* Distance Slider */}
+                    <div className="space-y-3">
+                      <Label>Avstand: {filters.maxDistance ? `${filters.maxDistance} km` : 'Ingen grense'}</Label>
+                      <Slider
+                        value={[filters.maxDistance || 0]}
+                        onValueChange={([value]) => updateFilter('maxDistance', value || null)}
+                        max={100}
+                        step={5}
+                        className="w-full"
+                      />
+                    </div>
+
+                    {/* Map View */}
+                    {searchLocation && filters.maxDistance && (
+                      <div className="relative h-[300px] w-full rounded-lg overflow-hidden border">
+                        <MapView 
+                          center={searchLocation}
+                          radius={filters.maxDistance}
+                        />
+                      </div>
+                    )}
                   </div>
 
                   {/* Price Range */}

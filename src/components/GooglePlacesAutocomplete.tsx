@@ -7,7 +7,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 
 interface GooglePlacesAutocompleteProps {
   value: string;
-  onChange: (value: string) => void;
+  onChange: (value: string, location?: { latitude: number; longitude: number }) => void;
   placeholder?: string;
   className?: string;
   onClick?: (e: React.MouseEvent) => void;
@@ -16,6 +16,8 @@ interface GooglePlacesAutocompleteProps {
 interface NominatimSuggestion {
   place_id: number;
   display_name: string;
+  lat: string;
+  lon: string;
   address: {
     road?: string;
     house_number?: string;
@@ -98,7 +100,10 @@ export function GooglePlacesAutocomplete({
 
   const handleSuggestionClick = (suggestion: NominatimSuggestion) => {
     const formattedAddress = formatAddress(suggestion.address);
-    onChange(formattedAddress);
+    onChange(formattedAddress, {
+      latitude: parseFloat(suggestion.lat),
+      longitude: parseFloat(suggestion.lon)
+    });
     setShowSuggestions(false);
   };
 
@@ -130,7 +135,10 @@ export function GooglePlacesAutocomplete({
 
           const data = await response.json();
           const formattedAddress = formatAddress(data.address);
-          onChange(formattedAddress);
+          onChange(formattedAddress, {
+            latitude: parseFloat(data.lat),
+            longitude: parseFloat(data.lon)
+          });
           
           setIsFetchingLocation(false);
           toast({

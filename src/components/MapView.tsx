@@ -2,6 +2,11 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
+interface MapViewProps {
+  center?: { lat: number; lng: number };
+  radius?: number; // in kilometers
+}
+
 // Ensure Leaflet default icons load correctly
 // @ts-expect-error - private API used for CDN icons
 delete (L.Icon.Default.prototype)._getIconUrl;
@@ -14,17 +19,20 @@ L.Icon.Default.mergeOptions({
     "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
 });
 
-const MapView = () => {
+const MapView = ({ center, radius }: MapViewProps) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const circleRef = useRef<L.Circle | null>(null);
+  const markerRef = useRef<L.Marker | null>(null);
 
   useEffect(() => {
     if (!ref.current || mapRef.current) return;
 
+    const initialCenter = center || { lat: 59.9139, lng: 10.7522 };
     const map = L.map(ref.current, {
-      center: [59.9139, 10.7522],
+      center: [initialCenter.lat, initialCenter.lng],
       zoom: 12,
-      zoomControl: false,
+      zoomControl: true,
     });
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -40,6 +48,38 @@ const MapView = () => {
       mapRef.current = null;
     };
   }, []);
+
+  // Update map center and add circle when center or radius changes
+  useEffect(() => {
+    if (!mapRef.current || !center) return;
+
+    // Update map center
+    mapRef.current.setView([center.lat, center.lng], 12);
+
+    // Remove existing marker and circle
+    if (markerRef.current) {
+      markerRef.current.remove();
+    }
+    if (circleRef.current) {
+      circleRef.current.remove();
+    }
+
+    // Add marker at center
+    markerRef.current = L.marker([center.lat, center.lng]).addTo(mapRef.current);
+
+    // Add circle if radius is specified
+    if (radius) {
+      circleRef.current = L.circle([center.lat, center.lng], {
+        color: '#3b82f6',
+        fillColor: '#3b82f6',
+        fillOpacity: 0.2,
+        radius: radius * 1000, // Convert km to meters
+      }).addTo(mapRef.current);
+
+      // Fit map to show the entire circle
+      mapRef.current.fitBounds(circleRef.current.getBounds(), { padding: [20, 20] });
+    }
+  }, [center, radius]);
 
   return <div ref={ref} className="h-full w-full" />;
 };
