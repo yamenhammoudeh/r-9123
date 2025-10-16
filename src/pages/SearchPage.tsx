@@ -176,6 +176,10 @@ const SearchPage = () => {
           orderColumn = 'created_at';
           ascending = true;
           break;
+        case 'likes_desc':
+          orderColumn = 'likes_count';
+          ascending = false;
+          break;
         case 'price_asc':
           orderColumn = 'price';
           ascending = true;
@@ -285,6 +289,7 @@ const SearchPage = () => {
   const SORT_OPTIONS = [
     { value: 'created_at_desc', label: 'Nyeste først' },
     { value: 'created_at_asc', label: 'Eldste først' },
+    { value: 'likes_desc', label: 'Mest populære' },
     { value: 'price_asc', label: 'Laveste pris' },
     { value: 'price_desc', label: 'Høyeste pris' },
   ];
