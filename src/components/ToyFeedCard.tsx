@@ -13,6 +13,7 @@ import SwapOfferWizard from "@/components/SwapOfferWizard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { LikesDisplay } from "./LikesDisplay";
 
 interface ToyFeedCardProps {
   listing: any;
@@ -31,15 +32,28 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
   const [isSaved, setIsSaved] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [likesCount, setLikesCount] = useState(listing.likes_count || 0);
+  const [likes, setLikes] = useState<any[]>([]);
+  const [followerIds, setFollowerIds] = useState<string[]>([]);
 
-  // Check if user has liked this listing
+  // Check if user has liked this listing and fetch all likes
   useEffect(() => {
-    const checkUserLike = async () => {
+    const checkUserLikeAndFetchLikes = async () => {
+      // Fetch all likes with profiles
+      const { data: likesData } = await supabase
+        .from('likes')
+        .select('user_id, profiles(id, full_name, avatar_url)')
+        .eq('listing_id', listing.id);
+
+      if (likesData) {
+        setLikes(likesData);
+      }
+
       if (!user) {
         setIsLiked(false);
         return;
       }
 
+      // Check if current user has liked
       const { data, error } = await supabase
         .from('likes')
         .select('id')
@@ -50,9 +64,19 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
       if (!error && data) {
         setIsLiked(true);
       }
+
+      // Fetch user's followers
+      const { data: followersData } = await supabase
+        .from('user_follows')
+        .select('following_id')
+        .eq('follower_id', user.id);
+
+      if (followersData) {
+        setFollowerIds(followersData.map(f => f.following_id));
+      }
     };
 
-    checkUserLike();
+    checkUserLikeAndFetchLikes();
   }, [listing.id, user]);
 
   // Load save state from favorites table
@@ -111,6 +135,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
     const newLikedState = !isLiked;
     const previousCount = likesCount;
+    const previousLikes = [...likes];
     
     // Optimistic update
     setIsLiked(newLikedState);
@@ -123,6 +148,16 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
           .insert({ user_id: user.id, listing_id: listing.id });
         
         if (error) throw error;
+
+        // Fetch updated likes with profiles
+        const { data: updatedLikes } = await supabase
+          .from('likes')
+          .select('user_id, profiles(id, full_name, avatar_url)')
+          .eq('listing_id', listing.id);
+
+        if (updatedLikes) {
+          setLikes(updatedLikes);
+        }
       } else {
         const { error } = await supabase
           .from('likes')
@@ -131,12 +166,16 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
           .eq('listing_id', listing.id);
         
         if (error) throw error;
+
+        // Remove from likes list
+        setLikes(prev => prev.filter(like => like.user_id !== user.id));
       }
     } catch (error) {
       console.error('Error toggling like:', error);
       // Revert on error
       setIsLiked(!newLikedState);
       setLikesCount(previousCount);
+      setLikes(previousLikes);
       toast({
         title: "Feil",
         description: "Kunne ikke like produktet. Prøv igjen.",
@@ -315,7 +354,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
             <Button
               variant="ghost"
               size="icon"
-              className="h-9 w-9 flex-col gap-0"
+              className="h-9 w-9"
               onClick={toggleLike}
             >
               <Heart 
@@ -323,9 +362,6 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
                 fill={isLiked ? "currentColor" : "none"}
                 color={isLiked ? "#ef4444" : "currentColor"}
               />
-              {likesCount > 0 && (
-                <span className="text-[10px] font-semibold">{likesCount}</span>
-              )}
             </Button>
             <Button
               variant="ghost"
@@ -358,6 +394,15 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
               fill={isSaved ? "currentColor" : "none"}
             />
           </Button>
+        </div>
+
+        {/* Likes Display */}
+        <div className="px-3 pt-2">
+          <LikesDisplay 
+            likes={likes} 
+            followerIds={followerIds}
+            totalLikes={likesCount}
+          />
         </div>
 
         {/* Content */}
