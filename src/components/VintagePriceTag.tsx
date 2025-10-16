@@ -25,46 +25,68 @@ export const VintagePriceTag = ({
       className={`absolute ${positionClasses[position]} z-10 ${className}`}
       style={{
         width: "auto",
-        minWidth: "70px",
-        maxWidth: "90px",
-        transform: "rotate(-15deg)",
+        minWidth: "65px",
+        maxWidth: "85px",
+        transform: "rotate(-12deg)",
       }}
     >
       <div 
-        className="relative overflow-hidden flex items-center"
+        className="relative"
         style={{
-          background: "#f5f1e8",
-          borderRadius: "4px",
-          boxShadow: "0 2px 6px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.15)",
+          background: "#ffffff",
+          borderRadius: "3px",
+          boxShadow: "0 3px 8px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2)",
+          paddingTop: "4px",
+          paddingBottom: "4px",
         }}
       >
-        {/* Left red stripe */}
+        {/* Cut-out notch at top */}
+        <div 
+          className="absolute -top-[1px] left-1/2"
+          style={{
+            width: "12px",
+            height: "8px",
+            background: "transparent",
+            transform: "translateX(-50%)",
+            borderRadius: "0 0 12px 12px",
+            boxShadow: "0 4px 0 0 #ffffff",
+          }}
+        >
+          <div 
+            style={{
+              width: "100%",
+              height: "100%",
+              background: "radial-gradient(circle at 50% 0%, transparent 6px, #ffffff 6px)",
+            }}
+          />
+        </div>
+
+        {/* Top red stripe */}
         <div 
           style={{
-            width: "10px",
+            height: "3px",
             background: "#e63946",
-            height: "100%",
-            minHeight: "50px",
+            width: "calc(100% - 8px)",
+            margin: "0 auto 6px",
           }}
         />
         
-        {/* Price text with paper texture overlay */}
+        {/* Price text with paper texture */}
         <div 
-          className="relative flex-1 px-2 py-1.5"
+          className="relative px-2 py-1"
           style={{
             backgroundImage: `
-              linear-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px),
-              radial-gradient(circle, rgba(0, 0, 0, 0.03) 1px, transparent 1px)
+              linear-gradient(rgba(0, 0, 0, 0.015) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(0, 0, 0, 0.015) 1px, transparent 1px)
             `,
-            backgroundSize: "20px 20px, 20px 20px, 10px 10px",
+            backgroundSize: "15px 15px, 15px 15px",
           }}
         >
-          {/* Subtle noise/grain overlay for vintage effect */}
+          {/* Subtle paper grain texture */}
           <div 
-            className="absolute inset-0 opacity-[0.15] pointer-events-none"
+            className="absolute inset-0 opacity-[0.08] pointer-events-none"
             style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
+              backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
             }}
           />
           
@@ -72,23 +94,23 @@ export const VintagePriceTag = ({
             className="relative text-center font-black leading-none"
             style={{
               color: "#1a1a1a",
-              fontSize: "1.25rem",
+              fontSize: "1.1rem",
               fontFamily: "'Arial Black', 'Helvetica', sans-serif",
-              letterSpacing: "-0.02em",
-              textShadow: "0 1px 1px rgba(0, 0, 0, 0.1)",
+              letterSpacing: "0.01em",
+              textShadow: "0.5px 0.5px 0px rgba(0, 0, 0, 0.15)",
             }}
           >
             {formatPrice(price)}
           </div>
         </div>
         
-        {/* Right red stripe */}
+        {/* Bottom red stripe */}
         <div 
           style={{
-            width: "10px",
+            height: "3px",
             background: "#e63946",
-            height: "100%",
-            minHeight: "50px",
+            width: "calc(100% - 8px)",
+            margin: "6px auto 0",
           }}
         />
       </div>
