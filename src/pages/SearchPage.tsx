@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { MapPin, Search, SlidersHorizontal } from "lucide-react";
+import { MapPin, Search, SlidersHorizontal, Blocks, Car, Baby, Hammer, Smartphone, Puzzle, Bike, Book, Palette } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ViewToggle } from "@/components/ViewToggle";
@@ -230,16 +230,16 @@ const SearchPage = () => {
   const [showSettings, setShowSettings] = useState(false);
 
   const CATEGORIES = [
-    'Leker',
-    'Biler og kjøretøy',
-    'Dukker og tilbehør',
-    'Bygg og konstruksjon',
-    'Elektronikk',
-    'Spill og puslespill',
-    'Sport og utendørs',
-    'Babyprodukter',
-    'Bøker',
-    'Kunst og håndverk',
+    { name: 'Leker', icon: Blocks },
+    { name: 'Biler og kjøretøy', icon: Car },
+    { name: 'Dukker og tilbehør', icon: Baby },
+    { name: 'Bygg og konstruksjon', icon: Hammer },
+    { name: 'Elektronikk', icon: Smartphone },
+    { name: 'Spill og puslespill', icon: Puzzle },
+    { name: 'Sport og utendørs', icon: Bike },
+    { name: 'Babyprodukter', icon: Baby },
+    { name: 'Bøker', icon: Book },
+    { name: 'Kunst og håndverk', icon: Palette },
   ];
 
   const CONDITIONS = [
@@ -332,21 +332,25 @@ const SearchPage = () => {
                   <div className="space-y-3 border-t pt-6">
                     <Label>Kategorier</Label>
                     <div className="grid grid-cols-2 gap-3">
-                      {CATEGORIES.map((category) => (
-                        <div key={category} className="flex items-center space-x-2">
-                          <Checkbox
-                            id={`cat-${category}`}
-                            checked={filters.categories.includes(category)}
-                            onCheckedChange={() => toggleCategory(category)}
-                          />
-                          <label
-                            htmlFor={`cat-${category}`}
-                            className="text-sm cursor-pointer leading-none"
-                          >
-                            {category}
-                          </label>
-                        </div>
-                      ))}
+                      {CATEGORIES.map((category) => {
+                        const Icon = category.icon;
+                        return (
+                          <div key={category.name} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`cat-${category.name}`}
+                              checked={filters.categories.includes(category.name)}
+                              onCheckedChange={() => toggleCategory(category.name)}
+                            />
+                            <label
+                              htmlFor={`cat-${category.name}`}
+                              className="text-sm cursor-pointer leading-none flex items-center gap-2"
+                            >
+                              <Icon className="h-4 w-4 text-muted-foreground" />
+                              {category.name}
+                            </label>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 
