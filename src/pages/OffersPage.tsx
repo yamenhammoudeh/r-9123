@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import OfferDetailDialog from "@/components/OfferDetailDialog";
+import SwapOfferDetailDialog from "@/components/SwapOfferDetailDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -521,7 +521,7 @@ const OffersPage = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      <OfferDetailDialog
+      <SwapOfferDetailDialog
         open={!!selectedOffer}
         onOpenChange={(open) => !open && setSelectedOffer(null)}
         offer={selectedOffer}
