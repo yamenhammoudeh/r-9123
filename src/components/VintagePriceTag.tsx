@@ -1,4 +1,5 @@
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { Coins } from "lucide-react";
 
 interface VintagePriceTagProps {
   price: number;
@@ -11,7 +12,7 @@ export const VintagePriceTag = ({
   className = "", 
   position = "top-left" 
 }: VintagePriceTagProps) => {
-  const { formatPrice } = useCurrency();
+  const { formatPrice, currency } = useCurrency();
   
   const positionClasses = {
     "top-left": "top-2 left-2",
@@ -91,7 +92,7 @@ export const VintagePriceTag = ({
           />
           
           <div 
-            className="relative text-center font-black leading-none"
+            className="relative text-center font-black leading-none flex items-center justify-center gap-1"
             style={{
               color: "#1a1a1a",
               fontSize: "1.1rem",
@@ -100,7 +101,14 @@ export const VintagePriceTag = ({
               textShadow: "0.5px 0.5px 0px rgba(0, 0, 0, 0.15)",
             }}
           >
-            {formatPrice(price)}
+            {currency === 'coins' ? (
+              <>
+                <Coins className="h-4 w-4" style={{ color: "#1a1a1a" }} />
+                <span>{price}</span>
+              </>
+            ) : (
+              <span>{formatPrice(price)}</span>
+            )}
           </div>
         </div>
         
