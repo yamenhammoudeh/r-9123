@@ -5,6 +5,8 @@ export interface SearchFilters {
   categories: string[];
   listingTypes: string[];
   maxDistance: number | null;
+  searchAddress: string;
+  searchLocation: { lat: number; lng: number } | null;
   minPrice: number | null;
   maxPrice: number | null;
   condition: string | null;
@@ -16,6 +18,8 @@ export const defaultFilters: SearchFilters = {
   categories: [],
   listingTypes: [],
   maxDistance: null,
+  searchAddress: '',
+  searchLocation: null,
   minPrice: null,
   maxPrice: null,
   condition: null,
@@ -42,6 +46,7 @@ export const useSearchFilters = () => {
       filters.categories.length > 0 ||
       filters.listingTypes.length > 0 ||
       filters.maxDistance !== null ||
+      filters.searchAddress !== '' ||
       filters.minPrice !== null ||
       filters.maxPrice !== null ||
       filters.condition !== null ||

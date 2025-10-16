@@ -252,6 +252,8 @@ export const SearchFiltersComponent = ({
                   categories: [],
                   listingTypes: [],
                   maxDistance: null,
+                  searchAddress: '',
+                  searchLocation: null,
                   minPrice: null,
                   maxPrice: null,
                   condition: null,

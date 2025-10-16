@@ -19,19 +19,16 @@ import { Label } from "@/components/ui/label";
 import { ActiveFiltersChips } from "@/components/ActiveFiltersChips";
 import { SaveSearchDialog } from "@/components/SaveSearchDialog";
 import { useSearchFilters, defaultFilters, SearchFilters } from "@/hooks/useSearchFilters";
-import { useUserLocation } from "@/hooks/useUserLocation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { NewListingsBanner } from "@/components/NewListingsBanner";
 import { useQueryClient } from "@tanstack/react-query";
 import { playRetroHappySound } from "@/lib/soundEffects";
-import MapView from "@/components/MapView";
-import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
+import { AreaMapDialog } from "@/components/AreaMapDialog";
 
 const SearchPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { location: userLocation } = useUserLocation();
   const { filters, setFilters, updateFilter, resetFilters, hasActiveFilters } = useSearchFilters();
   const queryClient = useQueryClient();
   const [newListingsCount, setNewListingsCount] = useState(0);
@@ -40,6 +37,8 @@ const SearchPage = () => {
   });
   const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [showMapDialog, setShowMapDialog] = useState(false);
 
   // Fetch logo from admin settings
   const { data: logoUrl } = useQuery({
@@ -132,7 +131,7 @@ const SearchPage = () => {
   };
 
   const { data: listings = [], isLoading } = useQuery({
-    queryKey: ['search-listings', debouncedQuery, filters.categories, filters.listingTypes, filters.maxDistance, filters.minPrice, filters.maxPrice, filters.condition, filters.sortBy],
+    queryKey: ['search-listings', debouncedQuery, filters.categories, filters.listingTypes, filters.maxDistance, filters.searchLocation, filters.minPrice, filters.maxPrice, filters.condition, filters.sortBy],
     queryFn: async () => {
       let query = supabase
         .from('listings')
@@ -193,15 +192,15 @@ const SearchPage = () => {
 
       if (error) throw error;
 
-      // Distance filtering (client-side for now)
+      // Distance filtering (client-side)
       let filteredData = data || [];
-      if (filters.maxDistance && userLocation) {
+      if (filters.maxDistance && filters.searchLocation) {
         filteredData = filteredData.filter((listing) => {
           if (!listing.latitude || !listing.longitude) return false;
           
           const distance = calculateDistance(
-            userLocation.lat,
-            userLocation.lng,
+            filters.searchLocation!.lat,
+            filters.searchLocation!.lng,
             listing.latitude,
             listing.longitude
           );
@@ -249,9 +248,11 @@ const SearchPage = () => {
     filters.condition,
   ].filter(Boolean).length;
 
-  const [showSettings, setShowSettings] = useState(false);
-  const [searchAddress, setSearchAddress] = useState("");
-  const [searchLocation, setSearchLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const handleApplyMapArea = (address: string, location: { lat: number; lng: number } | null, distance: number | null) => {
+    updateFilter('searchAddress', address);
+    updateFilter('searchLocation', location);
+    updateFilter('maxDistance', distance);
+  };
 
   // Fetch categories from database
   const { data: categories = [] } = useQuery({
@@ -407,45 +408,32 @@ const SearchPage = () => {
                     </div>
                   </div>
 
-                  {/* Location and Max Distance */}
-                  <div className="space-y-4 border-t pt-6">
+                  {/* Location and Max Distance - Trigger for Map Dialog */}
+                  <div className="border-t pt-6">
                     <Label>Område i kart</Label>
-                    
-                    {/* Address Input */}
-                    <div className="space-y-2">
-                      <GooglePlacesAutocomplete
-                        value={searchAddress}
-                        onChange={(value, location) => {
-                          setSearchAddress(value);
-                          if (location) {
-                            setSearchLocation({ lat: location.latitude, lng: location.longitude });
-                          }
-                        }}
-                        placeholder="Skriv inn adresse..."
-                      />
-                    </div>
-
-                    {/* Distance Slider */}
-                    <div className="space-y-3">
-                      <Label>Avstand: {filters.maxDistance ? `${filters.maxDistance} km` : 'Ingen grense'}</Label>
-                      <Slider
-                        value={[filters.maxDistance || 0]}
-                        onValueChange={([value]) => updateFilter('maxDistance', value || null)}
-                        max={100}
-                        step={5}
-                        className="w-full"
-                      />
-                    </div>
-
-                    {/* Map View */}
-                    {searchLocation && filters.maxDistance && (
-                      <div className="relative h-[300px] w-full rounded-lg overflow-hidden border">
-                        <MapView 
-                          center={searchLocation}
-                          radius={filters.maxDistance}
-                        />
+                    <Button
+                      variant="outline"
+                      className="w-full mt-3 justify-start text-left h-auto py-3"
+                      onClick={() => setShowMapDialog(true)}
+                    >
+                      <div className="flex items-center gap-2 w-full">
+                        <MapPin className="h-4 w-4 shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          {filters.searchAddress ? (
+                            <div className="space-y-0.5">
+                              <div className="text-sm font-medium truncate">{filters.searchAddress}</div>
+                              <div className="text-xs text-muted-foreground">
+                                {filters.maxDistance ? `Maks ${filters.maxDistance} km` : 'Ingen grense'}
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground">
+                              {filters.maxDistance ? `Maks ${filters.maxDistance} km` : 'Velg område på kart'}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    )}
+                    </Button>
                   </div>
 
                   {/* Price Range */}
@@ -561,7 +549,7 @@ const SearchPage = () => {
                   setShowDetailModal(true);
                 }}
                 showPrice={true}
-                userLocation={userLocation}
+                userLocation={filters.searchLocation}
               />
             ))}
           </div>
@@ -575,7 +563,7 @@ const SearchPage = () => {
                   setSelectedListingId(listing.id);
                   setShowDetailModal(true);
                 }}
-                userLocation={userLocation}
+                userLocation={filters.searchLocation}
               />
             ))}
           </div>
@@ -622,6 +610,16 @@ const SearchPage = () => {
           listingId={selectedListingId}
         />
       )}
+
+      {/* Area Map Dialog */}
+      <AreaMapDialog
+        open={showMapDialog}
+        onOpenChange={setShowMapDialog}
+        searchAddress={filters.searchAddress}
+        searchLocation={filters.searchLocation}
+        maxDistance={filters.maxDistance}
+        onApply={handleApplyMapArea}
+      />
     </div>
   );
 };
