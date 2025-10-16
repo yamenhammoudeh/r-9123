@@ -359,7 +359,7 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto relative pt-12 bg-background">
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-background fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-full">
           <div className="sr-only">Detaljer om bytteforslag</div>
           {/* Close button centered at top with white circle */}
           <button
@@ -369,8 +369,8 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
             <X className="h-5 w-5 text-gray-600" />
           </button>
 
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-3">
+          <DialogHeader className="pt-6">
+            <DialogTitle className="flex items-center gap-3 flex-wrap">
               <div className="flex items-center gap-2">
                 {getOfferTypeIcon(offer.offer_type)}
                 <span>Bytteforslag</span>

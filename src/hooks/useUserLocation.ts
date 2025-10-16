@@ -30,27 +30,14 @@ export const useUserLocation = () => {
       setLoading(false);
     };
 
-    // Get initial position
+    // Get initial position only once
     navigator.geolocation.getCurrentPosition(successHandler, errorHandler, {
       enableHighAccuracy: true,
       timeout: 10000,
       maximumAge: 0,
     });
 
-    // Watch position for updates
-    const watchId = navigator.geolocation.watchPosition(
-      successHandler,
-      errorHandler,
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 30000, // Cache for 30 seconds
-      }
-    );
-
-    return () => {
-      navigator.geolocation.clearWatch(watchId);
-    };
+    // No watching for updates to prevent constant re-renders
   }, []);
 
   return { location, error, loading };
