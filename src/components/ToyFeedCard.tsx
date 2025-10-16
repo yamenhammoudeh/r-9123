@@ -214,6 +214,13 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
             }}
           />
           
+          {/* Time ago - Bottom Left */}
+          {timeAgo && (
+            <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white px-2 py-1 rounded text-xs">
+              {timeAgo}
+            </div>
+          )}
+          
           {/* Til bytte Button - Top Right (only for swap listings) */}
           {listing.listing_type === 'swap' && (
             <Button
@@ -317,12 +324,8 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
                   se mer
                 </button>
               )}
-            </p>
-          )}
-          
-          {timeAgo && (
-            <p className="text-xs text-muted-foreground uppercase">{timeAgo}</p>
-          )}
+             </p>
+           )}
         </div>
       </div>
 
