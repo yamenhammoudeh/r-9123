@@ -26,8 +26,7 @@ export const useUserLocation = () => {
     };
 
     const errorHandler = (error: GeolocationPositionError) => {
-      console.error('Error getting location:', error);
-      setError(error.message);
+      // Silently handle location errors - user can still enter address manually
       setLoading(false);
     };
 

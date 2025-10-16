@@ -36,7 +36,6 @@ export const AreaMapDialog = ({
   useEffect(() => {
     if (open && !location && userLocation && !locationLoading) {
       setLocation(userLocation);
-      // Reverse geocode to get address (optional - you can implement this if needed)
     }
   }, [open, userLocation, locationLoading, location]);
 
@@ -57,13 +56,13 @@ export const AreaMapDialog = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-full h-[90vh] flex flex-col p-0 gap-0">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
           <DialogTitle className="text-xl">Område i kart</DialogTitle>
         </DialogHeader>
 
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Address Input Section */}
-          <div className="px-6 py-4 border-b space-y-3">
+        <div className="flex-1 flex flex-col min-h-0">
+          {/* Address Input Section - FIXED: Added relative positioning and z-index */}
+          <div className="px-6 py-4 border-b space-y-3 shrink-0 relative z-20 bg-background">
             <Label>Adresse</Label>
             <GooglePlacesAutocomplete
               value={address}
@@ -74,13 +73,13 @@ export const AreaMapDialog = ({
               <p className="text-sm text-muted-foreground">
                 {locationLoading 
                   ? "Henter GPS-posisjon..." 
-                  : "Skriv inn en adresse eller tillat GPS-tilgang for å se kartet"}
+                  : "Skriv inn en adresse for å søke etter leker i området"}
               </p>
             )}
           </div>
 
-          {/* Map Section */}
-          <div className="flex-1 relative bg-muted">
+          {/* Map Section - FIXED: Added relative positioning and lower z-index */}
+          <div className="flex-1 relative bg-muted min-h-0 z-10">
             {location || userLocation ? (
               <MapView 
                 center={mapCenter}
@@ -99,7 +98,7 @@ export const AreaMapDialog = ({
           </div>
 
           {/* Distance Slider Section */}
-          <div className="px-6 py-4 border-t space-y-4 bg-background">
+          <div className="px-6 py-4 border-t space-y-4 bg-background shrink-0">
             <div className="space-y-3">
               <Label className="text-base font-medium">
                 Avstand: {distance ? `${distance} km` : 'Ingen grense'}
