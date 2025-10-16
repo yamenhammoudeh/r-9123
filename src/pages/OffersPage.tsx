@@ -36,6 +36,7 @@ import { ArrowLeft, Clock, Package, Coins, MoreVertical, Trash2, X, Archive, Che
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
+import { useUserLocation } from "@/hooks/useUserLocation";
 
 type OfferWithDetails = any;
 
@@ -44,6 +45,7 @@ const OffersPage = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { location: userLocation } = useUserLocation();
   const [sortBy, setSortBy] = useState<'date' | 'type'>('date');
   const [deleteOfferId, setDeleteOfferId] = useState<string | null>(null);
   const [selectedOffer, setSelectedOffer] = useState<any>(null);
@@ -277,6 +279,17 @@ const OffersPage = () => {
     }
   };
 
+  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  };
+
   const OfferCard = ({ offer, isSent }: { offer: OfferWithDetails; isSent: boolean }) => {
     const profile = isSent ? offer.to_user : offer.from_user;
     const isExpired = new Date(offer.expires_at) < new Date();
@@ -329,6 +342,20 @@ const OffersPage = () => {
                   <Clock className="h-3 w-3" />
                   <span>{new Date(offer.created_at).toLocaleDateString('nb-NO')}</span>
                 </div>
+
+                {profile?.location && (
+                  <p className="text-xs text-muted-foreground mb-2">
+                    📍 {profile.location}
+                    {userLocation && offer.listings?.latitude && offer.listings?.longitude && (
+                      <> · {Math.round(calculateDistance(
+                        userLocation.lat,
+                        userLocation.lng,
+                        parseFloat(offer.listings.latitude),
+                        parseFloat(offer.listings.longitude)
+                      ))} km unna</>
+                    )}
+                  </p>
+                )}
 
                 <div className="flex items-center gap-2">
                   <img 
