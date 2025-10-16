@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import ListingDetailModal from "@/components/ListingDetailModal";
 
 const MessagesPage = () => {
   const { t } = useTranslation();
@@ -19,6 +20,8 @@ const MessagesPage = () => {
   const queryClient = useQueryClient();
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+  const [showListingModal, setShowListingModal] = useState(false);
+  const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
 
   // Fetch conversations
   const { data: conversations = [] } = useQuery({
@@ -61,6 +64,7 @@ const MessagesPage = () => {
 
           return {
             id: cp.conversation_id,
+            listingId: cp.conversations.listing_id,
             otherUser: otherParticipant?.profiles,
             lastMessage: lastMessage?.content,
             lastMessageTime: lastMessage?.created_at,
@@ -235,7 +239,14 @@ const MessagesPage = () => {
               <img 
                 src={selectedConvDetails.listingImage} 
                 alt={selectedConvDetails.listingTitle || 'Produkt'}
-                className="w-10 h-10 rounded object-cover"
+                className="w-10 h-10 rounded object-cover cursor-pointer hover:opacity-80 transition-opacity"
+                onClick={() => {
+                  const listingId = conversations.find(c => c.id === selectedConversation)?.listingId;
+                  if (listingId) {
+                    setSelectedListingId(listingId);
+                    setShowListingModal(true);
+                  }
+                }}
               />
             )}
             
@@ -293,6 +304,18 @@ const MessagesPage = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Listing Detail Modal */}
+      {selectedListingId && (
+        <ListingDetailModal
+          listingId={selectedListingId}
+          open={showListingModal}
+          onOpenChange={(open) => {
+            setShowListingModal(open);
+            if (!open) setSelectedListingId(null);
+          }}
+        />
       )}
     </div>
   );
