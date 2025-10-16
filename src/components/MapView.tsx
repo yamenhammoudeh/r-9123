@@ -53,9 +53,6 @@ const MapView = ({ center, radius }: MapViewProps) => {
   useEffect(() => {
     if (!mapRef.current || !center) return;
 
-    // Update map center
-    mapRef.current.setView([center.lat, center.lng], 12);
-
     // Remove existing marker and circle
     if (markerRef.current) {
       markerRef.current.remove();
@@ -76,8 +73,14 @@ const MapView = ({ center, radius }: MapViewProps) => {
         radius: radius * 1000, // Convert km to meters
       }).addTo(mapRef.current);
 
-      // Fit map to show the entire circle
-      mapRef.current.fitBounds(circleRef.current.getBounds(), { padding: [20, 20] });
+      // Fit map to show the entire circle with generous padding
+      mapRef.current.fitBounds(circleRef.current.getBounds(), { 
+        padding: [50, 50],
+        maxZoom: 13 // Prevent zooming in too close
+      });
+    } else {
+      // If no radius, just center on the marker
+      mapRef.current.setView([center.lat, center.lng], 12);
     }
   }, [center, radius]);
 
