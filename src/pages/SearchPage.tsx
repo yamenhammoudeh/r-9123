@@ -377,7 +377,7 @@ const SearchPage = () => {
                   )}
                 </Button>
               </SheetTrigger>
-              <SheetContent side="bottom" className="h-[85vh] w-[95vw] max-w-[95vw] mx-auto overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain">
+              <SheetContent side="bottom" className="h-[85vh] w-[99vw] max-w-[99vw] mx-auto overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain">
                 <SheetHeader>
                   <SheetTitle>Innstillinger og Filter</SheetTitle>
                 </SheetHeader>
