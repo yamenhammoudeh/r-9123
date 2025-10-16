@@ -1,41 +1,80 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
-type Currency = 'coins' | 'NOK' | 'USD';
+export interface Currency {
+  id: string;
+  name: string;
+  code: string;
+  symbol: string | null;
+  is_default: boolean;
+  is_active: boolean;
+  display_order: number;
+}
 
 interface CurrencyContextType {
-  currency: Currency;
-  setCurrency: (currency: Currency) => void;
+  currency: string;
+  setCurrency: (currency: string) => void;
   formatPrice: (price: number) => string;
+  currencies: Currency[];
+  currentCurrency: Currency | undefined;
+  isLoading: boolean;
 }
 
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
 export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
-  const [currency, setCurrencyState] = useState<Currency>(() => {
-    const saved = localStorage.getItem('preferredCurrency');
-    return (saved as Currency) || 'coins';
+  const { data: currencies = [], isLoading } = useQuery({
+    queryKey: ['currencies'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('currencies')
+        .select('*')
+        .eq('is_active', true)
+        .order('display_order');
+      
+      if (error) throw error;
+      return data as Currency[];
+    },
   });
 
-  const setCurrency = (newCurrency: Currency) => {
+  const defaultCurrency = currencies.find(c => c.is_default);
+  
+  const [currency, setCurrencyState] = useState<string>(() => {
+    const saved = localStorage.getItem('preferredCurrency');
+    return saved || defaultCurrency?.code || 'coins';
+  });
+
+  const setCurrency = (newCurrency: string) => {
     setCurrencyState(newCurrency);
     localStorage.setItem('preferredCurrency', newCurrency);
   };
 
+  const currentCurrency = currencies.find(c => c.code === currency);
+
   const formatPrice = (price: number): string => {
-    switch (currency) {
-      case 'coins':
-        return `${price} coins`;
-      case 'NOK':
-        return `${price} kr`;
-      case 'USD':
-        return `$${price}`;
-      default:
-        return `${price}`;
+    if (!currentCurrency) return `${price}`;
+    
+    if (currentCurrency.code === 'coins') {
+      return `${price} coins`;
     }
+    
+    if (currentCurrency.symbol) {
+      return `${currentCurrency.symbol} ${price} ${currentCurrency.code}`;
+    }
+    
+    return `${price} ${currentCurrency.code}`;
   };
 
   return (
-    <CurrencyContext.Provider value={{ currency, setCurrency, formatPrice }}>
+    <CurrencyContext.Provider value={{ 
+      currency, 
+      setCurrency, 
+      formatPrice, 
+      currencies,
+      currentCurrency,
+      isLoading
+    }}>
       {children}
     </CurrencyContext.Provider>
   );

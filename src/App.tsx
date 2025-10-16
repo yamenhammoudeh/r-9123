@@ -35,6 +35,8 @@ import OnboardingPage from "./pages/OnboardingPage";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import UserManagement from "./pages/admin/UserManagement";
 import ListingManagement from "./pages/admin/ListingManagement";
+import CategoryManagement from "./pages/admin/CategoryManagement";
+import CurrencySettings from "./pages/admin/CurrencySettings";
 import PaymentSettings from "./pages/admin/PaymentSettings";
 import PageManagement from "./pages/admin/PageManagement";
 import FAQManagement from "./pages/admin/FAQManagement";
@@ -45,7 +47,6 @@ import AISettings from "./pages/admin/AISettings";
 import LanguageManagement from "./pages/admin/LanguageManagement";
 import BackupManagement from "./pages/admin/BackupManagement";
 import AuthenticationSettings from "./pages/admin/AuthenticationSettings";
-import CategoryManagement from "./pages/admin/CategoryManagement";
 import OnboardingManagement from "./pages/admin/OnboardingManagement";
 import SMSSettings from "./pages/admin/SMSSettings";
 import CoinsPurchase from "./pages/CoinsPurchase";
@@ -138,6 +139,7 @@ const App = () => (
               <Route path="users" element={<UserManagement />} />
               <Route path="listings" element={<ListingManagement />} />
               <Route path="categories" element={<CategoryManagement />} />
+              <Route path="currencies" element={<CurrencySettings />} />
               <Route path="payments" element={<PaymentSettings />} />
               <Route path="cms/pages" element={<PageManagement />} />
               <Route path="cms/faq" element={<FAQManagement />} />

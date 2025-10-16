@@ -22,7 +22,8 @@ import {
   X,
   FolderTree,
   Shield,
-  MessageSquare
+  MessageSquare,
+  Coins
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -41,6 +42,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
     { icon: Users, label: 'Brukere', path: '/admin/users' },
     { icon: Gift, label: 'Annonser', path: '/admin/listings' },
     { icon: FolderTree, label: 'Kategorier', path: '/admin/categories' },
+    { icon: Coins, label: 'Valutaer', path: '/admin/currencies' },
     { icon: CreditCard, label: 'Betalinger', path: '/admin/payments' },
     { icon: FileText, label: 'Sider', path: '/admin/cms/pages' },
     { icon: HelpCircle, label: 'FAQ', path: '/admin/cms/faq' },
