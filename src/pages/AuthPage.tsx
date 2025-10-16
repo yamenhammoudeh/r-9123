@@ -79,39 +79,32 @@ const AuthPage = () => {
   // Choice Screen
   if (currentStep === "choice") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 p-4 pb-20 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-20 left-10 w-20 h-20 bg-yellow-300 rounded-full opacity-50 animate-bounce" style={{ animationDelay: "0s", animationDuration: "3s" }}></div>
-          <div className="absolute top-40 right-20 w-16 h-16 bg-blue-300 rounded-full opacity-50 animate-bounce" style={{ animationDelay: "1s", animationDuration: "4s" }}></div>
-          <div className="absolute bottom-40 left-20 w-24 h-24 bg-green-300 rounded-full opacity-50 animate-bounce" style={{ animationDelay: "2s", animationDuration: "3.5s" }}></div>
-        </div>
-
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4 pb-20">
         <Button
           variant="ghost"
           size="icon"
           onClick={() => navigate("/")}
-          className="absolute top-4 left-4 z-20 bg-white/20 hover:bg-white/30 text-white"
+          className="absolute top-4 left-4 z-20"
         >
-          <ArrowLeft className="h-6 w-6" />
+          <ArrowLeft className="h-5 w-5" />
         </Button>
 
-        <Card className="w-full max-w-md relative z-10 shadow-2xl border-4 border-white">
-          <CardContent className="p-8 space-y-8">
-            <div className="text-center space-y-3 animate-fade-in">
-              <Sparkles className="w-16 h-16 mx-auto text-yellow-500 animate-pulse" />
-              <h1 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600">
+        <Card className="w-full max-w-md shadow-lg border">
+          <CardContent className="p-8 space-y-6">
+            <div className="text-center space-y-3">
+              <Sparkles className="w-12 h-12 mx-auto text-primary" />
+              <h1 className="text-2xl font-bold text-foreground">
                 Velkommen! 🎉
               </h1>
-              <p className="text-lg text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 La oss komme i gang!
               </p>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               <Button
                 onClick={() => setCurrentStep("name")}
-                className="w-full h-16 text-xl font-bold bg-gradient-to-r from-green-400 to-blue-500 hover:from-green-500 hover:to-blue-600 text-white shadow-lg transform transition hover:scale-105"
+                className="w-full h-12 text-base font-semibold"
               >
                 Ny bruker? Registrer deg! 🚀
               </Button>
@@ -119,7 +112,7 @@ const AuthPage = () => {
               <Button
                 onClick={() => setCurrentStep("login")}
                 variant="outline"
-                className="w-full h-16 text-xl font-bold border-4 hover:bg-gray-50 transform transition hover:scale-105"
+                className="w-full h-12 text-base font-semibold"
               >
                 Har konto? Logg inn! 🎮
               </Button>
@@ -134,39 +127,21 @@ const AuthPage = () => {
   // Name Step
   if (currentStep === "name") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 p-4 pb-20 relative overflow-hidden">
-        {/* Animated stars */}
-        <div className="absolute inset-0 overflow-hidden">
-          {[...Array(20)].map((_, i) => (
-            <Sparkles
-              key={i}
-              className="absolute text-yellow-300 animate-pulse"
-              style={{
-                top: `${Math.random() * 100}%`,
-                left: `${Math.random() * 100}%`,
-                width: `${Math.random() * 20 + 10}px`,
-                height: `${Math.random() * 20 + 10}px`,
-                animationDelay: `${Math.random() * 2}s`,
-                animationDuration: `${Math.random() * 3 + 2}s`
-              }}
-            />
-          ))}
-        </div>
-
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4 pb-20">
         <Button
           variant="ghost"
           size="icon"
           onClick={() => setCurrentStep("choice")}
-          className="absolute top-4 left-4 z-20 bg-white/20 hover:bg-white/30 text-white"
+          className="absolute top-4 left-4 z-20"
         >
-          <ArrowLeft className="h-6 w-6" />
+          <ArrowLeft className="h-5 w-5" />
         </Button>
 
-        <Card className="w-full max-w-2xl relative z-10 shadow-2xl border-4 border-white">
-          <CardContent className="p-8 space-y-8">
-            <div className="text-center space-y-4 animate-fade-in">
-              <div className="text-6xl animate-bounce">👋</div>
-              <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
+        <Card className="w-full max-w-lg shadow-lg border">
+          <CardContent className="p-8 space-y-6">
+            <div className="text-center space-y-3">
+              <div className="text-4xl">👋</div>
+              <h2 className="text-2xl font-bold text-foreground">
                 Hei der! Hva heter du?
               </h2>
             </div>
@@ -177,19 +152,19 @@ const AuthPage = () => {
                 placeholder="Skriv navnet ditt..."
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-20 text-6xl font-black text-center border-4 border-purple-300 focus:border-purple-500 rounded-2xl"
+                className="h-14 text-2xl font-semibold text-center"
                 autoFocus
               />
 
               {/* Autocomplete suggestions */}
               {nameSuggestions.length > 0 && (
-                <div className="grid grid-cols-2 gap-3 animate-scale-in">
+                <div className="grid grid-cols-2 gap-2">
                   {nameSuggestions.map((suggestion) => (
                     <Button
                       key={suggestion}
                       onClick={() => setName(suggestion)}
                       variant="outline"
-                      className="h-16 text-2xl font-bold border-3 hover:bg-purple-50 hover:border-purple-400 transform transition hover:scale-105"
+                      className="h-10 text-sm font-medium"
                     >
                       {suggestion} ✨
                     </Button>
@@ -201,9 +176,9 @@ const AuthPage = () => {
             <Button
               onClick={() => setCurrentStep("details")}
               disabled={name.length < 2}
-              className="w-full h-16 text-2xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-lg disabled:opacity-50 transform transition hover:scale-105"
+              className="w-full h-12 text-base font-semibold"
             >
-              Neste! <ArrowRight className="ml-2 h-8 w-8" />
+              Neste <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </CardContent>
         </Card>
@@ -215,32 +190,32 @@ const AuthPage = () => {
   // Details Step
   if (currentStep === "details") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-400 via-blue-500 to-purple-600 p-4 pb-20">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4 pb-20">
         <Button
           variant="ghost"
           size="icon"
           onClick={() => setCurrentStep("name")}
-          className="absolute top-4 left-4 z-20 bg-white/20 hover:bg-white/30 text-white"
+          className="absolute top-4 left-4 z-20"
         >
-          <ArrowLeft className="h-6 w-6" />
+          <ArrowLeft className="h-5 w-5" />
         </Button>
 
-        <Card className="w-full max-w-md relative z-10 shadow-2xl border-4 border-white">
+        <Card className="w-full max-w-md shadow-lg border">
           <CardContent className="p-6 space-y-6">
-            <div className="text-center space-y-2 animate-fade-in">
-              <div className="text-5xl">🎯</div>
-              <h2 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600">
+            <div className="text-center space-y-2">
+              <div className="text-3xl">🎯</div>
+              <h2 className="text-xl font-bold text-foreground">
                 Hei {name}! 🎊
               </h2>
-              <p className="text-lg font-medium text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Fortell oss litt mer!
               </p>
             </div>
 
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-lg font-bold flex items-center gap-2">
-                  <Mail className="w-5 h-5" />
+                <Label htmlFor="email" className="text-sm font-medium flex items-center gap-2">
+                  <Mail className="w-4 h-4" />
                   E-post
                 </Label>
                 <Input
@@ -249,14 +224,14 @@ const AuthPage = () => {
                   placeholder="din@epost.no"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 text-lg border-2"
+                  className="h-10 text-sm"
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="phone" className="text-lg font-bold flex items-center gap-2">
-                  <Phone className="w-5 h-5" />
+                <Label htmlFor="phone" className="text-sm font-medium flex items-center gap-2">
+                  <Phone className="w-4 h-4" />
                   Telefon (valgfritt)
                 </Label>
                 <Input
@@ -265,13 +240,13 @@ const AuthPage = () => {
                   placeholder="123 45 678"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="h-12 text-lg border-2"
+                  className="h-10 text-sm"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-lg font-bold flex items-center gap-2">
-                  <Lock className="w-5 h-5" />
+                <Label htmlFor="password" className="text-sm font-medium flex items-center gap-2">
+                  <Lock className="w-4 h-4" />
                   Passord
                 </Label>
                 <Input
@@ -280,24 +255,24 @@ const AuthPage = () => {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-12 text-lg border-2"
+                  className="h-10 text-sm"
                   required
                   minLength={6}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="role" className="text-lg font-bold flex items-center gap-2">
-                  <User className="w-5 h-5" />
+                <Label htmlFor="role" className="text-sm font-medium flex items-center gap-2">
+                  <User className="w-4 h-4" />
                   Jeg er en
                 </Label>
                 <Select value={role} onValueChange={(value: 'child' | 'parent') => setRole(value)}>
-                  <SelectTrigger id="role" className="h-12 text-lg border-2">
+                  <SelectTrigger id="role" className="h-10 text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="child" className="text-lg">Barn 👶</SelectItem>
-                    <SelectItem value="parent" className="text-lg">Forelder 👨‍👩‍👧‍👦</SelectItem>
+                    <SelectItem value="child" className="text-sm">Barn 👶</SelectItem>
+                    <SelectItem value="parent" className="text-sm">Forelder 👨‍👩‍👧‍👦</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -306,11 +281,11 @@ const AuthPage = () => {
             <Button
               onClick={handleSignup}
               disabled={!email || !password || password.length < 6 || isLoading}
-              className="w-full h-14 text-xl font-bold bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white shadow-lg disabled:opacity-50 transform transition hover:scale-105"
+              className="w-full h-11 text-base font-semibold"
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="mr-2 h-6 w-6 animate-spin" />
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Laster...
                 </>
               ) : (
@@ -328,32 +303,32 @@ const AuthPage = () => {
 
   // Login Screen
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-4 pb-20">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4 pb-20">
       <Button
         variant="ghost"
         size="icon"
         onClick={() => setCurrentStep("choice")}
-        className="absolute top-4 left-4 z-20 bg-white/20 hover:bg-white/30 text-white"
+        className="absolute top-4 left-4 z-20"
       >
-        <ArrowLeft className="h-6 w-6" />
+        <ArrowLeft className="h-5 w-5" />
       </Button>
 
-      <Card className="w-full max-w-md relative z-10 shadow-2xl border-4 border-white">
+      <Card className="w-full max-w-md shadow-lg border">
         <CardContent className="p-6 space-y-6">
-          <div className="text-center space-y-2 animate-fade-in">
-            <div className="text-5xl">🎮</div>
-            <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-pink-600">
+          <div className="text-center space-y-2">
+            <div className="text-3xl">🎮</div>
+            <h2 className="text-xl font-bold text-foreground">
               Velkommen tilbake!
             </h2>
-            <p className="text-lg font-medium text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Logg inn for å fortsette
             </p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="login-email" className="text-lg font-bold flex items-center gap-2">
-                <Mail className="w-5 h-5" />
+              <Label htmlFor="login-email" className="text-sm font-medium flex items-center gap-2">
+                <Mail className="w-4 h-4" />
                 E-post
               </Label>
               <Input
@@ -362,14 +337,14 @@ const AuthPage = () => {
                 placeholder="din@epost.no"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                className="h-12 text-lg border-2"
+                className="h-10 text-sm"
                 required
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="login-password" className="text-lg font-bold flex items-center gap-2">
-                <Lock className="w-5 h-5" />
+              <Label htmlFor="login-password" className="text-sm font-medium flex items-center gap-2">
+                <Lock className="w-4 h-4" />
                 Passord
               </Label>
               <Input
@@ -378,7 +353,7 @@ const AuthPage = () => {
                 placeholder="••••••••"
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}
-                className="h-12 text-lg border-2"
+                className="h-10 text-sm"
                 required
               />
             </div>
@@ -386,11 +361,11 @@ const AuthPage = () => {
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full h-14 text-xl font-bold bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-lg disabled:opacity-50 transform transition hover:scale-105"
+              className="w-full h-11 text-base font-semibold"
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="mr-2 h-6 w-6 animate-spin" />
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Logger inn...
                 </>
               ) : (
