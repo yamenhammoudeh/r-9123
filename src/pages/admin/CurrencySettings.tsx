@@ -147,7 +147,7 @@ const CurrencySettings = () => {
     
     updateMutation.mutate({
       id: currency.id,
-      updates: { is_default: true },
+      updates: { is_default: true, is_active: true },
     });
   };
 

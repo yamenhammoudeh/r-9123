@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -49,6 +49,25 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
     setCurrencyState(newCurrency);
     localStorage.setItem('preferredCurrency', newCurrency);
   };
+
+  // Sync currency with default when there's no saved preference or saved is invalid
+  useEffect(() => {
+    const saved = localStorage.getItem('preferredCurrency');
+    const defaultCode = defaultCurrency?.code;
+
+    if (!saved && defaultCode) {
+      setCurrencyState(defaultCode);
+      return;
+    }
+
+    if (saved) {
+      const exists = currencies.some(c => c.code === saved && c.is_active);
+      if (!exists && defaultCode) {
+        setCurrencyState(defaultCode);
+        localStorage.setItem('preferredCurrency', defaultCode);
+      }
+    }
+  }, [currencies, defaultCurrency?.code]);
 
   const currentCurrency = currencies.find(c => c.code === currency);
 
