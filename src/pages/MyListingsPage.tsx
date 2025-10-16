@@ -87,7 +87,8 @@ const MyListingsPage = () => {
       const { error } = await supabase
         .from('listings')
         .update({ status })
-        .eq('id', id);
+        .eq('id', id)
+        .eq('user_id', user!.id);
 
       if (error) throw error;
     },
