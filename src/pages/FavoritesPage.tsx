@@ -5,10 +5,9 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Heart, Trash2, Folder, Plus, Pencil } from "lucide-react";
+import { ArrowLeft, Heart, Trash2, Folder, Plus, Pencil, MoreVertical, FolderOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useFavoriteFolders } from "@/hooks/useFavoriteFolders";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import {
   Dialog,
@@ -20,6 +19,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const FavoritesPage = () => {
   const navigate = useNavigate();
@@ -206,69 +212,110 @@ const FavoritesPage = () => {
   return (
     <div className="min-h-screen bg-background pb-20">
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
-        <div className="container flex items-center gap-4 py-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
-            <ArrowLeft className="h-5 w-5" />
+        <div className="container flex items-center justify-between py-3">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <h1 className="text-xl font-semibold">Favoritter</h1>
+          </div>
+          <Button 
+            size="icon" 
+            variant="ghost"
+            onClick={() => setShowNewFolderDialog(true)}
+            className="shrink-0"
+          >
+            <Plus className="h-5 w-5" />
           </Button>
-          <h1 className="font-semibold">Favoritter</h1>
         </div>
       </div>
 
-      <div className="container py-6">
-        <Tabs value={selectedFolder || "all"} onValueChange={(v) => setSelectedFolder(v === "all" ? null : v)}>
-          <div className="flex justify-between items-center mb-4">
-            <TabsList className="overflow-x-auto flex-nowrap">
-              <TabsTrigger value="all">Alle favoritter</TabsTrigger>
-              <TabsTrigger value="unfiled">Uten mappe</TabsTrigger>
-              {folders.map((folder) => (
-                <TabsTrigger key={folder.id} value={folder.id}>
-                  <Folder className="h-4 w-4 mr-1" />
-                  {folder.name}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-            <Button 
-              size="sm" 
-              variant="outline"
-              onClick={() => setShowNewFolderDialog(true)}
+      <div className="container py-4">
+        {/* Horizontal Scrollable Chips */}
+        <ScrollArea className="w-full whitespace-nowrap pb-4">
+          <div className="flex gap-2 px-1">
+            {/* All Favorites Chip */}
+            <button
+              onClick={() => setSelectedFolder(null)}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all shrink-0 ${
+                selectedFolder === null
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+              }`}
             >
-              <Plus className="h-4 w-4 mr-1" />
-              Ny mappe
-            </Button>
+              <Heart className="h-4 w-4" />
+              Alle
+            </button>
+
+            {/* Unfiled Chip */}
+            <button
+              onClick={() => setSelectedFolder('unfiled')}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all shrink-0 ${
+                selectedFolder === 'unfiled'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+              }`}
+            >
+              <FolderOpen className="h-4 w-4" />
+              Uten mappe
+            </button>
+
+            {/* Folder Chips */}
+            {folders.map((folder) => (
+              <div key={folder.id} className="relative inline-flex shrink-0">
+                <button
+                  onClick={() => setSelectedFolder(folder.id)}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all pr-10 ${
+                    selectedFolder === folder.id
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+                  }`}
+                >
+                  <Folder className="h-4 w-4" />
+                  {folder.name}
+                </button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className={`absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 ${
+                        selectedFolder === folder.id
+                          ? 'text-primary-foreground hover:bg-primary-foreground/20'
+                          : 'text-muted-foreground hover:bg-muted'
+                      }`}
+                    >
+                      <MoreVertical className="h-3.5 w-3.5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onClick={() => {
+                        setEditingFolder({ id: folder.id, name: folder.name });
+                        setShowEditFolderDialog(true);
+                      }}
+                    >
+                      <Pencil className="h-4 w-4 mr-2" />
+                      Rediger
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => handleDeleteFolder(folder.id)}
+                      className="text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Slett
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            ))}
           </div>
+        </ScrollArea>
 
-          {selectedFolder && selectedFolder !== 'unfiled' && (
-            <div className="mb-4 flex gap-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  const folder = folders.find(f => f.id === selectedFolder);
-                  if (folder) {
-                    setEditingFolder({ id: folder.id, name: folder.name });
-                    setShowEditFolderDialog(true);
-                  }
-                }}
-              >
-                <Pencil className="h-4 w-4 mr-1" />
-                Rediger mappe
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-destructive"
-                onClick={() => handleDeleteFolder(selectedFolder)}
-              >
-                <Trash2 className="h-4 w-4 mr-1" />
-                Slett mappe
-              </Button>
-            </div>
-          )}
-
-          <TabsContent value={selectedFolder || "all"} className="mt-0">
-            {renderFavorites()}
-          </TabsContent>
-        </Tabs>
+        {/* Favorites Content */}
+        <div className="mt-4">
+          {renderFavorites()}
+        </div>
 
         {/* New Folder Dialog */}
         <Dialog open={showNewFolderDialog} onOpenChange={setShowNewFolderDialog}>
