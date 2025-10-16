@@ -306,14 +306,14 @@ const SearchPage = () => {
         <div className="p-2.5">
           {/* Logo */}
           {logoUrl && (
-            <div className="flex justify-center mb-2">
-              <img 
-                src={logoUrl} 
-                alt="Logo" 
-                className="h-12 cursor-pointer object-contain"
-                onClick={() => navigate('/')}
-              />
-            </div>
+          <div className="flex justify-end mb-2">
+            <img 
+              src={logoUrl} 
+              alt="Logo" 
+              className="h-12 cursor-pointer object-contain"
+              onClick={() => navigate('/')}
+            />
+          </div>
           )}
           
           {/* Single Row: Search + Settings */}
