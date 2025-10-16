@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Edit, Trash2, Eye, Archive, ShoppingBag, LayoutGrid, SquareStack, Rocket, Sparkles, PartyPopper, MoreVertical, User } from "lucide-react";
+import { ArrowLeft, Edit, Trash2, Archive, ShoppingBag, LayoutGrid, SquareStack, Rocket, Sparkles, PartyPopper, MoreVertical, User } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -119,82 +119,72 @@ const MyListingsPage = () => {
   };
 
   const ActionButtons = ({ listing }: { listing: any }) => (
-    <div className="flex gap-2 mt-2">
-      <Button 
-        size="sm" 
-        variant="outline" 
-        onClick={(e) => { e.stopPropagation(); navigate(`/listing/${listing.id}`); }} 
-        className="flex-1 h-9 rounded-full"
-      >
-        <Eye className="h-4 w-4 mr-1.5" />
-        Se
-      </Button>
-      
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-          <Button size="sm" variant="outline" className="h-9 w-9 rounded-full p-0">
-            <MoreVertical className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48">
-          {listing.status === 'active' && (
-            <>
-              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); navigate(`/listing/${listing.id}/edit`); }}>
-                <Edit className="h-4 w-4 mr-2" />
-                Rediger
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'sold' }); }}>
-                <ShoppingBag className="h-4 w-4 mr-2" />
-                Marker som solgt
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'inactive' }); }}>
-                <Archive className="h-4 w-4 mr-2" />
-                Deaktiver
-              </DropdownMenuItem>
-            </>
-          )}
-          {(listing.status === 'inactive' || listing.status === 'sold' || listing.status === 'swapped') && (
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'active' }); }}>
-              <Rocket className="h-4 w-4 mr-2" />
-              Aktiver igjen
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+        <Button 
+          size="sm" 
+          variant="outline" 
+          className="absolute top-2 right-2 h-8 w-8 rounded-full p-0 bg-white/95 backdrop-blur-sm shadow-md hover:bg-white border-none"
+        >
+          <MoreVertical className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        {listing.status === 'active' && (
+          <>
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); navigate(`/listing/${listing.id}/edit`); }}>
+              <Edit className="h-4 w-4 mr-2" />
+              Rediger
             </DropdownMenuItem>
-          )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem 
-            onClick={(e) => { e.stopPropagation(); setDeleteId(listing.id); }}
-            className="text-destructive focus:text-destructive"
-          >
-            <Trash2 className="h-4 w-4 mr-2" />
-            Slett
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'sold' }); }}>
+              <ShoppingBag className="h-4 w-4 mr-2" />
+              Marker som solgt
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'inactive' }); }}>
+              <Archive className="h-4 w-4 mr-2" />
+              Deaktiver
+            </DropdownMenuItem>
+          </>
+        )}
+        {(listing.status === 'inactive' || listing.status === 'sold' || listing.status === 'swapped') && (
+          <DropdownMenuItem onClick={(e) => { e.stopPropagation(); updateStatusMutation.mutate({ id: listing.id, status: 'active' }); }}>
+            <Rocket className="h-4 w-4 mr-2" />
+            Aktiver igjen
           </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+        )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem 
+          onClick={(e) => { e.stopPropagation(); setDeleteId(listing.id); }}
+          className="text-destructive focus:text-destructive"
+        >
+          <Trash2 className="h-4 w-4 mr-2" />
+          Slett
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 
   const ListingCardWithActions = ({ listing }: { listing: any }) => (
     <div className="space-y-2">
       {view === 'grid' ? (
-        <div>
-          <div className="relative">
-            <ToyCard
-              listing={listing}
-              onClick={() => navigate(`/listing/${listing.id}`)}
-              showPrice={true}
-              userLocation={userLocation}
-            />
-            <Badge 
-              variant={listing.status === 'active' ? 'default' : 'secondary'} 
-              className="absolute top-2 right-2 text-[10px] shadow-md"
-            >
-              {listing.status === 'active' ? 'Aktiv' : 
-               listing.status === 'pending' ? 'Venter' : 
-               listing.status === 'sold' ? 'Solgt' :
-               listing.status === 'swapped' ? 'Byttet' :
-               listing.status === 'inactive' ? 'Inaktiv' : 'Ukjent'}
-            </Badge>
-          </div>
+        <div className="relative">
+          <ToyCard
+            listing={listing}
+            onClick={() => navigate(`/listing/${listing.id}`)}
+            showPrice={true}
+            userLocation={userLocation}
+          />
+          <Badge 
+            variant={listing.status === 'active' ? 'default' : 'secondary'} 
+            className="absolute top-2 left-2 text-[10px] shadow-md"
+          >
+            {listing.status === 'active' ? 'Aktiv' : 
+             listing.status === 'pending' ? 'Venter' : 
+             listing.status === 'sold' ? 'Solgt' :
+             listing.status === 'swapped' ? 'Byttet' :
+             listing.status === 'inactive' ? 'Inaktiv' : 'Ukjent'}
+          </Badge>
           <ActionButtons listing={listing} />
         </div>
       ) : (
@@ -208,7 +198,7 @@ const MyListingsPage = () => {
               />
               <Badge 
                 variant={listing.status === 'active' ? 'default' : 'secondary'} 
-                className="absolute top-2 right-2 text-xs shadow-md"
+                className="absolute top-2 left-2 text-xs shadow-md"
               >
                 {listing.status === 'active' ? 'Aktiv' : 
                  listing.status === 'pending' ? 'Venter' : 
@@ -216,8 +206,6 @@ const MyListingsPage = () => {
                  listing.status === 'swapped' ? 'Byttet' :
                  listing.status === 'inactive' ? 'Inaktiv' : 'Ukjent'}
               </Badge>
-            </div>
-            <div className="px-4 pb-3">
               <ActionButtons listing={listing} />
             </div>
           </CardContent>
