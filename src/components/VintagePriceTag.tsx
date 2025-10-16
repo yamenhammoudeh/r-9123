@@ -68,13 +68,13 @@ export const VintagePriceTag = ({
             height: "3px",
             background: "#e63946",
             width: "calc(100% - 8px)",
-            margin: "0 auto 6px",
+            margin: "0 auto 2px",
           }}
         />
         
         {/* Price text with paper texture */}
         <div 
-          className="relative px-2 py-1"
+          className="relative px-3 py-0.5"
           style={{
             backgroundImage: `
               linear-gradient(rgba(0, 0, 0, 0.015) 1px, transparent 1px),
@@ -118,7 +118,7 @@ export const VintagePriceTag = ({
             height: "3px",
             background: "#e63946",
             width: "calc(100% - 8px)",
-            margin: "6px auto 0",
+            margin: "2px auto 0",
           }}
         />
       </div>
