@@ -72,7 +72,7 @@ const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardP
   return (
     <>
       <div 
-        className="rounded-md bg-white shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden"
+        className="rounded-sm bg-white shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden"
         onClick={handleClick}
       >
         <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50 group">

@@ -37,10 +37,20 @@ const SORT_OPTIONS = [
   { value: 'price_desc', label: 'Høyeste pris' },
 ];
 
+interface SearchFiltersProps {
+  filters: SearchFiltersType;
+  onFiltersChange: (filters: SearchFiltersType) => void;
+  activeFilterCount: number;
+  resultsCount?: number;
+  isLoading?: boolean;
+}
+
 export const SearchFiltersComponent = ({
   filters,
   onFiltersChange,
   activeFilterCount,
+  resultsCount,
+  isLoading = false,
 }: SearchFiltersProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [localFilters, setLocalFilters] = useState(filters);
@@ -93,7 +103,14 @@ export const SearchFiltersComponent = ({
       </SheetTrigger>
       <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Filtre</SheetTitle>
+          <SheetTitle className="flex items-center justify-between">
+            <span>Filtre</span>
+            {resultsCount !== undefined && (
+              <span className="text-sm font-normal text-muted-foreground">
+                {isLoading ? 'Søker...' : `${resultsCount} resultater`}
+              </span>
+            )}
+          </SheetTitle>
         </SheetHeader>
 
         <div className="space-y-6 py-6">

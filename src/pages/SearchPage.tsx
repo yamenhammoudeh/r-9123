@@ -379,7 +379,12 @@ const SearchPage = () => {
               </SheetTrigger>
               <SheetContent side="bottom" className="h-[95vh] w-[99vw] max-w-[99vw] mx-auto overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain pt-16">
                 <SheetHeader>
-                  <SheetTitle>Innstillinger og Filter</SheetTitle>
+                  <SheetTitle className="flex items-center justify-between">
+                    <span>Innstillinger og Filter</span>
+                    <span className="text-sm font-normal text-muted-foreground">
+                      {isLoading ? 'Søker...' : `${listings.length} resultater`}
+                    </span>
+                  </SheetTitle>
                 </SheetHeader>
                 
                 <div className="py-6 space-y-6">
@@ -577,11 +582,6 @@ const SearchPage = () => {
               </SheetContent>
             </Sheet>
           </div>
-
-          {/* Results Count - Ultra Compact */}
-          <p className="text-xs text-muted-foreground mt-1.5 ml-11">
-            {isLoading ? 'Søker...' : `${listings.length} resultater`}
-          </p>
         </div>
       </header>
 
