@@ -48,24 +48,39 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
   const setCurrency = (newCurrency: string) => {
     setCurrencyState(newCurrency);
     localStorage.setItem('preferredCurrency', newCurrency);
+    localStorage.setItem('preferredCurrencyUserSelected', 'true');
   };
 
-  // Sync currency with default when there's no saved preference or saved is invalid
+  // Sync currency with default when user's preference is not explicitly chosen or invalid
   useEffect(() => {
     const saved = localStorage.getItem('preferredCurrency');
+    const userSelected = localStorage.getItem('preferredCurrencyUserSelected') === 'true';
     const defaultCode = defaultCurrency?.code;
 
+    // If no saved preference, adopt default
     if (!saved && defaultCode) {
       setCurrencyState(defaultCode);
+      localStorage.setItem('preferredCurrency', defaultCode);
+      localStorage.setItem('preferredCurrencyUserSelected', 'false');
       return;
     }
 
+    // If saved is invalid/inactive, fall back to default
     if (saved) {
       const exists = currencies.some(c => c.code === saved && c.is_active);
       if (!exists && defaultCode) {
         setCurrencyState(defaultCode);
         localStorage.setItem('preferredCurrency', defaultCode);
+        localStorage.setItem('preferredCurrencyUserSelected', 'false');
+        return;
       }
+    }
+
+    // If saved was not explicitly chosen by user and admin changed default, adopt new default
+    if (!userSelected && defaultCode && saved && saved !== defaultCode) {
+      setCurrencyState(defaultCode);
+      localStorage.setItem('preferredCurrency', defaultCode);
+      localStorage.setItem('preferredCurrencyUserSelected', 'false');
     }
   }, [currencies, defaultCurrency?.code]);
 

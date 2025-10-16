@@ -20,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { LikesDisplay } from "./LikesDisplay";
 import { SaveToFolderDialog } from "./SaveToFolderDialog";
 import { VintagePriceTag } from "./VintagePriceTag";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface ToyFeedCardProps {
   listing: any;
@@ -44,6 +45,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [showFolderDialog, setShowFolderDialog] = useState(false);
   const [hiddenUsers, setHiddenUsers] = useState<string[]>([]);
+  const { currentCurrency, formatPrice } = useCurrency();
 
   // Check if user has liked this listing and fetch all likes
   useEffect(() => {
@@ -295,8 +297,8 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
     if (listing.listing_type === 'sell' && listing.price) {
       return (
         <Badge variant="secondary" className="flex items-center gap-1">
-          <Coins className="w-3 h-3" />
-          {listing.price} kr
+          {currentCurrency?.code === 'coins' && <Coins className="w-3 h-3" />}
+          {formatPrice(Number(listing.price))}
         </Badge>
       );
     }
