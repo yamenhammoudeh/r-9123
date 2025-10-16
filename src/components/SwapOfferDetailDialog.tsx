@@ -229,39 +229,55 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
             exit={{ opacity: 0, x: -20 }}
             className="space-y-6"
           >
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="bg-muted/50 rounded-lg p-6">
-                <h3 className="font-semibold mb-4 flex items-center gap-2">
+            <div className="grid gap-3 md:grid-cols-2">
+              <div className="bg-muted/50 rounded-lg p-3">
+                <h3 className="font-semibold text-sm mb-2 flex items-center gap-2">
                   {getOfferTypeIcon(offer.offer_type)}
                   Du får
                 </h3>
                 {offer.offer_type === "swap" && offerItems.length > 0 ? (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {offerItems.map((item: any) => (
                       <div 
                         key={item.id}
-                        className="cursor-pointer hover:scale-105 transition-transform"
+                        className="cursor-pointer hover:scale-[1.02] transition-transform"
                         onClick={() => setSelectedListingId(item.listings.id)}
                       >
-                        <ToyCard listing={item.listings} showPrice={true} />
+                        <div className="relative aspect-square w-full max-w-[200px] mx-auto">
+                          <img 
+                            src={item.listings.image_url} 
+                            alt={item.listings.title}
+                            className="w-full h-full object-cover rounded-lg"
+                          />
+                        </div>
+                        <p className="text-xs font-medium mt-1 text-center">{item.listings.title}</p>
+                        <p className="text-xs text-muted-foreground text-center">Bytte</p>
                       </div>
                     ))}
                   </div>
                 ) : offer.coin_amount ? (
-                  <div className="flex items-center gap-2">
-                    <Coins className="w-8 h-8 text-primary" />
-                    <span className="text-3xl font-bold">{offer.coin_amount} Coins</span>
+                  <div className="flex items-center gap-2 justify-center">
+                    <Coins className="w-6 h-6 text-primary" />
+                    <span className="text-2xl font-bold">{offer.coin_amount} Coins</span>
                   </div>
                 ) : null}
               </div>
-              <div className="bg-muted/50 rounded-lg p-6">
-                <h3 className="font-semibold mb-4">Du gir</h3>
+              <div className="bg-muted/50 rounded-lg p-3">
+                <h3 className="font-semibold text-sm mb-2">Du gir</h3>
                 {offer.listings && (
                   <div 
-                    className="cursor-pointer hover:scale-105 transition-transform"
+                    className="cursor-pointer hover:scale-[1.02] transition-transform"
                     onClick={() => setSelectedListingId(offer.listings.id)}
                   >
-                    <ToyCard listing={offer.listings} showPrice={true} />
+                    <div className="relative aspect-square w-full max-w-[200px] mx-auto">
+                      <img 
+                        src={offer.listings.image_url} 
+                        alt={offer.listings.title}
+                        className="w-full h-full object-cover rounded-lg"
+                      />
+                    </div>
+                    <p className="text-xs font-medium mt-1 text-center">{offer.listings.title}</p>
+                    <p className="text-xs text-muted-foreground text-center">Bytte</p>
                   </div>
                 )}
               </div>
@@ -285,9 +301,9 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
             exit={{ opacity: 0, x: -20 }}
             className="space-y-6"
           >
-            <div className="text-center p-8 bg-gradient-to-b from-primary/10 to-transparent rounded-lg">
-              <h3 className="text-2xl font-bold mb-2">Hva vil du gjøre?</h3>
-              <p className="text-muted-foreground">Velg om du vil godta, avslå eller komme med motforslag</p>
+            <div className="text-center p-4 bg-gradient-to-b from-primary/10 to-transparent rounded-lg">
+              <h3 className="text-xl font-bold mb-1">Hva vil du gjøre?</h3>
+              <p className="text-sm text-muted-foreground">Velg om du vil godta, avslå eller komme med motforslag</p>
             </div>
             
             {/* Show history if there are counter-offers */}
@@ -315,33 +331,33 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
               </div>
             )}
 
-            <div className="grid gap-4">
+            <div className="grid gap-3">
               <Button
-                size="lg"
+                size="default"
                 onClick={() => acceptMutation.mutate()}
                 disabled={acceptMutation.isPending}
-                className="h-16 text-lg"
+                className="h-12"
               >
-                <Check className="mr-2 w-6 h-6" />
+                <Check className="mr-2 w-5 h-5" />
                 Godta tilbud
               </Button>
               <Button
-                size="lg"
+                size="default"
                 variant="secondary"
                 onClick={() => setShowCounterOffer(true)}
-                className="h-16 text-lg"
+                className="h-12"
               >
-                <ArrowRight className="mr-2 w-6 h-6" />
+                <ArrowRight className="mr-2 w-5 h-5" />
                 Komme med motforslag
               </Button>
               <Button
-                size="lg"
+                size="default"
                 variant="outline"
                 onClick={() => declineMutation.mutate()}
                 disabled={declineMutation.isPending}
-                className="h-16 text-lg"
+                className="h-12"
               >
-                <X className="mr-2 w-6 h-6" />
+                <X className="mr-2 w-5 h-5" />
                 Avslå tilbud
               </Button>
             </div>
@@ -359,7 +375,7 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-background fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-full">
+        <DialogContent className="max-w-2xl h-[90vh] overflow-y-auto bg-background fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-full flex flex-col">
           <div className="sr-only">Detaljer om bytteforslag</div>
           {/* Close button centered at top with white circle */}
           <button
