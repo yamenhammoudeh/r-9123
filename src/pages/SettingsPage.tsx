@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Camera, Loader2, Bell, Mail, Phone } from "lucide-react";
+import { ArrowLeft, Camera, Loader2, Bell, Mail, Phone, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AvatarSelector } from "@/components/AvatarSelector";
@@ -431,6 +431,30 @@ const SettingsPage = () => {
               {updateProfileMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Lagre innstillinger
             </Button>
+          </CardContent>
+        </Card>
+
+        {/* Friends & Invites */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="h-5 w-5" />
+              Venner & Invitasjoner
+            </CardTitle>
+            <CardDescription>Administrer dine venner og kontaktimport</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div>
+                <h4 className="font-medium">Finn venner</h4>
+                <p className="text-sm text-muted-foreground">
+                  Se dine venner og inviter nye
+                </p>
+              </div>
+              <Button onClick={() => navigate('/friends')}>
+                Gå til Venner
+              </Button>
+            </div>
           </CardContent>
         </Card>
 

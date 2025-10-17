@@ -80,30 +80,30 @@ const ConsentDialog = ({ open, onOpenChange, onConsent, scope, purpose }: Consen
         <DialogHeader>
           <DialogTitle>Personvernsamtykke</DialogTitle>
           <DialogDescription className="space-y-3 pt-4">
-            <p>
+            <div>
               For å importere kontakter fra Google trenger vi ditt samtykke til å behandle følgende data:
-            </p>
+            </div>
             <ul className="list-disc list-inside space-y-1 text-sm">
               <li>Kontaktenes navn</li>
               <li>E-postadresser</li>
               <li>Telefonnumre</li>
             </ul>
-            <p className="text-sm">
+            <div className="text-sm">
               <strong>Hvordan vi bruker dataene:</strong>
-            </p>
+            </div>
             <ul className="list-disc list-inside space-y-1 text-sm">
               <li>Vi hasher (krypterer) alle e-poster og telefonnumre</li>
               <li>Vi matcher hashede verdier mot eksisterende brukere</li>
               <li>Vi lagrer ALDRI ren tekst av kontaktinformasjon</li>
               <li>Du kan slette alle importerte data når som helst</li>
             </ul>
-            <p className="text-sm font-semibold">
+            <div className="text-sm font-semibold">
               {purpose}
-            </p>
-            <p className="text-sm text-muted-foreground">
+            </div>
+            <div className="text-sm text-muted-foreground">
               I henhold til GDPR har du rett til å trekke tilbake samtykke når som helst,
               få innsyn i dine data og be om sletting.
-            </p>
+            </div>
           </DialogDescription>
         </DialogHeader>
 
