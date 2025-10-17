@@ -152,7 +152,7 @@ const AuthPage = () => {
                 placeholder="Skriv navnet ditt..."
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-12 text-xl font-semibold text-center"
+                className="h-12 text-xl font-bold text-center"
                 autoFocus
               />
 
