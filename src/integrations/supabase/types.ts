@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      abuse_reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          id: string
+          invite_id: string | null
+          reason: string
+          reporter_id: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          invite_id?: string | null
+          reason: string
+          reporter_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          invite_id?: string | null
+          reason?: string
+          reporter_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "abuse_reports_invite_id_fkey"
+            columns: ["invite_id"]
+            isOneToOne: false
+            referencedRelation: "invites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_settings: {
         Row: {
           category: string
@@ -111,6 +152,140 @@ export type Database = {
           to_user_id?: string
         }
         Relationships: []
+      }
+      consents: {
+        Row: {
+          granted_at: string
+          id: string
+          ip_address: unknown | null
+          legal_basis: string
+          parent_verified: boolean | null
+          purpose: string
+          scope: string
+          user_agent: string | null
+          user_id: string
+          version: string
+          withdrawn_at: string | null
+        }
+        Insert: {
+          granted_at?: string
+          id?: string
+          ip_address?: unknown | null
+          legal_basis?: string
+          parent_verified?: boolean | null
+          purpose: string
+          scope: string
+          user_agent?: string | null
+          user_id: string
+          version: string
+          withdrawn_at?: string | null
+        }
+        Update: {
+          granted_at?: string
+          id?: string
+          ip_address?: unknown | null
+          legal_basis?: string
+          parent_verified?: boolean | null
+          purpose?: string
+          scope?: string
+          user_agent?: string | null
+          user_id?: string
+          version?: string
+          withdrawn_at?: string | null
+        }
+        Relationships: []
+      }
+      contact_imports: {
+        Row: {
+          completed_at: string | null
+          consent_version: string
+          created_at: string
+          error_message: string | null
+          id: string
+          provider: string
+          requested_scopes: Json | null
+          status: string
+          total_fetched: number | null
+          total_matched: number | null
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          consent_version: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          provider: string
+          requested_scopes?: Json | null
+          status?: string
+          total_fetched?: number | null
+          total_matched?: number | null
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          consent_version?: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          provider?: string
+          requested_scopes?: Json | null
+          status?: string
+          total_fetched?: number | null
+          total_matched?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      contacts_raw: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          email: string | null
+          external_contact_id: string | null
+          hashed_email: string | null
+          hashed_phone: string | null
+          id: string
+          import_id: string
+          phone: string | null
+          source_provider: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          external_contact_id?: string | null
+          hashed_email?: string | null
+          hashed_phone?: string | null
+          id?: string
+          import_id: string
+          phone?: string | null
+          source_provider: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          external_contact_id?: string | null
+          hashed_email?: string | null
+          hashed_phone?: string | null
+          id?: string
+          import_id?: string
+          phone?: string | null
+          source_provider?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contacts_raw_import_id_fkey"
+            columns: ["import_id"]
+            isOneToOne: false
+            referencedRelation: "contact_imports"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       conversation_participants: {
         Row: {
@@ -354,6 +529,105 @@ export type Database = {
           token?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      friend_matches: {
+        Row: {
+          confidence_score: number | null
+          created_at: string
+          id: string
+          match_type: string
+          matched_user_id: string
+          user_id: string
+        }
+        Insert: {
+          confidence_score?: number | null
+          created_at?: string
+          id?: string
+          match_type: string
+          matched_user_id: string
+          user_id: string
+        }
+        Update: {
+          confidence_score?: number | null
+          created_at?: string
+          id?: string
+          match_type?: string
+          matched_user_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      invite_rate_limits: {
+        Row: {
+          id: string
+          limit_count: number
+          period: string
+          reset_at: string
+          used_count: number | null
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          limit_count: number
+          period: string
+          reset_at: string
+          used_count?: number | null
+          user_id: string
+        }
+        Update: {
+          id?: string
+          limit_count?: number
+          period?: string
+          reset_at?: string
+          used_count?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_user_id: string | null
+          channel: string
+          created_at: string
+          id: string
+          invite_message: string
+          invite_token: string
+          inviter_id: string
+          recipient_email: string | null
+          recipient_phone: string | null
+          sent_at: string | null
+          status: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_user_id?: string | null
+          channel: string
+          created_at?: string
+          id?: string
+          invite_message: string
+          invite_token: string
+          inviter_id: string
+          recipient_email?: string | null
+          recipient_phone?: string | null
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_user_id?: string | null
+          channel?: string
+          created_at?: string
+          id?: string
+          invite_message?: string
+          invite_token?: string
+          inviter_id?: string
+          recipient_email?: string | null
+          recipient_phone?: string | null
+          sent_at?: string | null
+          status?: string
         }
         Relationships: []
       }
@@ -776,11 +1050,13 @@ export type Database = {
       }
       profiles: {
         Row: {
+          age_verified: boolean | null
           avatar_url: string | null
           bio: string | null
           coins: number
           cover_image_url: string | null
           created_at: string
+          date_of_birth: string | null
           full_name: string
           hide_home_address: boolean | null
           hide_meeting_address: boolean | null
@@ -793,6 +1069,7 @@ export type Database = {
           notification_offers: boolean | null
           notification_searches: boolean | null
           parent_approved: boolean | null
+          parent_consent_verified: boolean | null
           parent_email: string | null
           phone_number: string | null
           phone_verified: boolean | null
@@ -802,11 +1079,13 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          age_verified?: boolean | null
           avatar_url?: string | null
           bio?: string | null
           coins?: number
           cover_image_url?: string | null
           created_at?: string
+          date_of_birth?: string | null
           full_name: string
           hide_home_address?: boolean | null
           hide_meeting_address?: boolean | null
@@ -819,6 +1098,7 @@ export type Database = {
           notification_offers?: boolean | null
           notification_searches?: boolean | null
           parent_approved?: boolean | null
+          parent_consent_verified?: boolean | null
           parent_email?: string | null
           phone_number?: string | null
           phone_verified?: boolean | null
@@ -828,11 +1108,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          age_verified?: boolean | null
           avatar_url?: string | null
           bio?: string | null
           coins?: number
           cover_image_url?: string | null
           created_at?: string
+          date_of_birth?: string | null
           full_name?: string
           hide_home_address?: boolean | null
           hide_meeting_address?: boolean | null
@@ -845,6 +1127,7 @@ export type Database = {
           notification_offers?: boolean | null
           notification_searches?: boolean | null
           parent_approved?: boolean | null
+          parent_consent_verified?: boolean | null
           parent_email?: string | null
           phone_number?: string | null
           phone_verified?: boolean | null
