@@ -33,6 +33,7 @@ import ScanChildQRPage from "./pages/ScanChildQRPage";
 import PublicProfilePage from "./pages/PublicProfilePage";
 import OnboardingPage from "./pages/OnboardingPage";
 import GoogleCallbackPage from "./pages/GoogleCallbackPage";
+import SocialCallbackPage from "./pages/SocialCallbackPage";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import UserManagement from "./pages/admin/UserManagement";
 import ListingManagement from "./pages/admin/ListingManagement";
@@ -100,6 +101,7 @@ const App = () => (
           <Routes>
           <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
+          <Route path="/auth/:provider/callback" element={<SocialCallbackPage />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/listing/:id" element={<ListingDetailPage />} />
             <Route path="/listing/:id/edit" element={<ProtectedRoute><EditListingPage /></ProtectedRoute>} />

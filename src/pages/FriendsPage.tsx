@@ -31,21 +31,34 @@ export default function FriendsPage() {
     const fetchMatches = async () => {
       const { data, error } = await supabase
         .from('friend_matches')
-        .select(`
-          id,
-          match_type,
-          created_at,
-          matched_user:matched_user_id (
-            id,
-            full_name,
-            avatar_url
-          )
-        `)
+        .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
 
-      if (!error && data) {
-        setMatches(data as any);
+      if (error) {
+        console.error('Error fetching matches:', error);
+        setLoading(false);
+        return;
+      }
+
+      // Fetch user profiles for matched users
+      if (data && data.length > 0) {
+        const matchedUserIds = data.map(m => m.matched_user_id);
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, full_name, avatar_url')
+          .in('id', matchedUserIds);
+
+        const enrichedMatches = data.map(match => ({
+          ...match,
+          matched_user: profiles?.find(p => p.id === match.matched_user_id) || {
+            id: match.matched_user_id,
+            full_name: 'Unknown',
+            avatar_url: null
+          }
+        }));
+
+        setMatches(enrichedMatches as any);
       }
       setLoading(false);
     };
