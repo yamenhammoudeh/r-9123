@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Coins, Gift, X, Check, ArrowLeft, ArrowRight, MapPin, User } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -32,6 +32,13 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { location: userLocation } = useUserLocation();
+
+  // Reset to first step whenever dialog opens
+  useEffect(() => {
+    if (open) {
+      setCurrentStep(0);
+    }
+  }, [open, offer?.id]);
 
   const isIncoming = type === "received";
   const steps = isIncoming ? ["Oversikt", "Detaljer", "Avgjørelse"] : ["Detaljer"];
@@ -229,8 +236,8 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
             exit={{ opacity: 0, x: -20 }}
             className="space-y-6"
           >
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="bg-muted/50 rounded-lg p-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-muted/50 rounded-lg p-2">
                 <h3 className="font-semibold text-sm mb-2 flex items-center gap-2">
                   {getOfferTypeIcon(offer.offer_type)}
                   Du får
@@ -243,15 +250,15 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
                         className="cursor-pointer hover:scale-[1.02] transition-transform"
                         onClick={() => setSelectedListingId(item.listings.id)}
                       >
-                        <div className="relative aspect-square w-full max-w-[200px] mx-auto">
+                        <div className="relative w-24 h-24 mx-auto">
                           <img 
                             src={item.listings.image_url} 
                             alt={item.listings.title}
-                            className="w-full h-full object-cover rounded-lg"
+                            className="w-full h-full object-cover rounded-md"
                           />
                         </div>
-                        <p className="text-xs font-medium mt-1 text-center">{item.listings.title}</p>
-                        <p className="text-xs text-muted-foreground text-center">Bytte</p>
+                        <p className="text-[11px] font-medium mt-1 text-center">{item.listings.title}</p>
+                        <p className="text-[10px] text-muted-foreground text-center">Bytte</p>
                       </div>
                     ))}
                   </div>
@@ -262,22 +269,22 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
                   </div>
                 ) : null}
               </div>
-              <div className="bg-muted/50 rounded-lg p-3">
+              <div className="bg-muted/50 rounded-lg p-2">
                 <h3 className="font-semibold text-sm mb-2">Du gir</h3>
                 {offer.listings && (
                   <div 
                     className="cursor-pointer hover:scale-[1.02] transition-transform"
                     onClick={() => setSelectedListingId(offer.listings.id)}
                   >
-                    <div className="relative aspect-square w-full max-w-[200px] mx-auto">
+                    <div className="relative w-24 h-24 mx-auto">
                       <img 
                         src={offer.listings.image_url} 
                         alt={offer.listings.title}
-                        className="w-full h-full object-cover rounded-lg"
+                        className="w-full h-full object-cover rounded-md"
                       />
                     </div>
-                    <p className="text-xs font-medium mt-1 text-center">{offer.listings.title}</p>
-                    <p className="text-xs text-muted-foreground text-center">Bytte</p>
+                    <p className="text-[11px] font-medium mt-1 text-center">{offer.listings.title}</p>
+                    <p className="text-[10px] text-muted-foreground text-center">Bytte</p>
                   </div>
                 )}
               </div>
@@ -375,7 +382,7 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl h-[90vh] overflow-y-auto bg-background fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-full flex flex-col">
+        <DialogContent className="max-w-2xl h-[90vh] overflow-hidden bg-background fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-full flex flex-col">
           <div className="sr-only">Detaljer om bytteforslag</div>
           {/* Close button centered at top with white circle */}
           <button

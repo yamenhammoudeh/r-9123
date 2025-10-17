@@ -236,7 +236,7 @@ const SwapOfferWizard = ({
   }, [percentageReached]);
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
+    <Dialog open={open} onOpenChange={(v) => v ? setStep(1) : handleClose()}>
       <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto text-sm">
         <DialogHeader>
           <DialogTitle className="text-base md:text-xl">Foreslå bytte</DialogTitle>
@@ -401,7 +401,7 @@ const SwapOfferWizard = ({
                         className="rounded bg-white shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
                         onClick={() => setViewingListingId(l.id)}
                       >
-                        <div className="relative aspect-[3/2] overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
+                        <div className="relative h-24 overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
                           <img
                             src={l.images[0]}
                             alt={l.title}
@@ -433,7 +433,7 @@ const SwapOfferWizard = ({
                     className="rounded bg-white shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
                     onClick={() => setViewingListingId(targetListingId)}
                   >
-                    <div className="relative aspect-[3/2] overflow-hidden bg-gradient-to-br from-green-200 via-green-100 to-green-50">
+                    <div className="relative h-24 overflow-hidden bg-gradient-to-br from-green-200 via-green-100 to-green-50">
                       <img
                         src={targetListing?.images?.[0] || '/placeholder.svg'}
                         alt={listingTitle}
