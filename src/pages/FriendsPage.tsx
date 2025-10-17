@@ -4,7 +4,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Loader2, Users } from "lucide-react";
+import { Loader2, Users, ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { InviteFriendsDialog } from "@/components/InviteFriendsDialog";
 import { ContactImportSettings } from "@/components/ContactImportSettings";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -22,6 +23,7 @@ interface FriendMatch {
 
 export default function FriendsPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [matches, setMatches] = useState<FriendMatch[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -77,11 +79,21 @@ export default function FriendsPage() {
   return (
     <div className="container max-w-4xl py-8 space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Venner</h1>
-          <p className="text-muted-foreground">
-            Finn venner som også er på Lekebytte
-          </p>
+        <div className="flex items-center gap-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate(-1)}
+            className="rounded-full"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold">Venner</h1>
+            <p className="text-muted-foreground">
+              Finn venner som også er på Lekebytte
+            </p>
+          </div>
         </div>
         <InviteFriendsDialog />
       </div>
