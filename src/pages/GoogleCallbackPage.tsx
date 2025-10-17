@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-const GoogleCallbackPage = () => {
+export default function GoogleCallbackPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -51,6 +51,4 @@ const GoogleCallbackPage = () => {
       </div>
     </div>
   );
-};
-
-export default GoogleCallbackPage;
+}
