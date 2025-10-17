@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Edit, Trash2, Archive, ShoppingBag, LayoutGrid, SquareStack, Rocket, Sparkles, PartyPopper, MoreVertical, User } from "lucide-react";
+import { ArrowLeft, Edit, Trash2, Archive, ShoppingBag, LayoutGrid, SquareStack, Rocket, Sparkles, PartyPopper, MoreVertical, User, Users } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -285,6 +285,14 @@ const MyListingsPage = () => {
                 />
               )}
             </button>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => navigate('/friends')}
+              className="rounded-full"
+            >
+              <Users className="h-5 w-5" />
+            </Button>
             <Button 
               variant="ghost" 
               size="icon" 

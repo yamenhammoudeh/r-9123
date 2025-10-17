@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Home, Search, MessageCircle, User, Plus, Users } from "lucide-react";
+import { Home, Search, MessageCircle, User, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Badge } from "./ui/badge";
@@ -83,7 +83,7 @@ const BottomNav = () => {
     { to: "/my-toys", icon: Home, label: "Mine leker" },
     { to: "/", icon: Search, label: "Søk" },
     { to: "/offers", icon: MessageCircle, label: "Bytter", badge: offerCount },
-    { to: "/friends", icon: Users, label: "Venner" },
+    { to: "/messages", icon: MessageCircle, label: "Chat" },
   ];
 
   return (
