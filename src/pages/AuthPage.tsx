@@ -104,7 +104,7 @@ const AuthPage = () => {
             <div className="space-y-3">
               <Button
                 onClick={() => setCurrentStep("name")}
-                className="w-full h-6 text-xs font-semibold rounded-full"
+                className="w-full h-12 text-base font-semibold"
               >
                 Ny bruker? Registrer deg! 🚀
               </Button>
@@ -112,7 +112,7 @@ const AuthPage = () => {
               <Button
                 onClick={() => setCurrentStep("login")}
                 variant="outline"
-                className="w-full h-6 text-xs font-semibold rounded-full"
+                className="w-full h-12 text-base font-semibold"
               >
                 Har konto? Logg inn! 🎮
               </Button>
@@ -152,7 +152,7 @@ const AuthPage = () => {
                 placeholder="Skriv navnet ditt..."
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-12 text-xl font-bold text-center"
+                className="h-12 text-xl font-semibold text-center"
                 autoFocus
               />
 
