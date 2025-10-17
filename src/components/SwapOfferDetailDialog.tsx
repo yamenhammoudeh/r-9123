@@ -252,7 +252,7 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
                       >
                         <div className="relative w-24 h-24 mx-auto">
                           <img 
-                            src={item.listings.image_url} 
+                            src={item.listings.images?.[0] || item.listings.image || '/placeholder.svg'} 
                             alt={item.listings.title}
                             className="w-full h-full object-cover rounded-md"
                           />
@@ -278,7 +278,7 @@ const SwapOfferDetailDialog = ({ open, onOpenChange, offer, type }: OfferDetailD
                   >
                     <div className="relative w-24 h-24 mx-auto">
                       <img 
-                        src={offer.listings.image_url} 
+                        src={offer.listings.images?.[0] || offer.listings.image || '/placeholder.svg'} 
                         alt={offer.listings.title}
                         className="w-full h-full object-cover rounded-md"
                       />
