@@ -53,6 +53,7 @@ import CoinsPurchase from "./pages/CoinsPurchase";
 import FAQPage from "./pages/FAQPage";
 import SupportPage from "./pages/SupportPage";
 import CMSPage from "./pages/CMSPage";
+import FriendsPage from "./pages/FriendsPage";
 import AdminLayout from "./components/admin/AdminLayout";
 import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import "./i18n";
@@ -131,6 +132,7 @@ const App = () => (
           <Route path="/parent-dashboard" element={<ParentDashboardPage />} />
           <Route path="/link-parent" element={<LinkParentPage />} />
           <Route path="/scan-child-qr" element={<ScanChildQRPage />} />
+          <Route path="/friends" element={<FriendsPage />} />
             </Route>
 
             {/* Admin Routes */}
