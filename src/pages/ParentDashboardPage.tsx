@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Check, X, QrCode } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -419,7 +419,7 @@ const ParentDashboardPage = () => {
         {/* Tabs for different approval types */}
         {linkedChildren && linkedChildren.length > 0 && (
           <Tabs defaultValue="listings" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="listings">
                 Annonser {listings && listings.length > 0 && `(${listings.length})`}
               </TabsTrigger>
@@ -428,6 +428,9 @@ const ParentDashboardPage = () => {
               </TabsTrigger>
               <TabsTrigger value="meetings">
                 Møter {pendingMeetings && pendingMeetings.length > 0 && `(${pendingMeetings.length})`}
+              </TabsTrigger>
+              <TabsTrigger value="contacts">
+                Kontakter
               </TabsTrigger>
             </TabsList>
 
@@ -557,6 +560,47 @@ const ParentDashboardPage = () => {
                   />
                 ))
               )}
+            </TabsContent>
+
+            <TabsContent value="contacts" className="space-y-4 mt-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Kontaktimport & Personvern</CardTitle>
+                  <CardDescription>
+                    Administrer barnets tilgang til å importere kontakter og invitere venner
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Barn kan importere kontakter fra Google for å finne venner på plattformen.
+                    Alle kontaktdata er kryptert og du kan slette dem når som helst.
+                  </p>
+                  
+                  {linkedChildren?.map((link: any) => {
+                    const childName = link.profiles?.full_name || 'Ukjent';
+                    return (
+                      <div key={link.id} className="p-4 border rounded-lg space-y-2">
+                        <h4 className="font-semibold">{childName}</h4>
+                        <div className="text-sm text-muted-foreground space-y-1">
+                          <p>• Samtykke til kontaktimport gjelder så lenge koblingen er aktiv</p>
+                          <p>• Du kan når som helst trekke samtykke via "Slett importerte kontakter"</p>
+                          <p>• Alle telefonnumre og e-poster krypteres før lagring</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  <div className="p-4 bg-muted rounded-lg">
+                    <h4 className="font-semibold mb-2">GDPR-rettigheter</h4>
+                    <ul className="text-sm space-y-1 list-disc list-inside">
+                      <li>Rett til innsyn i data</li>
+                      <li>Rett til sletting av data</li>
+                      <li>Rett til å trekke samtykke</li>
+                      <li>Rett til dataportabilitet</li>
+                    </ul>
+                  </div>
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
         )}

@@ -1058,6 +1058,8 @@ export type Database = {
           created_at: string
           date_of_birth: string | null
           full_name: string
+          hashed_email: string | null
+          hashed_phone: string | null
           hide_home_address: boolean | null
           hide_meeting_address: boolean | null
           hide_school_address: boolean | null
@@ -1087,6 +1089,8 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           full_name: string
+          hashed_email?: string | null
+          hashed_phone?: string | null
           hide_home_address?: boolean | null
           hide_meeting_address?: boolean | null
           hide_school_address?: boolean | null
@@ -1116,6 +1120,8 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           full_name?: string
+          hashed_email?: string | null
+          hashed_phone?: string | null
           hide_home_address?: boolean | null
           hide_meeting_address?: boolean | null
           hide_school_address?: boolean | null
@@ -1509,6 +1515,10 @@ export type Database = {
       is_conversation_participant: {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean
+      }
+      populate_profile_hashes: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
     }
     Enums: {
