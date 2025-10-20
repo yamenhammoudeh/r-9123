@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Shield, Mail, Phone, Chrome } from "lucide-react";
+import { Loader2, Shield, Mail, Phone, Chrome, Smartphone } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 
 const AuthenticationSettings = () => {
@@ -145,6 +145,12 @@ const AuthenticationSettings = () => {
           </CardContent>
         )}
       </Card>
+
+      {/* Vipps OAuth */}
+      <VippsAuthSettings
+        enabled={authSettings?.vipps_enabled?.enabled ?? false}
+        onToggle={(checked) => handleToggleProvider('vipps', checked)}
+      />
 
       {/* Google OAuth */}
       <GoogleAuthSettings
@@ -397,6 +403,36 @@ const AppleAuthSettings = ({ enabled, credentials, onToggle, onSave }: any) => {
               <li>Hent Team ID, Service ID, Key ID og Private Key</li>
             </ol>
           </div>
+        </CardContent>
+      )}
+    </Card>
+  );
+};
+
+// Vipps Auth Settings Component
+const VippsAuthSettings = ({ enabled, onToggle }: any) => {
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Smartphone className="h-5 w-5 text-[#FF5B24]" />
+            <div>
+              <CardTitle>Vipps Login</CardTitle>
+              <CardDescription>OAuth med Vipps mobil-ID</CardDescription>
+            </div>
+          </div>
+          <Switch checked={enabled} onCheckedChange={onToggle} />
+        </div>
+      </CardHeader>
+      {enabled && (
+        <CardContent className="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            Vipps er aktivert. Konfigurer API-nøkler i{" "}
+            <a href="/admin/vipps-settings" className="text-primary underline">
+              Vipps-innstillinger
+            </a>
+          </p>
         </CardContent>
       )}
     </Card>

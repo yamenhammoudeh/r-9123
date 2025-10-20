@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { SMSAuthForm } from "@/components/SMSAuthForm";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -22,6 +23,8 @@ type WizardStep = "choice" | "name" | "details" | "login";
 
 const AuthPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const authMethod = searchParams.get("method");
   const { signIn, signUp } = useAuth();
   
   const [currentStep, setCurrentStep] = useState<WizardStep>("choice");
@@ -75,6 +78,28 @@ const AuthPage = () => {
       setIsLoading(false);
     }
   };
+
+  // Handle SMS auth method
+  if (authMethod === "sms") {
+    return <SMSAuthForm />;
+  }
+
+  // Handle Vipps auth method
+  if (authMethod === "vipps") {
+    // TODO: Implement Vipps OAuth flow
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4">
+        <div className="text-center space-y-4">
+          <div className="text-6xl">🚧</div>
+          <h2 className="text-2xl font-bold">Vipps Login kommer snart!</h2>
+          <p className="text-muted-foreground">Vi jobber med å integrere Vipps-innlogging</p>
+          <Button onClick={() => navigate("/welcome")}>
+            Tilbake
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   // Choice Screen
   if (currentStep === "choice") {

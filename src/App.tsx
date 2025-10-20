@@ -56,6 +56,8 @@ import FAQPage from "./pages/FAQPage";
 import SupportPage from "./pages/SupportPage";
 import CMSPage from "./pages/CMSPage";
 import FriendsPage from "./pages/FriendsPage";
+import WelcomePage from "./pages/WelcomePage";
+import VippsSettings from "./pages/admin/VippsSettings";
 import AdminLayout from "./components/admin/AdminLayout";
 import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import "./i18n";
@@ -99,6 +101,7 @@ const App = () => (
           <ScrollToTop />
           <NotificationSetup />
           <Routes>
+          <Route path="/welcome" element={<WelcomePage />} />
           <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
           <Route path="/auth/:provider/callback" element={<SocialCallbackPage />} />
@@ -151,6 +154,7 @@ const App = () => (
               <Route path="cms/faq" element={<FAQManagement />} />
               <Route path="support" element={<SupportManagement />} />
               <Route path="settings/authentication" element={<AuthenticationSettings />} />
+              <Route path="vipps-settings" element={<VippsSettings />} />
               <Route path="settings/appearance" element={<AppearanceSettings />} />
               <Route path="settings/email" element={<EmailSettings />} />
               <Route path="settings/sms" element={<SMSSettings />} />
