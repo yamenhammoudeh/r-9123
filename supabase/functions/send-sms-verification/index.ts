@@ -61,7 +61,10 @@ serve(async (req) => {
       );
     }
 
-    const { account_sid, auth_token, phone_number: twilioPhone } = twilioSettings.setting_value as any;
+    const rawConfig = twilioSettings.setting_value as any;
+    const account_sid = String(rawConfig?.account_sid ?? '').trim();
+    const auth_token = String(rawConfig?.auth_token ?? '').trim();
+    const twilioPhone = String(rawConfig?.phone_number ?? '').trim();
 
     if (!account_sid || !auth_token || !twilioPhone) {
       return new Response(
@@ -112,9 +115,14 @@ serve(async (req) => {
     });
 
     if (!twilioResponse.ok) {
-      const errorData = await twilioResponse.text();
-      console.error('Twilio error:', errorData);
-      throw new Error('Failed to send SMS');
+      let errorText = await twilioResponse.text();
+      console.error('Twilio error:', errorText);
+      let payload: any = null;
+      try { payload = JSON.parse(errorText); } catch {}
+      return new Response(
+        JSON.stringify(payload || { error: 'Failed to send SMS', details: errorText }),
+        { status: twilioResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     console.log('SMS sent successfully to:', phone_number);
