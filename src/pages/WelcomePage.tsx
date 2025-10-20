@@ -4,10 +4,36 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Mail, MessageSquare, Smartphone } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const WelcomePage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+
+  // Fetch welcome page settings
+  const { data: settings } = useQuery({
+    queryKey: ['welcome-page-settings'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('admin_settings')
+        .select('*')
+        .eq('category', 'welcome_page');
+
+      if (error) throw error;
+
+      const config: Record<string, any> = {};
+      data?.forEach((setting) => {
+        config[setting.setting_key] = setting.setting_value;
+      });
+
+      return {
+        heroImage: config.hero_image?.url || '',
+        title: config.title?.text || 'Velkommen!',
+        subtitle: config.subtitle?.text || 'Ønskelister gjort enkelt',
+      };
+    },
+  });
 
   // Redirect if already logged in
   useEffect(() => {
@@ -22,24 +48,34 @@ const WelcomePage = () => {
         {/* Header */}
         <div className="text-center space-y-2">
           <h1 className="text-4xl font-bold text-foreground">
-            Velkommen!
+            {settings?.title || 'Velkommen!'}
           </h1>
           <p className="text-lg text-muted-foreground">
-            Ønskelister gjort enkelt
+            {settings?.subtitle || 'Ønskelister gjort enkelt'}
           </p>
         </div>
 
         {/* Illustration Area */}
-        <div className="w-full aspect-[4/3] bg-gradient-to-br from-primary/5 via-secondary/10 to-accent/5 rounded-3xl flex items-center justify-center p-8">
-          <div className="text-center space-y-4">
-            <div className="text-8xl">🎮</div>
-            <div className="flex justify-center gap-4 text-5xl">
-              <span>🎁</span>
-              <span>🧸</span>
-              <span>⚽</span>
+        {settings?.heroImage ? (
+          <div className="w-full max-w-sm aspect-[4/3] rounded-3xl overflow-hidden shadow-lg">
+            <img 
+              src={settings.heroImage} 
+              alt={settings.title}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        ) : (
+          <div className="w-full aspect-[4/3] bg-gradient-to-br from-primary/5 via-secondary/10 to-accent/5 rounded-3xl flex items-center justify-center p-8">
+            <div className="text-center space-y-4">
+              <div className="text-8xl">🎮</div>
+              <div className="flex justify-center gap-4 text-5xl">
+                <span>🎁</span>
+                <span>🧸</span>
+                <span>⚽</span>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Progress Dots */}
         <div className="flex justify-center gap-2">

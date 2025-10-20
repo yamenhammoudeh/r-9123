@@ -59,6 +59,7 @@ import CMSPage from "./pages/CMSPage";
 import FriendsPage from "./pages/FriendsPage";
 import WelcomePage from "./pages/WelcomePage";
 import VippsSettings from "./pages/admin/VippsSettings";
+import WelcomePageSettings from "./pages/admin/WelcomePageSettings";
 import AdminLayout from "./components/admin/AdminLayout";
 import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import "./i18n";
@@ -157,6 +158,7 @@ const App = () => (
               <Route path="settings/authentication" element={<AuthenticationSettings />} />
               <Route path="vipps-settings" element={<VippsSettings />} />
               <Route path="settings/appearance" element={<AppearanceSettings />} />
+              <Route path="settings/welcome" element={<WelcomePageSettings />} />
               <Route path="settings/email" element={<EmailSettings />} />
               <Route path="settings/sms" element={<SMSSettings />} />
               <Route path="settings/ai" element={<AISettings />} />
