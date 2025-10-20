@@ -1020,7 +1020,7 @@ export type Database = {
           id: string
           last_attempt_at: string
           phone_number: string
-          user_id: string
+          user_id: string | null
           verification_code: string
           verified: boolean
         }
@@ -1031,7 +1031,7 @@ export type Database = {
           id?: string
           last_attempt_at?: string
           phone_number: string
-          user_id: string
+          user_id?: string | null
           verification_code: string
           verified?: boolean
         }
@@ -1042,7 +1042,7 @@ export type Database = {
           id?: string
           last_attempt_at?: string
           phone_number?: string
-          user_id?: string
+          user_id?: string | null
           verification_code?: string
           verified?: boolean
         }
