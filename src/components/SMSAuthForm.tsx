@@ -8,8 +8,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { Loader2, MessageSquare, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type SMSAuthStep = "phone" | "otp" | "details";
+
+const COUNTRIES = [
+  { code: '+47', name: 'Norge', flag: '🇳🇴' },
+  { code: '+46', name: 'Sverige', flag: '🇸🇪' },
+  { code: '+45', name: 'Danmark', flag: '🇩🇰' },
+  { code: '+1', name: 'USA', flag: '🇺🇸' },
+  { code: '+44', name: 'UK', flag: '🇬🇧' },
+];
 
 export const SMSAuthForm = () => {
   const { toast } = useToast();
@@ -17,17 +26,19 @@ export const SMSAuthForm = () => {
   const [step, setStep] = useState<SMSAuthStep>("phone");
   const [isLoading, setIsLoading] = useState(false);
   
-  const [phone, setPhone] = useState("");
+  const [countryCode, setCountryCode] = useState("+47");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const sendOTP = async () => {
+    const fullPhone = countryCode + phoneNumber;
     setIsLoading(true);
     try {
       const { error } = await supabase.functions.invoke('send-sms-verification', {
-        body: { phone_number: phone }
+        body: { phone_number: fullPhone }
       });
 
       if (error) throw error;
@@ -40,7 +51,7 @@ export const SMSAuthForm = () => {
     } catch (error: any) {
       toast({
         title: "Kunne ikke sende SMS",
-        description: error.message,
+        description: error.message || "SMS-tjenesten er ikke konfigurert ennå",
         variant: "destructive"
       });
     } finally {
@@ -49,11 +60,12 @@ export const SMSAuthForm = () => {
   };
 
   const verifyOTP = async () => {
+    const fullPhone = countryCode + phoneNumber;
     setIsLoading(true);
     try {
       // Verify the OTP code
       const { data, error } = await supabase.functions.invoke('verify-phone-code', {
-        body: { phone_number: phone, code: otp }
+        body: { phone_number: fullPhone, code: otp }
       });
 
       if (error) throw error;
@@ -84,10 +96,11 @@ export const SMSAuthForm = () => {
   };
 
   const completeSignup = async () => {
+    const fullPhone = countryCode + phoneNumber;
     setIsLoading(true);
     try {
       const { error } = await supabase.auth.signUp({
-        phone,
+        phone: fullPhone,
         password,
         options: {
           data: {
@@ -139,18 +152,35 @@ export const SMSAuthForm = () => {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="phone">Telefonnummer</Label>
-              <Input
-                id="phone"
-                type="tel"
-                placeholder="+47 123 45 678"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="h-12 text-lg"
-              />
+              <div className="flex gap-2">
+                <Select value={countryCode} onValueChange={setCountryCode}>
+                  <SelectTrigger className="w-32 h-12">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {COUNTRIES.map((country) => (
+                      <SelectItem key={country.code} value={country.code}>
+                        <span className="flex items-center gap-2">
+                          <span className="text-xl">{country.flag}</span>
+                          <span>{country.code}</span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="123 45 678"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, ''))}
+                  className="h-12 text-lg flex-1"
+                />
+              </div>
             </div>
             <Button
               onClick={sendOTP}
-              disabled={!phone || isLoading}
+              disabled={!phoneNumber || phoneNumber.length < 8 || isLoading}
               className="w-full h-12 text-base"
             >
               {isLoading ? (
@@ -189,7 +219,7 @@ export const SMSAuthForm = () => {
             <div className="text-5xl mb-4">🔐</div>
             <CardTitle className="text-2xl">Verifiser koden</CardTitle>
             <CardDescription>
-              Vi sendte en 6-sifret kode til {phone}
+              Vi sendte en 6-sifret kode til {countryCode} {phoneNumber}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">

@@ -16,26 +16,19 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const authHeader = req.headers.get('Authorization')!;
-    const token = authHeader.replace('Bearer ', '');
-    const { data: { user }, error: userError } = await supabase.auth.getUser(token);
-
-    if (userError || !user) {
-      throw new Error('Unauthorized');
-    }
-
     const { phone_number } = await req.json();
 
     if (!phone_number) {
       throw new Error('Phone number is required');
     }
 
-    // Check rate limiting - max 1 attempt per 5 minutes
+    console.log('Sending SMS verification to:', phone_number);
+
+    // Check rate limiting - max 1 attempt per 5 minutes per phone number
     const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
     const { data: recentAttempts } = await supabase
       .from('phone_verification_attempts')
       .select('*')
-      .eq('user_id', user.id)
       .eq('phone_number', phone_number)
       .gt('last_attempt_at', fiveMinutesAgo)
       .order('last_attempt_at', { ascending: false })
@@ -45,7 +38,7 @@ serve(async (req) => {
       const nextAttemptAt = new Date(new Date(recentAttempts[0].last_attempt_at).getTime() + 5 * 60 * 1000);
       return new Response(
         JSON.stringify({ 
-          error: 'Rate limit exceeded',
+          error: 'Du må vente før du kan sende en ny kode',
           nextAttemptAt: nextAttemptAt.toISOString(),
           remainingSeconds: Math.ceil((nextAttemptAt.getTime() - Date.now()) / 1000)
         }),
@@ -93,7 +86,6 @@ serve(async (req) => {
     await supabase
       .from('phone_verification_attempts')
       .insert({
-        user_id: user.id,
         phone_number,
         verification_code: hashedCode,
         expires_at: expiresAt,
