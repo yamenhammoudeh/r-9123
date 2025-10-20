@@ -23,3 +23,9 @@ verify_jwt = true
 
 [functions.privacy-delete]
 verify_jwt = true
+
+[functions.send-sms-verification]
+verify_jwt = false
+
+[functions.verify-phone-code]
+verify_jwt = false

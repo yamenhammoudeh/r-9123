@@ -49,9 +49,11 @@ export const SMSAuthForm = () => {
       });
       setStep("otp");
     } catch (error: any) {
+      const err = error as any;
+      const serverMsg = err?.context?.error || err?.message;
       toast({
         title: "Kunne ikke sende SMS",
-        description: error.message || "SMS-tjenesten er ikke konfigurert ennå",
+        description: serverMsg || "SMS-tjenesten er ikke konfigurert ennå",
         variant: "destructive"
       });
     } finally {
