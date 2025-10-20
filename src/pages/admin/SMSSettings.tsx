@@ -55,7 +55,7 @@ const SMSSettings = () => {
         category: 'sms',
         updated_by: user?.id,
         updated_at: new Date().toISOString(),
-      }, { onConflict: 'setting_key' });
+      }, { onConflict: 'category,setting_key' });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sms-settings'] });
