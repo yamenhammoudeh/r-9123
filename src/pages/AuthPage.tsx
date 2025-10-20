@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2, ArrowLeft, ArrowRight, Sparkles, Mail, Lock, User, Phone } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
+import { supabase } from "@/integrations/supabase/client";
 
 // Populære norske navn for autocomplete
 const POPULAR_NAMES = [
@@ -86,15 +87,36 @@ const AuthPage = () => {
 
   // Handle Vipps auth method
   if (authMethod === "vipps") {
-    // TODO: Implement Vipps OAuth flow
+    const handleVippsLogin = async () => {
+      setIsLoading(true);
+      try {
+        const { data, error } = await supabase.functions.invoke('vipps-login');
+        
+        if (error) throw error;
+        
+        if (data.url) {
+          // Redirect to Vipps
+          window.location.href = data.url;
+        }
+      } catch (error) {
+        console.error('Vipps login error:', error);
+        setIsLoading(false);
+      }
+    };
+
+    // Auto-initiate Vipps login
+    if (!isLoading) {
+      handleVippsLogin();
+    }
+
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4">
         <div className="text-center space-y-4">
-          <div className="text-6xl">🚧</div>
-          <h2 className="text-2xl font-bold">Vipps Login kommer snart!</h2>
-          <p className="text-muted-foreground">Vi jobber med å integrere Vipps-innlogging</p>
-          <Button onClick={() => navigate("/welcome")}>
-            Tilbake
+          <Loader2 className="w-16 h-16 mx-auto animate-spin text-primary" />
+          <h2 className="text-2xl font-bold">Kobler til Vipps...</h2>
+          <p className="text-muted-foreground">Du blir viderekoblet til Vipps</p>
+          <Button onClick={() => navigate("/welcome")} variant="outline">
+            Avbryt
           </Button>
         </div>
       </div>
