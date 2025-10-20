@@ -9,6 +9,7 @@ import { CurrencyProvider } from "./contexts/CurrencyContext";
 import { setupNotificationListeners, requestPermissions } from "./lib/notifications";
 import MobileLayout from "./components/MobileLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import UnauthenticatedRoute from "./components/UnauthenticatedRoute";
 import Home from "./pages/Home";
 import SearchPage from "./pages/SearchPage";
 import AddListingPage from "./pages/AddListingPage";
@@ -117,7 +118,7 @@ const App = () => (
             <Route path="/support" element={<SupportPage />} />
             <Route path="/page/:slug" element={<CMSPage />} />
             
-            <Route path="/" element={<MobileLayout />}>
+            <Route path="/" element={<UnauthenticatedRoute><MobileLayout /></UnauthenticatedRoute>}>
               <Route index element={<SearchPage />} />
               <Route path="/my-toys" element={<MyListingsPage />} />
             </Route>
