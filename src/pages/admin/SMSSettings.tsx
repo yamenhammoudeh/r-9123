@@ -89,9 +89,40 @@ const SMSSettings = () => {
         description: `En test-SMS ble sendt til ${testPhone}`,
       });
     } catch (error: any) {
+      // Try to surface helpful error details coming back from the Edge Function/Twilio
+      let description = 'Kunne ikke sende test-SMS';
+      try {
+        const body = error?.context?.body ?? error?.message;
+        let payload: any = body;
+        if (typeof body === 'string') {
+          try { payload = JSON.parse(body); } catch { /* body not JSON */ }
+        }
+        const p: any = payload || {};
+
+        if (p?.remainingSeconds) {
+          description = `${p?.error || 'For mange forsøk'}. Prøv igjen om ${p.remainingSeconds} sek.`;
+        } else if (p?.status === 503 || /ikke konfigurert/i.test(p?.error || '')) {
+          description = p?.error || 'SMS-tjenesten er ikke konfigurert. Sjekk innstillingene og lagre på nytt.';
+        } else if (p?.code === 20003 || p?.status === 401 || /authenticate/i.test(p?.message || '')) {
+          description = 'Twilio-autentisering feilet. Kontroller Account SID og Auth Token. (Feilkode 20003)';
+        } else if (p?.code === 21211 || /not a valid phone number/i.test(p?.message || '')) {
+          description = 'Mottaker-nummeret er ugyldig. Bruk internasjonalt format, f.eks. +47XXXXXXXX.';
+        } else if (p?.code === 21606 || /From phone number.*valid.*SMS/i.test(p?.message || '')) {
+          description = 'Fra-nummeret er ikke SMS-aktivert eller ikke kjøpt/verifisert i Twilio.';
+        } else if (p?.error) {
+          description = typeof p.error === 'string' ? p.error : JSON.stringify(p.error);
+        } else if (p?.message) {
+          description = p.message;
+        }
+
+        if (p?.more_info && typeof p.more_info === 'string') {
+          description += ` — Mer info: ${p.more_info}`;
+        }
+      } catch {/* ignore parse errors */}
+
       toast({
         title: 'Feil ved sending',
-        description: error.message || 'Kunne ikke sende test-SMS',
+        description,
         variant: 'destructive',
       });
     } finally {
