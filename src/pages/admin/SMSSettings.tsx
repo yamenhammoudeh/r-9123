@@ -109,6 +109,8 @@ const SMSSettings = () => {
           description = 'Mottaker-nummeret er ugyldig. Bruk internasjonalt format, f.eks. +47XXXXXXXX.';
         } else if (p?.code === 21606 || /From phone number.*valid.*SMS/i.test(p?.message || '')) {
           description = 'Fra-nummeret er ikke SMS-aktivert eller ikke kjøpt/verifisert i Twilio.';
+        } else if (p?.code === 21660 || /Mismatch between the 'From' number/i.test(p?.message || '')) {
+          description = 'Avsender-nummeret passer ikke med kontoen. Bruk det kjøpte Twilio-nummeret satt i SMS-innstillinger.';
         } else if (p?.error) {
           description = typeof p.error === 'string' ? p.error : JSON.stringify(p.error);
         } else if (p?.message) {
@@ -117,6 +119,9 @@ const SMSSettings = () => {
 
         if (p?.more_info && typeof p.more_info === 'string') {
           description += ` — Mer info: ${p.more_info}`;
+        }
+        if (p?.code && !/Feilkode/.test(description)) {
+          description += ` (Twilio-kode: ${p.code}${p?.status ? `, status: ${p.status}` : ''})`;
         }
       } catch {/* ignore parse errors */}
 
