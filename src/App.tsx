@@ -60,6 +60,7 @@ import FriendsPage from "./pages/FriendsPage";
 import WelcomePage from "./pages/WelcomePage";
 import VippsSettings from "./pages/admin/VippsSettings";
 import WelcomePageSettings from "./pages/admin/WelcomePageSettings";
+import NotificationManagement from "./pages/admin/NotificationManagement";
 import AdminLayout from "./components/admin/AdminLayout";
 import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import "./i18n";
@@ -150,6 +151,7 @@ const App = () => (
               <Route path="users" element={<UserManagement />} />
               <Route path="listings" element={<ListingManagement />} />
               <Route path="categories" element={<CategoryManagement />} />
+              <Route path="notifications" element={<NotificationManagement />} />
               <Route path="currencies" element={<CurrencySettings />} />
               <Route path="payments" element={<PaymentSettings />} />
               <Route path="cms/pages" element={<PageManagement />} />
