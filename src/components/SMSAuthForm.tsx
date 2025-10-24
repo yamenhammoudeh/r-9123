@@ -240,16 +240,26 @@ export const SMSAuthForm = () => {
 
   const completeSignup = async () => {
     const fullPhone = countryCode + phoneNumber;
+    
+    if (!email) {
+      toast({
+        title: "E-post kreves",
+        description: "Vennligst fyll inn e-postadressen din",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsLoading(true);
     try {
       const { error } = await supabase.auth.signUp({
-        phone: fullPhone,
+        email,
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/`,
           data: {
             full_name: name,
-            email: email || undefined,
+            phone_number: fullPhone,
             role: 'child'
           }
         }
@@ -488,7 +498,7 @@ export const SMSAuthForm = () => {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email">E-post (valgfritt)</Label>
+            <Label htmlFor="email">E-post</Label>
             <Input
               id="email"
               type="email"
@@ -496,6 +506,7 @@ export const SMSAuthForm = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="h-12"
+              required
             />
           </div>
           <div className="space-y-2">
@@ -509,11 +520,11 @@ export const SMSAuthForm = () => {
               className="h-12"
             />
           </div>
-          <Button
-            onClick={completeSignup}
-            disabled={!name || !password || isLoading}
-            className="w-full h-12 text-base"
-          >
+            <Button
+              onClick={completeSignup}
+              disabled={!name || !email || !password || isLoading}
+              className="w-full h-12 text-base"
+            >
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
