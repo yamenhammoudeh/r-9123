@@ -177,8 +177,6 @@ export const SMSAuthForm = () => {
       if (result.user_exists) {
         // Automatically sign in existing user with the tokens from backend
         if (result.access_token && result.refresh_token) {
-          console.log('Logging in existing user with session tokens');
-          
           const { error: sessionError } = await supabase.auth.setSession({
             access_token: result.access_token,
             refresh_token: result.refresh_token
@@ -195,20 +193,28 @@ export const SMSAuthForm = () => {
             return;
           }
           
-          // Successfully logged in
+          // Get user profile to show personalized message
+          const { data: { user } } = await supabase.auth.getUser();
+          const userName = result.full_name || user?.user_metadata?.full_name || "venn";
+          
+          // Show personalized welcome message
           toast({
-            title: "Velkommen tilbake! 🎉",
-            description: "Du er nå innlogget"
+            title: `Hei, ${userName}! 👋`,
+            description: "Er du klar for å gjøre noen gode avtaler i regionen?",
+            duration: 4000,
           });
-          navigate('/');
+          
+          // Navigate after a short delay to let user see the message
+          setTimeout(() => {
+            navigate('/');
+          }, 1500);
         } else {
-          // No tokens - should not happen with the new backend flow
-          console.warn('User exists but no tokens received');
+          // Fallback - should not happen with proper backend
           toast({
-            title: "Verifisert! ✅",
-            description: "Skriv inn passordet ditt for å logge inn",
+            title: "Innlogging feilet",
+            description: "Kunne ikke fullføre innloggingen. Prøv igjen.",
+            variant: "destructive"
           });
-          setStep("password");
         }
       } else {
         // New user - collect details
