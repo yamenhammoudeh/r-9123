@@ -24,6 +24,44 @@ export const PhoneVerification = ({ phoneNumber: initialPhone, isVerified, onVer
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [isVerifying, setIsVerifying] = useState(false);
 
+  // Parse and simplify error messages from Edge Functions (Twilio, config, rate limits)
+  const formatFunctionsError = (error: any) => {
+    try {
+      const ctx = error?.context;
+      const payload = typeof ctx === 'string' ? JSON.parse(ctx) : ctx;
+      const p: any = payload || {};
+      let description = '';
+
+      if (p?.code === 20003 || p?.status === 401 || /Authenticate/i.test(p?.message || '')) {
+        description = 'Twilio-autentisering feilet. Kontroller Account SID og Auth Token i SMS-innstillinger.';
+      } else if (p?.code === 21211 || /not a valid.*phone number/i.test(p?.message || '')) {
+        description = 'Mottaker-nummeret er ugyldig. Bruk internasjonalt format, f.eks. +47XXXXXXXX.';
+      } else if (p?.code === 21606 || /From phone number.*valid.*SMS/i.test(p?.message || '')) {
+        description = 'Fra-nummeret er ikke SMS-aktivert eller ikke kjøpt/verifisert i Twilio.';
+      } else if (p?.code === 21610 || /unsubscribed/i.test(p?.message || '')) {
+        description = 'Mottaker har stoppet SMS fra dette nummeret. Be mottakeren sende START til ditt Twilio-nummer.';
+      } else if (p?.code === 21660 || /Mismatch between the 'From' number/i.test(p?.message || '')) {
+        description = 'Avsender-nummeret passer ikke med kontoen. Bruk Twilio-nummeret som er satt i SMS-innstillinger.';
+      } else if (error?.status === 429) {
+        description = 'For mange forsøk. Vent litt før du prøver igjen.';
+      } else if (/credentials|not configured|mangler/i.test(error?.message || '')) {
+        description = 'SMS-tjenesten er ikke riktig konfigurert. Kontroller innstillingene i adminpanelet.';
+      } else {
+        description = p?.message || error?.message || 'Ukjent feil ved sending av SMS.';
+      }
+
+      if (p?.more_info && typeof p.more_info === 'string') {
+        description += ` — Mer info: ${p.more_info}`;
+      }
+      if (p?.code) {
+        description += ` (Twilio-kode: ${p.code}${p?.status ? `, status: ${p.status}` : ''})`;
+      }
+
+      return description;
+    } catch {
+      return error?.message || 'Kunne ikke sende SMS';
+    }
+  };
   useEffect(() => {
     if (remainingSeconds > 0) {
       const timer = setTimeout(() => setRemainingSeconds(remainingSeconds - 1), 1000);
@@ -80,16 +118,10 @@ export const PhoneVerification = ({ phoneNumber: initialPhone, isVerified, onVer
       }
     } catch (error: any) {
       console.error('Error sending code:', error);
-      
-      // Check if it's a configuration error
-      const errorMessage = error.message || '';
-      const isConfigError = errorMessage.includes('not configured') || errorMessage.includes('configuration');
-      
+      const description = formatFunctionsError(error);
       toast({
-        title: 'Feil',
-        description: isConfigError 
-          ? 'SMS-tjenesten er ikke konfigurert ennå. Vennligst kontakt administrator.'
-          : 'Kunne ikke sende verifiseringskode. Prøv igjen senere.',
+        title: 'Kunne ikke sende verifiseringskode',
+        description,
         variant: 'destructive',
       });
     } finally {
