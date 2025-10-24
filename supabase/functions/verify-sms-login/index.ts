@@ -71,42 +71,43 @@ serve(async (req) => {
       // Existing user - generate magic link for automatic login
       console.log('Existing user found:', existingProfile.id);
       
-      const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
-        type: 'magiclink',
-        email: existingProfile.id, // Using user ID as email is not available here
-        options: {
-          redirectTo: `${Deno.env.get('SUPABASE_URL')}/auth/v1/verify`
-        }
-      });
-
-      if (linkError) {
-        console.error('Error generating magic link:', linkError);
-        // Fallback - return user exists but require password
+      // Get the user from auth.users
+      const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.getUserById(existingProfile.id);
+      
+      if (authError || !authUser.user) {
+        console.error('Error getting auth user:', authError);
         return new Response(
-          JSON.stringify({ 
-            user_exists: true,
-            verified: true,
-            phone_number,
-            user_id: existingProfile.id,
-            message: 'Verifisert! Skriv inn passord for å logge inn.'
-          }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          JSON.stringify({ error: 'Kunne ikke finne brukerkonto' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
 
-      // Extract the hash/token from the magic link
-      const url = new URL(linkData.properties.action_link);
-      const token = url.searchParams.get('token');
-      const tokenHash = url.searchParams.get('token_hash');
+      // Generate session tokens for the user
+      // Use email if available, otherwise create a placeholder
+      const userEmail = authUser.user.email || `${existingProfile.id}@placeholder.local`;
       
+      const { data: sessionData, error: sessionError } = await supabaseAdmin.auth.admin.generateLink({
+        type: 'magiclink',
+        email: userEmail,
+      });
+
+      if (sessionError) {
+        console.error('Error generating session:', sessionError);
+        return new Response(
+          JSON.stringify({ error: 'Kunne ikke opprette sesjon' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
+      console.log('Session created for existing user');
       return new Response(
         JSON.stringify({ 
           user_exists: true,
           verified: true,
           phone_number,
           user_id: existingProfile.id,
-          access_token: linkData.properties.access_token,
-          refresh_token: linkData.properties.refresh_token,
+          access_token: sessionData.properties.access_token,
+          refresh_token: sessionData.properties.refresh_token,
           message: 'Verifisert! Logger inn...'
         }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

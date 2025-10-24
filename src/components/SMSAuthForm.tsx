@@ -177,6 +177,8 @@ export const SMSAuthForm = () => {
       if (result.user_exists) {
         // Automatically sign in existing user with the tokens from backend
         if (result.access_token && result.refresh_token) {
+          console.log('Logging in existing user with session tokens');
+          
           const { error: sessionError } = await supabase.auth.setSession({
             access_token: result.access_token,
             refresh_token: result.refresh_token
@@ -184,22 +186,24 @@ export const SMSAuthForm = () => {
 
           if (sessionError) {
             console.error('Session error:', sessionError);
-            // Fallback to password login
             toast({
-              title: "Verifisert! ✅",
-              description: "Skriv inn passordet ditt for å logge inn",
+              title: "Innloggingsfeil",
+              description: "Kunne ikke opprette sesjon. Prøv igjen.",
+              variant: "destructive"
             });
-            setStep("password");
-          } else {
-            // Successfully logged in
-            toast({
-              title: "Velkommen tilbake! 🎉",
-              description: "Du er nå innlogget."
-            });
-            navigate('/');
+            setIsLoading(false);
+            return;
           }
+          
+          // Successfully logged in
+          toast({
+            title: "Velkommen tilbake! 🎉",
+            description: "Du er nå innlogget"
+          });
+          navigate('/');
         } else {
-          // Fallback to password login if tokens not available
+          // No tokens - should not happen with the new backend flow
+          console.warn('User exists but no tokens received');
           toast({
             title: "Verifisert! ✅",
             description: "Skriv inn passordet ditt for å logge inn",
