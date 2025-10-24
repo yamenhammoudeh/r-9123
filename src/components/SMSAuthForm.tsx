@@ -149,16 +149,28 @@ export const SMSAuthForm = () => {
         body: { phone_number: fullPhone, code: otp }
       });
 
-      if (error) throw error;
-
       const result = data as any;
-      if (result.error) {
-        const msg = formatFunctionsError(result);
+      
+      // Check for error in response data first (backend returned error as data)
+      if (result?.error) {
+        toast({
+          title: "Feil kode",
+          description: result.error || "Ugyldig eller utløpt verifiseringskode",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      // Check for edge function invocation errors
+      if (error) {
+        const msg = formatFunctionsError(error);
         toast({
           title: "Verifisering feilet",
           description: msg,
           variant: "destructive",
         });
+        setIsLoading(false);
         return;
       }
 
