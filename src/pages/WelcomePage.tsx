@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Mail, MessageSquare, Smartphone } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -12,10 +12,16 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { uploadWelcomeImages } from "@/scripts/uploadWelcomeImages";
+import welcomeSwap1 from "@/assets/welcome-swap-1.jpg";
+import welcomeSwap2 from "@/assets/welcome-swap-2.jpg";
+import welcomeSwap3 from "@/assets/welcome-swap-3.jpg";
+import welcomeSwap4 from "@/assets/welcome-swap-4.jpg";
 
 const WelcomePage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [imagesUploaded, setImagesUploaded] = useState(false);
 
   // Fetch welcome page settings
   const { data: settings } = useQuery({
@@ -54,6 +60,19 @@ const WelcomePage = () => {
     }
   }, [user, navigate]);
 
+  // Upload welcome images on first load if not already uploaded
+  useEffect(() => {
+    if (!imagesUploaded && !settings?.images?.length) {
+      uploadWelcomeImages().then(() => {
+        setImagesUploaded(true);
+      });
+    }
+  }, [imagesUploaded, settings]);
+
+  // Default images to show if no custom images are set
+  const defaultImages = [welcomeSwap1, welcomeSwap2, welcomeSwap3, welcomeSwap4];
+  const displayImages = settings?.images && settings.images.length > 0 ? settings.images : defaultImages;
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-between bg-background p-6 pb-8">
       <div className="w-full max-w-md flex-1 flex flex-col justify-center space-y-6">
@@ -68,40 +87,27 @@ const WelcomePage = () => {
         </div>
 
         {/* Illustration Area */}
-        {settings?.images && settings.images.length > 0 ? (
-          <Carousel className="w-full max-w-sm">
-            <CarouselContent>
-              {settings.images.map((imageUrl: string, index: number) => (
-                <CarouselItem key={index}>
-                  <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-lg">
-                    <img 
-                      src={imageUrl} 
-                      alt={`${settings.title} - slide ${index + 1}`}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            {settings.images.length > 1 && (
-              <>
-                <CarouselPrevious className="left-2" />
-                <CarouselNext className="right-2" />
-              </>
-            )}
-          </Carousel>
-        ) : (
-          <div className="w-full aspect-[4/3] bg-gradient-to-br from-primary/5 via-secondary/10 to-accent/5 rounded-3xl flex items-center justify-center p-8">
-            <div className="text-center space-y-4">
-              <div className="text-8xl">🎮</div>
-              <div className="flex justify-center gap-4 text-5xl">
-                <span>🎁</span>
-                <span>🧸</span>
-                <span>⚽</span>
-              </div>
-            </div>
-          </div>
-        )}
+        <Carousel className="w-full max-w-sm">
+          <CarouselContent>
+            {displayImages.map((imageUrl: string, index: number) => (
+              <CarouselItem key={index}>
+                <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-lg">
+                  <img 
+                    src={imageUrl} 
+                    alt={`${settings?.title || 'Velkommen'} - slide ${index + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          {displayImages.length > 1 && (
+            <>
+              <CarouselPrevious className="left-2" />
+              <CarouselNext className="right-2" />
+            </>
+          )}
+        </Carousel>
 
         {/* Progress Dots */}
         <div className="flex justify-center gap-2">
