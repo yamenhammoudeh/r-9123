@@ -86,50 +86,29 @@ serve(async (req) => {
       );
     }
 
-    // Normalize phone numbers: strip all non-digits except leading +
+    // Simple normalized comparison to prevent From == To
     const normalizePhone = (phone: string) => {
       const cleaned = phone.replace(/\s+/g, '');
       if (cleaned.startsWith('+')) {
-        return '+' + cleaned.slice(1).replace(/\D/g, '');
+        return cleaned;
       }
-      return cleaned.replace(/\D/g, '');
+      return '+' + cleaned.replace(/\D/g, '');
     };
 
     const normalizedTo = normalizePhone(phone_number);
     const normalizedFrom = normalizePhone(twilioPhone);
 
-    // Prevent sending when From == To (strict match on normalized)
+    // Prevent sending when From == To (exact match only)
     if (normalizedTo === normalizedFrom) {
       return new Response(
         JSON.stringify({
-          error: "Avsender- og mottakernummer kan ikke være det samme. Oppdater SMS-innstillinger (Twilio-nummer må være forskjellig fra mottaker).",
+          error: "Avsender- og mottakernummer kan ikke være det samme. Oppdater SMS-innstillinger.",
           code: 21266,
           status: 400,
           more_info: "https://www.twilio.com/docs/errors/21266"
         }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
-    }
-
-    // Additional check: compare last 8-12 digits to catch local vs E.164 mismatches
-    const getLastDigits = (num: string, count: number) => {
-      const digits = num.replace(/\D/g, '');
-      return digits.slice(-count);
-    };
-    
-    for (let len = 8; len <= 12; len++) {
-      if (getLastDigits(normalizedTo, len) === getLastDigits(normalizedFrom, len) && 
-          getLastDigits(normalizedTo, len).length >= 8) {
-        return new Response(
-          JSON.stringify({
-            error: "Avsender- og mottakernummer ser ut til å være det samme (basert på siste siffer). Oppdater SMS-innstillinger.",
-            code: 21266,
-            status: 400,
-            more_info: "https://www.twilio.com/docs/errors/21266"
-          }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
     }
 
     // Generate 6-digit verification code
