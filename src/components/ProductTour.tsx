@@ -21,6 +21,7 @@ const ProductTour = ({ onComplete }: ProductTourProps) => {
       doneBtnText: 'Kom i gang',
       popoverClass: 'product-tour-popover',
       showButtons: ['next', 'previous'],
+      stagePadding: 10,
       onDestroyStarted: () => {
         if (driverObj.hasNextStep()) {
           return;
@@ -41,7 +42,8 @@ const ProductTour = ({ onComplete }: ProductTourProps) => {
             description: '<div class="tour-content"><h2>Legg til leker</h2><p>Ta bilde og legg ut leker du vil bytte</p></div>',
             side: 'top',
             align: 'center'
-          }
+          },
+          padding: 12
         },
         {
           element: '[data-tour="search-button"]',
@@ -50,7 +52,8 @@ const ProductTour = ({ onComplete }: ProductTourProps) => {
             description: '<div class="tour-content"><h2>Finn leker</h2><p>Søk etter leker du ønsker deg</p></div>',
             side: 'top',
             align: 'start'
-          }
+          },
+          padding: 12
         },
         {
           element: '[data-tour="offers-button"]',
@@ -59,7 +62,8 @@ const ProductTour = ({ onComplete }: ProductTourProps) => {
             description: '<div class="tour-content"><h2>Dine tilbud</h2><p>Se alle bytteforespørsler</p></div>',
             side: 'top',
             align: 'center'
-          }
+          },
+          padding: 12
         },
         {
           element: '[data-tour="messages-button"]',
@@ -68,7 +72,8 @@ const ProductTour = ({ onComplete }: ProductTourProps) => {
             description: '<div class="tour-content"><h2>Meldinger</h2><p>Chat og planlegg møtested</p></div>',
             side: 'top',
             align: 'end'
-          }
+          },
+          padding: 12
         },
         {
           popover: {
