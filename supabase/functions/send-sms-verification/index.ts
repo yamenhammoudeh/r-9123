@@ -16,6 +16,20 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // Try to get user if they're authenticated (optional)
+    let userId: string | null = null;
+    const authHeader = req.headers.get('Authorization');
+    if (authHeader) {
+      try {
+        const token = authHeader.replace('Bearer ', '');
+        const { data: { user } } = await supabase.auth.getUser(token);
+        userId = user?.id || null;
+      } catch (e) {
+        // User not authenticated, continue without user_id
+        console.log('No authenticated user found');
+      }
+    }
+
     const { phone_number } = await req.json();
 
     if (!phone_number) {
@@ -155,16 +169,23 @@ serve(async (req) => {
     }
 
     // Store verification attempt only after successful SMS send
+    const insertData: any = {
+      phone_number,
+      verification_code: hashedCode,
+      expires_at: expiresAt,
+      verified: false,
+      attempt_count: 1,
+      last_attempt_at: new Date().toISOString()
+    };
+    
+    // Add user_id if user is authenticated
+    if (userId) {
+      insertData.user_id = userId;
+    }
+    
     await supabase
       .from('phone_verification_attempts')
-      .insert({
-        phone_number,
-        verification_code: hashedCode,
-        expires_at: expiresAt,
-        verified: false,
-        attempt_count: 1,
-        last_attempt_at: new Date().toISOString()
-      });
+      .insert(insertData);
 
     console.log('SMS sent successfully to:', phone_number);
 
