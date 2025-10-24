@@ -106,6 +106,7 @@ serve(async (req) => {
           verified: true,
           phone_number,
           user_id: existingProfile.id,
+          full_name: existingProfile.full_name,
           access_token: sessionData.properties.access_token,
           refresh_token: sessionData.properties.refresh_token,
           message: 'Verifisert! Logger inn...'
