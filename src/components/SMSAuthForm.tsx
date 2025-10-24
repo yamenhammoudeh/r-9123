@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,16 +32,20 @@ export const SMSAuthForm = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [resendCooldownSeconds, setResendCooldownSeconds] = useState(0);
 
-  // Parse and simplify error messages from Edge Functions (Twilio, config, rate limits)
+  // Parse and simplify error messages from backend functions (Twilio, config, rate limits)
   const formatFunctionsError = (error: any) => {
     try {
-      const ctx = error?.context;
-      const payload = typeof ctx === 'string' ? JSON.parse(ctx) : ctx;
-      const p: any = payload || {};
+      const body = error?.context?.body ?? error?.details ?? error?.message;
+      let p: any = body;
+      if (typeof body === 'string') {
+        try { p = JSON.parse(body); } catch { /* ignore */ }
+      }
+      p = p || {};
       let description = '';
 
-      if (p?.code === 20003 || p?.status === 401 || /Authenticate/i.test(p?.message || '')) {
+      if (p?.code === 20003 || p?.status === 401 || /authenticate/i.test(p?.message || '')) {
         description = 'Twilio-autentisering feilet. Kontroller Account SID og Auth Token i SMS-innstillinger.';
       } else if (p?.code === 21211 || /not a valid.*phone number/i.test(p?.message || '')) {
         description = 'Mottaker-nummeret er ugyldig. Bruk internasjonalt format, f.eks. +47XXXXXXXX.';
@@ -51,12 +55,14 @@ export const SMSAuthForm = () => {
         description = 'Mottaker har stoppet SMS fra dette nummeret. Be mottakeren sende START til ditt Twilio-nummer.';
       } else if (p?.code === 21660 || /Mismatch between the 'From' number/i.test(p?.message || '')) {
         description = 'Avsender-nummeret passer ikke med kontoen. Bruk Twilio-nummeret som er satt i SMS-innstillinger.';
-      } else if (error?.status === 429) {
-        description = 'For mange forsøk. Vent litt før du prøver igjen.';
-      } else if (/credentials|not configured|mangler/i.test(error?.message || '')) {
+      } else if (error?.status === 429 || p?.status === 429 || p?.remainingSeconds) {
+        description = p?.remainingSeconds
+          ? `For mange forsøk. Vent ${Math.ceil(Number(p.remainingSeconds) / 60)} min før du prøver igjen.`
+          : 'For mange forsøk. Vent litt før du prøver igjen.';
+      } else if (/credentials|not configured|mangler/i.test(error?.message || '') || /konfigurert/i.test(p?.error || '')) {
         description = 'SMS-tjenesten er ikke riktig konfigurert. Kontroller innstillingene i adminpanelet.';
       } else {
-        description = p?.message || error?.message || 'Ukjent feil ved sending av SMS.';
+        description = p?.error || p?.message || error?.message || 'Ukjent feil ved sending av SMS.';
       }
 
       if (p?.more_info && typeof p.more_info === 'string') {
@@ -66,10 +72,24 @@ export const SMSAuthForm = () => {
         description += ` (Twilio-kode: ${p.code}${p?.status ? `, status: ${p.status}` : ''})`;
       }
 
-      return description;
+      return typeof description === 'string' ? description : JSON.stringify(description);
     } catch {
       return error?.message || 'Kunne ikke sende SMS';
     }
+  };
+
+  // Cooldown countdown for resending
+  useEffect(() => {
+    if (resendCooldownSeconds > 0) {
+      const t = setTimeout(() => setResendCooldownSeconds((s) => s - 1), 1000);
+      return () => clearTimeout(t);
+    }
+  }, [resendCooldownSeconds]);
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
   const sendOTP = async () => {
@@ -86,8 +106,16 @@ export const SMSAuthForm = () => {
         title: "SMS sendt! 📱",
         description: "Sjekk telefonen din for verifiseringskoden"
       });
+      setResendCooldownSeconds(300);
       setStep("otp");
     } catch (error: any) {
+      // Try to extract remainingSeconds to start a visible cooldown timer
+      try {
+        const body = error?.context?.body ?? error?.details ?? error?.message;
+        let p: any = body;
+        if (typeof body === 'string') { try { p = JSON.parse(body); } catch {} }
+        if (p?.remainingSeconds) setResendCooldownSeconds(Number(p.remainingSeconds));
+      } catch {}
       const description = formatFunctionsError(error);
       toast({
         title: "Kunne ikke sende SMS",
@@ -220,7 +248,7 @@ export const SMSAuthForm = () => {
             </div>
             <Button
               onClick={sendOTP}
-              disabled={!phoneNumber || phoneNumber.length < 8 || isLoading}
+              disabled={!phoneNumber || phoneNumber.length < 8 || isLoading || resendCooldownSeconds > 0}
               className="w-full h-12 text-base"
             >
               {isLoading ? (
@@ -228,6 +256,8 @@ export const SMSAuthForm = () => {
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Sender...
                 </>
+              ) : resendCooldownSeconds > 0 ? (
+                <>Vent {formatTime(resendCooldownSeconds)}</>
               ) : (
                 <>
                   <MessageSquare className="mr-2 h-5 w-5" />
@@ -292,10 +322,10 @@ export const SMSAuthForm = () => {
             <Button
               variant="ghost"
               onClick={sendOTP}
-              disabled={isLoading}
+              disabled={isLoading || resendCooldownSeconds > 0}
               className="w-full"
             >
-              Send koden på nytt
+              {resendCooldownSeconds > 0 ? `Send på nytt om ${formatTime(resendCooldownSeconds)}` : 'Send koden på nytt'}
             </Button>
           </CardContent>
         </Card>

@@ -24,15 +24,16 @@ export const PhoneVerification = ({ phoneNumber: initialPhone, isVerified, onVer
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [isVerifying, setIsVerifying] = useState(false);
 
-  // Parse and simplify error messages from Edge Functions (Twilio, config, rate limits)
+  // Parse and simplify error messages from backend functions (Twilio, config, rate limits)
   const formatFunctionsError = (error: any) => {
     try {
-      const ctx = error?.context;
-      const payload = typeof ctx === 'string' ? JSON.parse(ctx) : ctx;
-      const p: any = payload || {};
+      const body = error?.context?.body ?? error?.details ?? error?.message;
+      let p: any = body;
+      if (typeof body === 'string') { try { p = JSON.parse(body); } catch {} }
+      p = p || {};
       let description = '';
 
-      if (p?.code === 20003 || p?.status === 401 || /Authenticate/i.test(p?.message || '')) {
+      if (p?.code === 20003 || p?.status === 401 || /authenticate/i.test(p?.message || '')) {
         description = 'Twilio-autentisering feilet. Kontroller Account SID og Auth Token i SMS-innstillinger.';
       } else if (p?.code === 21211 || /not a valid.*phone number/i.test(p?.message || '')) {
         description = 'Mottaker-nummeret er ugyldig. Bruk internasjonalt format, f.eks. +47XXXXXXXX.';
@@ -42,12 +43,14 @@ export const PhoneVerification = ({ phoneNumber: initialPhone, isVerified, onVer
         description = 'Mottaker har stoppet SMS fra dette nummeret. Be mottakeren sende START til ditt Twilio-nummer.';
       } else if (p?.code === 21660 || /Mismatch between the 'From' number/i.test(p?.message || '')) {
         description = 'Avsender-nummeret passer ikke med kontoen. Bruk Twilio-nummeret som er satt i SMS-innstillinger.';
-      } else if (error?.status === 429) {
-        description = 'For mange forsøk. Vent litt før du prøver igjen.';
-      } else if (/credentials|not configured|mangler/i.test(error?.message || '')) {
+      } else if (error?.status === 429 || p?.status === 429 || p?.remainingSeconds) {
+        description = p?.remainingSeconds
+          ? `For mange forsøk. Vent ${Math.ceil(Number(p.remainingSeconds) / 60)} min før du prøver igjen.`
+          : 'For mange forsøk. Vent litt før du prøver igjen.';
+      } else if (/credentials|not configured|mangler/i.test(error?.message || '') || /konfigurert/i.test(p?.error || '')) {
         description = 'SMS-tjenesten er ikke riktig konfigurert. Kontroller innstillingene i adminpanelet.';
       } else {
-        description = p?.message || error?.message || 'Ukjent feil ved sending av SMS.';
+        description = p?.error || p?.message || error?.message || 'Ukjent feil ved sending av SMS.';
       }
 
       if (p?.more_info && typeof p.more_info === 'string') {
@@ -57,7 +60,7 @@ export const PhoneVerification = ({ phoneNumber: initialPhone, isVerified, onVer
         description += ` (Twilio-kode: ${p.code}${p?.status ? `, status: ${p.status}` : ''})`;
       }
 
-      return description;
+      return typeof description === 'string' ? description : JSON.stringify(description);
     } catch {
       return error?.message || 'Kunne ikke sende SMS';
     }

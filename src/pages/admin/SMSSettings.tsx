@@ -19,6 +19,8 @@ const SMSSettings = () => {
   });
   const [testPhone, setTestPhone] = useState('');
   const [isTesting, setIsTesting] = useState(false);
+  const [resetPhone, setResetPhone] = useState('');
+  const [isResetting, setIsResetting] = useState(false);
 
   const { isLoading } = useQuery({
     queryKey: ['sms-settings'],
@@ -198,6 +200,13 @@ const SMSSettings = () => {
             <p className="text-xs text-muted-foreground">
               Hemmelig nøkkel fra Twilio Console
             </p>
+            {settings.auth_token.trim().startsWith('AC') && (
+              <Alert>
+                <AlertDescription>
+                  Dette ser ut som en Account SID (starter med "AC"), ikke Auth Token. Lim inn Twilio Auth Token her.
+                </AlertDescription>
+              </Alert>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -239,6 +248,28 @@ const SMSSettings = () => {
                   Send test
                 </>
               )}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Nullstill SMS-cooldown (testhjelp)</CardTitle>
+          <CardDescription>
+            Sletter nylige verifiseringsforsøk for et nummer slik at 5-minutters sperren oppheves for testing.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex gap-2">
+            <Input
+              type="tel"
+              placeholder="+47 XXX XX XXX"
+              value={resetPhone}
+              onChange={(e) => setResetPhone(e.target.value)}
+            />
+            <Button onClick={handleResetCooldown} disabled={isResetting}>
+              {isResetting ? 'Nullstiller...' : 'Nullstill'}
             </Button>
           </div>
         </CardContent>
