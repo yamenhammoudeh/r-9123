@@ -395,7 +395,10 @@ const ProfilePage = () => {
           variant="outline" 
           className="w-full justify-start h-14 text-base bg-blue-50 border-blue-300 hover:bg-blue-100" 
           size="lg"
-          onClick={() => resetTour()}
+          onClick={() => {
+            resetTour();
+            navigate('/');
+          }}
         >
           <HelpCircle className="w-5 h-5 mr-3 text-blue-600" />
           📚 Se veiledningen på nytt
