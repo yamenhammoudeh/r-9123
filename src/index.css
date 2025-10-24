@@ -198,13 +198,8 @@
   padding: 2.5rem 2rem 1rem !important;
   text-align: center !important;
   line-height: 1 !important;
-  background: linear-gradient(135deg, 
-    hsl(var(--primary)), 
-    hsl(var(--accent))
-  ) !important;
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  background-clip: text !important;
+  filter: none !important;
+  opacity: 1 !important;
 }
 
 .driver-popover-description {
@@ -251,6 +246,10 @@
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
   width: 100% !important;
   cursor: pointer !important;
+  text-align: center !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 .driver-popover-next-btn:hover,
@@ -269,6 +268,10 @@
   color: hsl(var(--muted-foreground)) !important;
   box-shadow: none !important;
   border: 1px solid hsl(var(--border)) !important;
+  text-align: center !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 .driver-popover-prev-btn:hover {
