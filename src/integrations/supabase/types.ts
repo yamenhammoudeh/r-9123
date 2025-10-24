@@ -157,7 +157,7 @@ export type Database = {
         Row: {
           granted_at: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           legal_basis: string
           parent_verified: boolean | null
           purpose: string
@@ -170,7 +170,7 @@ export type Database = {
         Insert: {
           granted_at?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           legal_basis?: string
           parent_verified?: boolean | null
           purpose: string
@@ -183,7 +183,7 @@ export type Database = {
         Update: {
           granted_at?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           legal_basis?: string
           parent_verified?: boolean | null
           purpose?: string
@@ -1516,10 +1516,7 @@ export type Database = {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean
       }
-      populate_profile_hashes: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      populate_profile_hashes: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "child" | "parent" | "admin"

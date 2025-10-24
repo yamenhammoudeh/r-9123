@@ -129,34 +129,57 @@ export const SMSAuthForm = () => {
 
   const verifyOTP = async () => {
     const fullPhone = countryCode + phoneNumber;
+    if (!otp || otp.length !== 6) {
+      toast({
+        title: "Feil",
+        description: "Vennligst skriv inn den 6-sifrede koden",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsLoading(true);
     try {
-      // Verify the OTP code
-      const { data, error } = await supabase.functions.invoke('verify-phone-code', {
+      const { data, error } = await supabase.functions.invoke('verify-sms-login', {
         body: { phone_number: fullPhone, code: otp }
       });
 
       if (error) throw error;
 
-      if (data.verified) {
-        // Check if user exists
-        if (data.user_exists) {
-          // Log in existing user
-          toast({
-            title: "Velkommen tilbake! 🎉",
-            description: "Du er nå logget inn"
-          });
-          navigate("/");
-        } else {
-          // New user - collect additional details
-          setStep("details");
-        }
+      const result = data as any;
+      if (result.error) {
+        const msg = formatFunctionsError(result);
+        toast({
+          title: "Verifisering feilet",
+          description: msg,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (result.user_exists) {
+        // Existing user - auto login via magic link
+        toast({
+          title: "Velkommen tilbake! 🎉",
+          description: "Logger inn...",
+        });
+        // Redirect will happen via auth state change
+        setTimeout(() => navigate("/"), 1000);
+      } else {
+        // New user - collect details
+        toast({
+          title: "Verifisert! ✅",
+          description: "Fullfør registreringen nedenfor",
+        });
+        setStep("details");
       }
     } catch (error: any) {
+      console.error('Verification error:', error);
+      const msg = formatFunctionsError(error);
       toast({
-        title: "Ugyldig kode",
-        description: error.message,
-        variant: "destructive"
+        title: "Verifisering feilet",
+        description: msg,
+        variant: "destructive",
       });
     } finally {
       setIsLoading(false);
