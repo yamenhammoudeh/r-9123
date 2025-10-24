@@ -175,12 +175,37 @@ export const SMSAuthForm = () => {
       }
 
       if (result.user_exists) {
-        // Existing user - ask for password
-        toast({
-          title: "Verifisert! ✅",
-          description: "Skriv inn passordet ditt for å logge inn",
-        });
-        setStep("password");
+        // Automatically sign in existing user with the tokens from backend
+        if (result.access_token && result.refresh_token) {
+          const { error: sessionError } = await supabase.auth.setSession({
+            access_token: result.access_token,
+            refresh_token: result.refresh_token
+          });
+
+          if (sessionError) {
+            console.error('Session error:', sessionError);
+            // Fallback to password login
+            toast({
+              title: "Verifisert! ✅",
+              description: "Skriv inn passordet ditt for å logge inn",
+            });
+            setStep("password");
+          } else {
+            // Successfully logged in
+            toast({
+              title: "Velkommen tilbake! 🎉",
+              description: "Du er nå innlogget."
+            });
+            navigate('/');
+          }
+        } else {
+          // Fallback to password login if tokens not available
+          toast({
+            title: "Verifisert! ✅",
+            description: "Skriv inn passordet ditt for å logge inn",
+          });
+          setStep("password");
+        }
       } else {
         // New user - collect details
         toast({

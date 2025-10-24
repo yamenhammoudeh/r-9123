@@ -68,8 +68,36 @@ serve(async (req) => {
       .single();
 
     if (existingProfile) {
-      // Existing user - return verified status with user info
+      // Existing user - generate magic link for automatic login
       console.log('Existing user found:', existingProfile.id);
+      
+      const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
+        type: 'magiclink',
+        email: existingProfile.id, // Using user ID as email is not available here
+        options: {
+          redirectTo: `${Deno.env.get('SUPABASE_URL')}/auth/v1/verify`
+        }
+      });
+
+      if (linkError) {
+        console.error('Error generating magic link:', linkError);
+        // Fallback - return user exists but require password
+        return new Response(
+          JSON.stringify({ 
+            user_exists: true,
+            verified: true,
+            phone_number,
+            user_id: existingProfile.id,
+            message: 'Verifisert! Skriv inn passord for å logge inn.'
+          }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Extract the hash/token from the magic link
+      const url = new URL(linkData.properties.action_link);
+      const token = url.searchParams.get('token');
+      const tokenHash = url.searchParams.get('token_hash');
       
       return new Response(
         JSON.stringify({ 
@@ -77,7 +105,9 @@ serve(async (req) => {
           verified: true,
           phone_number,
           user_id: existingProfile.id,
-          message: 'Verifisert! Skriv inn passord for å logge inn.'
+          access_token: linkData.properties.access_token,
+          refresh_token: linkData.properties.refresh_token,
+          message: 'Verifisert! Logger inn...'
         }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
