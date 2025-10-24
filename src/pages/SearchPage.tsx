@@ -24,6 +24,8 @@ import { NewListingsBanner } from "@/components/NewListingsBanner";
 import { useQueryClient } from "@tanstack/react-query";
 import { playRetroHappySound } from "@/lib/soundEffects";
 import { AreaMapDialog } from "@/components/AreaMapDialog";
+import ProductTour from "@/components/ProductTour";
+import { useProductTour } from "@/hooks/useProductTour";
 
 const SearchPage = () => {
   const { t } = useTranslation();
@@ -40,6 +42,8 @@ const SearchPage = () => {
   const [showSettings, setShowSettings] = useState(false);
   const [showMapDialog, setShowMapDialog] = useState(false);
   const [localFilters, setLocalFilters] = useState(filters);
+
+  const { shouldShowTour, setShouldShowTour, markTourSeen } = useProductTour();
 
   // Fetch logo from admin settings
   const { data: logoUrl } = useQuery({
@@ -332,6 +336,14 @@ const SearchPage = () => {
 
   return (
     <div className="min-h-screen bg-background pb-20">
+      {shouldShowTour && (
+        <ProductTour 
+          onComplete={() => {
+            markTourSeen();
+            setShouldShowTour(false);
+          }} 
+        />
+      )}
       {/* New Listings Banner */}
       <NewListingsBanner count={newListingsCount} onRefresh={handleRefresh} />
       
