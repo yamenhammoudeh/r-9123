@@ -21,6 +21,7 @@ const SMSSettings = () => {
   const [isTesting, setIsTesting] = useState(false);
   const [resetPhone, setResetPhone] = useState('');
   const [isResetting, setIsResetting] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
 
   const { isLoading } = useQuery({
     queryKey: ['sms-settings'],
@@ -49,6 +50,14 @@ const SMSSettings = () => {
 
   const saveSettingsMutation = useMutation({
     mutationFn: async () => {
+      // Validate E.164 format for phone_number
+      const phoneRegex = /^\+\d{8,15}$/;
+      if (settings.phone_number && !phoneRegex.test(settings.phone_number.trim())) {
+        setPhoneError('Telefonnummeret må være i E.164-format (starter med +, deretter 8-15 siffer). Eksempel: +12295551111');
+        throw new Error('Ugyldig telefonnummer-format');
+      }
+      setPhoneError('');
+
       const { data: { user } } = await supabase.auth.getUser();
 
       await supabase.from('admin_settings').upsert({
@@ -254,12 +263,21 @@ const SMSSettings = () => {
             <Input
               type="tel"
               value={settings.phone_number}
-              onChange={(e) => setSettings({ ...settings, phone_number: e.target.value })}
-              placeholder="+1234567890"
+              onChange={(e) => {
+                setSettings({ ...settings, phone_number: e.target.value });
+                setPhoneError('');
+              }}
+              placeholder="+12295551111"
+              className={phoneError ? 'border-destructive' : ''}
             />
             <p className="text-xs text-muted-foreground">
-              Telefonnummeret du har registrert i Twilio
+              Må være i E.164-format (starter med +, deretter 8-15 siffer)
             </p>
+            {phoneError && (
+              <Alert variant="destructive">
+                <AlertDescription>{phoneError}</AlertDescription>
+              </Alert>
+            )}
           </div>
         </CardContent>
       </Card>

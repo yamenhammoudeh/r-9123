@@ -68,30 +68,16 @@ serve(async (req) => {
       .single();
 
     if (existingProfile) {
-      // Existing user - sign them in
-      console.log('Existing user found, signing in:', existingProfile.id);
+      // Existing user - return verified status with user info
+      console.log('Existing user found:', existingProfile.id);
       
-      // Create session for existing user
-      const { data: sessionData, error: sessionError } = await supabaseAdmin.auth.admin.generateLink({
-        type: 'magiclink',
-        email: `${existingProfile.id}@placeholder.com`, // Workaround for phone-only auth
-        options: {
-          redirectTo: `${req.headers.get('origin') || ''}/`
-        }
-      });
-
-      if (sessionError) {
-        console.error('Session error:', sessionError);
-        throw new Error('Kunne ikke opprette økt');
-      }
-
       return new Response(
         JSON.stringify({ 
           user_exists: true,
           verified: true,
+          phone_number,
           user_id: existingProfile.id,
-          session: sessionData,
-          message: 'Verifisert! Logger inn...'
+          message: 'Verifisert! Skriv inn passord for å logge inn.'
         }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );

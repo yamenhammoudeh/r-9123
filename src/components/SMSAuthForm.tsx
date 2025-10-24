@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-type SMSAuthStep = "phone" | "otp" | "details";
+type SMSAuthStep = "phone" | "otp" | "password" | "details";
 
 const COUNTRIES = [
   { code: '+47', name: 'Norge', flag: '🇳🇴' },
@@ -32,6 +32,7 @@ export const SMSAuthForm = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
   const [resendCooldownSeconds, setResendCooldownSeconds] = useState(0);
 
   // Parse and simplify error messages from backend functions (Twilio, config, rate limits)
@@ -160,13 +161,12 @@ export const SMSAuthForm = () => {
       }
 
       if (result.user_exists) {
-        // Existing user - auto login via magic link
+        // Existing user - ask for password
         toast({
-          title: "Velkommen tilbake! 🎉",
-          description: "Logger inn...",
+          title: "Verifisert! ✅",
+          description: "Skriv inn passordet ditt for å logge inn",
         });
-        // Redirect will happen via auth state change
-        setTimeout(() => navigate("/"), 1000);
+        setStep("password");
       } else {
         // New user - collect details
         toast({
@@ -188,6 +188,42 @@ export const SMSAuthForm = () => {
     }
   };
 
+  const loginWithPassword = async () => {
+    const fullPhone = countryCode + phoneNumber;
+    if (!loginPassword) {
+      toast({
+        title: "Mangler passord",
+        description: "Vennligst skriv inn passordet ditt",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        phone: fullPhone,
+        password: loginPassword
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Velkommen tilbake! 🎉",
+        description: "Du er nå logget inn"
+      });
+      navigate("/");
+    } catch (error: any) {
+      toast({
+        title: "Innlogging feilet",
+        description: error.message || "Feil passord eller telefonnummer",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const completeSignup = async () => {
     const fullPhone = countryCode + phoneNumber;
     setIsLoading(true);
@@ -196,9 +232,11 @@ export const SMSAuthForm = () => {
         phone: fullPhone,
         password,
         options: {
+          emailRedirectTo: `${window.location.origin}/`,
           data: {
             full_name: name,
-            email: email || undefined
+            email: email || undefined,
+            role: 'child'
           }
         }
       });
@@ -358,6 +396,60 @@ export const SMSAuthForm = () => {
     );
   }
 
+  // Password Login Step (for existing users)
+  if (step === "password") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setStep("phone")}
+          className="absolute top-4 left-4"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+
+        <Card className="w-full max-w-md shadow-xl">
+          <CardHeader className="text-center">
+            <div className="text-5xl mb-4">🔑</div>
+            <CardTitle className="text-2xl">Skriv inn passord</CardTitle>
+            <CardDescription>
+              Telefonnummer verifisert! Logg inn med passordet ditt
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="login-password">Passord</Label>
+              <Input
+                id="login-password"
+                type="password"
+                placeholder="••••••••"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && loginWithPassword()}
+                className="h-12"
+              />
+            </div>
+            <Button
+              onClick={loginWithPassword}
+              disabled={!loginPassword || isLoading}
+              className="w-full h-12 text-base"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Logger inn...
+                </>
+              ) : (
+                "Logg inn"
+              )}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   // Additional Details Step (for new users)
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4">
@@ -378,6 +470,7 @@ export const SMSAuthForm = () => {
               placeholder="Ditt fulle navn"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              className="h-12"
             />
           </div>
           <div className="space-y-2">
@@ -388,6 +481,7 @@ export const SMSAuthForm = () => {
               placeholder="din@epost.no"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              className="h-12"
             />
           </div>
           <div className="space-y-2">
@@ -398,6 +492,7 @@ export const SMSAuthForm = () => {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              className="h-12"
             />
           </div>
           <Button
