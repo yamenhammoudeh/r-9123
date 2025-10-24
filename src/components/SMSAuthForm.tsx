@@ -38,10 +38,10 @@ export const SMSAuthForm = () => {
   // Parse and simplify error messages from backend functions (Twilio, config, rate limits)
   const formatFunctionsError = (error: any) => {
     try {
-      const body = error?.context?.body ?? error?.details ?? error?.message;
-      let p: any = body;
-      if (typeof body === 'string') {
-        try { p = JSON.parse(body); } catch { /* ignore */ }
+      const bodyCandidate = error?.context?.response?.body ?? error?.context?.body ?? error?.details ?? error?.message;
+      let p: any = bodyCandidate;
+      if (typeof bodyCandidate === 'string') {
+        try { p = JSON.parse(bodyCandidate); } catch { /* ignore */ }
       }
       p = p || {};
       let description = '';
@@ -59,9 +59,8 @@ export const SMSAuthForm = () => {
       } else if (p?.code === 21266 || /'To' and 'From' number cannot be the same/i.test(p?.message || '')) {
         description = 'Avsender-nummer og mottaker-nummer kan ikke være like. Oppdater Twilio-nummer i SMS-innstillinger og bruk ditt eget nummer som mottaker.';
       } else if (error?.status === 429 || p?.status === 429 || p?.remainingSeconds) {
-        description = p?.remainingSeconds
-          ? `For mange forsøk. Vent ${Math.ceil(Number(p.remainingSeconds) / 60)} min før du prøver igjen.`
-          : 'For mange forsøk. Vent litt før du prøver igjen.';
+        const secs = Number(p?.remainingSeconds ?? 60);
+        description = `For mange forsøk. Vent ${Math.ceil(secs / 60)} min (${secs}s) før du prøver igjen.`;
       } else if (/credentials|not configured|mangler/i.test(error?.message || '') || /konfigurert/i.test(p?.error || '')) {
         description = 'SMS-tjenesten er ikke riktig konfigurert. Kontroller innstillingene i adminpanelet.';
       } else {
@@ -71,8 +70,11 @@ export const SMSAuthForm = () => {
       if (p?.more_info && typeof p.more_info === 'string') {
         description += ` — Mer info: ${p.more_info}`;
       }
-      if (p?.code) {
-        description += ` (Twilio-kode: ${p.code}${p?.status ? `, status: ${p.status}` : ''})`;
+      if (p?.code || p?.status) {
+        const code = p?.code ? `Twilio-kode: ${p.code}` : undefined;
+        const status = p?.status ? `status: ${p.status}` : undefined;
+        const suffix = [code, status].filter(Boolean).join(', ');
+        if (suffix) description += ` (${suffix})`;
       }
 
       return typeof description === 'string' ? description : JSON.stringify(description);
@@ -114,7 +116,7 @@ export const SMSAuthForm = () => {
     } catch (error: any) {
       // Try to extract remainingSeconds to start a visible cooldown timer
       try {
-        const body = error?.context?.body ?? error?.details ?? error?.message;
+        const body = error?.context?.response?.body ?? error?.context?.body ?? error?.details ?? error?.message;
         let p: any = body;
         if (typeof body === 'string') { try { p = JSON.parse(body); } catch {} }
         if (p?.remainingSeconds) setResendCooldownSeconds(Number(p.remainingSeconds));

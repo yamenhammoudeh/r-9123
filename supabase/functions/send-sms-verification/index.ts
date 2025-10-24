@@ -24,18 +24,19 @@ serve(async (req) => {
 
     console.log('Sending SMS verification to:', phone_number);
 
-    // Check rate limiting - max 1 attempt per 5 minutes per phone number
-    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    // Check rate limiting - max 1 attempt per 60 seconds per phone number
+    const cooldownMs = 60 * 1000; // 60 seconds
+    const windowStart = new Date(Date.now() - cooldownMs).toISOString();
     const { data: recentAttempts } = await supabase
       .from('phone_verification_attempts')
       .select('*')
       .eq('phone_number', phone_number)
-      .gt('last_attempt_at', fiveMinutesAgo)
+      .gt('last_attempt_at', windowStart)
       .order('last_attempt_at', { ascending: false })
       .limit(1);
 
     if (recentAttempts && recentAttempts.length > 0) {
-      const nextAttemptAt = new Date(new Date(recentAttempts[0].last_attempt_at).getTime() + 5 * 60 * 1000);
+      const nextAttemptAt = new Date(new Date(recentAttempts[0].last_attempt_at).getTime() + cooldownMs);
       return new Response(
         JSON.stringify({ 
           error: 'Du må vente før du kan sende en ny kode',
