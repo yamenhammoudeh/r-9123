@@ -189,12 +189,12 @@ const CategoryManagement = () => {
               </div>
               <div>
                 <Label>Overordnet kategori (valgfritt)</Label>
-                <Select value={formData.parent_id} onValueChange={(value) => setFormData({ ...formData, parent_id: value })}>
+                <Select value={formData.parent_id || "none"} onValueChange={(value) => setFormData({ ...formData, parent_id: value === "none" ? "" : value })}>
                   <SelectTrigger>
                     <SelectValue placeholder="Velg overordnet kategori" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Ingen (hovedkategori)</SelectItem>
+                    <SelectItem value="none">Ingen (hovedkategori)</SelectItem>
                     {parentCategories.map((cat) => (
                       <SelectItem key={cat.id} value={cat.id}>
                         {cat.emoji} {cat.name}
@@ -300,12 +300,12 @@ const CategoryManagement = () => {
               </div>
               <div>
                 <Label>Overordnet kategori (valgfritt)</Label>
-                <Select value={formData.parent_id} onValueChange={(value) => setFormData({ ...formData, parent_id: value })}>
+                <Select value={formData.parent_id || "none"} onValueChange={(value) => setFormData({ ...formData, parent_id: value === "none" ? "" : value })}>
                   <SelectTrigger>
                     <SelectValue placeholder="Velg overordnet kategori" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Ingen (hovedkategori)</SelectItem>
+                    <SelectItem value="none">Ingen (hovedkategori)</SelectItem>
                     {parentCategories.filter(c => c.id !== editingCategory.id).map((cat) => (
                       <SelectItem key={cat.id} value={cat.id}>
                         {cat.emoji} {cat.name}
