@@ -319,6 +319,9 @@
   animation: pulse-highlight 1.6s ease-out infinite !important;
   filter: none !important;
   backdrop-filter: none !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 10000 !important;
 }
 
 @keyframes pulse-highlight {
@@ -330,9 +333,9 @@
   }
 }
 
-/* Overlay styling */
+/* Overlay styling - lighter for better visibility */
 .driver-overlay {
-  background: rgba(0, 0, 0, 0.4) !important;
+  background: rgba(0, 0, 0, 0.2) !important;
   backdrop-filter: none !important;
 }
 
