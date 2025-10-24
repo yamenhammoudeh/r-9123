@@ -14,6 +14,8 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { NewListingsBanner } from "@/components/NewListingsBanner";
 import { useQueryClient } from "@tanstack/react-query";
+import ProductTour from "@/components/ProductTour";
+import { useProductTour } from "@/hooks/useProductTour";
 
 const Logo = () => {
   const { data: logoUrl } = useQuery({
@@ -96,6 +98,8 @@ const Home = () => {
     // Auto-detect: Grid for tablet/desktop (>= 640px), Feed for mobile
     return window.innerWidth >= 640 ? 'grid' : 'feed';
   });
+  
+  const { shouldShowTour, setShouldShowTour, markTourSeen } = useProductTour();
 
   // Save view mode preference
   const toggleViewMode = () => {
@@ -159,6 +163,15 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-background pb-20">
+      {shouldShowTour && (
+        <ProductTour 
+          onComplete={() => {
+            markTourSeen();
+            setShouldShowTour(false);
+          }} 
+        />
+      )}
+      
       {/* New Listings Banner */}
       <NewListingsBanner count={newListingsCount} onRefresh={handleRefresh} />
       

@@ -18,6 +18,8 @@ import { isSoundMuted, setSoundMuted, playArcadeBackSound } from "@/lib/soundEff
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SavedSearchesList } from "@/components/SavedSearchesList";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { useProductTour } from "@/hooks/useProductTour";
+import { HelpCircle } from "lucide-react";
 
 const ProfilePage = () => {
   const { t } = useTranslation();
@@ -29,6 +31,7 @@ const ProfilePage = () => {
   const [showFollowing, setShowFollowing] = useState(false);
   const [showQRDialog, setShowQRDialog] = useState(false);
   const [soundMuted, setSoundMutedState] = useState(isSoundMuted());
+  const { resetTour } = useProductTour();
 
   const toggleSound = () => {
     const newMutedState = !soundMuted;
@@ -389,6 +392,16 @@ const ProfilePage = () => {
         </Button>
 
         <Button 
+          variant="outline" 
+          className="w-full justify-start h-14 text-base bg-blue-50 border-blue-300 hover:bg-blue-100" 
+          size="lg"
+          onClick={() => resetTour()}
+        >
+          <HelpCircle className="w-5 h-5 mr-3 text-blue-600" />
+          📚 Se veiledningen på nytt
+        </Button>
+
+        <Button
           variant="outline" 
           className="w-full justify-start h-14 text-base text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground" 
           size="lg"

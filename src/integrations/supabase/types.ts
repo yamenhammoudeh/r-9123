@@ -1058,6 +1058,7 @@ export type Database = {
           created_at: string
           date_of_birth: string | null
           full_name: string
+          has_seen_product_tour: boolean | null
           hashed_email: string | null
           hashed_phone: string | null
           hide_home_address: boolean | null
@@ -1089,6 +1090,7 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           full_name: string
+          has_seen_product_tour?: boolean | null
           hashed_email?: string | null
           hashed_phone?: string | null
           hide_home_address?: boolean | null
@@ -1120,6 +1122,7 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           full_name?: string
+          has_seen_product_tour?: boolean | null
           hashed_email?: string | null
           hashed_phone?: string | null
           hide_home_address?: boolean | null

@@ -80,10 +80,10 @@ const BottomNav = () => {
   }, []);
 
   const navItems = [
-    { to: "/my-toys", icon: Home, label: "Mine leker" },
-    { to: "/", icon: Search, label: "Søk" },
-    { to: "/offers", icon: MessageCircle, label: "Bytter", badge: offerCount },
-    { to: "/messages", icon: MessageCircle, label: "Chat" },
+    { to: "/my-toys", icon: Home, label: "Mine leker", tourId: "home-button" },
+    { to: "/", icon: Search, label: "Søk", tourId: "search-button" },
+    { to: "/offers", icon: MessageCircle, label: "Bytter", badge: offerCount, tourId: "offers-button" },
+    { to: "/messages", icon: MessageCircle, label: "Chat", tourId: "messages-button" },
   ];
 
   return (
@@ -93,6 +93,7 @@ const BottomNav = () => {
           <NavLink
             key={item.to}
             to={item.to}
+            data-tour={item.tourId}
             className={({ isActive }) =>
               cn(
                 "flex flex-col items-center transition-colors",
@@ -122,6 +123,7 @@ const BottomNav = () => {
         
         {/* Central Add Button */}
         <button
+          data-tour="add-button"
           onClick={() => {
             if (!user) {
               toast.error("Du må logge inn eller registrere deg for å legge til leker");
@@ -154,6 +156,7 @@ const BottomNav = () => {
           <NavLink
             key={item.to}
             to={item.to}
+            data-tour={item.tourId}
             className={({ isActive }) =>
               cn(
                 "flex flex-col items-center transition-colors",
