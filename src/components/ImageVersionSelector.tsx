@@ -82,6 +82,25 @@ export const ImageVersionSelector = ({
         <div className="text-sm font-medium text-foreground">
           Velg hvilken versjon du vil bruke:
         </div>
+        
+        {isEnhancing && (
+          <div className="bg-gradient-to-r from-purple-100 to-pink-100 border-2 border-purple-300 rounded-xl p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-purple-900 animate-pulse">
+                {getCurrentMessage()}
+              </p>
+              <div className="text-xs font-mono bg-white px-2 py-1 rounded-full text-purple-700 font-bold">
+                {elapsedTime}s
+              </div>
+            </div>
+            <div className="flex items-center justify-center">
+              <LoadingSpinner size="lg" />
+            </div>
+            <p className="text-xs text-center text-purple-700">
+              AI lager et superkult studio-bilde for deg! 🎨✨
+            </p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {versions.map((version) => (
@@ -114,29 +133,7 @@ export const ImageVersionSelector = ({
                       alt={version.label}
                       className="w-full h-full object-contain"
                     />
-                    
-                    {/* Elegant overlay for AI processing */}
-                    {isEnhancing && version.id === 'enhanced' && (
-                      <div className="absolute inset-0 bg-background/80 backdrop-blur-md flex flex-col items-center justify-center gap-4 animate-in fade-in duration-300">
-                        <div className="relative">
-                          <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full animate-pulse" />
-                          <LoadingSpinner size="lg" className="relative" />
-                        </div>
-                        <div className="text-center space-y-2 px-4">
-                          <p className="text-sm font-semibold text-foreground animate-pulse">
-                            {getCurrentMessage()}
-                          </p>
-                          <div className="inline-flex items-center gap-2 bg-card/50 backdrop-blur-sm px-3 py-1.5 rounded-full border border-border/50">
-                            <div className="h-2 w-2 bg-primary rounded-full animate-pulse" />
-                            <span className="text-xs font-mono text-muted-foreground">
-                              {elapsedTime}s
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                    
-                    {version.id === 'enhanced' && !isEnhancing && (
+                    {version.id === 'enhanced' && (
                       <div
                         role="button"
                         tabIndex={0}
