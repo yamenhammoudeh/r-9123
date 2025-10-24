@@ -73,6 +73,21 @@ serve(async (req) => {
       );
     }
 
+    // Prevent sending to the same number as the Twilio 'From' number
+    const normalizedTo = String(phone_number).replace(/\s+/g, '');
+    const normalizedFrom = String(twilioPhone).replace(/\s+/g, '');
+    if (normalizedTo === normalizedFrom) {
+      return new Response(
+        JSON.stringify({
+          error: "Avsender- og mottakernummer kan ikke være det samme. Oppdater SMS-innstillinger (Twilio-nummer må være forskjellig fra mottaker).",
+          code: 21266,
+          status: 400,
+          more_info: "https://www.twilio.com/docs/errors/21266"
+        }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Generate 6-digit verification code
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     
@@ -86,16 +101,6 @@ serve(async (req) => {
 
     // Store verification attempt
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString(); // 10 minutes
-    await supabase
-      .from('phone_verification_attempts')
-      .insert({
-        phone_number,
-        verification_code: hashedCode,
-        expires_at: expiresAt,
-        verified: false,
-        attempt_count: 1,
-        last_attempt_at: new Date().toISOString()
-      });
 
     // Send SMS via Twilio
     const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${account_sid}/Messages.json`;
@@ -124,6 +129,18 @@ serve(async (req) => {
         { status: twilioResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    // Store verification attempt only after successful SMS send
+    await supabase
+      .from('phone_verification_attempts')
+      .insert({
+        phone_number,
+        verification_code: hashedCode,
+        expires_at: expiresAt,
+        verified: false,
+        attempt_count: 1,
+        last_attempt_at: new Date().toISOString()
+      });
 
     console.log('SMS sent successfully to:', phone_number);
 

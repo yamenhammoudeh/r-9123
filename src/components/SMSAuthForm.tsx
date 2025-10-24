@@ -55,6 +55,8 @@ export const SMSAuthForm = () => {
         description = 'Mottaker har stoppet SMS fra dette nummeret. Be mottakeren sende START til ditt Twilio-nummer.';
       } else if (p?.code === 21660 || /Mismatch between the 'From' number/i.test(p?.message || '')) {
         description = 'Avsender-nummeret passer ikke med kontoen. Bruk Twilio-nummeret som er satt i SMS-innstillinger.';
+      } else if (p?.code === 21266 || /'To' and 'From' number cannot be the same/i.test(p?.message || '')) {
+        description = 'Avsender-nummer og mottaker-nummer kan ikke være like. Oppdater Twilio-nummer i SMS-innstillinger og bruk ditt eget nummer som mottaker.';
       } else if (error?.status === 429 || p?.status === 429 || p?.remainingSeconds) {
         description = p?.remainingSeconds
           ? `For mange forsøk. Vent ${Math.ceil(Number(p.remainingSeconds) / 60)} min før du prøver igjen.`
