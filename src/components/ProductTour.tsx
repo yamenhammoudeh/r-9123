@@ -21,7 +21,8 @@ const ProductTour = ({ onComplete }: ProductTourProps) => {
       doneBtnText: 'Kom i gang',
       popoverClass: 'product-tour-popover',
       showButtons: ['next', 'previous'],
-      stagePadding: 10,
+      stagePadding: 20,
+      stageRadius: 8,
       onDestroyStarted: () => {
         if (driverObj.hasNextStep()) {
           return;
