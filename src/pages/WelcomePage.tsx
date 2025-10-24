@@ -2,10 +2,16 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Mail, MessageSquare, Smartphone } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 const WelcomePage = () => {
   const navigate = useNavigate();
@@ -28,9 +34,15 @@ const WelcomePage = () => {
       });
 
       return {
-        heroImage: config.hero_image?.url || '',
+        images: config.images?.urls || [],
         title: config.title?.text || 'Velkommen!',
         subtitle: config.subtitle?.text || 'Ønskelister gjort enkelt',
+        primaryButtonText: config.primary_button_text?.text || 'Fortsett med Vipps',
+        smsButtonText: config.sms_button_text?.text || 'Bruk SMS',
+        emailButtonText: config.email_button_text?.text || 'Bruk e-post',
+        termsText: config.terms_text?.text || 'Ved å fortsette godtar du våre',
+        termsLinkText: config.terms_link_text?.text || 'vilkår',
+        privacyLinkText: config.privacy_link_text?.text || 'personvernerklæring',
       };
     },
   });
@@ -56,14 +68,28 @@ const WelcomePage = () => {
         </div>
 
         {/* Illustration Area */}
-        {settings?.heroImage ? (
-          <div className="w-full max-w-sm aspect-[4/3] rounded-3xl overflow-hidden shadow-lg">
-            <img 
-              src={settings.heroImage} 
-              alt={settings.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
+        {settings?.images && settings.images.length > 0 ? (
+          <Carousel className="w-full max-w-sm">
+            <CarouselContent>
+              {settings.images.map((imageUrl: string, index: number) => (
+                <CarouselItem key={index}>
+                  <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-lg">
+                    <img 
+                      src={imageUrl} 
+                      alt={`${settings.title} - slide ${index + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            {settings.images.length > 1 && (
+              <>
+                <CarouselPrevious className="left-2" />
+                <CarouselNext className="right-2" />
+              </>
+            )}
+          </Carousel>
         ) : (
           <div className="w-full aspect-[4/3] bg-gradient-to-br from-primary/5 via-secondary/10 to-accent/5 rounded-3xl flex items-center justify-center p-8">
             <div className="text-center space-y-4">
@@ -93,7 +119,7 @@ const WelcomePage = () => {
             className="w-full h-14 text-lg font-semibold rounded-2xl shadow-lg"
           >
             <Smartphone className="mr-3 h-6 w-6" />
-            Fortsett med Vipps
+            {settings?.primaryButtonText || 'Fortsett med Vipps'}
           </Button>
 
           {/* Secondary Buttons Row */}
@@ -104,7 +130,7 @@ const WelcomePage = () => {
               className="h-14 text-base font-semibold rounded-2xl border-2"
             >
               <MessageSquare className="mr-2 h-5 w-5" />
-              Bruk SMS
+              {settings?.smsButtonText || 'Bruk SMS'}
             </Button>
 
             <Button
@@ -113,7 +139,7 @@ const WelcomePage = () => {
               className="h-14 text-base font-semibold rounded-2xl border-2"
             >
               <Mail className="mr-2 h-5 w-5" />
-              Bruk e-post
+              {settings?.emailButtonText || 'Bruk e-post'}
             </Button>
           </div>
         </div>
@@ -122,9 +148,9 @@ const WelcomePage = () => {
       {/* Footer Terms */}
       <div className="w-full max-w-md">
         <p className="text-xs text-center text-muted-foreground">
-          Ved å fortsette godtar du våre{" "}
-          <button className="underline hover:text-foreground">vilkår</button> og{" "}
-          <button className="underline hover:text-foreground">personvernerklæring</button>
+          {settings?.termsText || 'Ved å fortsette godtar du våre'}{" "}
+          <button className="underline hover:text-foreground">{settings?.termsLinkText || 'vilkår'}</button> og{" "}
+          <button className="underline hover:text-foreground">{settings?.privacyLinkText || 'personvernerklæring'}</button>
         </p>
       </div>
     </div>

@@ -12,9 +12,15 @@ const WelcomePageSettings = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
-  const [imageUrl, setImageUrl] = useState('');
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [title, setTitle] = useState('Velkommen!');
   const [subtitle, setSubtitle] = useState('Ønskelister gjort enkelt');
+  const [primaryButtonText, setPrimaryButtonText] = useState('Fortsett med Vipps');
+  const [smsButtonText, setSmsButtonText] = useState('Bruk SMS');
+  const [emailButtonText, setEmailButtonText] = useState('Bruk e-post');
+  const [termsText, setTermsText] = useState('Ved å fortsette godtar du våre');
+  const [termsLinkText, setTermsLinkText] = useState('vilkår');
+  const [privacyLinkText, setPrivacyLinkText] = useState('personvernerklæring');
 
   // Fetch existing settings
   const { isLoading } = useQuery({
@@ -32,9 +38,15 @@ const WelcomePageSettings = () => {
         settings[setting.setting_key] = setting.setting_value;
       });
 
-      if (settings.hero_image?.url) setImageUrl(settings.hero_image.url);
+      if (settings.images?.urls) setImageUrls(settings.images.urls);
       if (settings.title?.text) setTitle(settings.title.text);
       if (settings.subtitle?.text) setSubtitle(settings.subtitle.text);
+      if (settings.primary_button_text?.text) setPrimaryButtonText(settings.primary_button_text.text);
+      if (settings.sms_button_text?.text) setSmsButtonText(settings.sms_button_text.text);
+      if (settings.email_button_text?.text) setEmailButtonText(settings.email_button_text.text);
+      if (settings.terms_text?.text) setTermsText(settings.terms_text.text);
+      if (settings.terms_link_text?.text) setTermsLinkText(settings.terms_link_text.text);
+      if (settings.privacy_link_text?.text) setPrivacyLinkText(settings.privacy_link_text.text);
 
       return settings;
     },
@@ -46,8 +58,8 @@ const WelcomePageSettings = () => {
       const updates = [
         {
           category: 'welcome_page',
-          setting_key: 'hero_image',
-          setting_value: { url: imageUrl, alt: 'Velkommen' },
+          setting_key: 'images',
+          setting_value: { urls: imageUrls },
         },
         {
           category: 'welcome_page',
@@ -58,6 +70,36 @@ const WelcomePageSettings = () => {
           category: 'welcome_page',
           setting_key: 'subtitle',
           setting_value: { text: subtitle },
+        },
+        {
+          category: 'welcome_page',
+          setting_key: 'primary_button_text',
+          setting_value: { text: primaryButtonText },
+        },
+        {
+          category: 'welcome_page',
+          setting_key: 'sms_button_text',
+          setting_value: { text: smsButtonText },
+        },
+        {
+          category: 'welcome_page',
+          setting_key: 'email_button_text',
+          setting_value: { text: emailButtonText },
+        },
+        {
+          category: 'welcome_page',
+          setting_key: 'terms_text',
+          setting_value: { text: termsText },
+        },
+        {
+          category: 'welcome_page',
+          setting_key: 'terms_link_text',
+          setting_value: { text: termsLinkText },
+        },
+        {
+          category: 'welcome_page',
+          setting_key: 'privacy_link_text',
+          setting_value: { text: privacyLinkText },
         },
       ];
 
@@ -110,17 +152,9 @@ const WelcomePageSettings = () => {
     setUploading(true);
 
     try {
-      // Delete old image if exists
-      if (imageUrl) {
-        const oldPath = imageUrl.split('/').pop();
-        if (oldPath) {
-          await supabase.storage.from('onboarding-images').remove([oldPath]);
-        }
-      }
-
       // Upload new image
       const fileExt = file.name.split('.').pop();
-      const fileName = `welcome-hero-${Date.now()}.${fileExt}`;
+      const fileName = `welcome-${Date.now()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('onboarding-images')
@@ -132,7 +166,7 @@ const WelcomePageSettings = () => {
         .from('onboarding-images')
         .getPublicUrl(fileName);
 
-      setImageUrl(publicUrl);
+      setImageUrls([...imageUrls, publicUrl]);
 
       toast({
         title: 'Lastet opp!',
@@ -149,7 +183,8 @@ const WelcomePageSettings = () => {
     }
   };
 
-  const handleRemoveImage = async () => {
+  const handleRemoveImage = async (index: number) => {
+    const imageUrl = imageUrls[index];
     if (!imageUrl) return;
 
     try {
@@ -157,7 +192,7 @@ const WelcomePageSettings = () => {
       if (path) {
         await supabase.storage.from('onboarding-images').remove([path]);
       }
-      setImageUrl('');
+      setImageUrls(imageUrls.filter((_, i) => i !== index));
       toast({
         title: 'Fjernet',
         description: 'Bildet er fjernet. Husk å lagre endringene.',
@@ -209,76 +244,122 @@ const WelcomePageSettings = () => {
               placeholder="Ønskelister gjort enkelt"
             />
           </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="primaryButton">Primærknapp-tekst (Vipps)</Label>
+            <Input
+              id="primaryButton"
+              value={primaryButtonText}
+              onChange={(e) => setPrimaryButtonText(e.target.value)}
+              placeholder="Fortsett med Vipps"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="smsButton">SMS-knapp-tekst</Label>
+            <Input
+              id="smsButton"
+              value={smsButtonText}
+              onChange={(e) => setSmsButtonText(e.target.value)}
+              placeholder="Bruk SMS"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="emailButton">E-post-knapp-tekst</Label>
+            <Input
+              id="emailButton"
+              value={emailButtonText}
+              onChange={(e) => setEmailButtonText(e.target.value)}
+              placeholder="Bruk e-post"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="termsText">Vilkår-tekst</Label>
+            <Input
+              id="termsText"
+              value={termsText}
+              onChange={(e) => setTermsText(e.target.value)}
+              placeholder="Ved å fortsette godtar du våre"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="termsLink">Vilkår-lenketekst</Label>
+            <Input
+              id="termsLink"
+              value={termsLinkText}
+              onChange={(e) => setTermsLinkText(e.target.value)}
+              placeholder="vilkår"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="privacyLink">Personvern-lenketekst</Label>
+            <Input
+              id="privacyLink"
+              value={privacyLinkText}
+              onChange={(e) => setPrivacyLinkText(e.target.value)}
+              placeholder="personvernerklæring"
+            />
+          </div>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Hero-bilde</CardTitle>
+          <CardTitle>Karusellbilder</CardTitle>
           <CardDescription>
-            Last opp et bilde som vises på velkomstsiden (maks 5MB)
+            Last opp flere bilder som vises i karusellen (maks 5MB per bilde)
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {imageUrl ? (
-            <div className="space-y-4">
-              <div className="relative w-full max-w-sm aspect-[4/3] rounded-lg overflow-hidden border">
-                <img
-                  src={imageUrl}
-                  alt="Hero bilde"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={handleRemoveImage}
-              >
-                <X className="w-4 h-4 mr-2" />
-                Fjern bilde
-              </Button>
-            </div>
-          ) : (
-            <div className="border-2 border-dashed rounded-lg p-8 text-center">
-              <ImageIcon className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-              <p className="text-muted-foreground mb-4">
-                Ingen bilde lastet opp ennå
-              </p>
-              <Label htmlFor="image-upload" className="cursor-pointer">
-                <div className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">
-                  <Upload className="w-4 h-4 mr-2" />
-                  Last opp bilde
+          {imageUrls.length > 0 && (
+            <div className="grid grid-cols-2 gap-4">
+              {imageUrls.map((url, index) => (
+                <div key={index} className="space-y-2">
+                  <div className="relative aspect-[4/3] rounded-lg overflow-hidden border">
+                    <img
+                      src={url}
+                      alt={`Bilde ${index + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => handleRemoveImage(index)}
+                    className="w-full"
+                  >
+                    <X className="w-4 h-4 mr-2" />
+                    Fjern
+                  </Button>
                 </div>
-              </Label>
-              <Input
-                id="image-upload"
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleImageUpload}
-                disabled={uploading}
-              />
+              ))}
             </div>
           )}
 
-          {imageUrl && (
-            <div>
-              <Label htmlFor="replace-image" className="cursor-pointer">
-                <div className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2">
-                  <Upload className="w-4 h-4 mr-2" />
-                  Bytt bilde
-                </div>
-              </Label>
-              <Input
-                id="replace-image"
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleImageUpload}
-                disabled={uploading}
-              />
-            </div>
-          )}
+          <div className="border-2 border-dashed rounded-lg p-8 text-center">
+            <ImageIcon className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+            <p className="text-muted-foreground mb-4">
+              {imageUrls.length === 0 ? 'Ingen bilder lastet opp ennå' : 'Last opp flere bilder'}
+            </p>
+            <Label htmlFor="image-upload" className="cursor-pointer">
+              <div className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">
+                <Upload className="w-4 h-4 mr-2" />
+                Last opp bilde
+              </div>
+            </Label>
+            <Input
+              id="image-upload"
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleImageUpload}
+              disabled={uploading}
+            />
+          </div>
         </CardContent>
       </Card>
 
