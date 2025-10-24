@@ -16,10 +16,10 @@ const ProductTour = ({ onComplete }: ProductTourProps) => {
   useEffect(() => {
     const driverObj = driver({
       showProgress: true,
-      progressText: 'Steg {{current}} av {{total}}',
-      nextBtnText: 'Neste →',
-      prevBtnText: '← Tilbake',
-      doneBtnText: 'Ferdig! 🎉',
+      progressText: '{{current}} av {{total}}',
+      nextBtnText: 'Neste',
+      prevBtnText: 'Tilbake',
+      doneBtnText: 'Ferdig',
       popoverClass: 'product-tour-popover',
       onDestroyStarted: () => {
         if (driverObj.hasNextStep()) {
@@ -30,15 +30,15 @@ const ProductTour = ({ onComplete }: ProductTourProps) => {
       steps: [
         {
           popover: {
-            title: 'Velkommen til ByttePortalen! 🎉',
-            description: 'La meg vise deg rundt! Du vil lære hvordan du bytter leker på under ett minutt. Klar? La oss starte!'
+            title: 'Velkommen! 👋',
+            description: 'Lær å bytte leker på ett minutt'
           }
         },
         {
           element: '[data-tour="add-button"]',
           popover: {
-            title: 'Legg til leker 🎁',
-            description: 'Klikk her for å legge til leker du vil bytte! Ta et bilde, beskriv leken, og gjør den klar for bytte.',
+            title: 'Legg til leker',
+            description: 'Ta bilde og legg ut leker du vil bytte',
             side: 'top',
             align: 'center'
           }
@@ -46,8 +46,8 @@ const ProductTour = ({ onComplete }: ProductTourProps) => {
         {
           element: '[data-tour="search-button"]',
           popover: {
-            title: 'Søk etter leker 🔍',
-            description: 'Her kan du søke etter leker du vil ha! Bla gjennom alle de morsomme lekene andre barn vil bytte.',
+            title: 'Finn leker',
+            description: 'Søk etter leker du ønsker deg',
             side: 'top',
             align: 'start'
           }
@@ -55,8 +55,8 @@ const ProductTour = ({ onComplete }: ProductTourProps) => {
         {
           element: '[data-tour="offers-button"]',
           popover: {
-            title: 'Dine byttetilbud 💬',
-            description: 'Se alle tilbud du har fått og sendt! Når noen vil bytte med deg, dukker det opp her.',
+            title: 'Dine tilbud',
+            description: 'Se alle bytteforespørsler',
             side: 'top',
             align: 'center'
           }
@@ -64,16 +64,16 @@ const ProductTour = ({ onComplete }: ProductTourProps) => {
         {
           element: '[data-tour="messages-button"]',
           popover: {
-            title: 'Meldinger 💌',
-            description: 'Chat med andre barn om bytter! Her kan du planlegge når og hvor dere skal møtes.',
+            title: 'Meldinger',
+            description: 'Chat og planlegg møtested',
             side: 'top',
             align: 'end'
           }
         },
         {
           popover: {
-            title: 'Du er klar! 🚀',
-            description: 'Nå vet du alt du trenger! Start med å legge til leker eller søk etter noe du vil ha. God bytte-fornøyelse!'
+            title: 'Klar! 🎉',
+            description: 'Start å bytte leker nå'
           }
         }
       ]
