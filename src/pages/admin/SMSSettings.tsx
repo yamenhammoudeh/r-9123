@@ -137,6 +137,46 @@ const SMSSettings = () => {
     }
   };
 
+  const handleResetCooldown = async () => {
+    if (!resetPhone) {
+      toast({
+        title: 'Mangler telefonnummer',
+        description: 'Oppgi telefonnummeret du vil nullstille cooldown for',
+        variant: 'destructive',
+      });
+      return;
+    }
+    setIsResetting(true);
+    try {
+      const response = await supabase.functions.invoke('reset-sms-cooldown', {
+        body: { phone_number: resetPhone.replace(/\s/g, '') },
+      });
+      if (response.error) throw response.error;
+      toast({
+        title: 'Cooldown nullstilt',
+        description: `Du kan nå sende ny SMS til ${resetPhone}`,
+      });
+    } catch (error: any) {
+      let description = error?.message || 'Kunne ikke nullstille cooldown';
+      try {
+        const body = error?.context?.body ?? error?.message;
+        let p: any = body;
+        if (typeof body === 'string') {
+          try { p = JSON.parse(body); } catch {}
+        }
+        if (p?.error) description = typeof p.error === 'string' ? p.error : JSON.stringify(p.error);
+        if (p?.message) description = p.message;
+      } catch {}
+      toast({
+        title: 'Feil',
+        description,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
