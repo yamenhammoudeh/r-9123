@@ -31,7 +31,7 @@ const ProfilePage = () => {
   const [showFollowing, setShowFollowing] = useState(false);
   const [showQRDialog, setShowQRDialog] = useState(false);
   const [soundMuted, setSoundMutedState] = useState(isSoundMuted());
-  const { resetTour } = useProductTour();
+  const { resetTour, resetTourAsync } = useProductTour();
 
   const toggleSound = () => {
     const newMutedState = !soundMuted;
@@ -395,8 +395,12 @@ const ProfilePage = () => {
           variant="outline" 
           className="w-full justify-start h-14 text-base bg-blue-50 border-blue-300 hover:bg-blue-100" 
           size="lg"
-          onClick={() => {
-            resetTour();
+          onClick={async () => {
+            // Force the tour to start on next page load and persist DB flag
+            localStorage.setItem('forceProductTour', '1');
+            try {
+              await resetTourAsync();
+            } catch (_) {}
             navigate('/');
           }}
         >

@@ -8,6 +8,14 @@ export const useProductTour = () => {
   const queryClient = useQueryClient();
   const [shouldShowTour, setShouldShowTour] = useState(false);
 
+  // Immediate force trigger via localStorage (cross-page safe)
+  useEffect(() => {
+    if (localStorage.getItem('forceProductTour') === '1') {
+      setShouldShowTour(true);
+      localStorage.removeItem('forceProductTour');
+    }
+  }, []);
+
   // Fetch tour status
   const { data: profile, isLoading } = useQuery({
     queryKey: ['product-tour-status', user?.id],
@@ -72,6 +80,11 @@ export const useProductTour = () => {
     setShouldShowTour,
     markTourSeen: markTourSeen.mutate,
     resetTour: resetTour.mutate,
+    resetTourAsync: resetTour.mutateAsync,
+    forceStart: () => {
+      localStorage.setItem('forceProductTour', '1');
+      setShouldShowTour(true);
+    },
     isLoading
   };
 };
