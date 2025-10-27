@@ -5,12 +5,18 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, MessageSquare, ArrowLeft } from "lucide-react";
+import { Loader2, MessageSquare, ArrowLeft, MapPin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format } from "date-fns";
+import { nb } from "date-fns/locale";
+import { cn } from "@/lib/utils";
+import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
 
-type SMSAuthStep = "phone" | "otp" | "password" | "details" | "link-account";
+type SMSAuthStep = "phone" | "otp" | "registration-step1" | "registration-step2" | "registration-step3";
 
 const COUNTRIES = [
   { code: '+47', name: 'Norge', flag: '🇳🇴' },
@@ -32,9 +38,12 @@ export const SMSAuthForm = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-  const [linkEmail, setLinkEmail] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState<Date>();
+  const [address, setAddress] = useState("");
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
   const [resendCooldownSeconds, setResendCooldownSeconds] = useState(0);
+  const [isGettingLocation, setIsGettingLocation] = useState(false);
 
   // Parse and simplify error messages from backend functions (Twilio, config, rate limits)
   const formatFunctionsError = (error: any) => {
@@ -184,16 +193,13 @@ export const SMSAuthForm = () => {
         
         // Redirect to magic link - this will automatically set the session
         window.location.href = result.action_link;
-      } else if (result.user_exists) {
-        // Fallback if no action_link (shouldn't happen)
-        toast({
-          title: "Velkommen tilbake! 👋",
-          description: "Vennligst logg inn med passordet ditt",
-        });
-        setStep("password");
       } else {
-        // New user - show account linking option first
-        setStep("link-account");
+        // New user - start registration flow
+        toast({
+          title: "Velkommen! 🎉",
+          description: "La oss opprette kontoen din",
+        });
+        setStep("registration-step1");
       }
     } catch (error: any) {
       console.error('Verification error:', error);
@@ -208,100 +214,92 @@ export const SMSAuthForm = () => {
     }
   };
 
-  const loginWithPassword = async () => {
-    const fullPhone = countryCode + phoneNumber;
-    if (!loginPassword) {
-      toast({
-        title: "Mangler passord",
-        description: "Vennligst skriv inn passordet ditt",
-        variant: "destructive"
-      });
-      return;
+  const isOldEnough = (dob: Date) => {
+    const today = new Date();
+    const age = today.getFullYear() - dob.getFullYear();
+    const monthDiff = today.getMonth() - dob.getMonth();
+    
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+      return age - 1 >= 13;
     }
-
-    setIsLoading(true);
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        phone: fullPhone,
-        password: loginPassword
-      });
-
-      if (error) throw error;
-
-      toast({
-        title: "Velkommen tilbake! 🎉",
-        description: "Du er nå logget inn"
-      });
-      navigate("/");
-    } catch (error: any) {
-      toast({
-        title: "Innlogging feilet",
-        description: error.message || "Feil passord eller telefonnummer",
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    return age >= 13;
   };
 
-  const linkPhoneToAccount = async () => {
-    if (!linkEmail) {
+  const getCurrentLocation = async () => {
+    if (!navigator.geolocation) {
       toast({
-        title: "E-post påkrevd",
-        description: "Vennligst skriv inn e-postadressen din",
-        variant: "destructive",
+        title: "GPS ikke støttet",
+        description: "Din nettleser støtter ikke posisjonstjenester",
+        variant: "destructive"
       });
       return;
     }
 
-    setIsLoading(true);
-    try {
-      const fullPhone = countryCode + phoneNumber;
-      
-      const { data: result, error } = await supabase.functions.invoke('link-phone-to-user', {
-        body: { 
-          phone_number: fullPhone,
-          code: otp,
-          email: linkEmail,
-          redirect_to: window.location.origin
-        }
-      });
-
-      if (error) throw error;
-
-      if (result.error) {
-        throw new Error(result.error);
-      }
-
-      if (result.linked && result.action_link) {
-        toast({
-          title: "Telefon koblet! ✅",
-          description: "Logger deg inn...",
-        });
+    setIsGettingLocation(true);
+    
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude: lat, longitude: lng } = position.coords;
+        setLatitude(lat);
+        setLongitude(lng);
         
-        // Redirect to magic link for automatic login
-        window.location.href = result.action_link;
+        // Reverse geocode using Nominatim
+        try {
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=no`
+          );
+          const data = await response.json();
+          
+          if (data.display_name) {
+            setAddress(data.display_name);
+            toast({
+              title: "Posisjon funnet! 📍",
+              description: "Adressen din er oppdatert"
+            });
+          }
+        } catch (error) {
+          console.error('Reverse geocoding error:', error);
+          toast({
+            title: "Kunne ikke finne adresse",
+            description: "Vennligst skriv inn adressen manuelt",
+            variant: "destructive"
+          });
+        } finally {
+          setIsGettingLocation(false);
+        }
+      },
+      (error) => {
+        setIsGettingLocation(false);
+        toast({
+          title: "Kunne ikke hente posisjon",
+          description: "Vennligst gi tilgang til posisjonstjenester eller skriv inn adressen manuelt",
+          variant: "destructive"
+        });
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
       }
-    } catch (error: any) {
-      console.error('Account linking error:', error);
-      const errorMessage = formatFunctionsError(error);
-      toast({
-        title: "Koblingsfeil",
-        description: errorMessage,
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    );
   };
 
   const completeSignup = async () => {
     const fullPhone = countryCode + phoneNumber;
     
-    if (!email) {
+    if (!name || !email || !password || !dateOfBirth || !address) {
       toast({
-        title: "E-post kreves",
-        description: "Vennligst fyll inn e-postadressen din",
+        title: "Manglende informasjon",
+        description: "Vennligst fyll inn alle feltene",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!isOldEnough(dateOfBirth)) {
+      toast({
+        title: "Alderskrav",
+        description: "Du må være minst 13 år gammel for å bruke Lekebytte",
         variant: "destructive"
       });
       return;
@@ -317,6 +315,8 @@ export const SMSAuthForm = () => {
           data: {
             full_name: name,
             phone_number: fullPhone,
+            date_of_birth: format(dateOfBirth, 'yyyy-MM-dd'),
+            home_address: address,
             role: 'child'
           }
         }
@@ -477,8 +477,8 @@ export const SMSAuthForm = () => {
     );
   }
 
-  // Password Login Step (for existing users)
-  if (step === "password") {
+  // Registration Step 1: Name, Email, Password
+  if (step === "registration-step1") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4">
         <Button
@@ -492,38 +492,70 @@ export const SMSAuthForm = () => {
 
         <Card className="w-full max-w-md shadow-xl">
           <CardHeader className="text-center">
-            <div className="text-5xl mb-4">🔑</div>
-            <CardTitle className="text-2xl">Skriv inn passord</CardTitle>
+            <div className="text-5xl mb-4">👤</div>
+            <CardTitle className="text-2xl">Opprett konto</CardTitle>
             <CardDescription>
-              Telefonnummer verifisert! Logg inn med passordet ditt
+              Steg 1 av 3 - Grunnleggende informasjon
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="login-password">Passord</Label>
+              <Label htmlFor="name">Fullt navn</Label>
               <Input
-                id="login-password"
+                id="name"
+                type="text"
+                placeholder="Ditt fulle navn"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="h-12"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">E-postadresse</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="din@epost.no"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="h-12"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Opprett passord</Label>
+              <Input
+                id="password"
                 type="password"
-                placeholder="••••••••"
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && loginWithPassword()}
+                placeholder="Minst 6 tegn"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="h-12"
               />
             </div>
             <Button
-              onClick={loginWithPassword}
-              disabled={!loginPassword || isLoading}
+              onClick={() => {
+                if (!name || !email || !password) {
+                  toast({
+                    title: "Manglende felt",
+                    description: "Vennligst fyll inn alle feltene",
+                    variant: "destructive"
+                  });
+                  return;
+                }
+                if (password.length < 6) {
+                  toast({
+                    title: "For kort passord",
+                    description: "Passordet må være minst 6 tegn",
+                    variant: "destructive"
+                  });
+                  return;
+                }
+                setStep("registration-step2");
+              }}
+              disabled={!name || !email || !password}
               className="w-full h-12 text-base"
             >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Logger inn...
-                </>
-              ) : (
-                "Logg inn"
-              )}
+              Neste
             </Button>
           </CardContent>
         </Card>
@@ -531,14 +563,14 @@ export const SMSAuthForm = () => {
     );
   }
 
-  // Link Account Step (for existing users without phone)
-  if (step === "link-account") {
+  // Registration Step 2: Date of Birth
+  if (step === "registration-step2") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4">
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => setStep("phone")}
+          onClick={() => setStep("registration-step1")}
           className="absolute top-4 left-4"
         >
           <ArrowLeft className="h-5 w-5" />
@@ -546,48 +578,69 @@ export const SMSAuthForm = () => {
 
         <Card className="w-full max-w-md shadow-xl">
           <CardHeader className="text-center">
-            <div className="text-5xl mb-4">🔗</div>
-            <CardTitle className="text-2xl">Koble til eksisterende konto</CardTitle>
+            <div className="text-5xl mb-4">🎂</div>
+            <CardTitle className="text-2xl">Når er du født?</CardTitle>
             <CardDescription>
-              Skriv inn e-postadressen til kontoen din
+              Steg 2 av 3 - Du må være minst 13 år gammel
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="link-email">E-postadresse</Label>
-              <Input
-                id="link-email"
-                type="email"
-                value={linkEmail}
-                onChange={(e) => setLinkEmail(e.target.value)}
-                placeholder="din@epost.no"
-                disabled={isLoading}
-                className="h-12"
-              />
+              <Label>Fødselsdato</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full h-12 justify-start text-left font-normal",
+                      !dateOfBirth && "text-muted-foreground"
+                    )}
+                  >
+                    {dateOfBirth ? (
+                      format(dateOfBirth, "PPP", { locale: nb })
+                    ) : (
+                      <span>Velg dato</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={dateOfBirth}
+                    onSelect={setDateOfBirth}
+                    disabled={(date) =>
+                      date > new Date() || date < new Date("1900-01-01")
+                    }
+                    initialFocus
+                    className="pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
             </div>
-
-            <Button 
-              onClick={linkPhoneToAccount}
-              disabled={isLoading || !linkEmail}
+            <Button
+              onClick={() => {
+                if (!dateOfBirth) {
+                  toast({
+                    title: "Velg fødselsdato",
+                    description: "Vennligst velg fødselsdatoen din",
+                    variant: "destructive"
+                  });
+                  return;
+                }
+                if (!isOldEnough(dateOfBirth)) {
+                  toast({
+                    title: "Alderskrav",
+                    description: "Du må være minst 13 år gammel for å bruke Lekebytte",
+                    variant: "destructive"
+                  });
+                  return;
+                }
+                setStep("registration-step3");
+              }}
+              disabled={!dateOfBirth}
               className="w-full h-12 text-base"
             >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Kobler til konto...
-                </>
-              ) : (
-                'Koble til kontoen min'
-              )}
-            </Button>
-
-            <Button 
-              onClick={() => setStep('details')}
-              variant="ghost"
-              className="w-full"
-              disabled={isLoading}
-            >
-              Jeg har ikke en konto
+              Neste
             </Button>
           </CardContent>
         </Card>
@@ -595,77 +648,81 @@ export const SMSAuthForm = () => {
     );
   }
 
-  // Additional Details Step (for new users)
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4">
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={() => setStep("link-account")}
-        className="absolute top-4 left-4"
-      >
-        <ArrowLeft className="h-5 w-5" />
-      </Button>
+  // Registration Step 3: Address
+  if (step === "registration-step3") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setStep("registration-step2")}
+          className="absolute top-4 left-4"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
 
-      <Card className="w-full max-w-md shadow-xl">
-        <CardHeader className="text-center">
-          <div className="text-5xl mb-4">👤</div>
-          <CardTitle className="text-2xl">Fortell oss litt om deg</CardTitle>
-          <CardDescription>
-            Fullfør registreringen din
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name">Navn</Label>
-            <Input
-              id="name"
-              type="text"
-              placeholder="Ditt fulle navn"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="h-12"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="email">E-post</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="din@epost.no"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="h-12"
-              required
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Opprett passord</Label>
-            <Input
-              id="password"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="h-12"
-            />
-          </div>
+        <Card className="w-full max-w-md shadow-xl">
+          <CardHeader className="text-center">
+            <div className="text-5xl mb-4">📍</div>
+            <CardTitle className="text-2xl">Hvor bor du?</CardTitle>
+            <CardDescription>
+              Steg 3 av 3 - Dette hjelper oss å finne leker i nærheten
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label>Adresse</Label>
+              <GooglePlacesAutocomplete
+                value={address}
+                onChange={(value, coords) => {
+                  setAddress(value);
+                  if (coords) {
+                    setLatitude(coords.latitude);
+                    setLongitude(coords.longitude);
+                  }
+                }}
+                placeholder="Søk etter adresse..."
+                className="h-12"
+              />
+            </div>
+            <Button
+              onClick={getCurrentLocation}
+              disabled={isGettingLocation}
+              variant="outline"
+              className="w-full h-12"
+            >
+              {isGettingLocation ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Henter posisjon...
+                </>
+              ) : (
+                <>
+                  <MapPin className="mr-2 h-5 w-5" />
+                  Bruk min nåværende posisjon
+                </>
+              )}
+            </Button>
             <Button
               onClick={completeSignup}
-              disabled={!name || !email || !password || isLoading}
+              disabled={!address || isLoading}
               className="w-full h-12 text-base"
             >
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Oppretter konto...
-              </>
-            ) : (
-              "Fullfør registrering 🎉"
-            )}
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
-  );
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Oppretter konto...
+                </>
+              ) : (
+                "Fullfør registrering 🎉"
+              )}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Phone input step (default fallback)
+  return null;
 };
