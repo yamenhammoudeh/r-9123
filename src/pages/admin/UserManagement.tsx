@@ -63,6 +63,7 @@ type UserWithEmail = {
   notification_searches?: boolean;
   user_roles?: { role: string }[];
   user_bans?: { id: string; is_active: boolean; ban_end: string | null; reason: string }[];
+  listings_count?: number;
 };
 
 const UserManagement = () => {
@@ -73,6 +74,8 @@ const UserManagement = () => {
   const [banDuration, setBanDuration] = useState('7');
   const [banReason, setBanReason] = useState('');
   const [editForm, setEditForm] = useState<Partial<UserWithEmail>>({});
+  const [userListings, setUserListings] = useState<any[]>([]);
+  const [loadingListings, setLoadingListings] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user: currentUser } = useAuth();
@@ -124,7 +127,18 @@ const UserManagement = () => {
         .select('*')
         .eq('is_active', true);
 
-      // Map profiles with bans - email and phone are now directly in profiles!
+      // Fetch listing counts for each user
+      const { data: listingCounts } = await supabase
+        .from('listings')
+        .select('user_id')
+        .eq('status', 'active');
+
+      const listingsMap = new Map<string, number>();
+      listingCounts?.forEach(listing => {
+        listingsMap.set(listing.user_id, (listingsMap.get(listing.user_id) || 0) + 1);
+      });
+
+      // Map profiles with bans and listing counts
       const usersWithEmails: UserWithEmail[] = profiles?.map(profile => {
         const userBans = bans?.filter(ban => ban.user_id === profile.id) || [];
         
@@ -133,6 +147,7 @@ const UserManagement = () => {
           email: profile.email || 'Ingen e-post',
           phone: profile.phone || profile.phone_number || '',
           user_bans: userBans,
+          listings_count: listingsMap.get(profile.id) || 0,
         };
       }) || [];
 
@@ -317,7 +332,7 @@ const UserManagement = () => {
     });
   };
 
-  const handleEditUser = (user: UserWithEmail) => {
+  const handleEditUser = async (user: UserWithEmail) => {
     setSelectedUser(user);
     setEditForm({
       ...user,
@@ -325,6 +340,28 @@ const UserManagement = () => {
       phone_number: user.phone || user.phone_number || '',
     });
     setEditDialogOpen(true);
+    
+    // Fetch user's listings
+    setLoadingListings(true);
+    try {
+      const { data, error } = await supabase
+        .from('listings')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      setUserListings(data || []);
+    } catch (error: any) {
+      toast({
+        title: 'Feil',
+        description: `Kunne ikke laste annonser: ${error.message}`,
+        variant: 'destructive',
+      });
+      setUserListings([]);
+    } finally {
+      setLoadingListings(false);
+    }
   };
 
   const handleUpdateUser = () => {
@@ -378,6 +415,7 @@ const UserManagement = () => {
                   <TableHead>Telefon</TableHead>
                   <TableHead>Rolle</TableHead>
                   <TableHead>Coins</TableHead>
+                  <TableHead>Annonser</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Handlinger</TableHead>
                 </TableRow>
@@ -385,13 +423,13 @@ const UserManagement = () => {
               <TableBody>
                 {isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center">
+                    <TableCell colSpan={8} className="text-center">
                       Laster...
                     </TableCell>
                   </TableRow>
                 ) : users?.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center">
+                    <TableCell colSpan={8} className="text-center">
                       Ingen brukere funnet
                     </TableCell>
                   </TableRow>
@@ -439,6 +477,11 @@ const UserManagement = () => {
                           </Badge>
                         </TableCell>
                         <TableCell>{user.coins} coins</TableCell>
+                        <TableCell>
+                          <Badge variant="outline">
+                            {user.listings_count || 0} annonser
+                          </Badge>
+                        </TableCell>
                         <TableCell>
                           {activeBan ? (
                             <Badge variant="destructive">
@@ -687,6 +730,45 @@ const UserManagement = () => {
                 />
                 <Label>Forelder godkjent</Label>
               </div>
+            </div>
+
+            {/* User Listings */}
+            <div className="space-y-3">
+              <h3 className="font-semibold">Brukerens annonser ({userListings.length})</h3>
+              {loadingListings ? (
+                <div className="text-center py-4 text-muted-foreground">Laster annonser...</div>
+              ) : userListings.length === 0 ? (
+                <div className="text-center py-4 text-muted-foreground">Ingen annonser funnet</div>
+              ) : (
+                <div className="space-y-2 max-h-60 overflow-y-auto">
+                  {userListings.map((listing) => (
+                    <div key={listing.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div className="flex items-center gap-3">
+                        {listing.images?.[0] && (
+                          <img 
+                            src={listing.images[0]} 
+                            alt={listing.title}
+                            className="w-12 h-12 object-cover rounded"
+                          />
+                        )}
+                        <div>
+                          <div className="font-medium">{listing.title}</div>
+                          <div className="text-sm text-muted-foreground">
+                            {listing.category} • {listing.status}
+                          </div>
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => window.open(`/listing/${listing.id}`, '_blank')}
+                      >
+                        Vis
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
