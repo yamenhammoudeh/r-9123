@@ -20,8 +20,8 @@ export default function AuthCallbackPage() {
           const refreshToken = params.get('refresh_token');
           const type = params.get('type');
 
-          if (accessToken && type === 'recovery') {
-            // Set session with tokens from magic link
+          if (accessToken) {
+            // Set session with tokens from magic link (any type)
             const { error } = await supabase.auth.setSession({
               access_token: accessToken,
               refresh_token: refreshToken || '',
@@ -38,6 +38,9 @@ export default function AuthCallbackPage() {
               setTimeout(() => navigate('/welcome'), 2000);
               return;
             }
+
+            // Clear hash to prevent re-processing
+            window.history.replaceState(null, '', window.location.pathname);
 
             setStatus('success');
             toast({

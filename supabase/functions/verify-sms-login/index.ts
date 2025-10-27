@@ -111,15 +111,16 @@ serve(async (req) => {
       // Generate magic link for automatic login with proper redirect
       const userEmail = authUser.user.email || `${existingProfile.id}@placeholder.local`;
       
-      // Get the app URL from environment or use default
-      const appUrl = Deno.env.get('SUPABASE_URL')?.replace('.supabase.co', '.lovableproject.com') 
-        || 'https://26b23cf5-19c7-4538-ac92-0875c8f62175.lovableproject.com';
+      // Get the app URL from request origin or referer
+      const origin = req.headers.get('origin') || 
+        req.headers.get('referer')?.match(/^https?:\/\/[^\/]+/)?.[0] ||
+        'https://26b23cf5-19c7-4538-ac92-0875c8f62175.lovableproject.com';
       
       const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
         type: 'magiclink',
         email: userEmail,
         options: {
-          redirectTo: `${appUrl}/auth-callback`
+          redirectTo: `${origin}/auth-callback`
         }
       });
 
