@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2, ArrowLeft, ArrowRight, Sparkles, Mail, Lock, User, Phone } from "lucide-react";
+import { toast } from "sonner";
 import BottomNav from "@/components/BottomNav";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -28,7 +29,7 @@ const AuthPage = () => {
   const authMethod = searchParams.get("method");
   const { signIn, signUp } = useAuth();
   
-  const [currentStep, setCurrentStep] = useState<WizardStep>("choice");
+  const [currentStep, setCurrentStep] = useState<WizardStep>("login");
   const [isLoading, setIsLoading] = useState(false);
   
   // Signup wizard state
@@ -422,6 +423,35 @@ const AuthPage = () => {
               )}
             </Button>
           </form>
+
+          <div className="space-y-3 pt-4 border-t">
+            <Button
+              onClick={() => setCurrentStep("name")}
+              variant="ghost"
+              className="w-full text-sm"
+            >
+              Ny bruker? Registrer deg
+            </Button>
+            
+            <button
+              type="button"
+              onClick={async () => {
+                if (!loginEmail) {
+                  toast.error("Vennligst skriv inn e-postadressen din");
+                  return;
+                }
+                try {
+                  await supabase.auth.resetPasswordForEmail(loginEmail);
+                  toast.success("Vi sendte en tilbakestillings-lenke til " + loginEmail);
+                } catch (error) {
+                  toast.error("Kunne ikke sende tilbakestillings-lenke");
+                }
+              }}
+              className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Glemt passord?
+            </button>
+          </div>
         </CardContent>
       </Card>
       <BottomNav />
