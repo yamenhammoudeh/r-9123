@@ -33,12 +33,33 @@ import { Textarea } from '@/components/ui/textarea';
 import { Search, Ban, UserX, Edit2, Shield } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Switch } from '@/components/ui/switch';
 
 type UserWithEmail = {
   id: string;
   full_name: string;
   email: string;
   coins: number;
+  avatar_url?: string;
+  cover_image_url?: string;
+  bio?: string;
+  location?: string;
+  phone_number?: string;
+  home_address?: string;
+  school_address?: string;
+  meeting_address?: string;
+  school_name?: string;
+  parent_email?: string;
+  date_of_birth?: string;
+  hide_home_address?: boolean;
+  hide_school_address?: boolean;
+  hide_meeting_address?: boolean;
+  phone_verified?: boolean;
+  parent_approved?: boolean;
+  notification_messages?: boolean;
+  notification_offers?: boolean;
+  notification_searches?: boolean;
   user_roles?: { role: string }[];
   user_bans?: { id: string; is_active: boolean; ban_end: string | null; reason: string }[];
 };
@@ -47,8 +68,10 @@ const UserManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<UserWithEmail | null>(null);
   const [banDialogOpen, setBanDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [banDuration, setBanDuration] = useState('7');
   const [banReason, setBanReason] = useState('');
+  const [editForm, setEditForm] = useState<Partial<UserWithEmail>>({});
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user: currentUser } = useAuth();
@@ -62,6 +85,25 @@ const UserManagement = () => {
           id,
           full_name,
           coins,
+          avatar_url,
+          cover_image_url,
+          bio,
+          location,
+          phone_number,
+          home_address,
+          school_address,
+          meeting_address,
+          school_name,
+          parent_email,
+          date_of_birth,
+          hide_home_address,
+          hide_school_address,
+          hide_meeting_address,
+          phone_verified,
+          parent_approved,
+          notification_messages,
+          notification_offers,
+          notification_searches,
           user_roles(role)
         `)
         .order('created_at', { ascending: false });
@@ -104,6 +146,25 @@ const UserManagement = () => {
           full_name: profile.full_name,
           email: authUser?.email || 'Ingen e-post',
           coins: profile.coins,
+          avatar_url: profile.avatar_url,
+          cover_image_url: profile.cover_image_url,
+          bio: profile.bio,
+          location: profile.location,
+          phone_number: profile.phone_number,
+          home_address: profile.home_address,
+          school_address: profile.school_address,
+          meeting_address: profile.meeting_address,
+          school_name: profile.school_name,
+          parent_email: profile.parent_email,
+          date_of_birth: profile.date_of_birth,
+          hide_home_address: profile.hide_home_address,
+          hide_school_address: profile.hide_school_address,
+          hide_meeting_address: profile.hide_meeting_address,
+          phone_verified: profile.phone_verified,
+          parent_approved: profile.parent_approved,
+          notification_messages: profile.notification_messages,
+          notification_offers: profile.notification_offers,
+          notification_searches: profile.notification_searches,
           user_roles: profile.user_roles,
           user_bans: userBans,
         };
@@ -183,6 +244,58 @@ const UserManagement = () => {
     },
   });
 
+  const updateUserMutation = useMutation({
+    mutationFn: async (data: { userId: string; updates: Partial<UserWithEmail> }) => {
+      const { userId, updates } = data;
+
+      // Update email in auth if changed
+      if (updates.email) {
+        const { error: authError } = await supabase.auth.admin.updateUserById(
+          userId,
+          { email: updates.email }
+        );
+        if (authError) throw authError;
+      }
+
+      // Update profile data
+      const profileUpdates: any = { ...updates };
+      delete profileUpdates.email;
+      delete profileUpdates.user_roles;
+      delete profileUpdates.user_bans;
+
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update(profileUpdates)
+        .eq('id', userId);
+
+      if (profileError) throw profileError;
+
+      // Log audit
+      await supabase.from('admin_audit_log').insert({
+        admin_id: currentUser?.id,
+        action: 'user_updated',
+        entity_type: 'user',
+        entity_id: userId,
+        details: updates,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Bruker oppdatert',
+        description: 'Brukerinformasjonen har blitt oppdatert.',
+      });
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      setEditDialogOpen(false);
+    },
+    onError: () => {
+      toast({
+        title: 'Feil',
+        description: 'Kunne ikke oppdatere bruker.',
+        variant: 'destructive',
+      });
+    },
+  });
+
   const handleBanUser = () => {
     if (!selectedUser || !banReason.trim()) {
       toast({
@@ -197,6 +310,21 @@ const UserManagement = () => {
       userId: selectedUser.id,
       duration: banDuration,
       reason: banReason,
+    });
+  };
+
+  const handleEditUser = (user: UserWithEmail) => {
+    setSelectedUser(user);
+    setEditForm(user);
+    setEditDialogOpen(true);
+  };
+
+  const handleUpdateUser = () => {
+    if (!selectedUser) return;
+    
+    updateUserMutation.mutate({
+      userId: selectedUser.id,
+      updates: editForm,
     });
   };
 
@@ -227,8 +355,9 @@ const UserManagement = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Navn</TableHead>
+                  <TableHead>Bruker</TableHead>
                   <TableHead>E-post</TableHead>
+                  <TableHead>Telefon</TableHead>
                   <TableHead>Rolle</TableHead>
                   <TableHead>Coins</TableHead>
                   <TableHead>Status</TableHead>
@@ -238,13 +367,13 @@ const UserManagement = () => {
               <TableBody>
                 {isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center">
+                    <TableCell colSpan={7} className="text-center">
                       Laster...
                     </TableCell>
                   </TableRow>
                 ) : users?.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center">
+                    <TableCell colSpan={7} className="text-center">
                       Ingen brukere funnet
                     </TableCell>
                   </TableRow>
@@ -255,9 +384,27 @@ const UserManagement = () => {
 
                     return (
                       <TableRow key={user.id}>
-                        <TableCell className="font-medium">{user.full_name}</TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <Avatar className="h-10 w-10">
+                              <AvatarImage src={user.avatar_url || ''} />
+                              <AvatarFallback>
+                                {user.full_name.charAt(0).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <div className="font-medium">{user.full_name}</div>
+                              {user.location && (
+                                <div className="text-xs text-muted-foreground">{user.location}</div>
+                              )}
+                            </div>
+                          </div>
+                        </TableCell>
                         <TableCell className="text-muted-foreground">
                           {user.email}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {user.phone_number || 'Ingen telefon'}
                         </TableCell>
                         <TableCell>
                           <Badge
@@ -288,6 +435,14 @@ const UserManagement = () => {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleEditUser(user)}
+                            >
+                              <Edit2 className="h-4 w-4 mr-1" />
+                              Rediger
+                            </Button>
                             {activeBan ? (
                               <Button
                                 size="sm"
@@ -320,6 +475,213 @@ const UserManagement = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Edit User Dialog */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Rediger bruker</DialogTitle>
+            <DialogDescription>
+              Oppdater brukerinformasjon for {selectedUser?.full_name}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {/* Avatar */}
+            {selectedUser?.avatar_url && (
+              <div className="flex justify-center">
+                <Avatar className="h-24 w-24">
+                  <AvatarImage src={selectedUser.avatar_url} />
+                  <AvatarFallback className="text-2xl">
+                    {selectedUser.full_name.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </div>
+            )}
+
+            {/* Basic Info */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Fullt navn</Label>
+                <Input
+                  value={editForm.full_name || ''}
+                  onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>E-post</Label>
+                <Input
+                  type="email"
+                  value={editForm.email || ''}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Telefonnummer</Label>
+                <Input
+                  value={editForm.phone_number || ''}
+                  onChange={(e) => setEditForm({ ...editForm, phone_number: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Fødselsdato</Label>
+                <Input
+                  type="date"
+                  value={editForm.date_of_birth || ''}
+                  onChange={(e) => setEditForm({ ...editForm, date_of_birth: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Coins</Label>
+                <Input
+                  type="number"
+                  value={editForm.coins || 0}
+                  onChange={(e) => setEditForm({ ...editForm, coins: parseInt(e.target.value) })}
+                />
+              </div>
+              <div>
+                <Label>Plassering</Label>
+                <Input
+                  value={editForm.location || ''}
+                  onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                />
+              </div>
+            </div>
+
+            {/* Bio */}
+            <div>
+              <Label>Bio</Label>
+              <Textarea
+                value={editForm.bio || ''}
+                onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
+                rows={3}
+              />
+            </div>
+
+            {/* Addresses */}
+            <div className="space-y-4">
+              <h3 className="font-semibold">Adresser</h3>
+              <div className="grid gap-4">
+                <div>
+                  <Label>Hjemmeadresse</Label>
+                  <Input
+                    value={editForm.home_address || ''}
+                    onChange={(e) => setEditForm({ ...editForm, home_address: e.target.value })}
+                  />
+                  <div className="flex items-center gap-2 mt-2">
+                    <Switch
+                      checked={editForm.hide_home_address || false}
+                      onCheckedChange={(checked) => setEditForm({ ...editForm, hide_home_address: checked })}
+                    />
+                    <Label className="text-sm">Skjul hjemmeadresse</Label>
+                  </div>
+                </div>
+                <div>
+                  <Label>Skoleadresse</Label>
+                  <Input
+                    value={editForm.school_address || ''}
+                    onChange={(e) => setEditForm({ ...editForm, school_address: e.target.value })}
+                  />
+                  <div className="flex items-center gap-2 mt-2">
+                    <Switch
+                      checked={editForm.hide_school_address || false}
+                      onCheckedChange={(checked) => setEditForm({ ...editForm, hide_school_address: checked })}
+                    />
+                    <Label className="text-sm">Skjul skoleadresse</Label>
+                  </div>
+                </div>
+                <div>
+                  <Label>Møteadresse</Label>
+                  <Input
+                    value={editForm.meeting_address || ''}
+                    onChange={(e) => setEditForm({ ...editForm, meeting_address: e.target.value })}
+                  />
+                  <div className="flex items-center gap-2 mt-2">
+                    <Switch
+                      checked={editForm.hide_meeting_address || false}
+                      onCheckedChange={(checked) => setEditForm({ ...editForm, hide_meeting_address: checked })}
+                    />
+                    <Label className="text-sm">Skjul møteadresse</Label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* School & Parent */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Skolenavn</Label>
+                <Input
+                  value={editForm.school_name || ''}
+                  onChange={(e) => setEditForm({ ...editForm, school_name: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Forelder e-post</Label>
+                <Input
+                  type="email"
+                  value={editForm.parent_email || ''}
+                  onChange={(e) => setEditForm({ ...editForm, parent_email: e.target.value })}
+                />
+              </div>
+            </div>
+
+            {/* Notifications */}
+            <div className="space-y-3">
+              <h3 className="font-semibold">Varslinger</h3>
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={editForm.notification_messages || false}
+                  onCheckedChange={(checked) => setEditForm({ ...editForm, notification_messages: checked })}
+                />
+                <Label>Meldingsvarsler</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={editForm.notification_offers || false}
+                  onCheckedChange={(checked) => setEditForm({ ...editForm, notification_offers: checked })}
+                />
+                <Label>Tilbudsvarsler</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={editForm.notification_searches || false}
+                  onCheckedChange={(checked) => setEditForm({ ...editForm, notification_searches: checked })}
+                />
+                <Label>Søkevarsler</Label>
+              </div>
+            </div>
+
+            {/* Status Flags */}
+            <div className="space-y-3">
+              <h3 className="font-semibold">Status</h3>
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={editForm.phone_verified || false}
+                  onCheckedChange={(checked) => setEditForm({ ...editForm, phone_verified: checked })}
+                />
+                <Label>Telefon verifisert</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={editForm.parent_approved || false}
+                  onCheckedChange={(checked) => setEditForm({ ...editForm, parent_approved: checked })}
+                />
+                <Label>Forelder godkjent</Label>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
+              Avbryt
+            </Button>
+            <Button onClick={handleUpdateUser}>
+              Lagre endringer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Ban Dialog */}
       <Dialog open={banDialogOpen} onOpenChange={setBanDialogOpen}>
