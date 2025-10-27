@@ -235,8 +235,11 @@ const UserManagement = () => {
 
       // Update profile data - persist email/phone directly in profiles
       const profileUpdates: any = { ...updates };
+      // Remove non-column and relation fields
       delete profileUpdates.user_roles;
       delete profileUpdates.user_bans;
+      delete profileUpdates.listings_count;
+      delete profileUpdates.id;
       
       // Also update email and phone directly in profiles for immediate consistency
       if (updates.email) profileUpdates.email = updates.email;
