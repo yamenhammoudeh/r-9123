@@ -30,7 +30,7 @@ import {
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Search, Ban, UserX, Edit2, Shield } from 'lucide-react';
+import { Search, Ban, UserX, Edit2, Shield, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -376,14 +376,12 @@ const UserManagement = () => {
     });
   };
 
-  const handleDeleteUser = () => {
-    if (!selectedUser) return;
-    
-    if (!confirm(`Er du sikker på at du vil slette ${selectedUser.full_name}? Dette kan ikke angres!`)) {
+  const handleDeleteUser = (userId: string, userName: string) => {
+    if (!confirm(`Er du sikker på at du vil slette ${userName}? Dette kan ikke angres!`)) {
       return;
     }
     
-    deleteUserMutation.mutate(selectedUser.id);
+    deleteUserMutation.mutate(userId);
   };
 
   const getActiveBan = (user: any) => {
@@ -528,6 +526,14 @@ const UserManagement = () => {
                                 Utesteng
                               </Button>
                             )}
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => handleDeleteUser(user.id, user.full_name)}
+                            >
+                              <Trash2 className="h-4 w-4 mr-1" />
+                              Slett
+                            </Button>
                           </div>
                         </TableCell>
                       </TableRow>
@@ -778,7 +784,7 @@ const UserManagement = () => {
           <DialogFooter className="flex justify-between items-center">
             <Button 
               variant="destructive" 
-              onClick={handleDeleteUser}
+              onClick={() => selectedUser && handleDeleteUser(selectedUser.id, selectedUser.full_name)}
               className="mr-auto"
             >
               <UserX className="h-4 w-4 mr-2" />
