@@ -60,12 +60,27 @@ serve(async (req) => {
       .update({ verified: true })
       .eq('id', attempts[0].id);
 
-    // Check if user exists with this phone number
-    const { data: existingProfile } = await supabaseAdmin
+    // Check if user exists with this phone number (normalize common formats)
+    const digits = phone_number.replace(/[^0-9]/g, '');
+    const variants = Array.from(new Set([
+      phone_number,
+      digits,
+      digits.startsWith('47') ? digits.slice(2) : undefined, // local NO without country
+      digits.startsWith('0047') ? digits.slice(4) : undefined,
+      `+${digits}`,
+    ].filter(Boolean)));
+
+    const { data: profileRows, error: profileError } = await supabaseAdmin
       .from('profiles')
       .select('id, phone_number, full_name')
-      .eq('phone_number', phone_number)
-      .single();
+      .in('phone_number', variants as string[])
+      .limit(1);
+
+    if (profileError) {
+      console.error('Profile lookup error:', profileError);
+    }
+
+    const existingProfile = profileRows && profileRows.length > 0 ? profileRows[0] : null;
 
     if (existingProfile) {
       // Existing user - generate magic link for automatic login
