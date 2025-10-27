@@ -197,6 +197,26 @@ export const SMSAuthForm = () => {
           const { data: { user } } = await supabase.auth.getUser();
           const userName = result.full_name || user?.user_metadata?.full_name || "venn";
           
+          // Update profile with verified phone number if it's missing
+          if (user && result.user_id) {
+            const fullPhone = countryCode + phoneNumber;
+            const { data: profile } = await supabase
+              .from('profiles')
+              .select('phone_number')
+              .eq('id', result.user_id)
+              .single();
+            
+            if (profile && !profile.phone_number) {
+              await supabase
+                .from('profiles')
+                .update({ 
+                  phone_number: fullPhone,
+                  phone_verified: true 
+                })
+                .eq('id', result.user_id);
+            }
+          }
+          
           // Show personalized welcome message
           toast({
             title: `Hei, ${userName}! 👋`,

@@ -70,7 +70,7 @@ serve(async (req) => {
       `+${digits}`,
     ].filter(Boolean)));
 
-    const { data: profileRows, error: profileError } = await supabaseAdmin
+    let { data: profileRows, error: profileError } = await supabaseAdmin
       .from('profiles')
       .select('id, phone_number, full_name')
       .in('phone_number', variants as string[])
@@ -80,7 +80,18 @@ serve(async (req) => {
       console.error('Profile lookup error:', profileError);
     }
 
-    const existingProfile = profileRows && profileRows.length > 0 ? profileRows[0] : null;
+    let existingProfile = profileRows && profileRows.length > 0 ? profileRows[0] : null;
+
+    // Fallback: search with ilike for formats with spaces or other variations
+    if (!existingProfile) {
+      const { data: fallbackRows } = await supabaseAdmin
+        .from('profiles')
+        .select('id, phone_number, full_name')
+        .or(`phone_number.ilike.%${digits}%,phone_number.ilike.%+47${digits.startsWith('47') ? digits.slice(2) : digits}%`)
+        .limit(1);
+      
+      existingProfile = fallbackRows && fallbackRows.length > 0 ? fallbackRows[0] : null;
+    }
 
     if (existingProfile) {
       // Existing user - generate magic link for automatic login
