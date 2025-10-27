@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, X, Image as ImageIcon } from 'lucide-react';
+import { Upload, X, Image as ImageIcon, GripVertical, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const WelcomePageSettings = () => {
   const { toast } = useToast();
@@ -206,6 +206,20 @@ const WelcomePageSettings = () => {
     }
   };
 
+  const handleMoveImage = (index: number, direction: 'left' | 'right') => {
+    const newIndex = direction === 'left' ? index - 1 : index + 1;
+    if (newIndex < 0 || newIndex >= imageUrls.length) return;
+
+    const newUrls = [...imageUrls];
+    [newUrls[index], newUrls[newIndex]] = [newUrls[newIndex], newUrls[index]];
+    setImageUrls(newUrls);
+    
+    toast({
+      title: 'Flyttet',
+      description: 'Bilderekkefølgen er endret. Husk å lagre endringene.',
+    });
+  };
+
   if (isLoading) {
     return <div>Laster...</div>;
   }
@@ -325,16 +339,38 @@ const WelcomePageSettings = () => {
                       alt={`Bilde ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
+                    <div className="absolute top-2 left-2 bg-background/80 backdrop-blur-sm px-2 py-1 rounded text-xs font-medium">
+                      #{index + 1}
+                    </div>
                   </div>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => handleRemoveImage(index)}
-                    className="w-full"
-                  >
-                    <X className="w-4 h-4 mr-2" />
-                    Fjern
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleMoveImage(index, 'left')}
+                      disabled={index === 0}
+                      className="flex-1"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleMoveImage(index, 'right')}
+                      disabled={index === imageUrls.length - 1}
+                      className="flex-1"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => handleRemoveImage(index)}
+                      className="flex-1"
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>

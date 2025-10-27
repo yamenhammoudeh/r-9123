@@ -263,10 +263,11 @@ const UserManagement = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       setEditDialogOpen(false);
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error('User update error:', error);
       toast({
         title: 'Feil',
-        description: 'Kunne ikke oppdatere bruker.',
+        description: `Kunne ikke oppdatere bruker: ${error.message || 'Ukjent feil'}`,
         variant: 'destructive',
       });
     },
