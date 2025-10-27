@@ -230,12 +230,16 @@ const UserManagement = () => {
         profileUpdates.phone_number = updates.phone || updates.phone_number;
       }
 
-      const { error: profileError } = await supabase
+      const { data: updatedRows, error: profileError } = await supabase
         .from('profiles')
         .update(profileUpdates)
-        .eq('id', userId);
+        .eq('id', userId)
+        .select('id');
 
       if (profileError) throw profileError;
+      if (!updatedRows || updatedRows.length === 0) {
+        throw new Error('Ingen rader ble oppdatert (mangler rettigheter?).');
+      }
 
       // Log audit
       await supabase.from('admin_audit_log').insert({
