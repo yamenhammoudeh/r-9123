@@ -65,9 +65,24 @@ const AuthPage = () => {
         toast.error('Kunne ikke fullføre innlogging. Prøv igjen.');
         return;
       }
+
+      // Get user profile to show personalized welcome
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('id', user.id)
+          .single();
+        
+        const userName = profile?.full_name?.split(' ')[0] || 'tilbake';
+        toast.success(`Velkommen ${userName}!`);
+      } else {
+        toast.success('Velkommen!');
+      }
+
       // Clear hash and go home
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
-      toast.success('Velkommen! Du er nå logget inn');
       navigate('/');
     };
 

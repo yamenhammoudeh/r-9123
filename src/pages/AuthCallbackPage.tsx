@@ -42,11 +42,28 @@ export default function AuthCallbackPage() {
             // Clear hash to prevent re-processing
             window.history.replaceState(null, '', window.location.pathname);
 
-            setStatus('success');
-            toast({
-              title: "Velkommen!",
-              description: "Du er nå logget inn",
-            });
+            // Get user profile to show personalized welcome
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+              const { data: profile } = await supabase
+                .from('profiles')
+                .select('full_name')
+                .eq('id', user.id)
+                .single();
+              
+              const userName = profile?.full_name?.split(' ')[0] || 'tilbake';
+              setStatus('success');
+              toast({
+                title: `Velkommen ${userName}!`,
+                description: "Du er nå logget inn",
+              });
+            } else {
+              setStatus('success');
+              toast({
+                title: "Velkommen!",
+                description: "Du er nå logget inn",
+              });
+            }
             
             // Wait a moment for auth state to propagate
             setTimeout(() => {
