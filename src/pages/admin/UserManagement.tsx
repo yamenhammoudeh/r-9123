@@ -288,32 +288,21 @@ const UserManagement = () => {
 
   const deleteUserMutation = useMutation({
     mutationFn: async (userId: string) => {
-      // First, delete all user's listings
-      const { error: listingsError } = await supabase
-        .from('listings')
-        .delete()
-        .eq('user_id', userId);
-      
-      if (listingsError) {
-        console.error('Error deleting listings:', listingsError);
-        throw new Error('Kunne ikke slette brukerens annonser');
-      }
-
-      // Delete user from auth (will cascade delete profile and related data)
-      const { error: authError } = await supabase.auth.admin.deleteUser(userId);
-      if (authError) {
-        console.error('Error deleting user:', authError);
-        throw new Error('Kunne ikke slette bruker');
-      }
-
-      // Log audit
-      await supabase.from('admin_audit_log').insert({
-        admin_id: currentUser?.id,
-        action: 'user_deleted',
-        entity_type: 'user',
-        entity_id: userId,
-        details: {},
+      const { data, error } = await supabase.functions.invoke('delete-user', {
+        body: { userId },
       });
+
+      if (error) {
+        console.error('Error from delete-user function:', error);
+        throw new Error(error.message || 'Kunne ikke slette bruker');
+      }
+
+      if (data?.error) {
+        console.error('Error in delete-user response:', data.error);
+        throw new Error(data.error);
+      }
+
+      return data;
     },
     onSuccess: () => {
       toast({
