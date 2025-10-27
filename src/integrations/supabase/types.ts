@@ -1087,6 +1087,7 @@ export type Database = {
           cover_image_url: string | null
           created_at: string
           date_of_birth: string | null
+          email: string | null
           full_name: string
           has_seen_product_tour: boolean | null
           hashed_email: string | null
@@ -1104,6 +1105,7 @@ export type Database = {
           parent_approved: boolean | null
           parent_consent_verified: boolean | null
           parent_email: string | null
+          phone: string | null
           phone_number: string | null
           phone_verified: boolean | null
           referral_code: string | null
@@ -1119,6 +1121,7 @@ export type Database = {
           cover_image_url?: string | null
           created_at?: string
           date_of_birth?: string | null
+          email?: string | null
           full_name: string
           has_seen_product_tour?: boolean | null
           hashed_email?: string | null
@@ -1136,6 +1139,7 @@ export type Database = {
           parent_approved?: boolean | null
           parent_consent_verified?: boolean | null
           parent_email?: string | null
+          phone?: string | null
           phone_number?: string | null
           phone_verified?: boolean | null
           referral_code?: string | null
@@ -1151,6 +1155,7 @@ export type Database = {
           cover_image_url?: string | null
           created_at?: string
           date_of_birth?: string | null
+          email?: string | null
           full_name?: string
           has_seen_product_tour?: boolean | null
           hashed_email?: string | null
@@ -1168,6 +1173,7 @@ export type Database = {
           parent_approved?: boolean | null
           parent_consent_verified?: boolean | null
           parent_email?: string | null
+          phone?: string | null
           phone_number?: string | null
           phone_verified?: boolean | null
           referral_code?: string | null

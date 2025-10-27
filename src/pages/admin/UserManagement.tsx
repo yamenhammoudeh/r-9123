@@ -40,6 +40,7 @@ type UserWithEmail = {
   id: string;
   full_name: string;
   email: string;
+  phone?: string;
   coins: number;
   avatar_url?: string;
   cover_image_url?: string;
@@ -84,6 +85,8 @@ const UserManagement = () => {
         .select(`
           id,
           full_name,
+          email,
+          phone,
           coins,
           avatar_url,
           cover_image_url,
@@ -121,51 +124,14 @@ const UserManagement = () => {
         .select('*')
         .eq('is_active', true);
 
-      // Fetch auth users to get emails (admin only operation)
-      const { data: { users: authUsers }, error: authError } = await supabase.auth.admin.listUsers();
-      
-      if (authError) {
-        console.error('Could not fetch auth users:', authError);
-        return profiles?.map(profile => ({
-          id: profile.id,
-          full_name: profile.full_name,
-          email: 'Ingen e-post',
-          coins: profile.coins,
-          user_roles: profile.user_roles,
-          user_bans: bans?.filter(ban => ban.user_id === profile.id) || [],
-        })) || [];
-      }
-
-      // Merge email data and bans
+      // Map profiles with bans - email and phone are now directly in profiles!
       const usersWithEmails: UserWithEmail[] = profiles?.map(profile => {
-        const authUser = authUsers?.find((u: any) => u.id === profile.id);
         const userBans = bans?.filter(ban => ban.user_id === profile.id) || [];
         
         return {
-          id: profile.id,
-          full_name: profile.full_name,
-          email: authUser?.email || 'Ingen e-post',
-          coins: profile.coins,
-          avatar_url: profile.avatar_url,
-          cover_image_url: profile.cover_image_url,
-          bio: profile.bio,
-          location: profile.location,
-          phone_number: profile.phone_number,
-          home_address: profile.home_address,
-          school_address: profile.school_address,
-          meeting_address: profile.meeting_address,
-          school_name: profile.school_name,
-          parent_email: profile.parent_email,
-          date_of_birth: profile.date_of_birth,
-          hide_home_address: profile.hide_home_address,
-          hide_school_address: profile.hide_school_address,
-          hide_meeting_address: profile.hide_meeting_address,
-          phone_verified: profile.phone_verified,
-          parent_approved: profile.parent_approved,
-          notification_messages: profile.notification_messages,
-          notification_offers: profile.notification_offers,
-          notification_searches: profile.notification_searches,
-          user_roles: profile.user_roles,
+          ...profile,
+          email: profile.email || 'Ingen e-post',
+          phone: profile.phone || profile.phone_number || '',
           user_bans: userBans,
         };
       }) || [];
@@ -248,20 +214,30 @@ const UserManagement = () => {
     mutationFn: async (data: { userId: string; updates: Partial<UserWithEmail> }) => {
       const { userId, updates } = data;
 
-      // Update email in auth if changed
-      if (updates.email) {
+      // Update auth.users if email or phone changed
+      const authUpdates: any = {};
+      if (updates.email) authUpdates.email = updates.email;
+      if (updates.phone || updates.phone_number) authUpdates.phone = updates.phone || updates.phone_number;
+      
+      if (Object.keys(authUpdates).length > 0) {
         const { error: authError } = await supabase.auth.admin.updateUserById(
           userId,
-          { email: updates.email }
+          authUpdates
         );
         if (authError) throw authError;
       }
 
-      // Update profile data
+      // Update profile data - trigger will auto-sync email/phone from auth.users
       const profileUpdates: any = { ...updates };
-      delete profileUpdates.email;
       delete profileUpdates.user_roles;
       delete profileUpdates.user_bans;
+      
+      // Also update email and phone directly in profiles for immediate consistency
+      if (updates.email) profileUpdates.email = updates.email;
+      if (updates.phone || updates.phone_number) {
+        profileUpdates.phone = updates.phone || updates.phone_number;
+        profileUpdates.phone_number = updates.phone || updates.phone_number;
+      }
 
       const { error: profileError } = await supabase
         .from('profiles')
@@ -347,7 +323,11 @@ const UserManagement = () => {
 
   const handleEditUser = (user: UserWithEmail) => {
     setSelectedUser(user);
-    setEditForm(user);
+    setEditForm({
+      ...user,
+      email: user.email || '',
+      phone_number: user.phone || user.phone_number || '',
+    });
     setEditDialogOpen(true);
   };
 
@@ -446,7 +426,7 @@ const UserManagement = () => {
                           {user.email}
                         </TableCell>
                         <TableCell className="text-muted-foreground">
-                          {user.phone_number || 'Ingen telefon'}
+                          {user.phone || user.phone_number || 'Ingen telefon'}
                         </TableCell>
                         <TableCell>
                           <Badge
