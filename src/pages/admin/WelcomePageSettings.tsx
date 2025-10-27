@@ -168,7 +168,7 @@ const WelcomePageSettings = () => {
         .from('onboarding-images')
         .getPublicUrl(fileName);
 
-      setImageUrls([...imageUrls, publicUrl]);
+      setImageUrls(prevUrls => [...prevUrls, publicUrl]);
 
       toast({
         title: 'Lastet opp!',
