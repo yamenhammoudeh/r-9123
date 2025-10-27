@@ -319,7 +319,52 @@ export const SMSAuthForm = () => {
         }
       });
 
-      if (error) throw error;
+      if (error) {
+        // Check if user already exists
+        if (error.message?.includes('already registered') || error.message?.includes('already been registered')) {
+          toast({
+            title: "Du har allerede en konto! 👋",
+            description: "Prøver å logge deg inn med SMS-verifiseringen...",
+          });
+          
+          // Try to login with the verified phone number using password
+          const { error: loginError } = await supabase.auth.signInWithPassword({
+            email,
+            password
+          });
+          
+          if (loginError) {
+            // Password doesn't match, show helpful message
+            toast({
+              title: "Glemt passord?",
+              description: "Du har allerede en konto med denne e-posten. Vennligst logg inn med ditt eksisterende passord eller tilbakestill det.",
+              variant: "destructive"
+            });
+            // Redirect to regular login
+            setTimeout(() => navigate('/auth'), 2000);
+          } else {
+            // Login successful, update profile with phone number
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+              await supabase.from('profiles').update({
+                phone_number: fullPhone,
+                phone_verified: true,
+                date_of_birth: format(dateOfBirth, 'yyyy-MM-dd'),
+                home_address: address
+              }).eq('id', user.id);
+            }
+            
+            toast({
+              title: "Velkommen tilbake! 🎉",
+              description: "Du er nå logget inn"
+            });
+            navigate("/");
+          }
+          setIsLoading(false);
+          return;
+        }
+        throw error;
+      }
 
       toast({
         title: "Konto opprettet! 🎉",
