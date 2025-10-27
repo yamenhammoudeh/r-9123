@@ -108,24 +108,23 @@ serve(async (req) => {
         );
       }
 
-      // Generate session tokens for the user
-      // Use email if available, otherwise create a placeholder
+      // Generate magic link for automatic login
       const userEmail = authUser.user.email || `${existingProfile.id}@placeholder.local`;
       
-      const { data: sessionData, error: sessionError } = await supabaseAdmin.auth.admin.generateLink({
+      const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
         type: 'magiclink',
         email: userEmail,
       });
 
-      if (sessionError) {
-        console.error('Error generating session:', sessionError);
+      if (linkError) {
+        console.error('Error generating magic link:', linkError);
         return new Response(
-          JSON.stringify({ error: 'Kunne ikke opprette sesjon' }),
+          JSON.stringify({ error: 'Kunne ikke opprette innloggingslenke' }),
           { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
       
-      console.log('Session created for existing user');
+      console.log('Magic link created for existing user');
       return new Response(
         JSON.stringify({ 
           user_exists: true,
@@ -133,8 +132,7 @@ serve(async (req) => {
           phone_number,
           user_id: existingProfile.id,
           full_name: existingProfile.full_name,
-          access_token: sessionData.properties.access_token,
-          refresh_token: sessionData.properties.refresh_token,
+          action_link: linkData.properties.action_link,
           message: 'Verifisert! Logger inn...'
         }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

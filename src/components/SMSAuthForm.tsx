@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-type SMSAuthStep = "phone" | "otp" | "password" | "details";
+type SMSAuthStep = "phone" | "otp" | "password" | "details" | "link-account";
 
 const COUNTRIES = [
   { code: '+47', name: 'Norge', flag: '🇳🇴' },
@@ -33,6 +33,7 @@ export const SMSAuthForm = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [linkEmail, setLinkEmail] = useState("");
   const [resendCooldownSeconds, setResendCooldownSeconds] = useState(0);
 
   // Parse and simplify error messages from backend functions (Twilio, config, rate limits)
@@ -174,75 +175,25 @@ export const SMSAuthForm = () => {
         return;
       }
 
-      if (result.user_exists) {
-        // Automatically sign in existing user with the tokens from backend
-        if (result.access_token && result.refresh_token) {
-          const { error: sessionError } = await supabase.auth.setSession({
-            access_token: result.access_token,
-            refresh_token: result.refresh_token
-          });
-
-          if (sessionError) {
-            console.error('Session error:', sessionError);
-            toast({
-              title: "Innloggingsfeil",
-              description: "Kunne ikke opprette sesjon. Prøv igjen.",
-              variant: "destructive"
-            });
-            setIsLoading(false);
-            return;
-          }
-          
-          // Get user profile to show personalized message
-          const { data: { user } } = await supabase.auth.getUser();
-          const userName = result.full_name || user?.user_metadata?.full_name || "venn";
-          
-          // Update profile with verified phone number if it's missing
-          if (user && result.user_id) {
-            const fullPhone = countryCode + phoneNumber;
-            const { data: profile } = await supabase
-              .from('profiles')
-              .select('phone_number')
-              .eq('id', result.user_id)
-              .single();
-            
-            if (profile && !profile.phone_number) {
-              await supabase
-                .from('profiles')
-                .update({ 
-                  phone_number: fullPhone,
-                  phone_verified: true 
-                })
-                .eq('id', result.user_id);
-            }
-          }
-          
-          // Show personalized welcome message
-          toast({
-            title: `Hei, ${userName}! 👋`,
-            description: "Er du klar for å gjøre noen gode avtaler i regionen?",
-            duration: 4000,
-          });
-          
-          // Navigate after a short delay to let user see the message
-          setTimeout(() => {
-            navigate('/');
-          }, 1500);
-        } else {
-          // Fallback - should not happen with proper backend
-          toast({
-            title: "Innlogging feilet",
-            description: "Kunne ikke fullføre innloggingen. Prøv igjen.",
-            variant: "destructive"
-          });
-        }
-      } else {
-        // New user - collect details
+      if (result.user_exists && result.action_link) {
+        // Existing user - redirect to magic link for automatic login
         toast({
           title: "Verifisert! ✅",
-          description: "Fullfør registreringen nedenfor",
+          description: "Logger deg inn...",
         });
-        setStep("details");
+        
+        // Redirect to magic link - this will automatically set the session
+        window.location.href = result.action_link;
+      } else if (result.user_exists) {
+        // Fallback if no action_link (shouldn't happen)
+        toast({
+          title: "Velkommen tilbake! 👋",
+          description: "Vennligst logg inn med passordet ditt",
+        });
+        setStep("password");
+      } else {
+        // New user - show account linking option first
+        setStep("link-account");
       }
     } catch (error: any) {
       console.error('Verification error:', error);
@@ -287,6 +238,57 @@ export const SMSAuthForm = () => {
         title: "Innlogging feilet",
         description: error.message || "Feil passord eller telefonnummer",
         variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const linkPhoneToAccount = async () => {
+    if (!linkEmail) {
+      toast({
+        title: "E-post påkrevd",
+        description: "Vennligst skriv inn e-postadressen din",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const fullPhone = countryCode + phoneNumber;
+      
+      const { data: result, error } = await supabase.functions.invoke('link-phone-to-user', {
+        body: { 
+          phone_number: fullPhone,
+          code: otp,
+          email: linkEmail,
+          redirect_to: window.location.origin
+        }
+      });
+
+      if (error) throw error;
+
+      if (result.error) {
+        throw new Error(result.error);
+      }
+
+      if (result.linked && result.action_link) {
+        toast({
+          title: "Telefon koblet! ✅",
+          description: "Logger deg inn...",
+        });
+        
+        // Redirect to magic link for automatic login
+        window.location.href = result.action_link;
+      }
+    } catch (error: any) {
+      console.error('Account linking error:', error);
+      const errorMessage = formatFunctionsError(error);
+      toast({
+        title: "Koblingsfeil",
+        description: errorMessage,
+        variant: "destructive",
       });
     } finally {
       setIsLoading(false);
@@ -529,9 +531,82 @@ export const SMSAuthForm = () => {
     );
   }
 
+  // Link Account Step (for existing users without phone)
+  if (step === "link-account") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setStep("phone")}
+          className="absolute top-4 left-4"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+
+        <Card className="w-full max-w-md shadow-xl">
+          <CardHeader className="text-center">
+            <div className="text-5xl mb-4">🔗</div>
+            <CardTitle className="text-2xl">Koble til eksisterende konto</CardTitle>
+            <CardDescription>
+              Skriv inn e-postadressen til kontoen din
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="link-email">E-postadresse</Label>
+              <Input
+                id="link-email"
+                type="email"
+                value={linkEmail}
+                onChange={(e) => setLinkEmail(e.target.value)}
+                placeholder="din@epost.no"
+                disabled={isLoading}
+                className="h-12"
+              />
+            </div>
+
+            <Button 
+              onClick={linkPhoneToAccount}
+              disabled={isLoading || !linkEmail}
+              className="w-full h-12 text-base"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Kobler til konto...
+                </>
+              ) : (
+                'Koble til kontoen min'
+              )}
+            </Button>
+
+            <Button 
+              onClick={() => setStep('details')}
+              variant="ghost"
+              className="w-full"
+              disabled={isLoading}
+            >
+              Jeg har ikke en konto
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   // Additional Details Step (for new users)
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4">
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => setStep("link-account")}
+        className="absolute top-4 left-4"
+      >
+        <ArrowLeft className="h-5 w-5" />
+      </Button>
+
       <Card className="w-full max-w-md shadow-xl">
         <CardHeader className="text-center">
           <div className="text-5xl mb-4">👤</div>
