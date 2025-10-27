@@ -296,6 +296,38 @@ const UserManagement = () => {
     },
   });
 
+  const deleteUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      // Delete user from auth (will cascade delete profile and related data)
+      const { error } = await supabase.auth.admin.deleteUser(userId);
+      if (error) throw error;
+
+      // Log audit
+      await supabase.from('admin_audit_log').insert({
+        admin_id: currentUser?.id,
+        action: 'user_deleted',
+        entity_type: 'user',
+        entity_id: userId,
+        details: {},
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Bruker slettet',
+        description: 'Brukeren har blitt permanent slettet.',
+      });
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      setEditDialogOpen(false);
+    },
+    onError: () => {
+      toast({
+        title: 'Feil',
+        description: 'Kunne ikke slette bruker.',
+        variant: 'destructive',
+      });
+    },
+  });
+
   const handleBanUser = () => {
     if (!selectedUser || !banReason.trim()) {
       toast({
@@ -326,6 +358,16 @@ const UserManagement = () => {
       userId: selectedUser.id,
       updates: editForm,
     });
+  };
+
+  const handleDeleteUser = () => {
+    if (!selectedUser) return;
+    
+    if (!confirm(`Er du sikker på at du vil slette ${selectedUser.full_name}? Dette kan ikke angres!`)) {
+      return;
+    }
+    
+    deleteUserMutation.mutate(selectedUser.id);
   };
 
   const getActiveBan = (user: any) => {
@@ -672,13 +714,23 @@ const UserManagement = () => {
             </div>
           </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
-              Avbryt
+          <DialogFooter className="flex justify-between items-center">
+            <Button 
+              variant="destructive" 
+              onClick={handleDeleteUser}
+              className="mr-auto"
+            >
+              <UserX className="h-4 w-4 mr-2" />
+              Slett bruker
             </Button>
-            <Button onClick={handleUpdateUser}>
-              Lagre endringer
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
+                Avbryt
+              </Button>
+              <Button onClick={handleUpdateUser}>
+                Lagre endringer
+              </Button>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
