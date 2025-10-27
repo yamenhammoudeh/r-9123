@@ -23,14 +23,14 @@ const WelcomePage = () => {
   const { user } = useAuth();
   const [imagesUploaded, setImagesUploaded] = useState(false);
 
-  // Fetch welcome page settings
+  // Fetch welcome page settings and auth settings
   const { data: settings } = useQuery({
     queryKey: ['welcome-page-settings'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('admin_settings')
         .select('*')
-        .eq('category', 'welcome_page');
+        .in('category', ['welcome_page', 'auth']);
 
       if (error) throw error;
 
@@ -49,6 +49,10 @@ const WelcomePage = () => {
         termsText: config.terms_text?.text || 'Ved å fortsette godtar du våre',
         termsLinkText: config.terms_link_text?.text || 'vilkår',
         privacyLinkText: config.privacy_link_text?.text || 'personvernerklæring',
+        // Auth provider settings
+        vippsEnabled: config.vipps_enabled?.enabled === true,
+        emailEnabled: config.email_password_enabled?.enabled !== false,
+        smsEnabled: config.phone_enabled?.enabled !== false,
       };
     },
   });
@@ -119,34 +123,40 @@ const WelcomePage = () => {
 
         {/* Auth Buttons */}
         <div className="space-y-3">
-          {/* Primary Button - Vipps */}
-          <Button
-            onClick={() => navigate("/auth?method=vipps")}
-            className="w-full h-14 text-lg font-semibold rounded-2xl shadow-lg"
-          >
-            <Smartphone className="mr-3 h-6 w-6" />
-            {settings?.primaryButtonText || 'Fortsett med Vipps'}
-          </Button>
+          {/* Primary Button - Vipps (only if enabled) */}
+          {settings?.vippsEnabled && (
+            <Button
+              onClick={() => navigate("/auth?method=vipps")}
+              className="w-full h-14 text-lg font-semibold rounded-2xl shadow-lg"
+            >
+              <Smartphone className="mr-3 h-6 w-6" />
+              {settings?.primaryButtonText || 'Fortsett med Vipps'}
+            </Button>
+          )}
 
           {/* Secondary Buttons Row */}
           <div className="grid grid-cols-2 gap-3">
-            <Button
-              onClick={() => navigate("/auth?method=sms")}
-              variant="outline"
-              className="h-14 text-base font-semibold rounded-2xl border-2"
-            >
-              <MessageSquare className="mr-2 h-5 w-5" />
-              {settings?.smsButtonText || 'Bruk SMS'}
-            </Button>
+            {settings?.smsEnabled && (
+              <Button
+                onClick={() => navigate("/auth?method=sms")}
+                variant="outline"
+                className="h-14 text-base font-semibold rounded-2xl border-2"
+              >
+                <MessageSquare className="mr-2 h-5 w-5" />
+                {settings?.smsButtonText || 'Bruk SMS'}
+              </Button>
+            )}
 
-            <Button
-              onClick={() => navigate("/auth?method=email")}
-              variant="outline"
-              className="h-14 text-base font-semibold rounded-2xl border-2"
-            >
-              <Mail className="mr-2 h-5 w-5" />
-              {settings?.emailButtonText || 'Bruk e-post'}
-            </Button>
+            {settings?.emailEnabled && (
+              <Button
+                onClick={() => navigate("/auth?method=email")}
+                variant="outline"
+                className="h-14 text-base font-semibold rounded-2xl border-2"
+              >
+                <Mail className="mr-2 h-5 w-5" />
+                {settings?.emailButtonText || 'Bruk e-post'}
+              </Button>
+            )}
           </div>
         </div>
       </div>
