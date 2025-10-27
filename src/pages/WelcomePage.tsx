@@ -57,10 +57,14 @@ const WelcomePage = () => {
     },
   });
 
-  // Redirect if already logged in
+  // Redirect if already logged in (with delay to allow auth callback to complete)
   useEffect(() => {
     if (user) {
-      navigate("/");
+      // Small delay to ensure session is fully established
+      const timer = setTimeout(() => {
+        navigate("/");
+      }, 300);
+      return () => clearTimeout(timer);
     }
   }, [user, navigate]);
 
