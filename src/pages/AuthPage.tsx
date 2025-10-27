@@ -46,6 +46,34 @@ const AuthPage = () => {
   const [loginPassword, setLoginPassword] = useState("");
   const [showResetDialog, setShowResetDialog] = useState(false);
 
+  // Handle magic link/hash tokens if redirected here
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash) return;
+    const params = new URLSearchParams(hash.substring(1));
+    const accessToken = params.get('access_token');
+    const refreshToken = params.get('refresh_token');
+    if (!accessToken) return;
+
+    const setMagicSession = async () => {
+      const { error } = await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken || ''
+      });
+      if (error) {
+        console.error('AuthPage token processing error:', error);
+        toast.error('Kunne ikke fullføre innlogging. Prøv igjen.');
+        return;
+      }
+      // Clear hash and go home
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      toast.success('Velkommen! Du er nå logget inn');
+      navigate('/');
+    };
+
+    setMagicSession();
+  }, [navigate]);
+
   // Autocomplete for names
   useEffect(() => {
     if (name.length >= 2) {
