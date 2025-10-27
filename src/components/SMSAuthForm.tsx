@@ -9,12 +9,9 @@ import { Loader2, MessageSquare, ArrowLeft, MapPin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { format } from "date-fns";
-import { nb } from "date-fns/locale";
-import { cn } from "@/lib/utils";
 import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
+import { DateScrollPicker } from "@/components/ui/date-scroll-picker";
+import { format } from "date-fns";
 
 type SMSAuthStep = "phone" | "otp" | "registration-step1" | "registration-step2" | "registration-step3";
 
@@ -587,35 +584,12 @@ export const SMSAuthForm = () => {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label>Fødselsdato</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full h-12 justify-start text-left font-normal",
-                      !dateOfBirth && "text-muted-foreground"
-                    )}
-                  >
-                    {dateOfBirth ? (
-                      format(dateOfBirth, "PPP", { locale: nb })
-                    ) : (
-                      <span>Velg dato</span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={dateOfBirth}
-                    onSelect={setDateOfBirth}
-                    disabled={(date) =>
-                      date > new Date() || date < new Date("1900-01-01")
-                    }
-                    initialFocus
-                    className="pointer-events-auto"
-                  />
-                </PopoverContent>
-              </Popover>
+              <DateScrollPicker
+                value={dateOfBirth}
+                onSelect={setDateOfBirth}
+                minYear={1900}
+                maxYear={new Date().getFullYear()}
+              />
             </div>
             <Button
               onClick={() => {
