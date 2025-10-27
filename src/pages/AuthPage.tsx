@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2, ArrowLeft, ArrowRight, Sparkles, Mail, Lock, User, Phone } from "lucide-react";
 import { toast } from "sonner";
@@ -43,6 +44,7 @@ const AuthPage = () => {
   // Login state
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [showResetDialog, setShowResetDialog] = useState(false);
 
   // Autocomplete for names
   useEffect(() => {
@@ -435,17 +437,12 @@ const AuthPage = () => {
             
             <button
               type="button"
-              onClick={async () => {
+              onClick={() => {
                 if (!loginEmail) {
-                  toast.error("Vennligst skriv inn e-postadressen din");
+                  toast.error("Vennligst skriv inn e-postadressen din først");
                   return;
                 }
-                try {
-                  await supabase.auth.resetPasswordForEmail(loginEmail);
-                  toast.success("Vi sendte en tilbakestillings-lenke til " + loginEmail);
-                } catch (error) {
-                  toast.error("Kunne ikke sende tilbakestillings-lenke");
-                }
+                setShowResetDialog(true);
               }}
               className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
@@ -454,6 +451,59 @@ const AuthPage = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Password Reset Dialog */}
+      <AlertDialog open={showResetDialog} onOpenChange={setShowResetDialog}>
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-2xl flex items-center gap-2">
+              <span>🔐</span> Glemt passordet? Ingen stress!
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base space-y-4 pt-2">
+              <p className="text-foreground/90">
+                Vi sender deg en <span className="font-semibold text-primary">magisk link</span> til <span className="font-semibold">{loginEmail}</span> 📧
+              </p>
+              
+              <div className="bg-primary/5 p-4 rounded-lg border border-primary/20">
+                <p className="text-sm text-foreground/80 mb-2">
+                  💡 <span className="font-semibold">Pro tips for nytt passord:</span>
+                </p>
+                <p className="text-sm text-foreground/70">
+                  Lag et passord som er lett å huske! For eksempel:
+                </p>
+                <p className="text-base font-mono font-bold text-primary mt-2">
+                  Dame!Un!Grrr! 🦁
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  (3 ord + tegn = sterkt og kult! 🚀)
+                </p>
+              </div>
+
+              <p className="text-sm text-muted-foreground">
+                Dette er for å være <span className="text-foreground font-medium">100% sikker</span> på at det er DU som eier kontoen! 🛡️
+              </p>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Avbryt</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                try {
+                  await supabase.auth.resetPasswordForEmail(loginEmail, {
+                    redirectTo: `${window.location.origin}/auth?method=email`
+                  });
+                  toast.success("✨ Sjekk eposten din! Vi sendte deg en link til " + loginEmail);
+                } catch (error) {
+                  toast.error("Kunne ikke sende link. Prøv igjen!");
+                }
+              }}
+            >
+              Send meg link! 📬
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      
       <BottomNav />
     </div>
   );
