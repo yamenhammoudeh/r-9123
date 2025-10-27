@@ -137,6 +137,7 @@ const WelcomePageSettings = () => {
         title: 'Ugyldig fil',
         description: 'Vennligst last opp et bilde.',
       });
+      e.target.value = '';
       return;
     }
 
@@ -146,6 +147,7 @@ const WelcomePageSettings = () => {
         title: 'Filen er for stor',
         description: 'Bildet må være mindre enn 5MB.',
       });
+      e.target.value = '';
       return;
     }
 
@@ -172,12 +174,16 @@ const WelcomePageSettings = () => {
         title: 'Lastet opp!',
         description: 'Bildet er lastet opp. Husk å lagre endringene.',
       });
+      
+      // Reset input so same file can be uploaded again
+      e.target.value = '';
     } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Opplastingsfeil',
         description: error.message,
       });
+      e.target.value = '';
     } finally {
       setUploading(false);
     }
