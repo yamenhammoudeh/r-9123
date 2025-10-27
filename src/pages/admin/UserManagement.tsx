@@ -214,20 +214,11 @@ const UserManagement = () => {
     mutationFn: async (data: { userId: string; updates: Partial<UserWithEmail> }) => {
       const { userId, updates } = data;
 
-      // Update auth.users if email or phone changed
-      const authUpdates: any = {};
-      if (updates.email) authUpdates.email = updates.email;
-      if (updates.phone || updates.phone_number) authUpdates.phone = updates.phone || updates.phone_number;
-      
-      if (Object.keys(authUpdates).length > 0) {
-        const { error: authError } = await supabase.auth.admin.updateUserById(
-          userId,
-          authUpdates
-        );
-        if (authError) throw authError;
-      }
+      // Skipping direct auth user updates on the client.
+      // Email/phone will be stored on profiles only here to avoid permission errors.
 
-      // Update profile data - trigger will auto-sync email/phone from auth.users
+
+      // Update profile data - persist email/phone directly in profiles
       const profileUpdates: any = { ...updates };
       delete profileUpdates.user_roles;
       delete profileUpdates.user_bans;
