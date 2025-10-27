@@ -34,9 +34,18 @@ import { Search, Ban, UserX, Edit2, Shield } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 
+type UserWithEmail = {
+  id: string;
+  full_name: string;
+  email: string;
+  coins: number;
+  user_roles?: { role: string }[];
+  user_bans?: { id: string; is_active: boolean; ban_end: string | null; reason: string }[];
+};
+
 const UserManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [selectedUser, setSelectedUser] = useState<UserWithEmail | null>(null);
   const [banDialogOpen, setBanDialogOpen] = useState(false);
   const [banDuration, setBanDuration] = useState('7');
   const [banReason, setBanReason] = useState('');
@@ -44,15 +53,16 @@ const UserManagement = () => {
   const queryClient = useQueryClient();
   const { user: currentUser } = useAuth();
 
-  const { data: users, isLoading } = useQuery({
+  const { data: users, isLoading } = useQuery<UserWithEmail[]>({
     queryKey: ['admin-users', searchTerm],
     queryFn: async () => {
       let query = supabase
         .from('profiles')
         .select(`
-          *,
-          user_roles!inner(role),
-          user_bans(id, is_active, ban_end, reason)
+          id,
+          full_name,
+          coins,
+          user_roles(role)
         `)
         .order('created_at', { ascending: false });
 
@@ -60,9 +70,46 @@ const UserManagement = () => {
         query = query.ilike('full_name', `%${searchTerm}%`);
       }
 
-      const { data, error } = await query;
+      const { data: profiles, error } = await query;
       if (error) throw error;
-      return data;
+
+      // Fetch user bans separately
+      const { data: bans } = await supabase
+        .from('user_bans')
+        .select('*')
+        .eq('is_active', true);
+
+      // Fetch auth users to get emails (admin only operation)
+      const { data: { users: authUsers }, error: authError } = await supabase.auth.admin.listUsers();
+      
+      if (authError) {
+        console.error('Could not fetch auth users:', authError);
+        return profiles?.map(profile => ({
+          id: profile.id,
+          full_name: profile.full_name,
+          email: 'Ingen e-post',
+          coins: profile.coins,
+          user_roles: profile.user_roles,
+          user_bans: bans?.filter(ban => ban.user_id === profile.id) || [],
+        })) || [];
+      }
+
+      // Merge email data and bans
+      const usersWithEmails: UserWithEmail[] = profiles?.map(profile => {
+        const authUser = authUsers?.find((u: any) => u.id === profile.id);
+        const userBans = bans?.filter(ban => ban.user_id === profile.id) || [];
+        
+        return {
+          id: profile.id,
+          full_name: profile.full_name,
+          email: authUser?.email || 'Ingen e-post',
+          coins: profile.coins,
+          user_roles: profile.user_roles,
+          user_bans: userBans,
+        };
+      }) || [];
+
+      return usersWithEmails;
     },
   });
 
@@ -81,24 +128,24 @@ const UserManagement = () => {
           ? null
           : new Date(Date.now() + parseInt(duration) * 24 * 60 * 60 * 1000).toISOString();
 
-      const { error } = await supabase.from('user_bans' as any).insert({
+      const { error } = await supabase.from('user_bans').insert({
         user_id: userId,
         banned_by: currentUser?.id,
         reason,
         ban_end: banEnd,
         is_active: true,
-      } as any);
+      });
 
       if (error) throw error;
 
       // Log audit
-      await supabase.from('admin_audit_log' as any).insert({
+      await supabase.from('admin_audit_log').insert({
         admin_id: currentUser?.id,
         action: 'user_banned',
         entity_type: 'user',
         entity_id: userId,
         details: { duration, reason },
-      } as any);
+      });
     },
     onSuccess: () => {
       toast({
@@ -121,8 +168,8 @@ const UserManagement = () => {
   const unbanUserMutation = useMutation({
     mutationFn: async (banId: string) => {
       const { error } = await supabase
-        .from('user_bans' as any)
-        .update({ is_active: false } as any)
+        .from('user_bans')
+        .update({ is_active: false })
         .eq('id', banId);
 
       if (error) throw error;
@@ -204,13 +251,13 @@ const UserManagement = () => {
                 ) : (
                   users?.map((user) => {
                     const activeBan = getActiveBan(user);
-                    const role = user.user_roles[0]?.role || 'child';
+                    const role = user.user_roles?.[0]?.role || 'child';
 
                     return (
                       <TableRow key={user.id}>
                         <TableCell className="font-medium">{user.full_name}</TableCell>
                         <TableCell className="text-muted-foreground">
-                          {user.id}@user.email
+                          {user.email}
                         </TableCell>
                         <TableCell>
                           <Badge

@@ -55,6 +55,36 @@ export type Database = {
           },
         ]
       }
+      admin_audit_log: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string
+          details: Json | null
+          entity_id: string
+          entity_type: string
+          id: string
+        }
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string
+          details?: Json | null
+          entity_id: string
+          entity_type: string
+          id?: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string
+          details?: Json | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+        }
+        Relationships: []
+      }
       admin_settings: {
         Row: {
           category: string
@@ -1407,6 +1437,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_bans: {
+        Row: {
+          ban_end: string | null
+          banned_by: string
+          created_at: string
+          id: string
+          is_active: boolean
+          reason: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ban_end?: string | null
+          banned_by: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          reason: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ban_end?: string | null
+          banned_by?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          reason?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_follows: {
         Row: {
