@@ -13,7 +13,7 @@ import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete"
 import { DateScrollPicker } from "@/components/ui/date-scroll-picker";
 import { format } from "date-fns";
 
-type SMSAuthStep = "phone" | "otp" | "registration-step1" | "registration-step2" | "registration-step3";
+type SMSAuthStep = "phone" | "otp" | "registration-step1" | "email-verification" | "registration-step2" | "registration-step3";
 
 const COUNTRIES = [
   { code: '+47', name: 'Norge', flag: '🇳🇴' },
@@ -41,6 +41,7 @@ export const SMSAuthForm = () => {
   const [longitude, setLongitude] = useState<number | null>(null);
   const [resendCooldownSeconds, setResendCooldownSeconds] = useState(0);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
+  const [existingPassword, setExistingPassword] = useState("");
 
   // Parse and simplify error messages from backend functions (Twilio, config, rate limits)
   const formatFunctionsError = (error: any) => {
@@ -281,6 +282,106 @@ export const SMSAuthForm = () => {
     );
   };
 
+  const checkEmailExists = async () => {
+    setIsLoading(true);
+    try {
+      // Try to sign in with a dummy password to check if account exists
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password: 'dummy_check_password_12345_xyz'
+      });
+      
+      // If we get "Invalid login credentials", the account exists
+      // If we get "Email not confirmed" or similar, account exists
+      if (error?.message?.includes('Invalid login credentials') || 
+          error?.message?.includes('Email not confirmed')) {
+        toast({
+          title: "Vi fant kontoen din! 🔍",
+          description: "Vennligst bekreft med passordet ditt for å koble telefonnummeret",
+        });
+        setStep("email-verification");
+      } else {
+        // Account doesn't exist, continue normal registration
+        setStep("registration-step2");
+      }
+    } catch (error: any) {
+      console.error('Email check error:', error);
+      // On any error, assume new user and continue
+      setStep("registration-step2");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const linkPhoneToExistingAccount = async () => {
+    const fullPhone = countryCode + phoneNumber;
+    setIsLoading(true);
+    
+    try {
+      // Try to login with the email and password
+      const { error: loginError, data } = await supabase.auth.signInWithPassword({
+        email,
+        password: existingPassword
+      });
+      
+      if (loginError) {
+        toast({
+          title: "Feil passord",
+          description: "Passordet er feil. Prøv igjen eller tilbakestill passordet.",
+          variant: "destructive"
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      // Login successful, update profile with phone number
+      if (data.user) {
+        await supabase.from('profiles').update({
+          phone_number: fullPhone,
+          phone_verified: true
+        }).eq('id', data.user.id);
+        
+        toast({
+          title: "Telefonnummer koblet! 📱✅",
+          description: "Du er nå logget inn"
+        });
+        navigate("/");
+      }
+    } catch (error: any) {
+      toast({
+        title: "Noe gikk galt",
+        description: error.message,
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const resetPasswordForEmail = async () => {
+    setIsLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth`
+      });
+      
+      if (error) throw error;
+      
+      toast({
+        title: "E-post sendt! 📧",
+        description: `Vi sendte en tilbakestillings-lenke til ${email}`
+      });
+    } catch (error: any) {
+      toast({
+        title: "Kunne ikke sende e-post",
+        description: error.message,
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const completeSignup = async () => {
     const fullPhone = countryCode + phoneNumber;
     
@@ -319,52 +420,7 @@ export const SMSAuthForm = () => {
         }
       });
 
-      if (error) {
-        // Check if user already exists
-        if (error.message?.includes('already registered') || error.message?.includes('already been registered')) {
-          toast({
-            title: "Du har allerede en konto! 👋",
-            description: "Prøver å logge deg inn med SMS-verifiseringen...",
-          });
-          
-          // Try to login with the verified phone number using password
-          const { error: loginError } = await supabase.auth.signInWithPassword({
-            email,
-            password
-          });
-          
-          if (loginError) {
-            // Password doesn't match, show helpful message
-            toast({
-              title: "Glemt passord?",
-              description: "Du har allerede en konto med denne e-posten. Vennligst logg inn med ditt eksisterende passord eller tilbakestill det.",
-              variant: "destructive"
-            });
-            // Redirect to regular login
-            setTimeout(() => navigate('/auth'), 2000);
-          } else {
-            // Login successful, update profile with phone number
-            const { data: { user } } = await supabase.auth.getUser();
-            if (user) {
-              await supabase.from('profiles').update({
-                phone_number: fullPhone,
-                phone_verified: true,
-                date_of_birth: format(dateOfBirth, 'yyyy-MM-dd'),
-                home_address: address
-              }).eq('id', user.id);
-            }
-            
-            toast({
-              title: "Velkommen tilbake! 🎉",
-              description: "Du er nå logget inn"
-            });
-            navigate("/");
-          }
-          setIsLoading(false);
-          return;
-        }
-        throw error;
-      }
+      if (error) throw error;
 
       toast({
         title: "Konto opprettet! 🎉",
@@ -592,12 +648,95 @@ export const SMSAuthForm = () => {
                   });
                   return;
                 }
-                setStep("registration-step2");
+                checkEmailExists();
               }}
-              disabled={!name || !email || !password}
+              disabled={!name || !email || !password || isLoading}
               className="w-full h-12 text-base"
             >
-              Neste
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Sjekker...
+                </>
+              ) : (
+                "Neste"
+              )}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Email Verification Step: For existing users
+  if (step === "email-verification") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setStep("registration-step1")}
+          className="absolute top-4 left-4"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+
+        <Card className="w-full max-w-md shadow-xl">
+          <CardHeader className="text-center">
+            <div className="text-5xl mb-4">🔑</div>
+            <CardTitle className="text-2xl">Vi fant en eksisterende konto!</CardTitle>
+            <CardDescription>
+              Skriv inn passordet ditt for å koble telefonnummeret til kontoen din
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="existing-email">E-postadresse</Label>
+              <Input
+                id="existing-email"
+                type="email"
+                value={email}
+                disabled
+                className="h-12 bg-muted"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="existing-password">Passord</Label>
+              <Input
+                id="existing-password"
+                type="password"
+                placeholder="Ditt eksisterende passord"
+                value={existingPassword}
+                onChange={(e) => setExistingPassword(e.target.value)}
+                className="h-12"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && existingPassword) {
+                    linkPhoneToExistingAccount();
+                  }
+                }}
+              />
+            </div>
+            <Button
+              onClick={linkPhoneToExistingAccount}
+              disabled={!existingPassword || isLoading}
+              className="w-full h-12 text-base"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Kobler til...
+                </>
+              ) : (
+                "Koble til konto"
+              )}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={resetPasswordForEmail}
+              disabled={isLoading}
+              className="w-full"
+            >
+              Glemt passord?
             </Button>
           </CardContent>
         </Card>
