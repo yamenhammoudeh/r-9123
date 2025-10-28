@@ -139,29 +139,36 @@ const WelcomePage = () => {
           )}
 
           {/* Secondary Buttons Row */}
-          <div className="grid grid-cols-2 gap-3">
-            {settings?.smsEnabled && (
-              <Button
-                onClick={() => navigate("/auth?method=sms")}
-                variant="blue"
-                className="h-14 text-base font-semibold rounded-2xl border-2"
-              >
-                <MessageSquare className="mr-2 h-5 w-5" />
-                {settings?.smsButtonText || 'Bruk SMS'}
-              </Button>
-            )}
+          {(settings?.smsEnabled || settings?.emailEnabled) && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground text-center">
+                eller logg på med SMS eller e-post
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                {settings?.smsEnabled && (
+                  <Button
+                    onClick={() => navigate("/auth?method=sms")}
+                    variant="default"
+                    className="h-14 text-base font-semibold rounded-2xl"
+                  >
+                    <MessageSquare className="mr-2 h-5 w-5" />
+                    {settings?.smsButtonText || 'Bruk SMS'}
+                  </Button>
+                )}
 
-            {settings?.emailEnabled && (
-              <Button
-                onClick={() => navigate("/auth?method=email")}
-                variant="outline"
-                className="h-14 text-base font-semibold rounded-2xl border-2"
-              >
-                <Mail className="mr-2 h-5 w-5" />
-                {settings?.emailButtonText || 'Bruk e-post'}
-              </Button>
-            )}
-          </div>
+                {settings?.emailEnabled && (
+                  <Button
+                    onClick={() => navigate("/auth?method=email")}
+                    variant="default"
+                    className="h-14 text-base font-semibold rounded-2xl"
+                  >
+                    <Mail className="mr-2 h-5 w-5" />
+                    {settings?.emailButtonText || 'Bruk e-post'}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
