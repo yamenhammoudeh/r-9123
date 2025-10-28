@@ -57,19 +57,35 @@ Deno.serve(async (req) => {
 
     console.log(`Admin ${user.id} attempting to clear stuck email: ${email}`);
 
-    // Try to find any users with this email (including unconfirmed)
-    const { data: { users }, error: listError } = await supabaseClient.auth.admin.listUsers();
-    
-    if (listError) {
-      console.error('Error listing users:', listError);
-      throw new Error('Kunne ikke hente brukerliste');
+    // Try to find any users with this email (including unconfirmed), paginate through all users
+    const normalized = String(email).trim().toLowerCase();
+    const perPage = 200;
+    let page = 1;
+    let stuckUsers: any[] = [];
+    while (true) {
+      const { data, error: listError } = await supabaseClient.auth.admin.listUsers({ page, perPage });
+      if (listError) {
+        console.error('Error listing users (page ' + page + '):', listError);
+        throw new Error('Kunne ikke hente brukerliste');
+      }
+      const batch = (data?.users || []).filter((u: any) =>
+        (u.email && u.email.toLowerCase() === normalized) ||
+        (u.raw_user_meta_data?.email && u.raw_user_meta_data.email.toLowerCase() === normalized) ||
+        (u.phone && u.phone === email)
+      );
+      stuckUsers = stuckUsers.concat(batch);
+      const hasMore = (data?.users?.length || 0) === perPage;
+      console.log(`Scanned page ${page}, found ${batch.length} matches (total ${stuckUsers.length})`);
+      if (!hasMore) break;
+      page++;
     }
-
-    const stuckUsers = users.filter(u => 
-      u.email?.toLowerCase() === email.toLowerCase() ||
-      u.phone === email ||
-      u.raw_user_meta_data?.email?.toLowerCase() === email.toLowerCase()
-    );
+    // De-duplicate by id
+    const seen = new Set<string>();
+    stuckUsers = stuckUsers.filter((u: any) => {
+      if (seen.has(u.id)) return false;
+      seen.add(u.id);
+      return true;
+    });
 
     console.log(`Found ${stuckUsers.length} users matching email: ${email}`);
 
