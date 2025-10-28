@@ -635,10 +635,13 @@ export const SMSAuthForm = () => {
               <Label htmlFor="phone">Telefonnummer</Label>
               <div className="flex gap-2">
                 <Select value={countryCode} onValueChange={setCountryCode}>
-                  <SelectTrigger className="w-20 h-12">
+                  <SelectTrigger className="w-32 h-12">
                     <SelectValue>
-                      <span className="text-2xl">
-                        {COUNTRIES.find(c => c.code === countryCode)?.flag || '🌍'}
+                      <span className="flex items-center gap-2">
+                        <span className="text-xl">
+                          {COUNTRIES.find(c => c.code === countryCode)?.flag || '🌍'}
+                        </span>
+                        <span className="font-medium">{countryCode}</span>
                       </span>
                     </SelectValue>
                   </SelectTrigger>
