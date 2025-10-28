@@ -167,6 +167,12 @@
   }
 }
 
+.emoji-flag {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", "EmojiOne Color", system-ui, sans-serif;
+  font-variant-emoji: emoji;
+  line-height: 1;
+}
+
 .animate-fadeIn {
   opacity: 0;
   animation: fadeIn 0.5s ease-out forwards;
