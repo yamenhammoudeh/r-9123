@@ -68,12 +68,11 @@ const WelcomePage = () => {
     }
   }, [user, navigate]);
 
-  // Upload welcome images on first load if not already uploaded
+  // Upload welcome images on first load if settings loaded and no images configured
   useEffect(() => {
-    if (!imagesUploaded && !settings?.images?.length) {
-      uploadWelcomeImages().then(() => {
-        setImagesUploaded(true);
-      });
+    const shouldUploadDefaults = !imagesUploaded && settings && Array.isArray(settings.images) && settings.images.length === 0;
+    if (shouldUploadDefaults) {
+      uploadWelcomeImages().then(() => setImagesUploaded(true));
     }
   }, [imagesUploaded, settings]);
 
