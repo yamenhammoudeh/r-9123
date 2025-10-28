@@ -143,7 +143,7 @@ const WelcomePage = () => {
             {settings?.smsEnabled && (
               <Button
                 onClick={() => navigate("/auth?method=sms")}
-                variant="outline"
+                variant="blue"
                 className="h-14 text-base font-semibold rounded-2xl border-2"
               >
                 <MessageSquare className="mr-2 h-5 w-5" />
