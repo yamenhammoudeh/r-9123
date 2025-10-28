@@ -137,17 +137,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signIn = async (email: string, password: string) => {
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
       if (error) throw error;
 
-      toast({
-        title: "Velkommen tilbake!",
-        description: "Du er nå logget inn",
-      });
+      // Fetch user's name for personalized welcome message
+      if (data.user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('id', data.user.id)
+          .single();
+        
+        const userName = profile?.full_name?.split(' ')[0] || '';
+        
+        toast({
+          title: userName ? `Velkommen ${userName} tilbake!` : "Velkommen tilbake!",
+          description: "Du er nå logget inn",
+        });
+      }
     } catch (error: any) {
       toast({
         title: "Feil ved innlogging",
