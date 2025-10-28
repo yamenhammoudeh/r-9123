@@ -35,6 +35,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Switch } from '@/components/ui/switch';
+import { StuckEmailCleaner } from '@/components/admin/StuckEmailCleaner';
 
 type UserWithEmail = {
   id: string;
@@ -393,6 +394,8 @@ const UserManagement = () => {
 
   return (
     <div className="space-y-6">
+      <StuckEmailCleaner />
+      
       <Card>
         <CardHeader>
           <CardTitle>Brukeradministrasjon</CardTitle>

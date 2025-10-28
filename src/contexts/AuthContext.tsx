@@ -90,18 +90,30 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
       });
 
-      if (error) throw error;
+      if (error) {
+        // Better error handling for "user already exists" scenario
+        if (error.message.includes('already registered') || error.message.includes('already exists') || error.message.includes('User already registered')) {
+          toast({
+            title: "E-posten er allerede i bruk",
+            description: "Hvis du tror dette er en feil, kontakt administrator for hjelp.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Feil ved registrering",
+            description: error.message,
+            variant: "destructive",
+          });
+        }
+        throw error;
+      }
 
       toast({
         title: "Registrering vellykket!",
         description: "Du er nå registrert og kan logge inn.",
       });
     } catch (error: any) {
-      toast({
-        title: "Feil ved registrering",
-        description: error.message,
-        variant: "destructive",
-      });
+      // Error already handled above
       throw error;
     }
   };
