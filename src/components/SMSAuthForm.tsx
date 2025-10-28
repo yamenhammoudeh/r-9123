@@ -637,12 +637,7 @@ export const SMSAuthForm = () => {
                 <Select value={countryCode} onValueChange={setCountryCode}>
                   <SelectTrigger className="w-32 h-12">
                     <SelectValue>
-                      <span className="flex items-center gap-2">
-                        <span className="text-xl">
-                          {COUNTRIES.find(c => c.code === countryCode)?.flag || '🌍'}
-                        </span>
-                        <span className="font-medium">{countryCode}</span>
-                      </span>
+                      {COUNTRIES.find(c => c.code === countryCode)?.flag || '🌍'} {countryCode}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent className="max-h-60">
