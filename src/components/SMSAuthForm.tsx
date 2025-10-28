@@ -635,7 +635,7 @@ export const SMSAuthForm = () => {
               <Label htmlFor="phone">Telefonnummer</Label>
               <div className="flex gap-2">
                 <Select value={countryCode} onValueChange={setCountryCode}>
-                  <SelectTrigger className="w-32 h-12">
+                  <SelectTrigger className="w-24 h-12 rounded-sm">
                     <SelectValue>
                       {COUNTRIES.find(c => c.code === countryCode)?.flag || '🌍'} {countryCode}
                     </SelectValue>
@@ -658,7 +658,7 @@ export const SMSAuthForm = () => {
                   placeholder="123 45 678"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, ''))}
-                  className="h-12 text-lg flex-1"
+                  className="h-12 text-lg flex-1 rounded-sm"
                 />
               </div>
             </div>
