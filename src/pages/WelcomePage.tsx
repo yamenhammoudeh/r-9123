@@ -142,7 +142,7 @@ const WelcomePage = () => {
           {(settings?.smsEnabled || settings?.emailEnabled) && (
             <div className="space-y-3">
               <p className="text-sm text-muted-foreground text-center">
-                eller logg på med SMS eller e-post
+                logg på med SMS eller e-post
               </p>
               <div className="grid grid-cols-2 gap-3">
                 {settings?.smsEnabled && (
