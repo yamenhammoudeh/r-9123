@@ -79,7 +79,7 @@ const WelcomePage = () => {
 
   // Default images to show if no custom images are set
   const defaultImages = [welcomeSwap1, welcomeSwap2, welcomeSwap3, welcomeSwap4];
-  const displayImages = settings?.images && settings.images.length > 0 ? settings.images : defaultImages;
+  const displayImages = (settings?.images && settings.images.length > 0) ? settings.images : defaultImages;
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-between bg-background p-6 pb-8">
