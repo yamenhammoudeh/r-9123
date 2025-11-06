@@ -80,11 +80,20 @@ const BottomNav = () => {
   }, []);
 
   const navItems = [
-    { to: "/my-toys", icon: Home, label: "Mine leker", tourId: "home-button" },
-    { to: "/", icon: Search, label: "Søk", tourId: "search-button" },
-    { to: "/offers", icon: MessageCircle, label: "Bytter", badge: offerCount, tourId: "offers-button" },
-    { to: "/messages", icon: MessageCircle, label: "Chat", tourId: "messages-button" },
+    { to: "/my-listings", icon: Home, label: "Mine leker", tourId: "home-button", requiresAuth: true },
+    { to: "/", icon: Search, label: "Søk", tourId: "search-button", requiresAuth: false },
+    { to: "/offers", icon: MessageCircle, label: "Bytter", badge: offerCount, tourId: "offers-button", requiresAuth: true },
+    { to: "/messages", icon: MessageCircle, label: "Chat", tourId: "messages-button", requiresAuth: true },
   ];
+
+  const handleNavClick = (to: string, requiresAuth: boolean) => {
+    if (requiresAuth && !user) {
+      toast.error("Du må logge inn for å se denne siden");
+      navigate('/auth');
+      return false;
+    }
+    return true;
+  };
 
   return (
     <footer className="fixed bottom-0 left-0 right-0 z-10 w-full rounded-t-2xl bg-white/80 p-2 backdrop-blur-sm">
@@ -94,6 +103,11 @@ const BottomNav = () => {
             key={item.to}
             to={item.to}
             data-tour={item.tourId}
+            onClick={(e) => {
+              if (!handleNavClick(item.to, item.requiresAuth)) {
+                e.preventDefault();
+              }
+            }}
             className={({ isActive }) =>
               cn(
                 "flex flex-col items-center transition-colors",
@@ -157,6 +171,11 @@ const BottomNav = () => {
             key={item.to}
             to={item.to}
             data-tour={item.tourId}
+            onClick={(e) => {
+              if (!handleNavClick(item.to, item.requiresAuth)) {
+                e.preventDefault();
+              }
+            }}
             className={({ isActive }) =>
               cn(
                 "flex flex-col items-center transition-colors",
