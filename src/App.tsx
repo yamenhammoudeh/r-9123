@@ -122,9 +122,8 @@ const App = () => (
             <Route path="/support" element={<SupportPage />} />
             <Route path="/page/:slug" element={<CMSPage />} />
             
-            <Route path="/" element={<UnauthenticatedRoute><MobileLayout /></UnauthenticatedRoute>}>
+            <Route path="/" element={<MobileLayout />}>
               <Route index element={<SearchPage />} />
-              <Route path="/my-toys" element={<MyListingsPage />} />
             </Route>
 
             <Route element={<ProtectedRoute><MobileLayout /></ProtectedRoute>}>

@@ -7,12 +7,7 @@ interface UnauthenticatedRouteProps {
 }
 
 const UnauthenticatedRoute = ({ children }: UnauthenticatedRouteProps) => {
-  const { user } = useAuth();
-
-  if (!user) {
-    return <Navigate to="/welcome" replace />;
-  }
-
+  // Allow unauthenticated users to browse - no redirect needed
   return <>{children}</>;
 };
 

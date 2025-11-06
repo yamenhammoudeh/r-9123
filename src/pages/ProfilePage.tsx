@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Settings, Star, Package, Heart, Shield, Users, Coins, FileText, MessageSquare, LogOut, ArrowLeft, Camera, QrCode, Volume2, VolumeX, Bookmark } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CoverImageSelector } from "@/components/CoverImageSelector";
 import { FollowersListDialog } from "@/components/FollowersListDialog";
 import { FollowingListDialog } from "@/components/FollowingListDialog";
@@ -20,6 +20,7 @@ import { SavedSearchesList } from "@/components/SavedSearchesList";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useProductTour } from "@/hooks/useProductTour";
 import { HelpCircle } from "lucide-react";
+import { ProfileCompletionDialog } from "@/components/ProfileCompletionDialog";
 
 const ProfilePage = () => {
   const { t } = useTranslation();
@@ -32,6 +33,7 @@ const ProfilePage = () => {
   const [showQRDialog, setShowQRDialog] = useState(false);
   const [soundMuted, setSoundMutedState] = useState(isSoundMuted());
   const { resetTour, resetTourAsync } = useProductTour();
+  const [showProfileCompletion, setShowProfileCompletion] = useState(false);
 
   const toggleSound = () => {
     const newMutedState = !soundMuted;
@@ -43,7 +45,7 @@ const ProfilePage = () => {
   };
 
   // Fetch user profile
-  const { data: profile } = useQuery({
+  const { data: profile, refetch: refetchProfile } = useQuery({
     queryKey: ['profile', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -57,6 +59,19 @@ const ProfilePage = () => {
     },
     enabled: !!user
   });
+
+  // Check if profile needs completion on first view
+  useEffect(() => {
+    if (profile && user) {
+      const hasPrompted = localStorage.getItem(`profile_completion_prompted_${user.id}`);
+      const needsCompletion = !profile.email || !profile.date_of_birth || !profile.location;
+      
+      if (!hasPrompted && needsCompletion) {
+        setShowProfileCompletion(true);
+        localStorage.setItem(`profile_completion_prompted_${user.id}`, 'true');
+      }
+    }
+  }, [profile, user]);
 
   // Fetch user role
   const { data: userRole } = useQuery({
@@ -452,6 +467,12 @@ const ProfilePage = () => {
       <FollowersListDialog userId={user?.id || ''} open={showFollowers} onOpenChange={setShowFollowers} />
       <FollowingListDialog userId={user?.id || ''} open={showFollowing} onOpenChange={setShowFollowing} />
       <ProfileQRDialog open={showQRDialog} onOpenChange={setShowQRDialog} userId={user?.id} />
+      <ProfileCompletionDialog 
+        open={showProfileCompletion} 
+        onOpenChange={setShowProfileCompletion}
+        userId={user?.id || ''}
+        onComplete={() => refetchProfile()}
+      />
     </div>
   );
 };

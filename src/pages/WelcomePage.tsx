@@ -57,14 +57,22 @@ const WelcomePage = () => {
     },
   });
 
-  // Redirect if already logged in (with delay to allow auth callback to complete)
   useEffect(() => {
+    // Check if this is first visit
+    const hasVisited = localStorage.getItem('hasVisitedBefore');
+    
+    if (hasVisited) {
+      // Not first visit - redirect to home immediately
+      navigate("/");
+      return;
+    }
+    
     if (user) {
-      // Small delay to ensure session is fully established
-      const timer = setTimeout(() => {
+      // User is logged in on first visit - mark as visited and redirect
+      localStorage.setItem('hasVisitedBefore', 'true');
+      setTimeout(() => {
         navigate("/");
-      }, 300);
-      return () => clearTimeout(timer);
+      }, 1000);
     }
   }, [user, navigate]);
 
@@ -124,12 +132,14 @@ const WelcomePage = () => {
           <div className="w-2 h-2 rounded-full bg-muted" />
         </div>
 
-        {/* Auth Buttons */}
         <div className="space-y-3">
           {/* Primary Button - Vipps (only if enabled) */}
           {settings?.vippsEnabled && (
             <Button
-              onClick={() => navigate("/auth?method=vipps")}
+              onClick={() => {
+                localStorage.setItem('hasVisitedBefore', 'true');
+                navigate("/auth?method=vipps");
+              }}
               className="w-full h-14 text-lg font-semibold rounded-2xl shadow-lg"
             >
               <Smartphone className="mr-3 h-6 w-6" />
@@ -146,7 +156,10 @@ const WelcomePage = () => {
               <div className="grid grid-cols-2 gap-3">
                 {settings?.smsEnabled && (
                   <Button
-                    onClick={() => navigate("/auth?method=sms")}
+                    onClick={() => {
+                      localStorage.setItem('hasVisitedBefore', 'true');
+                      navigate("/auth?method=sms");
+                    }}
                     variant="default"
                     className="h-14 text-base font-semibold rounded-2xl"
                   >
@@ -157,7 +170,10 @@ const WelcomePage = () => {
 
                 {settings?.emailEnabled && (
                   <Button
-                    onClick={() => navigate("/auth?method=email")}
+                    onClick={() => {
+                      localStorage.setItem('hasVisitedBefore', 'true');
+                      navigate("/auth?method=email");
+                    }}
                     variant="default"
                     className="h-14 text-base font-semibold rounded-2xl"
                   >

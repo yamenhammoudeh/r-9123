@@ -363,10 +363,10 @@ export const SMSAuthForm = () => {
         // Redirect to magic link - this will automatically set the session
         window.location.href = result.action_link;
       } else {
-        // New user - start registration flow
+        // New user - only ask for name
         toast({
           title: "Velkommen! 🎉",
-          description: "La oss opprette kontoen din",
+          description: "Fortell oss hva du heter",
         });
         setStep("registration-step1");
       }
@@ -553,55 +553,54 @@ export const SMSAuthForm = () => {
     }
   };
 
-  const completeSignup = async () => {
+  const createAccount = async () => {
     const fullPhone = countryCode + phoneNumber;
-    
-    if (!name || !email || !password || !dateOfBirth || !address) {
-      toast({
-        title: "Manglende informasjon",
-        description: "Vennligst fyll inn alle feltene",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (!isOldEnough(dateOfBirth)) {
-      toast({
-        title: "Alderskrav",
-        description: "Du må være minst 13 år gammel for å bruke Lekebytte",
-        variant: "destructive"
-      });
-      return;
-    }
-
     setIsLoading(true);
+    
     try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
+      // Generate a random password for phone-only signup
+      const randomPassword = Math.random().toString(36).slice(-16) + Math.random().toString(36).slice(-16);
+      const userEmail = `${fullPhone.replace('+', '')}@sms.lekebytte.no`;
+      
+      const { data: authData, error: signUpError } = await supabase.auth.signUp({
+        email: userEmail,
+        password: randomPassword,
         options: {
-          emailRedirectTo: `${window.location.origin}/`,
           data: {
             full_name: name,
-            phone_number: fullPhone,
-            date_of_birth: format(dateOfBirth, 'yyyy-MM-dd'),
-            home_address: address,
-            role: 'child'
-          }
+            phone: fullPhone,
+          },
+          emailRedirectTo: `${window.location.origin}/`
         }
       });
 
-      if (error) throw error;
+      if (signUpError) throw signUpError;
 
-      toast({
-        title: "Konto opprettet! 🎉",
-        description: "Velkommen til Lekebytte!"
-      });
-      navigate("/");
+      if (authData.user) {
+        // Update profile with phone number
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .update({ 
+            phone_number: fullPhone,
+            full_name: name,
+            phone_verified: true
+          })
+          .eq('id', authData.user.id);
+
+        if (profileError) throw profileError;
+
+        toast({
+          title: "Velkommen! 🎉",
+          description: "Kontoen din er opprettet"
+        });
+
+        navigate("/");
+      }
     } catch (error: any) {
+      console.error('Registration error:', error);
       toast({
         title: "Feil ved registrering",
-        description: error.message,
+        description: error.message || "Kunne ikke opprette konto",
         variant: "destructive"
       });
     } finally {
@@ -1036,8 +1035,8 @@ export const SMSAuthForm = () => {
               )}
             </Button>
             <Button
-              onClick={completeSignup}
-              disabled={!address || isLoading}
+              onClick={createAccount}
+              disabled={isLoading}
               className="w-full h-12 text-base"
             >
               {isLoading ? (
