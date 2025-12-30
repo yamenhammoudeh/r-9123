@@ -9,10 +9,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/contexts/AuthContext";
-import { Loader2, ArrowLeft, Sparkles, Mail, Lock, User, Phone, MessageSquare } from "lucide-react";
+import { Loader2, ArrowLeft, Sparkles, Mail, Lock, User, MessageSquare, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import BottomNav from "@/components/BottomNav";
 import { supabase } from "@/integrations/supabase/client";
+import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
 
 const AuthPage = () => {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ const AuthPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [address, setAddress] = useState("");
   const [role, setRole] = useState<'child' | 'parent'>('child');
   
   const [showResetDialog, setShowResetDialog] = useState(false);
@@ -72,15 +74,30 @@ const AuthPage = () => {
 
   const handleEmailSignup = async () => {
     if (!email || !password || password.length < 6 || !name) {
-      toast.error("Vennligst fyll ut alle påkrevde felter");
+      toast.error("Vennligst fyll ut navn, e-post og passord (minst 6 tegn)");
+      return;
+    }
+    if (!address.trim()) {
+      toast.error("Vennligst fyll ut adressen din");
       return;
     }
     setIsLoading(true);
     try {
       await signUp(email, password, name, role);
+
+      // Update profile with address after signup
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.from('profiles').update({
+          home_address: address,
+          location: address
+        }).eq('id', user.id);
+      }
+
       navigate("/");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Signup error:", error);
+      toast.error(error.message || "Kunne ikke opprette konto");
     } finally {
       setIsLoading(false);
     }
@@ -122,7 +139,7 @@ const AuthPage = () => {
               Velkommen! 🎉
             </h1>
             <p className="text-sm text-muted-foreground">
-              Velg hvordan du vil {authMode === "login" ? "logge inn" : "registrere deg"}
+              Velg hvordan du vil logge inn eller registrere deg
             </p>
           </div>
 
@@ -228,7 +245,7 @@ const AuthPage = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-name" className="text-sm font-medium flex items-center gap-2">
                       <User className="w-4 h-4" />
-                      Navn
+                      Navn <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="signup-name"
@@ -244,7 +261,7 @@ const AuthPage = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-email" className="text-sm font-medium flex items-center gap-2">
                       <Mail className="w-4 h-4" />
-                      E-post
+                      E-post <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="signup-email"
@@ -260,7 +277,7 @@ const AuthPage = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-password" className="text-sm font-medium flex items-center gap-2">
                       <Lock className="w-4 h-4" />
-                      Passord
+                      Passord <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="signup-password"
@@ -271,6 +288,19 @@ const AuthPage = () => {
                       className="h-10"
                       required
                       minLength={6}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium flex items-center gap-2">
+                      <MapPin className="w-4 h-4" />
+                      Adresse <span className="text-destructive">*</span>
+                    </Label>
+                    <GooglePlacesAutocomplete
+                      value={address}
+                      onChange={(value) => setAddress(value)}
+                      placeholder="Søk etter adresse..."
+                      className="h-10"
                     />
                   </div>
 
@@ -316,7 +346,7 @@ const AuthPage = () => {
         <AlertDialogContent className="max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-2xl flex items-center gap-2">
-              <span>🔐</span> Glemt passordet? Ingen stress!
+              <span>🔐</span> Glemt passordet?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-base space-y-4 pt-2">
               <p className="text-foreground/90">
@@ -328,19 +358,9 @@ const AuthPage = () => {
                   💡 <span className="font-semibold">Pro tips for nytt passord:</span>
                 </p>
                 <p className="text-sm text-foreground/70">
-                  Lag et passord som er lett å huske! For eksempel:
-                </p>
-                <p className="text-base font-mono font-bold text-primary mt-2">
-                  Dame!Un!Grrr! 🦁
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  (3 ord + tegn = sterkt og kult! 🚀)
+                  Lag et passord som er lett å huske med minst 6 tegn.
                 </p>
               </div>
-
-              <p className="text-sm text-muted-foreground">
-                Dette er for å være <span className="text-foreground font-medium">100% sikker</span> på at det er DU som eier kontoen! 🛡️
-              </p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

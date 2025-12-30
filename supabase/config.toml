@@ -29,3 +29,6 @@ verify_jwt = false
 
 [functions.verify-phone-code]
 verify_jwt = false
+
+[functions.verify-sms-login]
+verify_jwt = false
