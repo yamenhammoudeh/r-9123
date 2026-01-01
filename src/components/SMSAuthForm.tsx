@@ -119,7 +119,8 @@ export const SMSAuthForm = () => {
 
   const formatFunctionsError = (error: any) => {
     try {
-      const bodyCandidate = error?.context?.response?.body ?? error?.context?.body ?? error?.details ?? error?.message;
+      // Supabase function errors typically include the raw JSON body in error.context.body
+      const bodyCandidate = error?.context?.body ?? error?.details ?? error?.message;
       let p: any = bodyCandidate;
       if (typeof bodyCandidate === 'string') {
         try { p = JSON.parse(bodyCandidate); } catch { /* ignore */ }
@@ -129,8 +130,10 @@ export const SMSAuthForm = () => {
 
       if (p?.code === 20003 || p?.status === 401 || /authenticate/i.test(p?.message || '')) {
         description = 'SMS-tjenesten er ikke riktig konfigurert.';
+      } else if (p?.code === 21408) {
+        description = 'SMS til dette landet er ikke aktivert i SMS-tjenesten. Kontakt support.';
       } else if (p?.code === 21211 || /not a valid.*phone number/i.test(p?.message || '')) {
-        description = 'Ugyldig telefonnummer. Bruk format +47XXXXXXXX.';
+        description = 'Ugyldig telefonnummer. Sjekk at nummeret er korrekt for valgt land.';
       } else if (p?.code === 21606 || /From phone number.*valid.*SMS/i.test(p?.message || '')) {
         description = 'SMS-tjenesten er ikke riktig konfigurert.';
       } else if (error?.status === 429 || p?.status === 429 || p?.remainingSeconds) {
@@ -138,6 +141,11 @@ export const SMSAuthForm = () => {
         description = `Vent ${Math.ceil(secs / 60)} min før du prøver igjen.`;
       } else {
         description = p?.error || p?.message || error?.message || 'Ukjent feil ved sending av SMS.';
+      }
+
+      // If available, include the provider error details so we can debug faster
+      if (p?.details && typeof p.details === 'string' && !description.includes(p.details)) {
+        description += ` (${p.details})`;
       }
 
       return typeof description === 'string' ? description : JSON.stringify(description);
@@ -177,9 +185,11 @@ export const SMSAuthForm = () => {
       setStep("otp");
     } catch (error: any) {
       try {
-        const body = error?.context?.response?.body ?? error?.context?.body ?? error?.details ?? error?.message;
+        const body = error?.context?.body ?? error?.details ?? error?.message;
         let p: any = body;
-        if (typeof body === 'string') { try { p = JSON.parse(body); } catch {} }
+        if (typeof body === 'string') {
+          try { p = JSON.parse(body); } catch {}
+        }
         if (p?.remainingSeconds) setResendCooldownSeconds(Number(p.remainingSeconds));
       } catch {}
       const description = formatFunctionsError(error);
