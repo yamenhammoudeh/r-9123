@@ -162,8 +162,27 @@ serve(async (req) => {
       console.error('Twilio error:', errorText);
       let payload: any = null;
       try { payload = JSON.parse(errorText); } catch {}
+      
+      // Provide user-friendly error messages based on Twilio error codes
+      let userMessage = 'Kunne ikke sende SMS. Prøv igjen senere.';
+      const twilioCode = payload?.code;
+      
+      if (twilioCode === 21408) {
+        userMessage = 'SMS til dette landet er ikke aktivert. Vennligst bruk et norsk mobilnummer (+47) eller kontakt support.';
+      } else if (twilioCode === 21211) {
+        userMessage = 'Ugyldig telefonnummer. Sjekk at nummeret er korrekt for valgt land.';
+      } else if (twilioCode === 21614) {
+        userMessage = 'Dette nummeret kan ikke motta SMS. Prøv et annet nummer.';
+      } else if (twilioCode === 21610) {
+        userMessage = 'Dette nummeret har blokkert SMS. Prøv et annet nummer.';
+      }
+      
       return new Response(
-        JSON.stringify(payload || { error: 'Failed to send SMS', details: errorText }),
+        JSON.stringify({ 
+          error: userMessage,
+          code: twilioCode,
+          details: payload?.message || errorText
+        }),
         { status: twilioResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
