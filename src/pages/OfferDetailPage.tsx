@@ -18,6 +18,15 @@ const OfferDetailPage = () => {
   const queryClient = useQueryClient();
   const [showCounterOffer, setShowCounterOffer] = useState(false);
 
+  // Auto-mark related notifications as read when viewing this offer
+  useEffect(() => {
+    if (!user?.id || !offerId) return;
+    markEntityNotificationsAsRead(user.id, "offer", offerId).then(() => {
+      queryClient.invalidateQueries({ queryKey: ["unread-notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    });
+  }, [user?.id, offerId, queryClient]);
+
   const { data: offer, isLoading } = useQuery({
     queryKey: ['offer-detail', offerId],
     queryFn: async () => {
