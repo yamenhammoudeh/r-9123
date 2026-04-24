@@ -82,15 +82,18 @@ const ScrollToTop = () => {
 // Component to set up notifications
 const NotificationSetup = () => {
   const navigate = useNavigate();
-  
+
   useEffect(() => {
     // Request permissions on app start
     requestPermissions();
-    
+
     // Setup notification listeners
     setupNotificationListeners(navigate);
   }, [navigate]);
-  
+
+  // In-app realtime toast pop-ups (works in WebView, no native push needed)
+  useNotificationToast();
+
   return null;
 };
 
