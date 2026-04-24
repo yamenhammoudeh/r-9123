@@ -12,6 +12,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ListingDetailModal from "@/components/ListingDetailModal";
+import { markEntityNotificationsAsRead } from "@/lib/notificationHelpers";
+import { cn } from "@/lib/utils";
 
 const MessagesPage = () => {
   const { t } = useTranslation();
