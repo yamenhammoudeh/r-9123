@@ -11,6 +11,7 @@ import { ArrowLeft, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { nb } from "date-fns/locale";
+import { markEntityNotificationsAsRead } from "@/lib/notificationHelpers";
 
 const ChatPage = () => {
   const { conversationId } = useParams();
