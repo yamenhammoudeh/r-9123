@@ -24,12 +24,12 @@ const MessagesPage = () => {
   const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Fetch conversations
+  // Fetch conversations (with unread state from notifications)
   const { data: conversations = [] } = useQuery({
     queryKey: ['conversations', user?.id],
     queryFn: async () => {
       if (!user) return [];
-      
+
       const { data, error } = await supabase
         .from('conversation_participants')
         .select(`
@@ -39,6 +39,17 @@ const MessagesPage = () => {
         .eq('user_id', user.id);
 
       if (error) throw error;
+
+      // Pull unread message notifications for this user once, group by conversation
+      const { data: unreadNotifs } = await supabase
+        .from('notifications')
+        .select('entity_id')
+        .eq('user_id', user.id)
+        .eq('type', 'message')
+        .eq('read', false);
+      const unreadByConversation = new Set(
+        (unreadNotifs || []).map((n: any) => n.entity_id).filter(Boolean)
+      );
 
       const conversationsWithDetails = await Promise.all(
         data.map(async (cp) => {
@@ -71,6 +82,7 @@ const MessagesPage = () => {
             lastMessageTime: lastMessage?.created_at,
             listingImage: listing?.images?.[0],
             listingTitle: listing?.title,
+            hasUnread: unreadByConversation.has(cp.conversation_id),
           };
         })
       );
