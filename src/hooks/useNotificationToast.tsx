@@ -39,7 +39,6 @@ export function useNotificationToast() {
           queryClient.invalidateQueries({ queryKey: ["unread-messages-count"] });
           queryClient.invalidateQueries({ queryKey: ["conversations"] });
 
-          // Show toast pop-up
           toast(n.title || "Ny varsling", {
             description: n.message,
             duration: 6000,
@@ -49,18 +48,12 @@ export function useNotificationToast() {
                   onClick: () => navigate(n.link_url),
                 }
               : undefined,
-            // Show product image as the toast icon when available
             icon: n.image_url ? (
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              ({
-                type: "img",
-                props: {
-                  src: n.image_url,
-                  alt: "",
-                  className:
-                    "w-10 h-10 rounded-md object-cover flex-shrink-0",
-                },
-              } as any)
+              <img
+                src={n.image_url}
+                alt=""
+                className="w-10 h-10 rounded-md object-cover flex-shrink-0"
+              />
             ) : undefined,
           });
         }
