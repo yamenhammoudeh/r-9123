@@ -32,6 +32,23 @@ const BottomNav = () => {
     enabled: !!user
   });
 
+  // Count unread message notifications
+  const { data: messageCount, refetch: refetchMessages } = useQuery({
+    queryKey: ['unread-messages-count', user?.id],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('notifications')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user!.id)
+        .eq('type', 'message')
+        .eq('read', false);
+
+      if (error) throw error;
+      return count || 0;
+    },
+    enabled: !!user
+  });
+
   // Subscribe to new offers
   useEffect(() => {
     if (!user?.id) return;
@@ -62,12 +79,24 @@ const BottomNav = () => {
           refetch();
         }
       )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${user.id}`
+        },
+        () => {
+          refetchMessages();
+        }
+      )
       .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user?.id, refetch]);
+  }, [user?.id, refetch, refetchMessages]);
 
   // Spinning animation every 10 seconds
   useEffect(() => {
@@ -83,7 +112,7 @@ const BottomNav = () => {
     { to: "/my-listings", icon: Home, label: "Mine leker", tourId: "home-button", requiresAuth: true },
     { to: "/", icon: Search, label: "Søk", tourId: "search-button", requiresAuth: false },
     { to: "/offers", icon: MessageCircle, label: "Bytter", badge: offerCount, tourId: "offers-button", requiresAuth: true },
-    { to: "/messages", icon: MessageCircle, label: "Chat", tourId: "messages-button", requiresAuth: true },
+    { to: "/messages", icon: MessageCircle, label: "Chat", badge: messageCount, tourId: "messages-button", requiresAuth: true },
   ];
 
   const handleNavClick = (to: string, requiresAuth: boolean) => {

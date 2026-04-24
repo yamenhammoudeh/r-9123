@@ -11,6 +11,7 @@ import { ArrowLeft, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { nb } from "date-fns/locale";
+import { markEntityNotificationsAsRead } from "@/lib/notificationHelpers";
 
 const ChatPage = () => {
   const { conversationId } = useParams();
@@ -63,6 +64,17 @@ const ChatPage = () => {
   });
 
   // Subscribe to realtime messages
+  // Auto-mark message notifications for this conversation as read
+  useEffect(() => {
+    if (!user?.id || !conversationId) return;
+    markEntityNotificationsAsRead(user.id, "message", conversationId).then(() => {
+      queryClient.invalidateQueries({ queryKey: ["unread-notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["unread-messages-count"] });
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    });
+  }, [user?.id, conversationId, queryClient]);
+
   useEffect(() => {
     if (!conversationId) return;
 

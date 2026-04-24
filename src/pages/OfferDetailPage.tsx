@@ -5,7 +5,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Coins, MessageCircle, Check, X, Edit, Eye } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { markEntityNotificationsAsRead } from "@/lib/notificationHelpers";
 import CounterOfferModal from "@/components/CounterOfferModal";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,6 +17,15 @@ const OfferDetailPage = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [showCounterOffer, setShowCounterOffer] = useState(false);
+
+  // Auto-mark related notifications as read when viewing this offer
+  useEffect(() => {
+    if (!user?.id || !offerId) return;
+    markEntityNotificationsAsRead(user.id, "offer", offerId).then(() => {
+      queryClient.invalidateQueries({ queryKey: ["unread-notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    });
+  }, [user?.id, offerId, queryClient]);
 
   const { data: offer, isLoading } = useQuery({
     queryKey: ['offer-detail', offerId],

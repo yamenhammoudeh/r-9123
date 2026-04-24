@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from
 import { AuthProvider } from "./contexts/AuthContext";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 import { setupNotificationListeners, requestPermissions } from "./lib/notifications";
+import { useNotificationToast } from "./hooks/useNotificationToast";
 import MobileLayout from "./components/MobileLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import UnauthenticatedRoute from "./components/UnauthenticatedRoute";
@@ -82,15 +83,18 @@ const ScrollToTop = () => {
 // Component to set up notifications
 const NotificationSetup = () => {
   const navigate = useNavigate();
-  
+
   useEffect(() => {
     // Request permissions on app start
     requestPermissions();
-    
+
     // Setup notification listeners
     setupNotificationListeners(navigate);
   }, [navigate]);
-  
+
+  // In-app realtime toast pop-ups (works in WebView, no native push needed)
+  useNotificationToast();
+
   return null;
 };
 

@@ -12,6 +12,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ListingDetailModal from "@/components/ListingDetailModal";
+import { markEntityNotificationsAsRead } from "@/lib/notificationHelpers";
+import { cn } from "@/lib/utils";
 
 const MessagesPage = () => {
   const { t } = useTranslation();
@@ -24,12 +26,12 @@ const MessagesPage = () => {
   const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Fetch conversations
+  // Fetch conversations (with unread state from notifications)
   const { data: conversations = [] } = useQuery({
     queryKey: ['conversations', user?.id],
     queryFn: async () => {
       if (!user) return [];
-      
+
       const { data, error } = await supabase
         .from('conversation_participants')
         .select(`
@@ -39,6 +41,17 @@ const MessagesPage = () => {
         .eq('user_id', user.id);
 
       if (error) throw error;
+
+      // Pull unread message notifications for this user once, group by conversation
+      const { data: unreadNotifs } = await supabase
+        .from('notifications')
+        .select('entity_id')
+        .eq('user_id', user.id)
+        .eq('type', 'message')
+        .eq('read', false);
+      const unreadByConversation = new Set(
+        (unreadNotifs || []).map((n: any) => n.entity_id).filter(Boolean)
+      );
 
       const conversationsWithDetails = await Promise.all(
         data.map(async (cp) => {
@@ -71,6 +84,7 @@ const MessagesPage = () => {
             lastMessageTime: lastMessage?.created_at,
             listingImage: listing?.images?.[0],
             listingTitle: listing?.title,
+            hasUnread: unreadByConversation.has(cp.conversation_id),
           };
         })
       );
@@ -186,25 +200,49 @@ const MessagesPage = () => {
           conversations.map((conversation) => (
             <Card
               key={conversation.id}
-              className={`p-4 cursor-pointer hover:shadow-md transition-all border-none ${
-                selectedConversation === conversation.id ? 'bg-muted' : ''
-              }`}
-              onClick={() => setSelectedConversation(conversation.id)}
+              className={cn(
+                "p-4 pl-5 cursor-pointer hover:shadow-md transition-all border-none relative overflow-hidden",
+                selectedConversation === conversation.id ? "bg-muted" : "",
+                conversation.hasUnread ? "bg-primary/5" : ""
+              )}
+              onClick={() => {
+                setSelectedConversation(conversation.id);
+                if (user && conversation.hasUnread) {
+                  markEntityNotificationsAsRead(user.id, "message", conversation.id).then(() => {
+                    queryClient.invalidateQueries({ queryKey: ["conversations"] });
+                    queryClient.invalidateQueries({ queryKey: ["unread-messages-count"] });
+                    queryClient.invalidateQueries({ queryKey: ["unread-notifications"] });
+                  });
+                }
+              }}
             >
+              {conversation.hasUnread && (
+                <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary" />
+              )}
               <div className="flex gap-3">
                 <Avatar className="w-12 h-12 flex-shrink-0">
                   <AvatarImage src={conversation.otherUser?.avatar_url} />
                   <AvatarFallback>{conversation.otherUser?.full_name?.[0] || '?'}</AvatarFallback>
                 </Avatar>
-                
+
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between mb-1">
-                    <h3 className="font-semibold text-sm">{conversation.otherUser?.full_name || 'Unknown'}</h3>
-                    <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
+                  <div className="flex items-start justify-between mb-1 gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <h3 className={cn("text-sm truncate", conversation.hasUnread ? "font-bold" : "font-semibold")}>
+                        {conversation.otherUser?.full_name || 'Unknown'}
+                      </h3>
+                      {conversation.hasUnread && (
+                        <Badge variant="default" className="h-4 text-[9px] px-1.5 flex-shrink-0">NY</Badge>
+                      )}
+                    </div>
+                    <span className="text-xs text-muted-foreground whitespace-nowrap">
                       {conversation.lastMessageTime ? new Date(conversation.lastMessageTime).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' }) : ''}
                     </span>
                   </div>
-                  <p className="text-sm text-muted-foreground line-clamp-1 mb-2">
+                  <p className={cn(
+                    "text-sm line-clamp-1 mb-2",
+                    conversation.hasUnread ? "text-foreground font-medium" : "text-muted-foreground"
+                  )}>
                     {conversation.lastMessage || 'No messages yet'}
                   </p>
                 </div>

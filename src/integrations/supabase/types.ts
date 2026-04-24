@@ -803,9 +803,13 @@ export type Database = {
       notifications: {
         Row: {
           created_at: string
+          entity_id: string | null
+          entity_type: string | null
           id: string
+          image_url: string | null
           link_url: string | null
           message: string
+          meta: Json
           read: boolean | null
           title: string
           type: string
@@ -813,9 +817,13 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
           id?: string
+          image_url?: string | null
           link_url?: string | null
           message: string
+          meta?: Json
           read?: boolean | null
           title: string
           type: string
@@ -823,9 +831,13 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
           id?: string
+          image_url?: string | null
           link_url?: string | null
           message?: string
+          meta?: Json
           read?: boolean | null
           title?: string
           type?: string
