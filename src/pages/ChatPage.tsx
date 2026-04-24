@@ -64,6 +64,17 @@ const ChatPage = () => {
   });
 
   // Subscribe to realtime messages
+  // Auto-mark message notifications for this conversation as read
+  useEffect(() => {
+    if (!user?.id || !conversationId) return;
+    markEntityNotificationsAsRead(user.id, "message", conversationId).then(() => {
+      queryClient.invalidateQueries({ queryKey: ["unread-notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["unread-messages-count"] });
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    });
+  }, [user?.id, conversationId, queryClient]);
+
   useEffect(() => {
     if (!conversationId) return;
 
