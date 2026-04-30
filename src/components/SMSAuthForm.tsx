@@ -100,7 +100,11 @@ const COUNTRIES = [
   { code: '+84', name: 'Vietnam', flag: '🇻🇳' },
 ];
 
-export const SMSAuthForm = () => {
+interface SMSAuthFormProps {
+  initialMode?: "login" | "signup";
+}
+
+export const SMSAuthForm = ({ initialMode = "login" }: SMSAuthFormProps = {}) => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [step, setStep] = useState<SMSAuthStep>("phone");
