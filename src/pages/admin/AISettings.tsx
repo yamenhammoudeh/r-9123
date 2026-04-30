@@ -14,19 +14,21 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Brain, Save } from 'lucide-react';
+import { Brain, Save, Zap, Loader2 } from 'lucide-react';
 
 const AISettings = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [testingText, setTestingText] = useState(false);
+  const [testingImage, setTestingImage] = useState(false);
   const [settings, setSettings] = useState({
     text_provider: 'lovable',
     text_model: 'google/gemini-2.5-flash',
     image_provider: 'lovable',
     image_model: 'google/gemini-2.5-flash-image-preview',
     openai_api_key: '',
-    openai_text_model: 'gpt-4',
-    openai_image_model: 'dall-e-3',
+    openai_text_model: 'gpt-4o-mini',
+    openai_image_model: 'gpt-image-1',
     deepseek_api_key: '',
     deepseek_endpoint: '',
     custom_endpoint: '',
@@ -64,8 +66,8 @@ const AISettings = () => {
         image_provider: settingsMap.ai_image_provider || 'lovable',
         image_model: settingsMap.ai_image_model || 'google/gemini-2.5-flash-image-preview',
         openai_api_key: settingsMap.openai_api_key || '',
-        openai_text_model: settingsMap.openai_text_model || 'gpt-4',
-        openai_image_model: settingsMap.openai_image_model || 'dall-e-3',
+        openai_text_model: settingsMap.openai_text_model || 'gpt-4o-mini',
+        openai_image_model: settingsMap.openai_image_model || 'gpt-image-1',
         deepseek_api_key: settingsMap.deepseek_api_key || '',
         deepseek_endpoint: settingsMap.deepseek_endpoint || '',
         custom_endpoint: settingsMap.custom_endpoint || '',
@@ -154,6 +156,32 @@ NEGATIVE PROMPT (AVOID):
     },
   });
 
+  const testProvider = async (kind: 'text' | 'image') => {
+    const setLoading = kind === 'text' ? setTestingText : setTestingImage;
+    setLoading(true);
+    try {
+      // Save first so the edge function reads the latest values
+      await saveSettingsMutation.mutateAsync();
+      const { data, error } = await supabase.functions.invoke('ai-test-provider', {
+        body: { kind },
+      });
+      if (error) throw error;
+      if (!data?.ok) throw new Error(data?.message || 'Test feilet');
+      toast({
+        title: 'Tilkobling OK ✅',
+        description: `${data.provider} (${data.model}) – ${data.message}`,
+      });
+    } catch (err: any) {
+      toast({
+        title: 'Tilkobling feilet',
+        description: err?.message || 'Ukjent feil',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -226,6 +254,13 @@ NEGATIVE PROMPT (AVOID):
                   onChange={(e) => setSettings({ ...settings, openai_api_key: e.target.value })}
                   placeholder="sk-..."
                 />
+                <p className="text-xs text-muted-foreground">
+                  Nøkkelen lagres trygt server-side og brukes kun i edge-funksjoner.
+                  Hent en nøkkel på{' '}
+                  <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                    platform.openai.com
+                  </a>.
+                </p>
               </div>
               <div className="space-y-2">
                 <Label>Modell</Label>
@@ -237,12 +272,26 @@ NEGATIVE PROMPT (AVOID):
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="gpt-4">GPT-4</SelectItem>
+                    <SelectItem value="gpt-5">GPT-5 (Best)</SelectItem>
+                    <SelectItem value="gpt-5-mini">GPT-5 Mini</SelectItem>
+                    <SelectItem value="gpt-4.1">GPT-4.1</SelectItem>
+                    <SelectItem value="gpt-4o">GPT-4o</SelectItem>
+                    <SelectItem value="gpt-4o-mini">GPT-4o Mini (Fast)</SelectItem>
                     <SelectItem value="gpt-4-turbo">GPT-4 Turbo</SelectItem>
                     <SelectItem value="gpt-3.5-turbo">GPT-3.5 Turbo</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={testingText}
+                onClick={() => testProvider('text')}
+              >
+                {testingText ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Zap className="h-4 w-4 mr-2" />}
+                Test tilkobling
+              </Button>
             </>
           )}
 
@@ -313,21 +362,37 @@ NEGATIVE PROMPT (AVOID):
           </div>
 
           {settings.image_provider === 'openai' && (
-            <div className="space-y-2">
-              <Label>Modell</Label>
-              <Select
-                value={settings.openai_image_model}
-                onValueChange={(value) => setSettings({ ...settings, openai_image_model: value })}
+            <>
+              <div className="space-y-2">
+                <Label>Modell</Label>
+                <Select
+                  value={settings.openai_image_model}
+                  onValueChange={(value) => setSettings({ ...settings, openai_image_model: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="gpt-image-1">GPT Image 1 (Anbefalt)</SelectItem>
+                    <SelectItem value="dall-e-3">DALL·E 3</SelectItem>
+                    <SelectItem value="dall-e-2">DALL·E 2</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Bruker OpenAI-nøkkelen fra tekstgenererings-seksjonen.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={testingImage}
+                onClick={() => testProvider('image')}
               >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="dall-e-3">DALL-E 3</SelectItem>
-                  <SelectItem value="dall-e-2">DALL-E 2</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+                {testingImage ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Zap className="h-4 w-4 mr-2" />}
+                Test bildegenerering
+              </Button>
+            </>
           )}
         </CardContent>
       </Card>

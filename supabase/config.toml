@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.verify-sms-login]
 verify_jwt = false
+
+[functions.ai-test-provider]
+verify_jwt = true
