@@ -334,21 +334,37 @@ NEGATIVE PROMPT (AVOID):
           </div>
 
           {settings.image_provider === 'openai' && (
-            <div className="space-y-2">
-              <Label>Modell</Label>
-              <Select
-                value={settings.openai_image_model}
-                onValueChange={(value) => setSettings({ ...settings, openai_image_model: value })}
+            <>
+              <div className="space-y-2">
+                <Label>Modell</Label>
+                <Select
+                  value={settings.openai_image_model}
+                  onValueChange={(value) => setSettings({ ...settings, openai_image_model: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="gpt-image-1">GPT Image 1 (Anbefalt)</SelectItem>
+                    <SelectItem value="dall-e-3">DALL·E 3</SelectItem>
+                    <SelectItem value="dall-e-2">DALL·E 2</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Bruker OpenAI-nøkkelen fra tekstgenererings-seksjonen.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={testingImage}
+                onClick={() => testProvider('image')}
               >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="dall-e-3">DALL-E 3</SelectItem>
-                  <SelectItem value="dall-e-2">DALL-E 2</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+                {testingImage ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Zap className="h-4 w-4 mr-2" />}
+                Test bildegenerering
+              </Button>
+            </>
           )}
         </CardContent>
       </Card>
