@@ -1,6 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { chatCompletion, AIError } from "../_shared/aiProvider.ts";
+import { getPromptTemplate, renderPrompt } from "../_shared/promptTemplates.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,38 +16,35 @@ serve(async (req) => {
   try {
     const { imageData, title, description, condition, category } = await req.json();
 
-    const prompt = `Du er en ekspert på lekevurdering for bruktmarkedet i Norge. 
+    const tpl = await getPromptTemplate('estimate_toy_price', {
+      system_prompt: null,
+      user_prompt: `Du er ekspert på lekevurdering. Tittel: {{title}}, Beskrivelse: {{description}}, Tilstand: {{condition}}, Kategori: {{category}}.\nSvar JSON: { "price": <NOK>, "report": "<2-3 setninger>" }`,
+      temperature: 0.3,
+      max_tokens: 500,
+      json_mode: true,
+    });
+    const prompt = renderPrompt(tpl.user_prompt, {
+      title: title || 'Ikke oppgitt',
+      description: description || 'Ikke oppgitt',
+      condition: condition || 'Ikke oppgitt',
+      category: category || 'Ikke oppgitt',
+    });
 
-Analyser denne leken og gi et realistisk prisestimat i NOK basert på:
-- Bildet av leken
-- Tittel: ${title || 'Ikke oppgitt'}
-- Beskrivelse: ${description || 'Ikke oppgitt'}
-- Tilstand: ${condition || 'Ikke oppgitt'}
-- Kategori: ${category || 'Ikke oppgitt'}
-
-Juster prisen basert på tilstand:
-- "som ny": 60% av nypris
-- "veldig god": 50% av nypris
-- "god": 40% av nypris
-- "ok": 30% av nypris
-- "defekt": 10% av nypris
-
-Svar i JSON-format (INGENTING ANNET):
-{ "price": <tall i NOK>, "report": "<2-3 setninger om hvorfor>" }`;
+    const messages: any[] = [];
+    if (tpl.system_prompt) messages.push({ role: 'system', content: tpl.system_prompt });
+    messages.push({
+      role: 'user',
+      content: [
+        { type: 'text', text: prompt },
+        { type: 'image_url', image_url: { url: imageData } },
+      ],
+    });
 
     const { content } = await chatCompletion({
-      jsonMode: true,
-      temperature: 0.3,
-      maxTokens: 500,
-      messages: [
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: prompt },
-            { type: 'image_url', image_url: { url: imageData } },
-          ],
-        },
-      ],
+      jsonMode: tpl.json_mode,
+      temperature: tpl.temperature ?? 0.3,
+      maxTokens: tpl.max_tokens ?? 500,
+      messages,
     });
 
     let jsonStr = content.trim();

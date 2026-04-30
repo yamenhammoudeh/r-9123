@@ -49,6 +49,7 @@ import SupportManagement from "./pages/admin/SupportManagement";
 import AppearanceSettings from "./pages/admin/AppearanceSettings";
 import EmailSettings from "./pages/admin/EmailSettings";
 import AISettings from "./pages/admin/AISettings";
+import PromptTemplates from "./pages/admin/PromptTemplates";
 import LanguageManagement from "./pages/admin/LanguageManagement";
 import BackupManagement from "./pages/admin/BackupManagement";
 import AuthenticationSettings from "./pages/admin/AuthenticationSettings";
@@ -169,6 +170,7 @@ const App = () => (
               <Route path="settings/email" element={<EmailSettings />} />
               <Route path="settings/sms" element={<SMSSettings />} />
               <Route path="settings/ai" element={<AISettings />} />
+              <Route path="settings/prompts" element={<PromptTemplates />} />
               <Route path="settings/languages" element={<LanguageManagement />} />
               <Route path="backup" element={<BackupManagement />} />
               <Route path="onboarding" element={<OnboardingManagement />} />

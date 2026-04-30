@@ -115,6 +115,60 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_prompt_templates: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          json_mode: boolean
+          max_tokens: number | null
+          name: string
+          system_prompt: string | null
+          temperature: number | null
+          template_key: string
+          updated_at: string
+          updated_by: string | null
+          user_prompt: string
+          variables: Json
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          json_mode?: boolean
+          max_tokens?: number | null
+          name: string
+          system_prompt?: string | null
+          temperature?: number | null
+          template_key: string
+          updated_at?: string
+          updated_by?: string | null
+          user_prompt: string
+          variables?: Json
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          json_mode?: boolean
+          max_tokens?: number | null
+          name?: string
+          system_prompt?: string | null
+          temperature?: number | null
+          template_key?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_prompt?: string
+          variables?: Json
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string

@@ -25,7 +25,8 @@ import {
   MessageSquare,
   Coins,
   Home,
-  Bell
+  Bell,
+  Wand2
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -56,6 +57,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
     { icon: Mail, label: 'E-post', path: '/admin/settings/email' },
     { icon: MessageSquare, label: 'SMS', path: '/admin/settings/sms' },
     { icon: Brain, label: 'AI Tjenester', path: '/admin/settings/ai' },
+    { icon: Wand2, label: 'Prompt-maler', path: '/admin/settings/prompts' },
     { icon: Languages, label: 'Språk', path: '/admin/settings/languages' },
     { icon: Database, label: 'Backup', path: '/admin/backup' },
     { icon: FileText, label: 'Onboarding', path: '/admin/onboarding' },
