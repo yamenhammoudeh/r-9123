@@ -25,7 +25,8 @@ import {
   MessageSquare,
   Coins,
   Home,
-  Bell
+  Bell,
+  Wand2
 } from 'lucide-react';
 import { useState } from 'react';
 
