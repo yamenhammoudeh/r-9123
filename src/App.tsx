@@ -170,6 +170,7 @@ const App = () => (
               <Route path="settings/email" element={<EmailSettings />} />
               <Route path="settings/sms" element={<SMSSettings />} />
               <Route path="settings/ai" element={<AISettings />} />
+              <Route path="settings/prompts" element={<PromptTemplates />} />
               <Route path="settings/languages" element={<LanguageManagement />} />
               <Route path="backup" element={<BackupManagement />} />
               <Route path="onboarding" element={<OnboardingManagement />} />
