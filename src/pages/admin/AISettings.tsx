@@ -226,6 +226,13 @@ NEGATIVE PROMPT (AVOID):
                   onChange={(e) => setSettings({ ...settings, openai_api_key: e.target.value })}
                   placeholder="sk-..."
                 />
+                <p className="text-xs text-muted-foreground">
+                  Nøkkelen lagres trygt server-side og brukes kun i edge-funksjoner.
+                  Hent en nøkkel på{' '}
+                  <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                    platform.openai.com
+                  </a>.
+                </p>
               </div>
               <div className="space-y-2">
                 <Label>Modell</Label>
@@ -237,12 +244,26 @@ NEGATIVE PROMPT (AVOID):
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="gpt-4">GPT-4</SelectItem>
+                    <SelectItem value="gpt-5">GPT-5 (Best)</SelectItem>
+                    <SelectItem value="gpt-5-mini">GPT-5 Mini</SelectItem>
+                    <SelectItem value="gpt-4.1">GPT-4.1</SelectItem>
+                    <SelectItem value="gpt-4o">GPT-4o</SelectItem>
+                    <SelectItem value="gpt-4o-mini">GPT-4o Mini (Fast)</SelectItem>
                     <SelectItem value="gpt-4-turbo">GPT-4 Turbo</SelectItem>
                     <SelectItem value="gpt-3.5-turbo">GPT-3.5 Turbo</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={testingText}
+                onClick={() => testProvider('text')}
+              >
+                {testingText ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Zap className="h-4 w-4 mr-2" />}
+                Test tilkobling
+              </Button>
             </>
           )}
 
