@@ -413,15 +413,20 @@ export const SMSAuthForm = ({ initialMode = "login" }: SMSAuthFormProps = {}) =>
     return (
       <div className="space-y-4">
         <div className="text-center space-y-2">
-          <div className="text-4xl">📱</div>
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+            <MessageSquare className="w-6 h-6 text-primary" />
+          </div>
           <h3 className="font-semibold text-lg">
-            {mode === "recovery" ? "Gjenopprett tilgang" : "Logg inn eller registrer"}
+            {mode === "recovery"
+              ? "Gjenopprett tilgang"
+              : initialMode === "signup"
+              ? "Opprett konto med SMS"
+              : "Logg inn med SMS"}
           </h3>
           <p className="text-sm text-muted-foreground">
-            {mode === "recovery" 
+            {mode === "recovery"
               ? "Skriv inn telefonnummeret ditt for å gjenopprette tilgangen"
-              : "Vi sender deg en verifiseringskode på SMS"
-            }
+              : "Vi sender deg en 6-sifret kode på SMS"}
           </p>
         </div>
 
@@ -514,10 +519,12 @@ export const SMSAuthForm = ({ initialMode = "login" }: SMSAuthFormProps = {}) =>
         </button>
 
         <div className="text-center space-y-2">
-          <div className="text-4xl">🔐</div>
-          <h3 className="font-semibold text-lg">Verifiser koden</h3>
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+            <KeyRound className="w-6 h-6 text-primary" />
+          </div>
+          <h3 className="font-semibold text-lg">Skriv inn koden</h3>
           <p className="text-sm text-muted-foreground">
-            Vi sendte en 6-sifret kode til {countryCode} {phoneNumber}
+            Vi sendte en 6-sifret kode til <span className="font-medium text-foreground">{countryCode} {phoneNumber}</span>
           </p>
         </div>
 
@@ -574,7 +581,9 @@ export const SMSAuthForm = ({ initialMode = "login" }: SMSAuthFormProps = {}) =>
         </button>
 
         <div className="text-center space-y-2">
-          <div className="text-4xl">👤</div>
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+            <User className="w-6 h-6 text-primary" />
+          </div>
           <h3 className="font-semibold text-lg">Fullfør registreringen</h3>
           <p className="text-sm text-muted-foreground">
             Vi trenger navn og adresse for å opprette kontoen din
