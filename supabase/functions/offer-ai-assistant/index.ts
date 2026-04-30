@@ -17,20 +17,25 @@ serve(async (req) => {
     const valueDiff = offeredValue - requestedValue;
     const percentDiff = requestedValue > 0 ? Math.round((valueDiff / requestedValue) * 100) : 0;
 
-    const prompt = `Du er en superhyggelig og kul AI-assistent som hjelper barn med lekebytter!
+    const tpl = await getPromptTemplate('offer_ai_assistant', {
+      system_prompt: 'Du er en entusiastisk og positiv AI-assistent for barn.',
+      user_prompt: `{{userName}} tilbyr {{offeredValue}} coins for {{requestedValue}} coins (diff {{valueDiff}}, {{percentDiff}}%). Gi EN kort, kul melding med emojis.`,
+      temperature: null,
+      max_tokens: null,
+      json_mode: false,
+    });
+    const prompt = renderPrompt(tpl.user_prompt, {
+      userName, offeredValue, requestedValue, valueDiff, percentDiff,
+    });
 
-Situasjonen:
-- ${userName} tilbyr leker verdt ${offeredValue} coins
-- De ønsker leker verdt ${requestedValue} coins
-- Forskjell: ${valueDiff} coins (${percentDiff}%)
-
-Gi EN KORT, VELDIG KUL melding (max 2 setninger) som hilser på ${userName}, gir en morsom vurdering og bruker emojis. Vær positiv!`;
+    const messages: any[] = [];
+    if (tpl.system_prompt) messages.push({ role: 'system', content: tpl.system_prompt });
+    messages.push({ role: 'user', content: prompt });
 
     const { content } = await chatCompletion({
-      messages: [
-        { role: 'system', content: 'Du er en entusiastisk og positiv AI-assistent for barn.' },
-        { role: 'user', content: prompt },
-      ],
+      temperature: tpl.temperature ?? undefined,
+      maxTokens: tpl.max_tokens ?? undefined,
+      messages,
     });
 
     return new Response(
