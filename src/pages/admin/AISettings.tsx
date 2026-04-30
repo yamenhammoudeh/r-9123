@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Brain, Save } from 'lucide-react';
+import { Brain, Save, Zap, Loader2 } from 'lucide-react';
 
 const AISettings = () => {
   const { toast } = useToast();
@@ -25,8 +25,8 @@ const AISettings = () => {
     image_provider: 'lovable',
     image_model: 'google/gemini-2.5-flash-image-preview',
     openai_api_key: '',
-    openai_text_model: 'gpt-4',
-    openai_image_model: 'dall-e-3',
+    openai_text_model: 'gpt-4o-mini',
+    openai_image_model: 'gpt-image-1',
     deepseek_api_key: '',
     deepseek_endpoint: '',
     custom_endpoint: '',
@@ -64,8 +64,8 @@ const AISettings = () => {
         image_provider: settingsMap.ai_image_provider || 'lovable',
         image_model: settingsMap.ai_image_model || 'google/gemini-2.5-flash-image-preview',
         openai_api_key: settingsMap.openai_api_key || '',
-        openai_text_model: settingsMap.openai_text_model || 'gpt-4',
-        openai_image_model: settingsMap.openai_image_model || 'dall-e-3',
+        openai_text_model: settingsMap.openai_text_model || 'gpt-4o-mini',
+        openai_image_model: settingsMap.openai_image_model || 'gpt-image-1',
         deepseek_api_key: settingsMap.deepseek_api_key || '',
         deepseek_endpoint: settingsMap.deepseek_endpoint || '',
         custom_endpoint: settingsMap.custom_endpoint || '',
