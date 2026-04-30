@@ -19,35 +19,32 @@ serve(async (req) => {
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    const prompt = `Analyser dette bildet av en leke og gi meg:
-
-1. En kort, engasjerende tittel på norsk (maks 50 tegn) - UTEN anførselstegn
-2. En detaljert beskrivelse på norsk (100-200 ord) som inkluderer:
-   - Type leke (f.eks. LEGO, dukke, bilbane, actionfigur, etc.)
-   - Merke/produsent hvis synlig
-   - Farger og viktige designelementer
-   - Antatt aldersgruppe
-   - Synlige detaljer om tilstand
-3. Velg den beste kategorien fra denne listen:
-   - leker, kort, brettspill, puslespill, bøker, dukker, biler
-4. Estimer markedsprisen NY i norske kroner
-
-Svar kun med gyldig JSON:
-{ "title": "...", "description": "...", "category": "...", "estimatedNewPrice": 299 }`;
+    const tpl = await getPromptTemplate('analyze_toy_image', {
+      system_prompt: null,
+      user_prompt: `Analyser dette bildet av en leke og gi meg:\n\n1. En kort, engasjerende tittel på norsk (maks 50 tegn)\n2. En detaljert beskrivelse på norsk (100-200 ord)\n3. Velg den beste kategorien fra listen: leker, kort, brettspill, puslespill, bøker, dukker, biler\n4. Estimer markedsprisen NY i norske kroner\n\nSvar kun med gyldig JSON:\n{ "title": "...", "description": "...", "category": "...", "estimatedNewPrice": 299 }`,
+      temperature: null,
+      max_tokens: null,
+      json_mode: true,
+    });
+    const prompt = renderPrompt(tpl.user_prompt, {});
 
     console.log('Analyserer bilde via valgt AI-leverandør...');
 
-    const { content } = await chatCompletion({
-      jsonMode: true,
-      messages: [
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: prompt },
-            { type: 'image_url', image_url: { url: imageData } },
-          ],
-        },
+    const messages: any[] = [];
+    if (tpl.system_prompt) messages.push({ role: 'system', content: tpl.system_prompt });
+    messages.push({
+      role: 'user',
+      content: [
+        { type: 'text', text: prompt },
+        { type: 'image_url', image_url: { url: imageData } },
       ],
+    });
+
+    const { content } = await chatCompletion({
+      jsonMode: tpl.json_mode,
+      temperature: tpl.temperature ?? undefined,
+      maxTokens: tpl.max_tokens ?? undefined,
+      messages,
     });
 
     let result: any;
