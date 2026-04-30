@@ -19,6 +19,8 @@ import { Brain, Save, Zap, Loader2 } from 'lucide-react';
 const AISettings = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [testingText, setTestingText] = useState(false);
+  const [testingImage, setTestingImage] = useState(false);
   const [settings, setSettings] = useState({
     text_provider: 'lovable',
     text_model: 'google/gemini-2.5-flash',
@@ -153,6 +155,32 @@ NEGATIVE PROMPT (AVOID):
       toast({ title: 'Feil', description: error.message, variant: 'destructive' });
     },
   });
+
+  const testProvider = async (kind: 'text' | 'image') => {
+    const setLoading = kind === 'text' ? setTestingText : setTestingImage;
+    setLoading(true);
+    try {
+      // Save first so the edge function reads the latest values
+      await saveSettingsMutation.mutateAsync();
+      const { data, error } = await supabase.functions.invoke('ai-test-provider', {
+        body: { kind },
+      });
+      if (error) throw error;
+      if (!data?.ok) throw new Error(data?.message || 'Test feilet');
+      toast({
+        title: 'Tilkobling OK ✅',
+        description: `${data.provider} (${data.model}) – ${data.message}`,
+      });
+    } catch (err: any) {
+      toast({
+        title: 'Tilkobling feilet',
+        description: err?.message || 'Ukjent feil',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
