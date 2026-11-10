@@ -1,3 +1,4 @@
+import { Maximize2, Minimize2 } from "lucide-react";
 import { GuidedCamera } from "@/components/GuidedCamera";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { AIWritingAnimation } from "@/components/AIWritingAnimation";
@@ -54,6 +55,7 @@ const AddListingPage = () => {
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [uploadTime, setUploadTime] = useState<number | null>(null);
   const [enhancementError, setEnhancementError] = useState<string | null>(null);
+  const [descFull, setDescFull] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [extraCategories, setExtraCategories] = useState<string[]>([]);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -1079,14 +1081,24 @@ const AddListingPage = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold mb-1.5">
-                    Beskrivelse *
-                  </label>
-                  <Textarea placeholder="Fortell litt om leken... Er alle deler med? Hva er spesielt?" value={formData.description} onChange={e => setFormData({
-              ...formData,
-              description: e.target.value
-            })} className="min-h-24 text-sm" />
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-sm font-semibold">Beskrivelse *</label>
+                    <button type="button" onClick={() => setDescFull(true)} className="flex items-center gap-1.5 rounded-full bg-primary/10 text-primary px-3 py-1.5 text-xs font-bold active:scale-95">
+                      <Maximize2 className="w-3.5 h-3.5" /> Fullskjerm
+                    </button>
+                  </div>
+                  <Textarea placeholder="Fortell litt om leken... Er alle deler med? Hva er spesielt?" value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} className="min-h-[45vh] text-base leading-relaxed rounded-2xl p-4" />
                 </div>
+                {descFull && <div className="fixed inset-0 z-[100] bg-background flex flex-col animate-fade-in">
+                  <div className="flex items-center justify-between p-4 border-b border-border">
+                    <span className="text-lg font-bold">Beskrivelse</span>
+                    <button type="button" onClick={() => setDescFull(false)} className="flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-4 py-2 font-bold">
+                      <Minimize2 className="w-4 h-4" /> Ferdig
+                    </button>
+                  </div>
+                  <textarea autoFocus value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} className="flex-1 w-full resize-none bg-background p-5 text-lg leading-relaxed text-foreground outline-none" placeholder="Fortell litt om leken..." />
+                  <p className="px-5 py-3 text-xs text-muted-foreground border-t border-border">{formData.description.length} tegn</p>
+                </div>}
               </>}
           </Card>}
 
