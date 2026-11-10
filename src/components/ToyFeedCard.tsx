@@ -145,7 +145,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
   const toggleLike = async () => {
     if (!user) {
-      requireLogin("Logg inn for å like", "Du må være innlogget for å like produkter.");
+      requireLogin("Logg inn for å like", "Logg inn eller lag en konto for å like produkter.");
       return;
     }
 
@@ -202,7 +202,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
   const toggleSave = () => {
     if (!user) {
-      requireLogin("Logg inn for å lagre", "Du må være innlogget for å lagre favoritter.");
+      requireLogin("Logg inn for å lagre", "Logg inn eller lag en konto for å lagre favoritter.");
       return;
     }
 
@@ -225,7 +225,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
   const handleSwapClick = () => {
     if (!user) {
-      requireLogin("Logg inn for å bytte", "Du må være innlogget for å bytte produkter.");
+      requireLogin("Logg inn for å bytte", "Logg inn eller lag en konto for å bytte produkter.");
       return;
     }
     setShowOfferDialog(true);
@@ -233,7 +233,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
   const handleChatClick = () => {
     if (!user) {
-      requireLogin("Logg inn for å chatte", "Du må være innlogget for å sende meldinger.");
+      requireLogin("Logg inn for å chatte", "Logg inn eller lag en konto for å sende meldinger.");
       return;
     }
 
@@ -264,7 +264,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
   const handleSaveToFolder = () => {
     if (!user) {
-      requireLogin("Logg inn for å lagre", "Du må være innlogget for å lagre i mapper.");
+      requireLogin("Logg inn for å lagre", "Logg inn eller lag en konto for å lagre i mapper.");
       return;
     }
     
