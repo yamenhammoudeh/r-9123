@@ -185,6 +185,7 @@ const App = () => (
               <Route path="onboarding" element={<OnboardingManagement />} />
               <Route index element={<Navigate to="/admin/dashboard" replace />} />
             </Routes></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
