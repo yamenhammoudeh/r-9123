@@ -158,6 +158,10 @@
   }
   .mobile-app :is(input, textarea, select) { font-size: 16px; }
   .mobile-app :is(h1, h2, h3, button) { letter-spacing: 0; }
+  .mobile-app :is(.rounded-xl, .rounded-2xl, .rounded-3xl) { border-radius: 12px; }
+  .mobile-app .rounded-lg { border-radius: 8px; }
+  .mobile-app .app-dialog > :first-child:not(img) { scroll-margin-top: 48px; }
+  .mobile-app .app-dialog .app-dialog-header { padding-right: 36px; }
   .mobile-app .sticky.top-0 {
     padding-top: max(0px, env(safe-area-inset-top));
   }
@@ -186,6 +190,11 @@
   .mobile-app[data-app-route="/profile"] .h-14 { height: 48px; }
   .mobile-app[data-app-route="/profile"] .grid-cols-3 .p-4 { padding: 12px 8px; }
   .mobile-app[data-app-route="/profile"] .grid-cols-3 { gap: 8px; }
+  .mobile-app[data-app-route="/profile"] .h-48 { height: 144px; }
+  .mobile-app[data-app-route="/profile"] .h-32 { height: 96px; width: 96px; }
+  .mobile-app[data-app-route="/profile"] .-bottom-16 { bottom: -48px; }
+  .mobile-app[data-app-route="/profile"] .mt-20 { margin-top: 64px; }
+  .mobile-app[data-app-route="/profile"] .left-6 { left: 16px; }
   .mobile-app .app-dialog {
     max-width: calc(100vw - 16px);
     max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
