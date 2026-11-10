@@ -160,7 +160,7 @@ const ListingSuccessPage = () => {
         {/* Action Buttons */}
         <div className="space-y-2 pt-4 border-t">
           <Button
-            onClick={() => navigate("/my-toys")}
+            onClick={() => navigate("/my-listings")}
             className="w-full h-12"
           >
             <Home className="w-4 h-4 mr-2" />

@@ -144,6 +144,7 @@ const App = () => (
               <Route path="/messages" element={<MessagesPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/my-listings" element={<MyListingsPage />} />
+              <Route path="/my-toys" element={<MyListingsPage />} />
               <Route path="/profile/listings" element={<MyListingsPage />} />
               <Route path="/favorites" element={<FavoritesPage />} />
               <Route path="/profile/favorites" element={<FavoritesPage />} />
@@ -184,6 +185,7 @@ const App = () => (
               <Route path="onboarding" element={<OnboardingManagement />} />
               <Route index element={<Navigate to="/admin/dashboard" replace />} />
             </Routes></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
