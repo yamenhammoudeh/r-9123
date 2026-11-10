@@ -1,3 +1,4 @@
+import { requireLogin } from "@/lib/loginPrompt";
 import { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { Home, Search, MessageCircle, User, Plus, ArrowLeftRight } from "lucide-react";
@@ -117,8 +118,7 @@ const BottomNav = () => {
 
   const handleNavClick = (to: string, requiresAuth: boolean) => {
     if (requiresAuth && !user) {
-      toast.error("Du må logge inn for å se denne siden");
-      navigate('/auth');
+      requireLogin("Logg inn for å fortsette", "Logg inn for å se lekene dine, byttene og meldingene dine.");
       return false;
     }
     return true;
@@ -169,8 +169,7 @@ const BottomNav = () => {
           data-tour="add-button"
           onClick={() => {
             if (!user) {
-              toast.error("Du må logge inn eller registrere deg for å legge til leker");
-              navigate('/auth');
+              requireLogin("Legg ut din første leke", "Lag en konto for å legge ut leker og bytte med andre familier.");
               return;
             }
             navigate('/add');

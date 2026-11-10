@@ -43,7 +43,9 @@ const AuthPage = () => {
   const navigate = useNavigate();
   const { signIn, signUp } = useAuth();
 
-  const [authMode, setAuthMode] = useState<AuthMode>("login");
+  const [authMode, setAuthMode] = useState<AuthMode>(
+    new URLSearchParams(window.location.search).get("mode") === "signup" ? "signup" : "login"
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
