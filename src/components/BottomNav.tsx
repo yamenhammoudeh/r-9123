@@ -93,7 +93,27 @@ const BottomNav = () => {
       )
       .subscribe();
 
-    const renderTab = (item: (typeof navItems)[number]) => (
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id, refetch, refetchMessages]);
+
+  const navItems = [
+    { to: "/my-listings", icon: Home, label: "Mine leker", tourId: "home-button", requiresAuth: true, badge: undefined },
+    { to: "/", icon: Search, label: "Søk", tourId: "search-button", requiresAuth: false, badge: undefined },
+    { to: "/offers", icon: ArrowLeftRight, label: "Bytter", badge: offerCount, tourId: "offers-button", requiresAuth: true },
+    { to: "/messages", icon: MessageCircle, label: "Chat", badge: messageCount, tourId: "messages-button", requiresAuth: true },
+  ];
+
+  const handleNavClick = (to: string, requiresAuth: boolean) => {
+    if (requiresAuth && !user) {
+      requireLogin("Logg inn for å fortsette", "Logg inn for å se lekene dine, byttene og meldingene dine.");
+      return false;
+    }
+    return true;
+  };
+
+  const renderTab = (item: (typeof navItems)[number]) => (
     <NavLink
       key={item.to}
       to={item.to}
