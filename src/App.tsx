@@ -144,6 +144,7 @@ const App = () => (
               <Route path="/messages" element={<MessagesPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/my-listings" element={<MyListingsPage />} />
+              <Route path="/my-toys" element={<MyListingsPage />} />
               <Route path="/profile/listings" element={<MyListingsPage />} />
               <Route path="/favorites" element={<FavoritesPage />} />
               <Route path="/profile/favorites" element={<FavoritesPage />} />
