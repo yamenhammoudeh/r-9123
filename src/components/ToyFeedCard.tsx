@@ -453,60 +453,46 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
         </div>
 
         {/* Action Bar */}
-        <div className="flex items-center justify-between px-3 py-2">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9"
-              onClick={toggleLike}
-            >
-              <Heart 
-                className="h-6 w-6 transition-all" 
-                fill={isLiked ? "currentColor" : "none"}
-                color={isLiked ? "#ef4444" : "currentColor"}
-              />
-            </Button>
-            
-            {/* Likes Display - inline */}
-            <div className="flex-shrink-0">
-              <LikesDisplay 
-                likes={likes} 
-                followerIds={followerIds}
-                totalLikes={likesCount}
-              />
-            </div>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9"
-              onClick={handleChatClick}
-            >
-              <MessageCircle className="h-6 w-6" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleSwapClick();
-              }}
-            >
-              <ArrowLeftRight className="h-6 w-6" />
-            </Button>
+        <div className="flex items-center gap-2 px-3 pt-3 pb-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-10 w-10 rounded-full shrink-0"
+            onClick={toggleLike}
+            aria-label={isLiked ? "Fjern like" : "Lik"}
+          >
+            <Heart
+              className={`h-6 w-6 transition-all ${isLiked ? "text-destructive scale-110" : ""}`}
+              fill={isLiked ? "currentColor" : "none"}
+            />
+          </Button>
+          <div className="flex-shrink-0">
+            <LikesDisplay likes={likes} followerIds={followerIds} totalLikes={likesCount} />
           </div>
           <Button
             variant="ghost"
             size="icon"
-            className="h-9 w-9"
+            className="h-10 w-10 rounded-full shrink-0 ml-auto"
             onClick={toggleSave}
+            aria-label={isSaved ? "Fjern fra lagret" : "Lagre"}
           >
-            <Bookmark 
-              className="h-6 w-6 transition-all" 
-              fill={isSaved ? "currentColor" : "none"}
-            />
+            <Bookmark className="h-6 w-6 transition-all" fill={isSaved ? "currentColor" : "none"} />
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-2 px-3 pb-3">
+          <Button variant="outline" className="h-11 gap-2" onClick={handleChatClick}>
+            <MessageCircle className="h-5 w-5" />
+            Spør eieren
+          </Button>
+          <Button
+            className="h-11 gap-2"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSwapClick();
+            }}
+          >
+            <ArrowLeftRight className="h-5 w-5" />
+            Foreslå bytte
           </Button>
         </div>
 
