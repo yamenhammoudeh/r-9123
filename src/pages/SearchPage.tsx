@@ -377,7 +377,7 @@ const SearchPage = () => {
                 placeholder="Søk etter leker..."
                 value={filters.query}
                 onChange={(e) => updateFilter('query', e.target.value)}
-                className="pl-9 pr-3 h-9 text-sm border-muted"
+                className="pl-9 pr-3 h-11 text-base border-muted bg-muted/50"
               />
             </div>
 
@@ -387,7 +387,8 @@ const SearchPage = () => {
                 <Button 
                   variant="ghost" 
                   size="icon"
-                  className="h-9 w-9 shrink-0 relative"
+                  aria-label="Filtre og visning"
+                  className="h-11 w-11 shrink-0 relative"
                 >
                   <SlidersHorizontal className="h-5 w-5" />
                   {activeFilterCount > 0 && (
@@ -397,7 +398,7 @@ const SearchPage = () => {
                   )}
                 </Button>
               </SheetTrigger>
-              <SheetContent side="bottom" className="h-[95vh] w-[99vw] max-w-[99vw] mx-auto overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain pt-16">
+              <SheetContent side="bottom" className="h-[92dvh] w-full max-w-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain pt-14">
                 <SheetHeader>
                   <SheetTitle className="flex items-center justify-between">
                     <span>Innstillinger og Filter</span>
@@ -606,17 +607,18 @@ const SearchPage = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow" style={{ padding: '5px' }}>
+      <main className="flex-grow p-2">
         {!filters.searchLocation && (
-          <button
+          <Button
+            variant="outline"
             onClick={findNearMe}
             className="mx-auto mb-2 mt-1 flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition-all active:scale-[0.97]"
           >
             <MapPin className="w-4 h-4" /> Vis leker nær meg
-          </button>
+          </Button>
         )}
         {isLoading ? (
-          <div className={view === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4' : 'space-y-4'}>
+          <div className={view === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2' : 'space-y-4'}>
             {[...Array(4)].map((_, i) => (
               <div key={i} className="animate-pulse">
                 <div className={view === 'grid' ? 'aspect-square bg-muted rounded-md mb-1.5' : 'aspect-[4/5] bg-muted rounded-lg mb-3'} />
@@ -626,7 +628,7 @@ const SearchPage = () => {
             ))}
           </div>
         ) : view === 'grid' ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
             {listings.map((listing) => (
               <ToyCard
                 key={listing.id}
@@ -641,7 +643,7 @@ const SearchPage = () => {
             ))}
           </div>
         ) : (
-          <div className="space-y-3 mx-auto" style={{ width: '99%', maxWidth: '100%' }}>
+          <div className="space-y-2 mx-auto w-full max-w-2xl">
             {listings.map((listing) => (
               <ToyFeedCard
                 key={listing.id}
@@ -679,13 +681,15 @@ const SearchPage = () => {
       </main>
 
       {/* View on Map Button */}
-      <div className="fixed bottom-24 right-6 z-20">
+      <div className="app-map-control fixed right-3 z-20">
         <Button
           onClick={() => navigate('/map')}
-          className="flex items-center justify-center rounded-full bg-accent py-4 px-6 text-white shadow-lg shadow-accent/40 transition-transform active:scale-95"
+          aria-label="Se på kart"
+          title="Se på kart"
+          size="icon"
+          className="h-11 w-11 rounded-xl bg-accent text-accent-foreground shadow-md"
         >
-          <MapPin className="w-5 h-5 mr-2" />
-          Se på kart
+          <MapPin className="w-5 h-5" />
         </Button>
       </div>
 

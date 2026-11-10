@@ -185,13 +185,13 @@ const MessagesPage = () => {
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Header */}
-      <div className="bg-primary text-primary-foreground p-6 pb-8 rounded-b-3xl shadow-lg sticky top-0 z-10">
+      <div className="bg-card text-foreground px-4 py-2 border-b sticky top-0 z-10">
         <div className="flex items-center gap-3">
           <Button
             size="icon"
             variant="ghost"
             onClick={() => navigate(-1)}
-            className="text-primary-foreground"
+            className="text-primary"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
@@ -200,13 +200,13 @@ const MessagesPage = () => {
       </div>
 
       {/* Conversations List */}
-      <div className="p-4 space-y-2">
+      <div className="px-4 py-2 space-y-0">
         {conversations.length > 0 ? (
           conversations.map((conversation) => (
             <Card
               key={conversation.id}
               className={cn(
-                "p-4 pl-5 cursor-pointer hover:shadow-md transition-all border-none relative overflow-hidden",
+                "px-0 py-3 cursor-pointer transition-colors border-0 border-b border-border rounded-none shadow-none relative overflow-hidden",
                 selectedConversation === conversation.id ? "bg-muted" : "",
                 conversation.hasUnread ? "bg-primary/5" : ""
               )}
@@ -233,7 +233,7 @@ const MessagesPage = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between mb-1 gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <h3 className={cn("text-sm truncate", conversation.hasUnread ? "font-bold" : "font-semibold")}>
+                      <h3 className={cn("text-base truncate", conversation.hasUnread ? "font-bold" : "font-semibold")}>
                         {conversation.otherUser?.full_name || 'Unknown'}
                       </h3>
                       {conversation.hasUnread && (
