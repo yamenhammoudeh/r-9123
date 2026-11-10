@@ -1,1 +1,3 @@
 - Demo users (email demoN@lekebytte.no) auto-reply in chat via the demo-bot-reply function, called fire-and-forget from ChatPage after each send — keeps the site feeling alive without touching real users.
+- Keep shared mobile presentation scoped to `body.mobile-app` and navigation dimensions in global CSS variables; this covers standalone pages without altering admin layouts or business logic.
+- Route transitions animate opacity only, not transforms or persistent will-change; viewport-fixed controls must remain anchored to the screen.

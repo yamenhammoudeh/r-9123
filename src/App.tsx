@@ -80,6 +80,8 @@ const ScrollToTop = () => {
   
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.body.classList.toggle("mobile-app", !location.pathname.startsWith("/admin"));
+    document.body.dataset.appRoute = location.pathname;
   }, [location.pathname]);
   
   return null;

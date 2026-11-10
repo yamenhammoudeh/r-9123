@@ -989,12 +989,12 @@ const AddListingPage = () => {
       navigate(`/listing-success/${listingId}`);
     }
   };
-  return <div className="min-h-screen bg-gradient-to-b from-green-50 to-white pb-40">
+  return <div className="min-h-screen bg-background pb-40">
       {/* Compact Header */}
-      <div className="bg-primary text-primary-foreground p-2 pb-3 rounded-b-2xl shadow-lg sticky top-0 z-10">
+      <div className="app-wizard-header bg-primary text-primary-foreground p-2 pb-3 border-b sticky top-0 z-10">
         <div className="flex items-center gap-2 mb-1.5">
-          <Button size="icon" variant="ghost" onClick={handleBack} className="text-primary-foreground h-7 w-7">
-            <ArrowLeft className="w-3.5 h-3.5" />
+          <Button size="icon" variant="ghost" onClick={handleBack} className="text-primary-foreground h-11 w-11">
+            <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="flex-1">
             <h1 className="text-base font-bold">{t("addListing")}</h1>
@@ -1006,7 +1006,7 @@ const AddListingPage = () => {
 
       <div className="p-3">
         {/* Step 1: Photo Upload */}
-        {step === 1 && <Card className="p-4 border-none shadow-lg space-y-3">
+        {step === 1 && <Card className="app-wizard-panel p-3 border-none shadow-lg space-y-3">
             <div>
               <h2 className="text-base font-bold mb-1">Last opp bilde</h2>
               <p className="text-xs text-muted-foreground">
@@ -1017,7 +1017,7 @@ const AddListingPage = () => {
             <GuidedCamera open={cameraOpen} onClose={() => setCameraOpen(false)} onPickFile={() => document.getElementById('main-photo-input')?.click()} onCapture={(f) => handleImageUpload({ target: { files: [f] } } as any)} />
             <label className={formData.image ? "hidden" : "block"} onClick={(e) => { if (navigator.mediaDevices?.getUserMedia && (e.target as HTMLElement).tagName !== 'INPUT') { e.preventDefault(); setCameraOpen(true); } }}>
               <input id="main-photo-input" type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-              <div className={`aspect-square rounded-xl border-2 border-dashed cursor-pointer flex items-center justify-center transition-colors ${formData.image ? "border-primary bg-primary/5" : "border-muted-foreground/30 hover:border-primary"}`}>
+              <div className={`app-wizard-photo aspect-square rounded-xl border-2 border-dashed cursor-pointer flex items-center justify-center transition-colors ${formData.image ? "border-primary bg-primary/5" : "border-muted-foreground/30 hover:border-primary"}`}>
                 {formData.image ? <img src={formData.image} alt="Preview" className="w-full h-full object-cover rounded-xl" /> : <div className="text-center">
                     <Camera className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
                     <p className="font-semibold text-sm">Trykk for å laste opp</p>
@@ -1059,7 +1059,7 @@ const AddListingPage = () => {
           </Card>}
 
         {/* Step 2: Title & Description */}
-        {step === 2 && <Card className="p-4 border-none shadow-lg space-y-3">
+        {step === 2 && <Card className="app-wizard-panel p-3 border-none shadow-lg space-y-3">
             <div>
               <h2 className="text-base font-bold mb-1">Beskriv leken din</h2>
               <p className="text-xs text-muted-foreground">
@@ -1103,7 +1103,7 @@ const AddListingPage = () => {
           </Card>}
 
         {/* Step 3: Category */}
-        {step === 3 && <Card className="p-4 border-none shadow-lg">
+        {step === 3 && <Card className="app-wizard-panel p-3 border-none shadow-lg">
             <h2 className="text-lg font-bold mb-0.5">Hva slags leke er det?</h2>
             <p className="text-xs text-muted-foreground mb-3">
               Trykk på bildet som passer best. Du kan velge flere – den første blir hovedkategori.
@@ -1113,7 +1113,7 @@ const AddListingPage = () => {
           </Card>}
 
         {/* Step 4: Condition */}
-        {step === 4 && <Card className="p-4 border-none shadow-lg">
+        {step === 4 && <Card className="app-wizard-panel p-3 border-none shadow-lg">
             <h2 className="text-base font-bold mb-1">Tilstand</h2>
             <p className="text-xs text-muted-foreground mb-3">
               Hvordan er tilstanden?
@@ -1132,7 +1132,7 @@ const AddListingPage = () => {
           </Card>}
 
         {/* Step 5: Price & Location */}
-        {step === 5 && <Card className="p-4 border-none shadow-lg space-y-3">
+        {step === 5 && <Card className="app-wizard-panel p-3 border-none shadow-lg space-y-3">
             <div>
               <h2 className="text-base font-bold mb-1">Pris og sted</h2>
               <p className="text-xs text-muted-foreground">
@@ -1292,7 +1292,7 @@ const AddListingPage = () => {
           </Card>}
 
         {/* Action Buttons */}
-        <div className="fixed inset-x-0 bottom-[76px] z-20 flex gap-2 px-3 py-2 bg-background/90 backdrop-blur-md border-t border-border">
+        <div className="app-wizard-actions fixed inset-x-0 z-20 flex gap-2 px-3 py-2 bg-background/90 backdrop-blur-md border-t border-border">
           {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 h-14 text-base rounded-2xl">
               Tilbake
             </Button>}

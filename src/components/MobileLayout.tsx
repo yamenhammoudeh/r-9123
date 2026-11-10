@@ -4,8 +4,8 @@ import PageTransition from "./PageTransition";
 
 const MobileLayout = () => {
   return (
-    <div className="min-h-screen bg-background pb-16 overflow-hidden">
-      <main className="h-full">
+    <div className="mobile-layout bg-background">
+      <main className="min-w-0">
         <PageTransition>
           <Outlet />
         </PageTransition>

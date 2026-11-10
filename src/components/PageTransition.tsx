@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 
 interface PageTransitionProps {
@@ -8,27 +8,22 @@ interface PageTransitionProps {
 
 const PageTransition = ({ children }: PageTransitionProps) => {
   const location = useLocation();
+  const reducedMotion = useReducedMotion();
 
   const pageVariants = {
     initial: {
       opacity: 0,
-      x: 20,
-      scale: 0.98,
     },
     animate: {
       opacity: 1,
-      x: 0,
-      scale: 1,
     },
     exit: {
       opacity: 0,
-      x: -20,
-      scale: 0.98,
     },
   };
 
   const transition = {
-    duration: 0.3,
+    duration: reducedMotion ? 0 : 0.18,
     ease: [0.34, 1.56, 0.64, 1] as [number, number, number, number],
   };
 
@@ -46,7 +41,7 @@ const PageTransition = ({ children }: PageTransitionProps) => {
         exit="exit"
         variants={pageVariants}
         transition={transition}
-        className="will-change-transform"
+        className="app-page-transition"
       >
         {children}
       </motion.div>

@@ -153,16 +153,7 @@ const AuthPage = () => {
   const isSignup = authMode === "signup";
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-accent/10 p-4 pb-24 relative overflow-hidden">
-      {/* Decorative ambient blobs (premium feel) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-32 -left-32 w-72 h-72 rounded-full bg-primary/20 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 -right-32 w-80 h-80 rounded-full bg-secondary/20 blur-3xl"
-      />
+    <div className="app-auth-screen min-h-screen flex items-center justify-center bg-background p-4 pb-24 relative">
 
       <Button
         variant="ghost"
@@ -174,9 +165,9 @@ const AuthPage = () => {
         <ArrowLeft className="h-5 w-5" />
       </Button>
 
-      <Card className="w-full max-w-md shadow-2xl border-border/60 bg-card/95 backdrop-blur relative z-10 overflow-hidden">
+      <Card className="app-auth-card w-full max-w-md shadow-2xl border-border/60 bg-card/95 backdrop-blur relative z-10 overflow-hidden">
         {/* Hero header */}
-        <div className="relative px-6 pt-8 pb-6 text-center bg-gradient-to-b from-primary/10 to-transparent">
+        <div className="app-auth-heading relative px-6 pt-8 pb-6 text-center bg-gradient-to-b from-primary/10 to-transparent">
           <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center shadow-lg shadow-primary/30 mb-4">
             <Sparkles className="w-8 h-8 text-primary-foreground" />
           </div>
@@ -190,7 +181,7 @@ const AuthPage = () => {
           </p>
         </div>
 
-        <CardContent className="px-6 pb-6 space-y-5">
+        <CardContent className="app-auth-fields px-6 pb-6 space-y-4">
           {/* Master mode segmented control */}
           <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-muted">
             <button
