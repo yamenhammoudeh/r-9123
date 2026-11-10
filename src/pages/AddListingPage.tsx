@@ -1006,8 +1006,8 @@ const AddListingPage = () => {
               </p>
             </div>
             
-            <label className="block">
-              <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+            <label className={formData.image ? "hidden" : "block"}>
+              <input id="main-photo-input" type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
               <div className={`aspect-square rounded-xl border-2 border-dashed cursor-pointer flex items-center justify-center transition-colors ${formData.image ? "border-primary bg-primary/5" : "border-muted-foreground/30 hover:border-primary"}`}>
                 {formData.image ? <img src={formData.image} alt="Preview" className="w-full h-full object-cover rounded-xl" /> : <div className="text-center">
                     <Camera className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
@@ -1017,7 +1017,7 @@ const AddListingPage = () => {
             </label>
 
             {formData.image && <>
-                <ImageVersionSelector originalImage={processedImages.original!} backgroundRemovedImage={processedImages.backgroundRemoved} enhancedImage={processedImages.enhanced} selectedVersion={selectedImageVersion} onSelectVersion={handleSelectImageVersion} isEnhancing={isEnhancing} uploadTime={uploadTime} />
+                <ImageVersionSelector originalImage={processedImages.original!} backgroundRemovedImage={processedImages.backgroundRemoved} enhancedImage={processedImages.enhanced} selectedVersion={selectedImageVersion} onSelectVersion={handleSelectImageVersion} isEnhancing={isEnhancing} uploadTime={uploadTime} onChangePhoto={() => document.getElementById('main-photo-input')?.click()} />
 
                 {/* Additional Images Upload */}
                 <div className="space-y-2 pt-2 border-t border-muted">

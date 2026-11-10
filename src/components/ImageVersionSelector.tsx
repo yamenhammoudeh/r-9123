@@ -1,8 +1,6 @@
-import { Check, Maximize2 } from "lucide-react";
+import { Check, Sparkles, Wand2, Image as ImageIcon, Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
 interface ImageVersionSelectorProps {
   originalImage: string;
@@ -12,181 +10,143 @@ interface ImageVersionSelectorProps {
   onSelectVersion: (version: 'original' | 'enhanced') => void;
   isEnhancing: boolean;
   uploadTime: number | null;
+  onChangePhoto?: () => void;
 }
 
+const STAGES = [
+  { at: 0, text: "Skanner leken…" },
+  { at: 4, text: "Fjerner bakgrunnen…" },
+  { at: 9, text: "Legger på studiolys…" },
+  { at: 14, text: "Siste magiske detaljer…" },
+];
+
+const SPARKLES = [
+  { l: "12%", t: "18%", d: "0s" }, { l: "80%", t: "12%", d: ".4s" }, { l: "70%", t: "72%", d: ".8s" },
+  { l: "20%", t: "78%", d: "1.2s" }, { l: "48%", t: "40%", d: "1.6s" }, { l: "88%", t: "45%", d: "2s" },
+];
+
+// One-screen hero: large stage with AI scan effect, and a compact
+// Original / Studio toggle underneath.
 export const ImageVersionSelector = ({
-  originalImage,
-  backgroundRemovedImage,
-  enhancedImage,
-  selectedVersion,
-  onSelectVersion,
-  isEnhancing,
-  uploadTime,
+  originalImage, enhancedImage, selectedVersion, onSelectVersion, isEnhancing, uploadTime, onChangePhoto,
 }: ImageVersionSelectorProps) => {
-  console.log('ImageVersionSelector props:', {
-    hasOriginal: !!originalImage,
-    hasBackgroundRemoved: !!backgroundRemovedImage,
-    hasEnhanced: !!enhancedImage,
-    isEnhancing,
-    selectedVersion
-  });
-  const [elapsedTime, setElapsedTime] = useState(0);
-  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
-    if (!isEnhancing || !uploadTime) {
-      setElapsedTime(0);
-      return;
-    }
-
-    const interval = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - uploadTime) / 1000);
-      setElapsedTime(elapsed);
-    }, 100);
-
-    return () => clearInterval(interval);
+    if (!isEnhancing || !uploadTime) { setElapsed(0); return; }
+    const i = setInterval(() => setElapsed((Date.now() - uploadTime) / 1000), 200);
+    return () => clearInterval(i);
   }, [isEnhancing, uploadTime]);
 
-  const funMessages = [
-    "✨ AI-magien jobber med bildet ditt!",
-    "🎨 Kunstneren vår maler...",
-    "🌟 Lager et superkult bilde!",
-    "🚀 Snart ferdig med noe fantastisk!",
-    "🎪 AI-sirkuset er i gang!",
-  ];
-
-  const getCurrentMessage = () => {
-    const index = Math.floor(elapsedTime / 3) % funMessages.length;
-    return funMessages[index];
-  };
-
-  const versions = [
-    {
-      id: 'original' as const,
-      label: 'Original',
-      image: originalImage,
-      description: 'Ditt opplastede bilde',
-    },
-    {
-      id: 'enhanced' as const,
-      label: 'Studio ✨',
-      image: enhancedImage,
-      description: 'AI-forbedret versjon',
-      isLoading: isEnhancing && !enhancedImage,
-    },
-  ];
+  const stage = [...STAGES].reverse().find((s) => elapsed >= s.at) ?? STAGES[0];
+  const progress = Math.min(95, (1 - Math.exp(-elapsed / 7)) * 100);
+  const shown = selectedVersion === 'enhanced' && enhancedImage ? enhancedImage : originalImage;
+  const showingStudio = shown === enhancedImage && !!enhancedImage;
 
   return (
-    <>
-      <div className="space-y-4">
-        <div className="text-sm font-medium text-foreground">
-          Velg hvilken versjon du vil bruke:
-        </div>
-        
+    <div className="space-y-3">
+      {/* Stage */}
+      <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-muted shadow-xl shadow-primary/20">
+        {showingStudio && <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-accent/20" />}
+        <img
+          key={shown}
+          src={shown}
+          alt="Leken din"
+          className={cn("relative h-full w-full", showingStudio ? "object-contain animate-ai-reveal" : "object-cover")}
+        />
+
         {isEnhancing && (
-          <div className="bg-gradient-to-r from-purple-100 to-pink-100 border-2 border-purple-300 rounded-xl p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-purple-900 animate-pulse">
-                {getCurrentMessage()}
-              </p>
-              <div className="text-xs font-mono bg-white px-2 py-1 rounded-full text-purple-700 font-bold">
-                {elapsedTime}s
+          <>
+            <div className="absolute inset-0 bg-background/30 backdrop-saturate-50" />
+            {/* grid */}
+            <div
+              className="absolute inset-0 opacity-30"
+              style={{
+                backgroundImage:
+                  "linear-gradient(hsl(var(--primary)/.5) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--primary)/.5) 1px, transparent 1px)",
+                backgroundSize: "28px 28px",
+              }}
+            />
+            {/* scan beam */}
+            <div className="absolute left-0 right-0 h-24 -translate-y-1/2 animate-ai-scan">
+              <div className="h-full w-full bg-gradient-to-b from-transparent via-primary/40 to-transparent" />
+              <div className="absolute top-1/2 h-0.5 w-full bg-primary shadow-[0_0_18px_4px_hsl(var(--primary))]" />
+            </div>
+            {/* corners */}
+            {["top-3 left-3 border-t-4 border-l-4", "top-3 right-3 border-t-4 border-r-4", "bottom-3 left-3 border-b-4 border-l-4", "bottom-3 right-3 border-b-4 border-r-4"].map((c) => (
+              <span key={c} className={cn("absolute h-8 w-8 rounded-md border-primary-foreground animate-pulse", c)} />
+            ))}
+            {SPARKLES.map((s, i) => (
+              <Sparkles key={i} className="absolute h-5 w-5 text-accent drop-shadow animate-ai-float" style={{ left: s.l, top: s.t, animationDelay: s.d }} />
+            ))}
+            {/* status pill */}
+            <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-background/85 p-3 backdrop-blur-md shadow-lg">
+              <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                <Wand2 className="h-4 w-4 text-primary animate-ai-spin" />
+                <span key={stage.text} className="animate-fade-in">{stage.text}</span>
+                <span className="ml-auto font-mono text-xs text-muted-foreground">{Math.floor(elapsed)}s</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-300" style={{ width: `${progress}%` }} />
               </div>
             </div>
-            <div className="flex items-center justify-center">
-              <LoadingSpinner size="lg" />
-            </div>
-            <p className="text-xs text-center text-purple-700">
-              AI lager et superkult studio-bilde for deg! 🎨✨
-            </p>
+          </>
+        )}
+
+        {showingStudio && !isEnhancing && (
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-background/70 to-transparent animate-ai-shine" />
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {versions.map((version) => (
-            <button
-              key={version.id}
-              onClick={() => version.image && onSelectVersion(version.id)}
-              disabled={!version.image || version.isLoading}
-              className={cn(
-                "relative rounded-lg overflow-hidden border-2 transition-all duration-200",
-                "hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed",
-                selectedVersion === version.id
-                  ? version.id === 'enhanced'
-                    ? "border-primary ring-2 ring-primary ring-offset-2"
-                    : "border-primary"
-                  : "border-border hover:border-primary/50"
-              )}
-            >
-              <div className="aspect-square bg-muted relative">
-                {version.isLoading ? (
-                  <div className="flex flex-col items-center justify-center h-full gap-3 bg-gradient-to-br from-purple-50 to-pink-50">
-                    <LoadingSpinner size="md" />
-                    <p className="text-sm font-medium text-purple-600 animate-pulse">
-                      Genererer...
-                    </p>
-                  </div>
-                ) : version.image ? (
-                  <>
-                    <img
-                      src={version.image}
-                      alt={version.label}
-                      className="w-full h-full object-contain"
-                    />
-                    {version.id === 'enhanced' && (
-                      <div
-                        role="button"
-                        tabIndex={0}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setPreviewImage(version.image!);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.stopPropagation();
-                            setPreviewImage(version.image!);
-                          }
-                        }}
-                        className="absolute bottom-2 right-2 bg-black/50 hover:bg-black/70 text-white rounded-full p-2 transition-colors cursor-pointer"
-                        title="Forhåndsvisning"
-                      >
-                        <Maximize2 className="h-4 w-4" />
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-                    Ikke tilgjengelig
-                  </div>
-                )}
-                
-                {selectedVersion === version.id && version.image && !version.isLoading && (
-                  <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1.5">
-                    <Check className="h-4 w-4" />
-                  </div>
-                )}
-              </div>
-              
-              <div className="p-3 bg-card">
-                <div className="font-medium text-sm">{version.label}</div>
-                <div className="text-xs text-muted-foreground">{version.description}</div>
-              </div>
-            </button>
-          ))}
-        </div>
+        {onChangePhoto && !isEnhancing && (
+          <button
+            type="button"
+            onClick={onChangePhoto}
+            className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-background/85 px-3 py-1.5 text-xs font-semibold backdrop-blur shadow"
+          >
+            <Camera className="h-3.5 w-3.5" /> Bytt bilde
+          </button>
+        )}
       </div>
 
-      <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
-        <DialogContent className="max-w-4xl">
-          {previewImage && (
-            <img
-              src={previewImage}
-              alt="Preview"
-              className="w-full h-auto max-h-[80vh] object-contain"
-            />
-          )}
-        </DialogContent>
-      </Dialog>
-    </>
+      {/* Toggle */}
+      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-muted p-1">
+        {([
+          { id: 'original' as const, label: 'Original', icon: ImageIcon, img: originalImage, ready: true },
+          { id: 'enhanced' as const, label: 'Studio ✨', icon: Sparkles, img: enhancedImage, ready: !!enhancedImage },
+        ]).map((v) => {
+          const active = selectedVersion === v.id && v.ready;
+          return (
+            <button
+              key={v.id}
+              type="button"
+              disabled={!v.ready}
+              onClick={() => onSelectVersion(v.id)}
+              className={cn(
+                "flex items-center gap-2 rounded-xl p-1.5 pr-3 text-left transition-all active:scale-[0.97]",
+                active ? "bg-card shadow-md" : "opacity-80",
+                !v.ready && "opacity-60",
+              )}
+            >
+              <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-background">
+                {v.img ? <img src={v.img} alt="" className="h-full w-full object-cover" /> : (
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-accent/30">
+                    <Sparkles className="h-4 w-4 text-primary animate-pulse" />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-semibold leading-tight">{v.label}</div>
+                <div className="text-[11px] text-muted-foreground leading-tight">
+                  {v.id === 'enhanced' && !v.ready ? (isEnhancing ? 'Lager…' : 'Ikke tilgjengelig') : active ? 'Valgt' : 'Trykk for å velge'}
+                </div>
+              </div>
+              {active && <Check className="h-4 w-4 text-primary" />}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 };
