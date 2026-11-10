@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
 Svar alltid på norsk bokmål, kort (1-2 setninger), uformelt og hyggelig, som en ekte chatmelding. Ingen emojier utover maks én.
 Viktig: Leken er dessverre allerede lovet bort – noen andre skal hente den snart. Si det høflig${botReplies === 0 ? ' og takk for interessen' : ''}. Foreslå gjerne at de ser på andre leker i appen. Ikke avtal møte, ikke gi ut adresse eller telefonnummer, og ikke avslør at du er en bot.`;
     const ai = await chatCompletion({
-      temperature: 0.8, maxTokens: 120,
+      temperature: 0.8, maxTokens: 600,
       messages: [{ role: 'system', content: system }, ...history.map((m) => ({ role: (m.sender_id === bot.id ? 'assistant' : 'user') as 'assistant' | 'user', content: m.content }))],
     });
     const reply = ai.content?.trim();
