@@ -11,6 +11,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { encodeOrder } from "@/lib/orderMessage";
 import { estimateShipping, estimateWeightKg } from "@/lib/shipping";
 
 type Props = { open: boolean; onOpenChange: (o: boolean) => void; listing: any };
@@ -91,7 +92,7 @@ export const BuyWizard = ({ open, onOpenChange, listing }: Props) => {
     try {
       const { data, error } = await supabase.functions.invoke("create-or-get-conversation", { body: { listingId: listing.id, sellerId: listing.user_id } });
       if (error || !data?.conversationId) throw error || new Error("no conversation");
-      const { error: mErr } = await supabase.from("messages").insert({ conversation_id: data.conversationId, sender_id: user.id, content: message });
+      const { error: mErr } = await supabase.from("messages").insert({ conversation_id: data.conversationId, sender_id: user.id, content: encodeOrder(message, { items: items.map((l: any) => ({ id: l.id, title: l.title, price: Number(l.price || 0), image: l.images?.[0] })), shipping, total, delivery, address: delivery === "ship" ? address : undefined }) });
       if (mErr) throw mErr;
       supabase.functions.invoke("demo-bot-reply", { body: { conversationId: data.conversationId } }).catch(() => {});
       toast({ title: "Forespørsel sendt! 🎉", description: "Selgeren får beskjed. Dere kan avtale resten i chatten." });
