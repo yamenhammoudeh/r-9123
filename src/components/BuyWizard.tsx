@@ -30,6 +30,7 @@ export const BuyWizard = ({ open, onOpenChange, listing }: Props) => {
   const [address, setAddress] = useState("");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [viewing, setViewing] = useState<any>(null);
 
   useEffect(() => { if (open) { setStep(1); setCart([listing.id]); } }, [open, listing.id]);
 
@@ -37,7 +38,7 @@ export const BuyWizard = ({ open, onOpenChange, listing }: Props) => {
     queryKey: ["seller-items", listing.user_id],
     enabled: open,
     queryFn: async () => {
-      const { data } = await supabase.from("listings").select("id,title,price,images,category,listing_type")
+      const { data } = await supabase.from("listings").select("id,title,price,images,category,listing_type,description")
         .eq("user_id", listing.user_id).eq("status", "active").gt("price", 0).limit(30);
       const rest = (data || []).filter(l => l.id !== listing.id);
       return [listing, ...rest];
@@ -111,12 +112,12 @@ export const BuyWizard = ({ open, onOpenChange, listing }: Props) => {
                   return (
                     <button key={l.id} type="button" style={{ animationDelay: `${i * 40}ms` }}
                       onClick={() => setCart(c => on ? c.filter(x => x !== l.id) : [...c, l.id])}
-                      className={cn("relative aspect-square overflow-hidden rounded-3xl text-left animate-fade-in transition-all active:scale-95", on ? "ring-[3px] ring-primary shadow-xl" : "ring-1 ring-border")}>
+                      className={cn("relative aspect-square overflow-hidden rounded-xl text-left animate-fade-in transition-all active:scale-95", on ? "ring-[3px] ring-primary shadow-xl" : "ring-1 ring-border")}>
                       <img src={l.images?.[0] || "/placeholder.svg"} alt={l.title} className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-500", on && "scale-110")} />
                       <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-foreground/80 to-transparent" />
-                      <span className="absolute top-2 left-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-bold shadow">{formatPrice(Number(l.price))}</span>
+                      <span className="absolute top-2 left-2 rounded-md bg-background/90 px-2 py-0.5 text-xs font-bold shadow">{formatPrice(Number(l.price))}</span>
                       <span className={cn("absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full shadow-lg transition-all", on ? "bg-primary text-primary-foreground" : "bg-background/80 text-transparent")}><Check className="h-5 w-5" strokeWidth={3} /></span>
-                      <span className="absolute bottom-2 left-3 right-3 text-sm font-bold text-background line-clamp-2">{l.title}</span>
+                      <span role="button" onClick={(e) => { e.stopPropagation(); setViewing(l); }} className="absolute bottom-2 left-3 right-3 text-sm font-bold text-background line-clamp-2 underline decoration-background/50 underline-offset-2">{l.title}</span>
                     </button>
                   );
                 })}
@@ -176,6 +177,19 @@ export const BuyWizard = ({ open, onOpenChange, listing }: Props) => {
           )}
         </div>
       </DialogContent>
+      <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
+        <DialogContent className="w-[94vw] max-w-md max-h-[85vh] overflow-y-auto rounded-xl p-0">
+          {viewing && <>
+            <img src={viewing.images?.[0] || "/placeholder.svg"} alt={viewing.title} className="w-full aspect-square object-cover" />
+            <div className="p-4 space-y-2">
+              <h3 className="text-xl font-bold">{viewing.title}</h3>
+              <p className="text-lg font-bold text-primary">{formatPrice(Number(viewing.price))}</p>
+              {viewing.description && <p className="text-sm text-muted-foreground whitespace-pre-wrap">{viewing.description}</p>}
+              <Button className="w-full h-12 rounded-lg" onClick={() => setViewing(null)}>Tilbake</Button>
+            </div>
+          </>}
+        </DialogContent>
+      </Dialog>
     </Dialog>
   );
 };

@@ -265,9 +265,9 @@ const SwapOfferWizard = ({
                 <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground mb-1">Du gir</p>
                 <div className="flex -space-x-3 h-14 items-center">
                   {selectedListingsData.length === 0
-                    ? <div className="h-14 w-14 rounded-2xl border-2 border-dashed border-primary/40 flex items-center justify-center text-primary"><Plus className="h-5 w-5" /></div>
-                    : selectedListingsData.slice(0, 3).map(l => <img key={l.id} src={l.images?.[0] || '/placeholder.svg'} alt={l.title} className="h-14 w-14 rounded-2xl object-cover ring-2 ring-background shadow-md animate-scale-in" />)}
-                  {selectedListingsData.length > 3 && <span className="h-14 w-14 rounded-2xl bg-background ring-2 ring-background flex items-center justify-center text-sm font-bold">+{selectedListingsData.length - 3}</span>}
+                    ? <div className="h-14 w-14 rounded-lg border-2 border-dashed border-primary/40 flex items-center justify-center text-primary"><Plus className="h-5 w-5" /></div>
+                    : selectedListingsData.slice(0, 3).map(l => <img key={l.id} src={l.images?.[0] || '/placeholder.svg'} alt={l.title} className="h-14 w-14 rounded-lg object-cover ring-2 ring-background shadow-md animate-scale-in" />)}
+                  {selectedListingsData.length > 3 && <span className="h-14 w-14 rounded-lg bg-background ring-2 ring-background flex items-center justify-center text-sm font-bold">+{selectedListingsData.length - 3}</span>}
                 </div>
               </div>
               <div className={cn("h-11 w-11 shrink-0 rounded-full flex items-center justify-center shadow-lg transition-colors", enough ? "bg-success text-success-foreground" : "bg-background text-primary")}>
@@ -275,7 +275,7 @@ const SwapOfferWizard = ({
               </div>
               <div className="flex-1 min-w-0 text-right">
                 <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground mb-1">Du får</p>
-                <img src={targetListing?.images?.[0] || '/placeholder.svg'} alt={listingTitle} onClick={() => setViewingListingId(targetListingId)} className="ml-auto h-14 w-14 rounded-2xl object-cover ring-2 ring-background shadow-md cursor-pointer" />
+                <img src={targetListing?.images?.[0] || '/placeholder.svg'} alt={listingTitle} onClick={() => setViewingListingId(targetListingId)} className="ml-auto h-14 w-14 rounded-lg object-cover ring-2 ring-background shadow-md cursor-pointer" />
               </div>
             </div>
             {targetPrice > 0 && (
@@ -314,14 +314,14 @@ const SwapOfferWizard = ({
                   const isSelected = selectedListings.includes(listing.id);
                   return (
                     <button type="button" key={listing.id} onClick={() => toggleListing(listing.id)} style={{ animationDelay: `${i * 40}ms` }}
-                      className={cn("group relative aspect-square overflow-hidden rounded-3xl text-left animate-fade-in transition-all active:scale-95",
+                      className={cn("group relative aspect-square overflow-hidden rounded-xl text-left animate-fade-in transition-all active:scale-95",
                         isSelected ? "ring-[3px] ring-primary shadow-xl" : "ring-1 ring-border")}>
                       <img src={listing.images?.[0] || '/placeholder.svg'} alt={listing.title} className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-500", isSelected && "scale-110")} />
                       <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-foreground/80 to-transparent" />
-                      <span className="absolute top-2 left-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-bold shadow">{listing.price || 0} 💰</span>
+                      <span className="absolute top-2 left-2 rounded-md bg-background/90 px-2 py-0.5 text-xs font-bold shadow">{listing.price || 0} 💰</span>
                       <span className={cn("absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full shadow-lg transition-all",
                         isSelected ? "bg-primary text-primary-foreground scale-100" : "bg-background/80 text-transparent scale-90")}><Check className="h-5 w-5" strokeWidth={3} /></span>
-                      <span className="absolute bottom-2 left-3 right-10 text-sm font-bold text-background line-clamp-2">{listing.title}</span>
+                      <span role="button" onClick={(e) => { e.stopPropagation(); setViewingListingId(listing.id); }} className="absolute bottom-2 left-3 right-10 text-sm font-bold text-background line-clamp-2 underline decoration-background/50 underline-offset-2">{listing.title}</span>
                       <span role="button" aria-label="Se detaljer" onClick={(e) => { e.stopPropagation(); setViewingListingId(listing.id); }}
                         className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 shadow"><Info className="h-4 w-4 text-foreground" /></span>
                     </button>
@@ -336,12 +336,12 @@ const SwapOfferWizard = ({
               <div>
                 <p className="text-sm font-semibold mb-2">Vil du legge til mynter? <span className="text-muted-foreground font-normal">(valgfritt)</span></p>
                 <div className="flex items-center gap-3 rounded-3xl bg-muted/60 p-3">
-                  <button type="button" onClick={() => setCoinAmount(Math.max(0, coinAmount - 10))} disabled={coinAmount === 0} className="h-14 w-14 rounded-2xl bg-background shadow flex items-center justify-center active:scale-90 disabled:opacity-40"><Minus className="h-6 w-6" /></button>
+                  <button type="button" onClick={() => setCoinAmount(Math.max(0, coinAmount - 10))} disabled={coinAmount === 0} className="h-14 w-14 rounded-lg bg-background shadow flex items-center justify-center active:scale-90 disabled:opacity-40"><Minus className="h-6 w-6" /></button>
                   <div className="flex-1 text-center">
                     <div key={coinAmount} className="text-3xl font-bold animate-scale-in">{coinAmount} 💰</div>
                     <div className="text-xs text-muted-foreground">Du har {profile?.coins || 0} 💰</div>
                   </div>
-                  <button type="button" onClick={() => setCoinAmount(Math.min(profile?.coins || 0, coinAmount + 10))} disabled={coinAmount >= (profile?.coins || 0)} className="h-14 w-14 rounded-2xl bg-primary text-primary-foreground shadow flex items-center justify-center active:scale-90 disabled:opacity-40"><Plus className="h-6 w-6" /></button>
+                  <button type="button" onClick={() => setCoinAmount(Math.min(profile?.coins || 0, coinAmount + 10))} disabled={coinAmount >= (profile?.coins || 0)} className="h-14 w-14 rounded-lg bg-primary text-primary-foreground shadow flex items-center justify-center active:scale-90 disabled:opacity-40"><Plus className="h-6 w-6" /></button>
                 </div>
                 {priceDifference > 0 && (profile?.coins || 0) >= priceDifference && coinAmount !== priceDifference && (
                   <button type="button" onClick={() => setCoinAmount(priceDifference)} className="mt-2 w-full rounded-2xl border-2 border-dashed border-success/50 py-2.5 text-sm font-bold text-success active:scale-95">✨ Legg til {priceDifference} 💰 så det blir rettferdig</button>
