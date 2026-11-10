@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, ArrowLeft, Plus, Minus, ArrowRightLeft, Check, Info, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowLeft, Plus, Minus, ArrowRightLeft, Check, Info, Sparkles, Camera, Coins } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import emptySwapIllustration from "@/assets/empty-swap-illustration.jpg";
 import { playRetroSuccessSound, playRetroHappySound } from "@/lib/soundEffects";
 import { useEffect, useRef } from "react";
 
@@ -317,9 +318,42 @@ const SwapOfferWizard = ({
             )}
 
             {userListings.length === 0 ? (
-              <p className="text-center text-muted-foreground py-8">
-                Du har ingen aktive leker å bytte med
-              </p>
+              <div className="flex flex-col items-center text-center gap-3 py-2 overflow-y-auto">
+                <div className="relative w-full max-w-xs">
+                  <img
+                    src={emptySwapIllustration}
+                    alt="Ta bilde av leken din med mobilen"
+                    width={1024}
+                    height={768}
+                    className="w-full rounded-3xl shadow-lg shadow-primary/20 animate-fade-in"
+                  />
+                  <span className="absolute -top-2 -right-2 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground shadow-md animate-bounce">
+                    Tar 1 min!
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold">Du har ingen leker å bytte med ennå</h3>
+                <p className="text-sm text-muted-foreground max-w-xs">
+                  Ta et bilde av en leke du ikke bruker lenger, så skriver AI annonsen for deg. Eller fyll på med mynter og kjøp leken med en gang.
+                </p>
+                <div className="grid w-full gap-2 mt-1">
+                  <Button
+                    onClick={() => { onOpenChange(false); navigate('/add'); }}
+                    className="h-12 gap-2"
+                  >
+                    <Camera className="h-5 w-5" /> Ta bilde og legg ut en leke
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => { onOpenChange(false); navigate('/buy-coins'); }}
+                    className="h-12 gap-2"
+                  >
+                    <Coins className="h-5 w-5" /> Fyll på mynter og kjøp leken
+                  </Button>
+                </div>
+                <div className="flex items-center gap-4 text-[11px] text-muted-foreground pt-1">
+                  <span>📸 Ta bilde</span><span>✨ AI skriver</span><span>🔄 Bytt</span>
+                </div>
+              </div>
             ) : (
               <div className="grid grid-cols-2 gap-2 overflow-y-auto pr-2 pl-1 flex-1">
                 {userListings.map((listing) => {
