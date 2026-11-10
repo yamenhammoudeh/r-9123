@@ -46,7 +46,7 @@ export const ImageVersionSelector = ({
   return (
     <div className="space-y-3">
       {/* Stage */}
-      <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-muted shadow-xl shadow-primary/20">
+      <div className="relative aspect-square w-full max-h-[42vh] max-w-[42vh] mx-auto overflow-hidden rounded-3xl bg-muted shadow-xl shadow-primary/20">
         {showingStudio && <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-accent/20" />}
         <img
           key={shown}
