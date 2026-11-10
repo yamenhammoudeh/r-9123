@@ -9,6 +9,7 @@ import { CurrencyProvider } from "./contexts/CurrencyContext";
 import { setupNotificationListeners, requestPermissions } from "./lib/notifications";
 import { useNotificationToast } from "./hooks/useNotificationToast";
 import { LocationConsentDialog } from "./components/LocationConsentDialog";
+import { LoginPromptDialog } from "./components/LoginPromptDialog";
 import PrivacyPage from "./pages/PrivacyPage";
 import TermsPage from "./pages/TermsPage";
 import MobileLayout from "./components/MobileLayout";
@@ -111,6 +112,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <LocationConsentDialog />
+          <LoginPromptDialog />
           <ScrollToTop />
           <NotificationSetup />
           <Routes>
