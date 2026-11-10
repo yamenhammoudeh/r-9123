@@ -87,6 +87,7 @@ export default {
       keyframes: {
         "fade-in": { "0%": { opacity: "0", transform: "translateY(4px)" }, "100%": { opacity: "1", transform: "translateY(0)" } },
         "ai-scan": { "0%": { top: "-10%" }, "100%": { top: "110%" } },
+        "scale-in": { "0%": { transform: "scale(0.85)", opacity: "0" }, "100%": { transform: "scale(1)", opacity: "1" } },
         "ai-float": { "0%,100%": { transform: "translateY(0) scale(1)", opacity: "0.9" }, "50%": { transform: "translateY(-14px) scale(1.25)", opacity: "1" } },
         "ai-reveal": { "0%": { filter: "blur(14px) saturate(0.4)", opacity: "0", transform: "scale(1.06)" }, "100%": { filter: "blur(0) saturate(1)", opacity: "1", transform: "scale(1)" } },
         "ai-spin": { to: { transform: "rotate(360deg)" } },
@@ -134,6 +135,7 @@ export default {
       animation: {
         "fade-in": "fade-in 0.4s ease-out both",
         "ai-scan": "ai-scan 2.2s cubic-bezier(.45,0,.55,1) infinite alternate",
+        "scale-in": "scale-in 0.25s ease-out",
         "ai-float": "ai-float 2.4s ease-in-out infinite",
         "ai-reveal": "ai-reveal 0.9s cubic-bezier(.2,.8,.2,1) both",
         "ai-spin": "ai-spin 3s linear infinite",
