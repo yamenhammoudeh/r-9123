@@ -751,6 +751,7 @@ export type Database = {
           condition: string
           created_at: string
           description: string
+          extra_categories: string[]
           id: string
           images: string[]
           latitude: number | null
@@ -770,6 +771,7 @@ export type Database = {
           condition: string
           created_at?: string
           description: string
+          extra_categories?: string[]
           id?: string
           images?: string[]
           latitude?: number | null
@@ -789,6 +791,7 @@ export type Database = {
           condition?: string
           created_at?: string
           description?: string
+          extra_categories?: string[]
           id?: string
           images?: string[]
           latitude?: number | null
