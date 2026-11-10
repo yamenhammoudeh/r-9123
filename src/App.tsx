@@ -8,6 +8,9 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 import { setupNotificationListeners, requestPermissions } from "./lib/notifications";
 import { useNotificationToast } from "./hooks/useNotificationToast";
+import { LocationConsentDialog } from "./components/LocationConsentDialog";
+import PrivacyPage from "./pages/PrivacyPage";
+import TermsPage from "./pages/TermsPage";
 import MobileLayout from "./components/MobileLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import UnauthenticatedRoute from "./components/UnauthenticatedRoute";
@@ -107,10 +110,13 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <LocationConsentDialog />
           <ScrollToTop />
           <NotificationSetup />
           <Routes>
           <Route path="/welcome" element={<WelcomePage />} />
+          <Route path="/personvern" element={<PrivacyPage />} />
+          <Route path="/vilkar" element={<TermsPage />} />
           <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/auth-callback" element={<AuthCallbackPage />} />
           <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />

@@ -1,3 +1,4 @@
+import { hasLocationConsent } from "@/lib/locationConsent";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -100,7 +101,7 @@ const ListingDetailModal = ({ open, onOpenChange, listingId }: ListingDetailModa
 
   // Get user's location
   useEffect(() => {
-    if (navigator.geolocation) {
+    if (navigator.geolocation && hasLocationConsent()) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           setUserLocation({

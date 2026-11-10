@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { User, LayoutGrid, SquareStack, Coins } from "lucide-react";
+import { User, LayoutGrid, SquareStack, Coins, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ToyCard from "@/components/ToyCard";
 import ToyFeedCard from "@/components/ToyFeedCard";
@@ -82,7 +82,7 @@ const Home = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { location: userLocation } = useUserLocation();
+  const { location: userLocation, request: requestLocation } = useUserLocation();
   const { hasCompletedOnboarding } = useOnboarding();
   const queryClient = useQueryClient();
   
@@ -222,6 +222,14 @@ const Home = () => {
 
       {/* Main Content */}
       <main className="flex-grow" style={{ paddingLeft: '5px', paddingRight: '5px' }}>
+        {!userLocation && (
+          <button
+            onClick={requestLocation}
+            className="mx-auto mb-3 flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition-all active:scale-[0.97]"
+          >
+            <MapPin className="w-4 h-4" /> Vis leker nær meg
+          </button>
+        )}
         {viewMode === 'grid' ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 transition-all duration-300">
             {listings.length > 0 ? (
