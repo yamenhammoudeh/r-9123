@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Check, ShoppingCart, Truck, MessageCircle, ArrowRight, ArrowLeft, MapPin, Package, Loader2 } from "lucide-react";
+import { Check, ShoppingCart, Truck, MessageCircle, ArrowRight, ArrowLeft, MapPin, Package, Loader2, LocateFixed } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,6 +30,22 @@ export const BuyWizard = ({ open, onOpenChange, listing }: Props) => {
   const [address, setAddress] = useState("");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const locate = () => {
+    if (!navigator.geolocation) { toast({ title: "GPS er ikke tilgjengelig", description: "Skriv inn adressen din i feltet." }); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&addressdetails=1&accept-language=no`);
+        const j = await r.json(); const a = j.address || {};
+        const street = [a.road, a.house_number].filter(Boolean).join(" ");
+        const city = [a.postcode, a.city || a.town || a.village || a.municipality].filter(Boolean).join(" ");
+        setAddress([street, city].filter(Boolean).join(", ") || j.display_name || "");
+        toast({ title: "Adressen er hentet 📍", description: "Sjekk at den stemmer – du kan endre den." });
+      } catch { toast({ title: "Fant ikke adressen", description: "Skriv den inn i feltet i stedet." }); }
+      finally { setLocating(false); }
+    }, () => { setLocating(false); toast({ title: "Fikk ikke tilgang til posisjon", description: "Gi tillatelse til posisjon, eller skriv inn adressen selv." }); }, { enableHighAccuracy: true, timeout: 10000 });
+  };
   const [viewing, setViewing] = useState<any>(null);
 
   useEffect(() => { if (open) { setStep(1); setCart([listing.id]); } }, [open, listing.id]);
@@ -142,6 +158,12 @@ export const BuyWizard = ({ open, onOpenChange, listing }: Props) => {
                     <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
                     <Input value={address} onChange={e => setAddress(e.target.value)} placeholder="Gate, postnummer og sted" className="h-14 pl-10 rounded-2xl text-base" />
                   </div>
+                  <button type="button" onClick={locate} disabled={locating}
+                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border-2 border-primary/40 bg-primary/5 py-3 text-sm font-bold text-primary active:scale-95 disabled:opacity-60">
+                    {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
+                    {locating ? "Finner adressen din…" : "Hent min adresse automatisk"}
+                  </button>
+                  <p className="mt-1 text-xs text-muted-foreground">Du kan alltid endre adressen i feltet over.</p>
                   {me && !me.home_address && <p className="mt-1 text-xs text-muted-foreground">Tips: lagre adressen din i profilen, så fylles den inn automatisk.</p>}
                 </div>
               )}
