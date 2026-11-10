@@ -236,313 +236,141 @@ const SwapOfferWizard = ({
     previousPercentageRef.current = percentageReached;
   }, [percentageReached]);
 
+  const enough = percentageReached >= 100;
+  const meterPct = targetPrice > 0 ? Math.min(((totalCoins + (step === 2 ? coinAmount : 0)) / targetPrice) * 100, 100) : 100;
+
   return (
     <Dialog open={open} onOpenChange={(v) => v ? setStep(1) : handleClose()}>
-      <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto text-sm">
-        <DialogHeader>
-          <DialogTitle className="text-base md:text-xl">Foreslå bytte</DialogTitle>
-          
-          {/* Progress Bar */}
-          <div className="flex items-center gap-2 mt-4">
-            <div className={`flex-1 h-2 rounded-full ${step >= 1 ? 'bg-primary' : 'bg-gray-200'}`} />
-            <div className={`flex-1 h-2 rounded-full ${step >= 2 ? 'bg-primary' : 'bg-gray-200'}`} />
-          </div>
-          <div className="flex justify-between text-xs text-muted-foreground mt-1">
-            <span>Velg leker</span>
-            <span>Detaljer</span>
+      <DialogContent className="w-[96vw] max-w-lg h-[90vh] max-h-[90vh] p-0 gap-0 overflow-hidden rounded-[2rem] flex flex-col">
+        {/* Header */}
+        <DialogHeader className="px-5 pt-5 pb-3 space-y-3">
+          <DialogTitle className="text-xl font-bold text-center">Foreslå bytte</DialogTitle>
+          <div className="flex items-center justify-center gap-2">
+            {["Velg leker", "Send tilbud"].map((label, i) => (
+              <div key={label} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all",
+                step === i + 1 ? "bg-primary text-primary-foreground shadow-md" : step > i + 1 ? "bg-success/15 text-success" : "bg-muted text-muted-foreground")}>
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-background/30">{step > i + 1 ? <Check className="h-3 w-3" /> : i + 1}</span>
+                {label}
+              </div>
+            ))}
           </div>
         </DialogHeader>
 
-        {step === 1 && (
-          <div className="space-y-2 px-1 flex flex-col h-full">
-            <p className="text-xs text-muted-foreground">
-              Velg en eller flere leker du vil bytte med "{listingTitle}"
-            </p>
-
-            {/* Sticky Summary Bar + Next Button */}
-            {selectedListings.length > 0 && (
-              <div className="sticky top-0 bg-background z-10 space-y-2 pb-2">
-                <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded p-2 border border-green-200 shadow-sm">
-                  {showGoalAnimation && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-green-500/20 rounded animate-pulse z-20">
-                      <Sparkles className="h-6 w-6 text-green-600 animate-bounce" />
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between text-[9px] font-medium text-gray-600 mb-1">
-                        <span>Dine leker</span>
-                        <span>Målet</span>
-                      </div>
-                      <div className="relative h-3 bg-gray-200 rounded-full overflow-hidden">
-                        <div 
-                          className="absolute h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-500 flex items-center justify-center"
-                          style={{ width: `${percentageReached}%` }}
-                        >
-                          {percentageReached > 20 && (
-                            <span className="text-white text-[8px] font-bold">
-                              {Math.round(percentageReached)}%
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-[9px]">
-                      <div className="text-center">
-                        <div className="text-green-600 font-bold text-sm">{totalCoins}💰</div>
-                      </div>
-                      <div className="text-gray-400">→</div>
-                      <div className="text-center">
-                        <div className="text-gray-800 font-bold text-sm">{targetPrice}💰</div>
-                      </div>
-                      {priceDifference !== 0 && (
-                        <div className={cn(
-                          "font-semibold text-[9px]",
-                          priceDifference > 0 ? "text-orange-600" : "text-emerald-600"
-                        )}>
-                          {priceDifference > 0 ? `−${priceDifference}` : `+${Math.abs(priceDifference)}`}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+        {/* Trade hero */}
+        {userListings.length > 0 && (
+          <div className="mx-4 rounded-3xl bg-gradient-to-br from-primary/10 via-accent/10 to-success/10 p-3 relative overflow-hidden">
+            {showGoalAnimation && <div className="absolute inset-0 z-10 flex items-center justify-center bg-success/20 animate-fade-in"><Sparkles className="h-10 w-10 text-success animate-bounce" /></div>}
+            <div className="flex items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground mb-1">Du gir</p>
+                <div className="flex -space-x-3 h-14 items-center">
+                  {selectedListingsData.length === 0
+                    ? <div className="h-14 w-14 rounded-2xl border-2 border-dashed border-primary/40 flex items-center justify-center text-primary"><Plus className="h-5 w-5" /></div>
+                    : selectedListingsData.slice(0, 3).map(l => <img key={l.id} src={l.images?.[0] || '/placeholder.svg'} alt={l.title} className="h-14 w-14 rounded-2xl object-cover ring-2 ring-background shadow-md animate-scale-in" />)}
+                  {selectedListingsData.length > 3 && <span className="h-14 w-14 rounded-2xl bg-background ring-2 ring-background flex items-center justify-center text-sm font-bold">+{selectedListingsData.length - 3}</span>}
                 </div>
-                
-                <Button
-                  onClick={() => setStep(2)}
-                  className="w-full"
-                  size="sm"
-                >
-                  Neste <ArrowRight className="ml-2 h-3 w-3" />
-                </Button>
               </div>
-            )}
-
-            {userListings.length === 0 ? (
-              <div className="flex flex-col items-center text-center gap-3 py-2 overflow-y-auto">
-                <div className="relative w-full max-w-xs">
-                  <img
-                    src={emptySwapIllustration}
-                    alt="Ta bilde av leken din med mobilen"
-                    width={1024}
-                    height={768}
-                    className="w-full rounded-3xl shadow-lg shadow-primary/20 animate-fade-in"
-                  />
-                  <span className="absolute -top-2 -right-2 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground shadow-md animate-bounce">
-                    Tar 1 min!
-                  </span>
+              <div className={cn("h-11 w-11 shrink-0 rounded-full flex items-center justify-center shadow-lg transition-colors", enough ? "bg-success text-success-foreground" : "bg-background text-primary")}>
+                <ArrowRightLeft className="h-5 w-5" />
+              </div>
+              <div className="flex-1 min-w-0 text-right">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground mb-1">Du får</p>
+                <img src={targetListing?.images?.[0] || '/placeholder.svg'} alt={listingTitle} onClick={() => setViewingListingId(targetListingId)} className="ml-auto h-14 w-14 rounded-2xl object-cover ring-2 ring-background shadow-md cursor-pointer" />
+              </div>
+            </div>
+            {targetPrice > 0 && (
+              <div className="mt-3">
+                <div className="h-3 rounded-full bg-background/70 overflow-hidden">
+                  <div className={cn("h-full rounded-full transition-all duration-500", meterPct >= 100 ? "bg-success" : "bg-gradient-to-r from-primary to-accent")} style={{ width: `${meterPct}%` }} />
                 </div>
-                <h3 className="text-lg font-bold">Du har ingen leker å bytte med ennå</h3>
-                <p className="text-sm text-muted-foreground max-w-xs">
-                  Ta et bilde av en leke du ikke bruker lenger, så skriver AI annonsen for deg. Eller fyll på med mynter og kjøp leken med en gang.
+                <p className="mt-1.5 text-xs font-semibold text-center text-foreground">
+                  {meterPct >= 100 ? "🎉 Et rettferdig bytte!" : `${totalCoins + (step === 2 ? coinAmount : 0)} av ${targetPrice} 💰 – legg til flere leker eller mynter`}
                 </p>
-                <div className="grid w-full gap-2 mt-1">
-                  <Button
-                    onClick={() => { onOpenChange(false); navigate('/add'); }}
-                    className="h-12 gap-2"
-                  >
-                    <Camera className="h-5 w-5" /> Ta bilde og legg ut en leke
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => { onOpenChange(false); navigate('/buy-coins'); }}
-                    className="h-12 gap-2"
-                  >
-                    <Coins className="h-5 w-5" /> Fyll på mynter og kjøp leken
-                  </Button>
-                </div>
-                <div className="flex items-center gap-4 text-[11px] text-muted-foreground pt-1">
-                  <span>📸 Ta bilde</span><span>✨ AI skriver</span><span>🔄 Bytt</span>
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2 overflow-y-auto pr-2 pl-1 flex-1">
-                {userListings.map((listing) => {
-                  const isSelected = selectedListings.includes(listing.id);
-                  return (
-                    <div
-                      key={listing.id}
-                      onClick={() => toggleListing(listing.id)}
-                      className={cn(
-                        "relative rounded bg-white shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg overflow-hidden h-fit",
-                        isSelected && "ring-2 ring-primary ring-offset-2"
-                      )}
-                    >
-                      {/* Selection Checkbox Overlay */}
-                      {isSelected && (
-                        <div className="absolute top-2 right-2 z-10 bg-primary text-primary-foreground rounded-full p-1 shadow-lg">
-                          <Check className="h-4 w-4" />
-                        </div>
-                      )}
-                      
-                      {/* Image with Price Overlay */}
-                      <div className="relative aspect-[3/2] overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50 group">
-                        <img
-                          src={listing.images?.[0] || '/placeholder.svg'}
-                          alt={listing.title}
-                          className="object-cover w-full h-full"
-                        />
-                        
-                        {/* Price Badge on Image */}
-                        <div className="absolute top-2 left-2 bg-green-600 text-white px-2 py-0.5 rounded-full text-[10px] font-bold shadow-lg">
-                          {listing.price || 0} 💰
-                        </div>
-                        
-                        {/* Info Button - alltid synlig på mobil */}
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="absolute bottom-1.5 left-1.5 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-7 w-7 backdrop-blur-sm md:opacity-0 md:group-hover:opacity-100 transition-opacity"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setViewingListingId(listing.id);
-                          }}
-                        >
-                          <Info className="h-3 w-3 text-gray-800" />
-                        </Button>
-                      </div>
-                      
-                      {/* Compact Title */}
-                      <div className="p-1">
-                        <h3 className="font-bold text-gray-800 text-[10px] line-clamp-1">
-                          {listing.title}
-                        </h3>
-                      </div>
-                    </div>
-                  );
-                })}
               </div>
             )}
-
           </div>
         )}
 
-        {step === 2 && (
-          <div className="space-y-2">
-            {/* Compact Swap Preview */}
-            <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg p-2">
-              <p className="text-[10px] font-semibold mb-2 text-gray-700">Oppsummering av bytte:</p>
-              
-              <div className="flex items-center gap-2">
-                {/* What you're giving */}
-                <div className="flex-1">
-                  <div className="text-[9px] font-medium text-orange-600 bg-orange-100 px-1.5 py-0.5 rounded-full mb-1 inline-block">
-                    Du gir
-                  </div>
-                  <div className="grid grid-cols-2 gap-1">
-                    {selectedListingsData.map(l => (
-                      <div 
-                        key={l.id} 
-                        className="rounded bg-white shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
-                        onClick={() => setViewingListingId(l.id)}
-                      >
-                        <div className="relative h-24 overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
-                          <img
-                            src={l.images[0]}
-                            alt={l.title}
-                            className="object-cover w-full h-full"
-                          />
-                          <div className="absolute top-1 left-1 bg-green-600 text-white px-1.5 py-0.5 rounded-full text-[8px] font-bold shadow-lg">
-                            {l.price} 💰
-                          </div>
-                        </div>
-                        <div className="p-1">
-                          <h4 className="font-bold text-gray-800 text-[9px] line-clamp-1">
-                            {l.title}
-                          </h4>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Arrow separator */}
-                <ArrowRightLeft className="h-5 w-5 text-orange-400 rotate-90 flex-shrink-0" />
-                
-                {/* What you're getting */}
-                <div className="flex-1">
-                  <div className="text-[9px] font-medium text-green-600 bg-green-100 px-1.5 py-0.5 rounded-full mb-1 inline-block">
-                    Du får
-                  </div>
-                  <div 
-                    className="rounded bg-white shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
-                    onClick={() => setViewingListingId(targetListingId)}
-                  >
-                    <div className="relative h-24 overflow-hidden bg-gradient-to-br from-green-200 via-green-100 to-green-50">
-                      <img
-                        src={targetListing?.images?.[0] || '/placeholder.svg'}
-                        alt={listingTitle}
-                        className="object-cover w-full h-full"
-                      />
-                      <div className="absolute top-1 left-1 bg-green-600 text-white px-1.5 py-0.5 rounded-full text-[8px] font-bold shadow-lg">
-                        {targetPrice} 💰
-                      </div>
-                    </div>
-                    <div className="p-1">
-                      <h4 className="font-bold text-gray-800 text-[9px] line-clamp-1">
-                        {listingTitle}
-                      </h4>
-                    </div>
-                  </div>
-                </div>
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto px-4 py-3">
+          {step === 1 && (userListings.length === 0 ? (
+            <div className="flex flex-col items-center text-center gap-3 py-2">
+              <div className="relative w-full max-w-xs">
+                <img src={emptySwapIllustration} alt="Ta bilde av leken din med mobilen" width={1024} height={768} className="w-full rounded-3xl shadow-lg animate-fade-in" />
+                <span className="absolute -top-2 -right-2 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground shadow-md animate-bounce">Tar 1 min!</span>
+              </div>
+              <h3 className="text-lg font-bold">Du har ingen leker å bytte med ennå</h3>
+              <p className="text-sm text-muted-foreground max-w-xs">Ta et bilde av en leke du ikke bruker lenger, så skriver AI annonsen for deg. Eller fyll på med mynter og kjøp leken med en gang.</p>
+              <div className="grid w-full gap-2 mt-1">
+                <Button onClick={() => { onOpenChange(false); navigate('/add'); }} className="h-14 gap-2 rounded-2xl text-base"><Camera className="h-5 w-5" /> Ta bilde og legg ut en leke</Button>
+                <Button variant="outline" onClick={() => { onOpenChange(false); navigate('/buy-coins'); }} className="h-14 gap-2 rounded-2xl text-base"><Coins className="h-5 w-5" /> Fyll på mynter og kjøp leken</Button>
               </div>
             </div>
+          ) : (
+            <>
+              <p className="text-sm font-semibold mb-2">Trykk på lekene du vil gi 👇</p>
+              <div className="grid grid-cols-2 gap-3">
+                {userListings.map((listing, i) => {
+                  const isSelected = selectedListings.includes(listing.id);
+                  return (
+                    <button type="button" key={listing.id} onClick={() => toggleListing(listing.id)} style={{ animationDelay: `${i * 40}ms` }}
+                      className={cn("group relative aspect-square overflow-hidden rounded-3xl text-left animate-fade-in transition-all active:scale-95",
+                        isSelected ? "ring-[3px] ring-primary shadow-xl" : "ring-1 ring-border")}>
+                      <img src={listing.images?.[0] || '/placeholder.svg'} alt={listing.title} className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-500", isSelected && "scale-110")} />
+                      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-foreground/80 to-transparent" />
+                      <span className="absolute top-2 left-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-bold shadow">{listing.price || 0} 💰</span>
+                      <span className={cn("absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full shadow-lg transition-all",
+                        isSelected ? "bg-primary text-primary-foreground scale-100" : "bg-background/80 text-transparent scale-90")}><Check className="h-5 w-5" strokeWidth={3} /></span>
+                      <span className="absolute bottom-2 left-3 right-10 text-sm font-bold text-background line-clamp-2">{listing.title}</span>
+                      <span role="button" aria-label="Se detaljer" onClick={(e) => { e.stopPropagation(); setViewingListingId(listing.id); }}
+                        className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 shadow"><Info className="h-4 w-4 text-foreground" /></span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ))}
 
-            {/* Compact Coins */}
-            <div>
-              <label className="text-[10px] font-medium">Legg til 💰 (valgfritt)</label>
-              <div className="flex items-center gap-2 mt-1">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-8 w-8 p-0"
-                  onClick={() => setCoinAmount(Math.max(0, coinAmount - 10))}
-                >
-                  <Minus className="h-3 w-3" />
-                </Button>
-                <div className="flex-1 text-center">
-                  <div className="text-lg font-bold">{coinAmount} 💰</div>
-                  <div className="text-[8px] text-muted-foreground">
-                    Tilgjengelig: {profile?.coins || 0} 💰
+          {step === 2 && (
+            <div className="space-y-5">
+              <div>
+                <p className="text-sm font-semibold mb-2">Vil du legge til mynter? <span className="text-muted-foreground font-normal">(valgfritt)</span></p>
+                <div className="flex items-center gap-3 rounded-3xl bg-muted/60 p-3">
+                  <button type="button" onClick={() => setCoinAmount(Math.max(0, coinAmount - 10))} disabled={coinAmount === 0} className="h-14 w-14 rounded-2xl bg-background shadow flex items-center justify-center active:scale-90 disabled:opacity-40"><Minus className="h-6 w-6" /></button>
+                  <div className="flex-1 text-center">
+                    <div key={coinAmount} className="text-3xl font-bold animate-scale-in">{coinAmount} 💰</div>
+                    <div className="text-xs text-muted-foreground">Du har {profile?.coins || 0} 💰</div>
                   </div>
+                  <button type="button" onClick={() => setCoinAmount(Math.min(profile?.coins || 0, coinAmount + 10))} disabled={coinAmount >= (profile?.coins || 0)} className="h-14 w-14 rounded-2xl bg-primary text-primary-foreground shadow flex items-center justify-center active:scale-90 disabled:opacity-40"><Plus className="h-6 w-6" /></button>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-8 w-8 p-0"
-                  onClick={() => setCoinAmount(Math.min(profile?.coins || 0, coinAmount + 10))}
-                  disabled={coinAmount >= (profile?.coins || 0)}
-                >
-                  <Plus className="h-3 w-3" />
-                </Button>
+                {priceDifference > 0 && (profile?.coins || 0) >= priceDifference && coinAmount !== priceDifference && (
+                  <button type="button" onClick={() => setCoinAmount(priceDifference)} className="mt-2 w-full rounded-2xl border-2 border-dashed border-success/50 py-2.5 text-sm font-bold text-success active:scale-95">✨ Legg til {priceDifference} 💰 så det blir rettferdig</button>
+                )}
+              </div>
+              <div>
+                <p className="text-sm font-semibold mb-2">Hilsen til eieren <span className="text-muted-foreground font-normal">(valgfritt)</span></p>
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {["Hei! Vil du bytte? 😊", "Kan vi møtes i helgen?", "Lekene mine er i fin stand 👍"].map(q => (
+                    <button key={q} type="button" onClick={() => setMessage(message ? `${message} ${q}` : q)} className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary active:scale-95">{q}</button>
+                  ))}
+                </div>
+                <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Skriv en melding…" className="rounded-2xl text-base min-h-[90px]" />
               </div>
             </div>
+          )}
+        </div>
 
-            {/* Compact Message */}
-            <div>
-              <label className="text-[10px] font-medium">Melding (valgfritt)</label>
-              <Textarea
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Skriv en melding til selgeren..."
-                className="mt-1 text-xs"
-                rows={2}
-              />
-            </div>
-
-            <div className="flex justify-between gap-2 pt-2">
-              <Button variant="outline" onClick={() => setStep(1)} size="sm">
-                <ArrowLeft className="mr-2 h-3 w-3" /> Tilbake
-              </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={createOfferMutation.isPending}
-                size="sm"
-              >
-                {createOfferMutation.isPending ? "Sender..." : "Send tilbud"}
-              </Button>
-            </div>
+        {/* Footer */}
+        {userListings.length > 0 && (
+          <div className="border-t border-border bg-background/95 backdrop-blur px-4 py-3 flex gap-2">
+            {step === 2 && <Button variant="outline" onClick={() => setStep(1)} className="h-14 rounded-2xl px-5 text-base"><ArrowLeft className="h-5 w-5" /></Button>}
+            {step === 1
+              ? <Button onClick={() => setStep(2)} disabled={selectedListings.length === 0} className="flex-1 h-14 rounded-2xl text-base font-bold shadow-lg">
+                  {selectedListings.length === 0 ? "Velg minst én leke" : <>Neste ({selectedListings.length}) <ArrowRight className="ml-2 h-5 w-5" /></>}
+                </Button>
+              : <Button onClick={handleSubmit} disabled={createOfferMutation.isPending} className="flex-1 h-14 rounded-2xl text-base font-bold shadow-lg">
+                  {createOfferMutation.isPending ? "Sender…" : <>Send tilbud 🚀</>}
+                </Button>}
           </div>
         )}
       </DialogContent>
