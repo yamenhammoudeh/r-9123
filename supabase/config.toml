@@ -35,3 +35,6 @@ verify_jwt = false
 
 [functions.ai-test-provider]
 verify_jwt = true
+
+[functions.demo-bot-reply]
+verify_jwt = false

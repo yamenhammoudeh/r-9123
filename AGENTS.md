@@ -1,0 +1,1 @@
+- Demo users (email demoN@lekebytte.no) auto-reply in chat via the demo-bot-reply function, called fire-and-forget from ChatPage after each send — keeps the site feeling alive without touching real users.

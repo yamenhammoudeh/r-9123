@@ -119,6 +119,8 @@ const ChatPage = () => {
         });
 
       if (error) throw error;
+      // Fire-and-forget: demo users auto-reply via AI
+      supabase.functions.invoke('demo-bot-reply', { body: { conversationId } }).catch(() => {});
     },
     onSuccess: () => {
       setNewMessage("");
