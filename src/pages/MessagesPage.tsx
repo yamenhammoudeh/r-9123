@@ -90,7 +90,10 @@ const MessagesPage = () => {
         })
       );
 
-      return conversationsWithDetails;
+      // Newest activity first: latest message, or when the chat started
+      const timeOf = (c: (typeof conversationsWithDetails)[number]) =>
+        new Date(c.lastMessageTime || c.startedAt || 0).getTime();
+      return conversationsWithDetails.sort((a, b) => timeOf(b) - timeOf(a));
     },
     enabled: !!user,
   });
