@@ -1,3 +1,4 @@
+import { CategoryPicker } from "@/components/CategoryPicker";
 import { AIWritingAnimation } from "@/components/AIWritingAnimation";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -52,6 +53,7 @@ const AddListingPage = () => {
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [uploadTime, setUploadTime] = useState<number | null>(null);
   const [enhancementError, setEnhancementError] = useState<string | null>(null);
+  const [extraCategories, setExtraCategories] = useState<string[]>([]);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [additionalImages, setAdditionalImages] = useState<File[]>([]);
   const [processedImages, setProcessedImages] = useState({
@@ -946,6 +948,7 @@ const AddListingPage = () => {
         title: formData.title,
         description: formData.description,
         category: formData.category,
+        extra_categories: extraCategories,
         condition: formData.condition,
         listing_type: listingType,
         additional_option: additionalOption,
@@ -1086,22 +1089,12 @@ const AddListingPage = () => {
 
         {/* Step 3: Category */}
         {step === 3 && <Card className="p-4 border-none shadow-lg">
-            <h2 className="text-base font-bold mb-1">Velg kategori</h2>
+            <h2 className="text-lg font-bold mb-0.5">Hva slags leke er det?</h2>
             <p className="text-xs text-muted-foreground mb-3">
-              Hva slags ting er det?
+              Trykk på bildet som passer best. Du kan velge flere – den første blir hovedkategori.
             </p>
 
-            <div className="grid grid-cols-2 gap-2">
-              {categories.map((category: any) => <Card key={category.id} className={`p-3 cursor-pointer transition-all border ${formData.category === category.name ? "border-primary bg-primary/10 shadow-lg" : "border-muted hover:border-primary/50"}`} onClick={() => setFormData({
-            ...formData,
-            category: category.name
-          })}>
-                  <div className="text-2xl mb-1 text-center">{category.emoji}</div>
-                  <p className="font-semibold text-center text-xs">
-                    {category.name}
-                  </p>
-                </Card>)}
-            </div>
+            <CategoryPicker categories={categories as any} selected={[formData.category, ...extraCategories].filter(Boolean)} onChange={(sel) => { setFormData({ ...formData, category: sel[0] || "" }); setExtraCategories(sel.slice(1)); }} />
           </Card>}
 
         {/* Step 4: Condition */}
