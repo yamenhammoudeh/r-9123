@@ -221,7 +221,7 @@ const ChatPage = () => {
                                 </Button>
                               </div>
                             ) : (
-                              <p className="rounded-md bg-warning/15 py-2 text-center text-xs font-bold text-warning">⏳ Venter på svar fra selger</p>
+                              <p className="rounded-md bg-muted py-2 text-center text-xs font-bold text-muted-foreground">⏳ Venter på svar fra selger</p>
                             )}
                           </div>
                         </div>

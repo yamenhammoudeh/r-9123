@@ -14,3 +14,7 @@ export const parseReply = (content: string) => {
   const m = content.match(RE_REPLY);
   return m ? { ok: m[1] === "OK", msgId: m[2], text: content.replace(RE_REPLY, "") } : null;
 };
+export const cleanMessage = (content: string) => {
+  const r = parseReply(content); if (r) return (r.ok ? "✅ " : "❌ ") + r.text;
+  const { text, order } = parseOrder(content); return order ? "🛍️ " + text : text;
+};
