@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { nb } from "date-fns/locale";
 import { playRetroClickSound } from "@/lib/soundEffects";
-import { MapPin, Heart, MessageCircle, ArrowLeftRight, Bookmark, MoreVertical, ZoomIn, Coins, Gift, User, Eye, EyeOff, FolderPlus } from "lucide-react";
+import { MapPin, Heart, MessageCircle, ArrowLeftRight, Bookmark, MoreVertical, ZoomIn, Coins, Gift, User, Eye, EyeOff, FolderPlus, ShoppingCart } from "lucide-react";
+import { BuyWizard } from "./BuyWizard";
 import { ChatDialog } from "./ChatDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import PublicProfileDialog from "./PublicProfileDialog";
@@ -42,6 +43,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
   const [likesCount, setLikesCount] = useState(listing.likes_count || 0);
   const [likes, setLikes] = useState<any[]>([]);
   const [followerIds, setFollowerIds] = useState<string[]>([]);
+  const [showBuy, setShowBuy] = useState(false);
   const [chatDialogOpen, setChatDialogOpen] = useState(false);
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [showFolderDialog, setShowFolderDialog] = useState(false);
@@ -466,10 +468,17 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
           </Button>
         </div>
         <div className="grid grid-cols-2 gap-2 px-3 pb-3">
-          <Button variant="outline" className="h-11 gap-2" onClick={handleChatClick}>
-            <MessageCircle className="h-5 w-5" />
-            Spør eieren
-          </Button>
+          {Number(listing.price) > 0 && listing.user_id !== user?.id ? (
+            <Button variant="outline" className="h-11 gap-2 border-primary text-primary" onClick={(e) => { e.stopPropagation(); if (!user) { requireLogin("Logg inn for å kjøpe", "Logg inn eller lag en konto for å kjøpe leker."); return; } setShowBuy(true); }}>
+              <ShoppingCart className="h-5 w-5" />
+              Legg i kurv
+            </Button>
+          ) : (
+            <Button variant="outline" className="h-11 gap-2" onClick={handleChatClick}>
+              <MessageCircle className="h-5 w-5" />
+              Spør eieren
+            </Button>
+          )}
           <Button
             className="h-11 gap-2"
             onClick={(e) => {
@@ -531,6 +540,8 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
           listingTitle={listing.title}
         />
       )}
+
+      {showBuy && <BuyWizard open={showBuy} onOpenChange={setShowBuy} listing={listing} />}
 
       {/* Chat Dialog */}
       <ChatDialog
