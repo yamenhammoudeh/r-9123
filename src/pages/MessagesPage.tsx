@@ -85,6 +85,7 @@ const MessagesPage = () => {
             lastMessageTime: lastMessage?.created_at,
             listingImage: listing?.images?.[0],
             listingTitle: listing?.title,
+            startedAt: cp.conversations.created_at,
             hasUnread: unreadByConversation.has(cp.conversation_id),
           };
         })
