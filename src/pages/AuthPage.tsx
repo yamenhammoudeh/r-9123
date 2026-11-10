@@ -32,6 +32,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { lovable } from "@/integrations/lovable/index";
 import BottomNav from "@/components/BottomNav";
 import { supabase } from "@/integrations/supabase/client";
 import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
@@ -212,6 +213,41 @@ const AuthPage = () => {
             >
               Opprett konto
             </button>
+          </div>
+
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={async () => {
+                const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+                if (r.error) { toast.error("Kunne ikke logge inn med Google"); return; }
+                if (r.redirected) return;
+                navigate("/");
+              }}
+              className="w-full h-11 rounded-full flex items-center justify-center gap-[10px] px-3 text-sm font-medium transition-all active:scale-[0.98] hover:shadow-md"
+              style={{ background: "#FFFFFF", border: "1px solid #747775", color: "#1F1F1F" }}
+            >
+              <svg aria-hidden="true" width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+              Fortsett med Google
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                const r = await lovable.auth.signInWithOAuth("apple", { redirect_uri: window.location.origin });
+                if (r.error) { toast.error("Kunne ikke logge inn med Apple"); return; }
+                if (r.redirected) return;
+                navigate("/");
+              }}
+              className="w-full h-11 rounded-full flex items-center justify-center gap-[10px] px-3 text-sm font-medium bg-foreground text-background transition-all active:scale-[0.98] hover:shadow-md"
+            >
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.6 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.33-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.65-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z"/></svg>
+              Fortsett med Apple
+            </button>
+            <div className="flex items-center gap-3 py-1">
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-xs text-muted-foreground">eller med mobil / e-post</span>
+              <div className="h-px flex-1 bg-border" />
+            </div>
           </div>
 
           <Tabs defaultValue="sms" className="w-full">
