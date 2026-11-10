@@ -1,3 +1,4 @@
+import { cleanMessage } from "@/lib/orderMessage";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -80,7 +81,7 @@ const MessagesPage = () => {
             id: cp.conversation_id,
             listingId: cp.conversations.listing_id,
             otherUser: otherParticipant?.profiles,
-            lastMessage: lastMessage?.content,
+            lastMessage: lastMessage?.content ? cleanMessage(lastMessage.content) : lastMessage?.content,
             lastMessageTime: lastMessage?.created_at,
             listingImage: listing?.images?.[0],
             listingTitle: listing?.title,
@@ -327,7 +328,7 @@ const MessagesPage = () => {
                         : "bg-muted"
                     }`}
                   >
-                    <p className="text-sm">{msg.content}</p>
+                    <p className="text-sm">{cleanMessage(msg.content)}</p>
                     <span className="text-xs opacity-70 mt-1 block">
                       {new Date(msg.created_at).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}
                     </span>

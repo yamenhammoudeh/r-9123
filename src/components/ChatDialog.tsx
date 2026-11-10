@@ -1,3 +1,4 @@
+import { cleanMessage } from "@/lib/orderMessage";
 import React, { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -214,7 +215,7 @@ export const ChatDialog: React.FC<ChatDialogProps> = ({
                       }`}
                     >
                       <p className="text-sm whitespace-pre-wrap break-words">
-                        {message.content}
+                        {cleanMessage(message.content)}
                       </p>
                       <p className={`text-xs mt-1 ${isOwnMessage ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
                         {new Date(message.created_at).toLocaleTimeString('no-NO', {
