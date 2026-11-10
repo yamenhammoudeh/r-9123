@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Sparkles, UserPlus, LogIn, ChevronRight, Gift, Repeat, Heart } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import toysVideo from "@/assets/videos/toys_floating_loop.mp4.asset.json";
 import { onLoginPrompt, LoginPromptReason } from "@/lib/loginPrompt";
 
 export const LoginPromptDialog = () => {
@@ -33,21 +34,23 @@ export const LoginPromptDialog = () => {
         <div className="relative grid gap-3 mt-4">
           <button
             onClick={() => go("signup")}
-            className="group relative overflow-hidden flex items-center gap-4 w-full rounded-2xl px-5 py-4 text-left bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-lg transition-transform active:scale-[0.97] hover:-translate-y-0.5"
+            className="group relative overflow-hidden flex items-center gap-4 w-full rounded-2xl px-5 py-5 text-left bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-xl ring-2 ring-primary/30 transition-transform active:scale-[0.97] hover:-translate-y-0.5"
           >
+            <video src={toysVideo.url} autoPlay loop muted playsInline aria-hidden className="absolute inset-0 w-full h-full object-cover scale-110" />
+            <span className="absolute inset-0 bg-gradient-to-r from-primary/80 via-primary/40 to-accent/70" />
             <span className="absolute inset-y-0 -left-1/2 w-1/3 bg-primary-foreground/25 skew-x-[-20deg] animate-[ai-shine_2.8s_ease-in-out_infinite]" />
             <span className="relative w-12 h-12 rounded-xl bg-primary-foreground/20 flex items-center justify-center"><UserPlus className="w-6 h-6" /></span>
             <span className="relative flex-1">
-              <span className="block text-lg font-bold leading-tight">Opprett gratis konto</span>
+              <span className="block text-lg font-bold leading-tight drop-shadow">Opprett gratis konto</span>
               <span className="block text-sm opacity-90">Start å bytte leker i dag</span>
             </span>
             <ChevronRight className="relative w-6 h-6 transition-transform group-hover:translate-x-1" />
           </button>
           <button
             onClick={() => go("login")}
-            className="group flex items-center gap-4 w-full rounded-2xl px-5 py-4 text-left border-2 border-border bg-card hover:border-primary transition-all active:scale-[0.97]"
+            className="group relative overflow-hidden flex items-center gap-4 w-full rounded-2xl px-5 py-4 text-left border-2 border-border bg-card hover:border-primary transition-all active:scale-[0.97]"
           >
-            <span className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center"><LogIn className="w-6 h-6 text-primary" /></span>
+            <span className="relative w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center"><LogIn className="w-6 h-6 text-primary" /></span>
             <span className="flex-1">
               <span className="block text-lg font-bold leading-tight text-foreground">Jeg har allerede konto</span>
               <span className="block text-sm text-muted-foreground">Logg inn med SMS, e-post eller Google</span>
