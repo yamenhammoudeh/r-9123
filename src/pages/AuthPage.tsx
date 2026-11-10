@@ -494,6 +494,9 @@ const AuthPage = () => {
             <ShieldCheck className="w-3.5 h-3.5 text-success" />
             <span>Trygg & kryptert innlogging · GDPR</span>
           </div>
+          <div className="text-center text-xs text-muted-foreground mt-2">
+            Ved å fortsette godtar du <a href="/vilkar" className="underline">vilkårene</a> og <a href="/personvern" className="underline">personvernerklæringen</a>.
+          </div>
         </CardContent>
       </Card>
 

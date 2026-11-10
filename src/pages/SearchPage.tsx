@@ -269,6 +269,14 @@ const SearchPage = () => {
     filters.condition,
   ].filter(Boolean).length;
 
+  const findNearMe = () => {
+    navigator.geolocation?.getCurrentPosition(
+      (pos) => handleApplyMapArea('Min posisjon', { lat: pos.coords.latitude, lng: pos.coords.longitude }, 25),
+      () => {},
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    );
+  };
+
   const handleApplyMapArea = (address: string, location: { lat: number; lng: number } | null, distance: number | null) => {
     updateFilter('searchAddress', address);
     updateFilter('searchLocation', location);
@@ -599,6 +607,14 @@ const SearchPage = () => {
 
       {/* Main Content */}
       <main className="flex-grow" style={{ padding: '5px' }}>
+        {!filters.searchLocation && (
+          <button
+            onClick={findNearMe}
+            className="mx-auto mb-2 mt-1 flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition-all active:scale-[0.97]"
+          >
+            <MapPin className="w-4 h-4" /> Vis leker nær meg
+          </button>
+        )}
         {isLoading ? (
           <div className={view === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4' : 'space-y-4'}>
             {[...Array(4)].map((_, i) => (
