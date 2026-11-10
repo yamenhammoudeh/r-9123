@@ -989,7 +989,7 @@ const AddListingPage = () => {
       navigate(`/listing-success/${listingId}`);
     }
   };
-  return <div className="min-h-screen bg-gradient-to-b from-green-50 to-white pb-20">
+  return <div className="min-h-screen bg-gradient-to-b from-green-50 to-white pb-40">
       {/* Compact Header */}
       <div className="bg-primary text-primary-foreground p-2 pb-3 rounded-b-2xl shadow-lg sticky top-0 z-10">
         <div className="flex items-center gap-2 mb-1.5">
@@ -1087,7 +1087,7 @@ const AddListingPage = () => {
                       <Maximize2 className="w-3.5 h-3.5" /> Fullskjerm
                     </button>
                   </div>
-                  <Textarea placeholder="Fortell litt om leken... Er alle deler med? Hva er spesielt?" value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} className="min-h-[45vh] text-base leading-relaxed rounded-2xl p-4" />
+                  <Textarea placeholder="Fortell litt om leken... Er alle deler med? Hva er spesielt?" value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} className="min-h-[32vh] text-base leading-relaxed rounded-2xl p-4" />
                 </div>
                 {descFull && <div className="fixed inset-0 z-[100] bg-background flex flex-col animate-fade-in">
                   <div className="flex items-center justify-between p-4 border-b border-border">
@@ -1292,7 +1292,7 @@ const AddListingPage = () => {
           </Card>}
 
         {/* Action Buttons */}
-        <div className="mt-3 flex gap-2">
+        <div className="fixed inset-x-0 bottom-[76px] z-20 flex gap-2 px-3 py-2 bg-background/90 backdrop-blur-md border-t border-border">
           {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 h-14 text-base rounded-2xl">
               Tilbake
             </Button>}
