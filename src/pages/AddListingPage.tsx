@@ -1,3 +1,4 @@
+import { AIWritingAnimation } from "@/components/AIWritingAnimation";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -1058,19 +1059,7 @@ const AddListingPage = () => {
               </p>
             </div>
 
-            {isAnalyzing && <div className="bg-gradient-to-r from-purple-100 to-pink-100 border border-purple-300 rounded-lg p-3 space-y-2">
-                <div className="flex items-center justify-center">
-                  <LoadingSpinner size="md" />
-                </div>
-                <div className="space-y-1 text-center">
-                  <p className="text-sm font-bold text-purple-900 animate-pulse">
-                    🎨 AI-magien er i gang!
-                  </p>
-                  <p className="text-xs text-purple-700">
-                    Roboten vår ser på bildet ditt og skriver en superkul beskrivelse... Dette tar bare noen sekunder! 🚀✨
-                  </p>
-                </div>
-              </div>}
+            {isAnalyzing && <AIWritingAnimation image={processedImages.enhanced || processedImages.original} />}
 
             {!isAnalyzing && <>
                 <div>
@@ -1296,10 +1285,10 @@ const AddListingPage = () => {
 
         {/* Action Buttons */}
         <div className="mt-3 flex gap-2">
-          {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 h-11 text-sm">
+          {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 h-14 text-base rounded-2xl">
               Tilbake
             </Button>}
-          <Button onClick={step === totalSteps ? handlePublishClick : handleNext} className="flex-1 h-11 text-sm" disabled={isSubmitting || step === 1 && isEnhancing || step === 2 && isAnalyzing}>
+          <Button onClick={step === totalSteps ? handlePublishClick : handleNext} className="flex-[1.6] h-14 text-base font-bold rounded-2xl shadow-lg" disabled={isSubmitting || step === 1 && isEnhancing || step === 2 && isAnalyzing}>
             {isSubmitting ? <>
                 <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
                 Publiserer...
