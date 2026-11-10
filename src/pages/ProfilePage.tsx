@@ -406,6 +406,11 @@ const ProfilePage = () => {
           Innstillinger
         </Button>
 
+        <div className="flex justify-center gap-4 text-xs text-muted-foreground py-1">
+          <button onClick={() => navigate('/personvern')} className="underline">Personvern</button>
+          <button onClick={() => navigate('/vilkar')} className="underline">Brukervilkår</button>
+        </div>
+
         <Button 
           variant="outline" 
           className="w-full justify-start h-14 text-base bg-blue-50 border-blue-300 hover:bg-blue-100" 
