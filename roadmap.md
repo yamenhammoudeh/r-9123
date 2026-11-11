@@ -2,3 +2,10 @@
 - [x] Review user-facing page layouts and tighten shared mobile spacing.
 - [x] Refine mobile navigation, sheets and safe-area placement without changing functionality.
 - [x] Verify 20 mobile routes and core navigation with an authenticated account; check desktop layout.
+
+# WhatsApp
+- [ ] Connect WhatsApp Business and obtain approved authentication and notification templates (requires account owner setup).
+- [ ] Add WhatsApp verification codes alongside SMS after provider setup.
+- [ ] Add opt-in WhatsApp message, purchase and swap notifications after provider setup.
+- [ ] Make direct WhatsApp sharing work without a Business connection.
+- [ ] Review flagged public settings and profile access without breaking public seller information.
