@@ -4,7 +4,7 @@
 - [x] Verify 20 mobile routes and core navigation with an authenticated account; check desktop layout.
 
 # WhatsApp
-- [ ] Connect WhatsApp Business and obtain approved authentication and notification templates (requires account owner setup).
+- [ ] Connect WhatsApp Business and obtain approved authentication and notification templates (blocked: connection declined by owner).
 - [ ] Add WhatsApp verification codes alongside SMS after provider setup.
 - [ ] Add opt-in WhatsApp message, purchase and swap notifications after provider setup.
 - [ ] Make direct WhatsApp sharing work without a Business connection.
