@@ -7,5 +7,5 @@
 - [ ] Connect WhatsApp Business and obtain approved authentication and notification templates (blocked: connection declined by owner).
 - [ ] Add WhatsApp verification codes alongside SMS after provider setup.
 - [ ] Add opt-in WhatsApp message, purchase and swap notifications after provider setup.
-- [ ] Make direct WhatsApp sharing work without a Business connection.
-- [ ] Review flagged public settings and profile access without breaking public seller information.
+- [x] Make direct WhatsApp sharing work without a Business connection.
+- [ ] Review flagged public settings and profile access without breaking public seller information (blocked: behavior-changing privacy decision skipped; findings remain active).

@@ -17,6 +17,11 @@ export const InviteFriendsDialog = () => {
   const [message, setMessage] = useState("Bli med meg på Lekebytte!");
 
   const handleSendInvites = async (channel: 'email' | 'sms' | 'whatsapp') => {
+    if (channel === 'whatsapp') {
+      const text = `${message.trim()}\nhttps://lekebytte.no`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      return;
+    }
     setSending(true);
     try {
       const recipients = channel === 'email' 
@@ -153,19 +158,6 @@ export const InviteFriendsDialog = () => {
 
           <TabsContent value="whatsapp" className="space-y-4">
             <div>
-              <Label htmlFor="whatsapp-phones">Telefonnummer</Label>
-              <Input
-                id="whatsapp-phones"
-                placeholder="+4712345678, +4787654321"
-                value={phones}
-                onChange={(e) => setPhones(e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground mt-1">
-                Skill med komma for flere nummer
-              </p>
-            </div>
-
-            <div>
               <Label htmlFor="whatsapp-message">Melding</Label>
               <Textarea
                 id="whatsapp-message"
@@ -186,7 +178,7 @@ export const InviteFriendsDialog = () => {
                   Sender...
                 </>
               ) : (
-                'Send invitasjoner'
+                'Åpne WhatsApp'
               )}
             </Button>
           </TabsContent>
