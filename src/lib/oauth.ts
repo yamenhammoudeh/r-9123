@@ -1,4 +1,10 @@
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
+
+// Native plugins (@capacitor/app, @capacitor/browser are in package.json for the iOS build).
+// Reached through registerPlugin so the web bundle does not import their JS packages.
+type UrlOpenListener = (e: { url: string }) => void;
+const App = registerPlugin<{ addListener(event: "appUrlOpen", cb: UrlOpenListener): Promise<unknown> }>("App");
+const Browser = registerPlugin<{ open(o: { url: string; presentationStyle?: "fullscreen" | "popover" }): Promise<void>; close(): Promise<void> }>("Browser");
 import { supabase } from "@/integrations/supabase/client";
 
 // Deep link the iOS/Android app is opened with after the provider login.
@@ -32,8 +38,6 @@ export async function completeOAuthFromUrl(url: string): Promise<boolean> {
 export async function initNativeOAuthListener() {
   if (!Capacitor.isNativePlatform() || listenerReady) return;
   listenerReady = true;
-  const { App } = await import("@capacitor/app");
-  const { Browser } = await import("@capacitor/browser");
   App.addListener("appUrlOpen", async ({ url }) => {
     if (!url.startsWith(NATIVE_AUTH_CALLBACK)) return;
     try {
@@ -59,7 +63,6 @@ export async function signInWithProvider(provider: OAuthProvider) {
     });
     if (error) throw error;
     if (data?.url) {
-      const { Browser } = await import("@capacitor/browser");
       await Browser.open({ url: data.url, presentationStyle: "popover" });
     }
     return;
