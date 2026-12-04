@@ -1,7 +1,7 @@
 import { requireLogin } from "@/lib/loginPrompt";
 import { useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Home, Search, MessageCircle, Plus, ArrowLeftRight } from "lucide-react";
+import { Compass, MessageCircle, Plus, ArrowLeftRight, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "./ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -99,10 +99,10 @@ const BottomNav = () => {
   }, [user?.id, refetch, refetchMessages]);
 
   const navItems = [
-    { to: "/my-listings", icon: Home, label: "Mine leker", tourId: "home-button", requiresAuth: true, badge: undefined },
-    { to: "/", icon: Search, label: "Søk", tourId: "search-button", requiresAuth: false, badge: undefined },
+    { to: "/", icon: Compass, label: "Utforsk", tourId: "search-button", requiresAuth: false, badge: undefined },
     { to: "/offers", icon: ArrowLeftRight, label: "Bytter", badge: offerCount, tourId: "offers-button", requiresAuth: true },
-    { to: "/messages", icon: MessageCircle, label: "Chat", badge: messageCount, tourId: "messages-button", requiresAuth: true },
+    { to: "/messages", icon: MessageCircle, label: "Meldinger", badge: messageCount, tourId: "messages-button", requiresAuth: true },
+    { to: "/my-listings", icon: UserRound, label: "Meg", tourId: "home-button", requiresAuth: true, badge: undefined },
   ];
 
   const handleNavClick = (to: string, requiresAuth: boolean) => {
@@ -122,13 +122,13 @@ const BottomNav = () => {
       onClick={(event) => {
         if (!handleNavClick(item.to, item.requiresAuth)) event.preventDefault();
       }}
-      className={({ isActive }) => cn("app-tab transition-colors active:scale-95", isActive ? "text-primary" : "text-muted-foreground")}
+      className={({ isActive }) => cn("app-tab transition-colors active:scale-95", isActive ? "app-tab-active text-primary" : "text-muted-foreground")}
     >
       {({ isActive }) => <>
         <span className="relative">
           <item.icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.5 : 1.8} />
           {item.badge !== undefined && item.badge > 0 && (
-            <Badge className="absolute -top-1.5 -right-2 h-4 min-w-4 px-1 flex items-center justify-center text-[10px] bg-destructive text-destructive-foreground border-card">
+            <Badge className="absolute -top-1.5 -right-2 h-4 min-w-4 px-1 flex items-center justify-center text-[10px] font-bold bg-secondary text-secondary-foreground border-2 border-card hover:bg-secondary">
               {item.badge > 9 ? '9+' : item.badge}
             </Badge>
           )}
@@ -148,7 +148,7 @@ const BottomNav = () => {
             aria-label="Legg til leke"
             title="Legg til leke"
             data-tour="add-button"
-            className="app-add-control h-11 w-11 rounded-xl text-primary-foreground"
+            className="app-add-control h-14 w-14 -mt-5 rounded-full bg-primary text-secondary hover:bg-primary/90 border-4 border-background"
             onClick={() => {
               if (!user) {
                 requireLogin("Legg ut din første leke", "Lag en konto for å legge ut leker og bytte med andre familier.");
@@ -157,7 +157,7 @@ const BottomNav = () => {
               navigate('/add');
             }}
           >
-            <Plus className="h-6 w-6" strokeWidth={2.5} />
+            <Plus className="h-7 w-7" strokeWidth={2.75} />
           </Button>
         </div>
         {navItems.slice(2).map(renderTab)}

@@ -316,7 +316,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
   return (
     <>
-      <div className="bg-card rounded-sm shadow-sm border border-border overflow-hidden">
+      <div className="bg-card rounded-[24px] ring-1 ring-border/70 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between p-2.5">
           <div className="flex items-center gap-2.5">
@@ -379,7 +379,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
         {/* Image */}
         <div 
-          className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50 cursor-pointer group"
+          className="relative aspect-square overflow-hidden bg-muted cursor-pointer group"
           onClick={handleCardClick}
         >
           <img
@@ -399,15 +399,15 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
           
           {/* Giveaway Tag - only for giveaways without price */}
           {listing.listing_type === 'giveaway' && (!listing.price || listing.price === 0) && (
-            <div className="absolute top-3 left-3 bg-gradient-to-r from-green-400 to-green-500 text-white font-bold px-4 py-2 rounded-lg shadow-lg transform -rotate-2 flex items-center gap-1.5 z-10">
+            <div className="absolute top-3 left-3 bg-[hsl(var(--accent))] text-accent-foreground font-bold px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5 z-10">
               <Gift className="h-5 w-5" />
-              <span className="text-lg">Gratis!</span>
+              <span className="text-sm">Gratis</span>
             </div>
           )}
           
           {/* Time ago - Bottom Left */}
           {timeAgo && (
-            <div className="absolute bottom-3 left-3 bg-black/30 backdrop-blur-sm text-white px-2 py-1 rounded text-xs">
+            <div className="absolute bottom-3 left-3 bg-primary/70 backdrop-blur-sm text-primary-foreground px-2.5 py-1 rounded-full text-xs font-medium">
               {timeAgo}
             </div>
           )}
@@ -415,7 +415,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
           {/* Til bytte Button - Top Right (only for swap listings) */}
           {listing.listing_type === 'swap' && (
             <Button
-              className="absolute top-3 right-3 bg-yellow-400 hover:bg-yellow-500 text-black font-bold rounded-full px-4 py-2 h-auto text-sm shadow-lg transform -rotate-2"
+              className="absolute top-3 right-3 bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold rounded-full px-4 min-h-11 h-auto text-sm shadow-md"
               onClick={(e) => {
                 e.stopPropagation();
                 handleSwapClick();
@@ -430,13 +430,13 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
           <Button
             variant="outline"
             size="icon"
-            className="absolute bottom-3 right-3 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-10 w-10 backdrop-blur-sm transition-opacity"
+            className="absolute bottom-3 right-3 bg-card/95 hover:bg-card border-0 shadow-md rounded-full h-11 w-11 backdrop-blur-sm transition-opacity"
             onClick={(e) => {
               e.stopPropagation();
               setShowImageZoom(true);
             }}
           >
-            <ZoomIn className="h-5 w-5 text-gray-800" />
+            <ZoomIn className="h-5 w-5 text-foreground" />
           </Button>
         </div>
 

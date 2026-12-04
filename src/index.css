@@ -4,46 +4,50 @@
 
 @layer base {
   :root {
-    --background: 197 100% 97%;
-    --foreground: 199 100% 13%;
+    /* Lekebytte design system (Byttebordet): deep teal + sun yellow on warm paper */
+    --background: 45 35% 93%;          /* paper #F4F1E8 */
+    --foreground: 189 65% 16%;         /* teal-900 #0E3B43 */
 
     --card: 0 0% 100%;
-    --card-foreground: 220 13% 13%;
+    --card-foreground: 189 65% 16%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 13% 13%;
+    --popover-foreground: 189 65% 16%;
 
-    /* Playful primary colors - bright cyan blue */
-    --primary: 197 87% 50%;
-    --primary-foreground: 0 0% 100%;
-    --primary-glow: 197 87% 60%;
+    /* Primary = deep teal (headers, buttons, links) */
+    --primary: 189 65% 16%;
+    --primary-foreground: 45 35% 93%;
+    --primary-glow: 189 31% 27%;       /* teal-700 #24474D */
 
-    /* Vibrant secondary - golden yellow */
-    --secondary: 45 100% 51%;
-    --secondary-foreground: 220 13% 13%;
+    /* Secondary = sun yellow, reserved for the main action, Match and focus */
+    --secondary: 46 100% 62%;          /* sun-400 #FFD23F */
+    --secondary-foreground: 189 65% 16%;
 
-    /* Success green */
-    --success: 142 76% 48%;
+    --success: 163 69% 28%;            /* green-700 #167A5E */
     --success-foreground: 0 0% 100%;
 
-    --muted: 220 13% 96%;
-    --muted-foreground: 220 9% 46%;
+    --muted: 44 22% 91%;               /* paper-200 #EDEAE2 */
+    --muted-foreground: 189 18% 37%;   /* teal-500 #4E6B70 */
 
-    /* Accent - coral red */
-    --accent: 14 100% 57%;
-    --accent-foreground: 0 0% 100%;
+    /* Accent = mint */
+    --accent: 157 55% 76%;             /* mint-300 #9FE3C9 */
+    --accent-foreground: 189 65% 16%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 3 71% 41%;          /* danger-700 #B3261E */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 197 87% 50%;
+    --border: 160 12% 85%;             /* line #D5DEDB */
+    --input: 160 12% 85%;
+    --ring: 46 100% 62%;
 
-    --radius: 1.5rem;
-    
+    --radius: 1rem;
+
     /* Custom tokens */
-    --coin-gold: 45 93% 58%;
+    --sun-soft: 48 100% 88%;           /* sun-100 #FFF3C4 */
+    --teal-soft: 168 23% 83%;          /* teal-100 #C9DDD9 */
+    --info: 217 70% 35%;               /* info-700 #1B4C99 */
+    --info-soft: 215 70% 95%;          /* info-100 #EAF1FB */
+    --coin-gold: 46 100% 62%;
     --shadow-card: 0 2% 8% / 0.08;
     --app-tab-height: 64px;
     --app-bottom-inset: env(safe-area-inset-bottom, 0px);
@@ -54,10 +58,10 @@
     /* Offer page colors */
     --offer-bg: 0 0% 96%;
     --offer-card: 0 0% 100%;
-    --offer-accept: 122 39% 49%;
-    --offer-decline: 0 84% 63%;
-    --offer-modify: 36 100% 57%;
-    --offer-timer: 0 84% 63%;
+    --offer-accept: 163 69% 28%;
+    --offer-decline: 3 71% 41%;
+    --offer-modify: 46 100% 62%;
+    --offer-timer: 3 71% 41%;
   }
 
   .dark {
@@ -139,14 +143,23 @@
   justify-content: center;
   gap: 3px;
 }
-.app-add-control { box-shadow: var(--app-control-shadow); }
+.app-add-control { box-shadow: 0 6px 16px hsl(var(--primary) / 0.28); }
+.app-tab-active > span:first-child::after {
+  content: ""; position: absolute; left: 50%; bottom: -6px; width: 18px; height: 4px;
+  margin-left: -9px; border-radius: 999px; background: hsl(var(--secondary));
+}
+.app-tab-active > span:first-child { padding-bottom: 2px; }
+h1, h2 { font-family: "Bricolage Grotesque", "DM Sans", sans-serif; letter-spacing: -0.01em; }
+:is(a, button, [role="button"], input, select, textarea):focus-visible {
+  outline: 3px solid hsl(var(--secondary)); outline-offset: 2px; box-shadow: 0 0 0 5px hsl(var(--primary));
+}
 .app-wizard-actions { bottom: var(--app-nav-space); }
 .app-map-control { bottom: calc(var(--app-nav-space) + 12px); }
 .pb-safe { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 
 @media (max-width: 767px) {
   body.mobile-app {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", sans-serif;
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     letter-spacing: 0;

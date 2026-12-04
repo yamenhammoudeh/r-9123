@@ -3,8 +3,10 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { installLocationGate } from './lib/locationConsent';
+import { initNativeOAuthListener } from './lib/oauth';
 
 installLocationGate();
+initNativeOAuthListener();
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

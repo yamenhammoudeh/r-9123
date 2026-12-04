@@ -32,7 +32,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
-import { lovable } from "@/integrations/lovable/index";
+import { signInWithProvider } from "@/lib/oauth";
 import BottomNav from "@/components/BottomNav";
 import { supabase } from "@/integrations/supabase/client";
 import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
@@ -212,10 +212,7 @@ const AuthPage = () => {
             <button
               type="button"
               onClick={async () => {
-                const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-                if (r.error) { toast.error("Kunne ikke logge inn med Google"); return; }
-                if (r.redirected) return;
-                navigate("/");
+                try { await signInWithProvider("google"); } catch { toast.error("Kunne ikke logge inn med Google"); }
               }}
               className="w-full h-11 rounded-full flex items-center justify-center gap-[10px] px-3 text-sm font-medium transition-all active:scale-[0.98] hover:shadow-md"
               style={{ background: "#FFFFFF", border: "1px solid #747775", color: "#1F1F1F" }}
@@ -226,10 +223,7 @@ const AuthPage = () => {
             <button
               type="button"
               onClick={async () => {
-                const r = await lovable.auth.signInWithOAuth("apple", { redirect_uri: window.location.origin });
-                if (r.error) { toast.error("Kunne ikke logge inn med Apple"); return; }
-                if (r.redirected) return;
-                navigate("/");
+                try { await signInWithProvider("apple"); } catch { toast.error("Kunne ikke logge inn med Apple"); }
               }}
               className="w-full h-11 rounded-full flex items-center justify-center gap-[10px] px-3 text-sm font-medium bg-foreground text-background transition-all active:scale-[0.98] hover:shadow-md"
             >

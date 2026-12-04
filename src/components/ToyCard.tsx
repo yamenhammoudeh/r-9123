@@ -46,17 +46,17 @@ const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardP
     
     if (listing.listing_type === 'sell' && listing.price) {
       return (
-        <p className="text-xs text-primary font-bold flex items-center gap-1">
+        <p className="text-sm text-primary font-bold flex items-center gap-1">
           {currentCurrency?.code === 'coins' && <Coins className="w-3 h-3" />}
           {formatPrice(Number(listing.price))}
         </p>
       );
     }
     if (listing.listing_type === 'swap') {
-      return <p className="text-xs text-primary font-bold">Bytte</p>;
+      return <p className="text-sm text-primary font-bold">Bytte</p>;
     }
     if (listing.listing_type === 'giveaway') {
-      return <p className="text-xs text-primary font-bold">Gratis</p>;
+      return <p className="text-sm text-primary font-bold">Gratis</p>;
     }
     return null;
   };
@@ -72,10 +72,10 @@ const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardP
   return (
     <>
       <div 
-        className="rounded-sm bg-white shadow-md cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden"
+        className="rounded-[20px] bg-card cursor-pointer transition-shadow duration-200 hover:shadow-lg overflow-hidden ring-1 ring-border/70"
         onClick={handleClick}
       >
-        <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50 group">
+        <div className="relative aspect-square overflow-hidden bg-muted group">
           <img
             src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}
             alt={listing.title}
@@ -90,19 +90,19 @@ const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardP
           <Button
             variant="outline"
             size="icon"
-            className="absolute bottom-2 right-2 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-8 w-8 backdrop-blur-sm transition-opacity z-10"
+            className="absolute bottom-2 right-2 bg-card/95 hover:bg-card border-0 shadow-md rounded-full h-9 w-9 backdrop-blur-sm transition-opacity z-10"
             onClick={(e) => {
               e.stopPropagation();
               setShowImageZoom(true);
             }}
           >
-            <ZoomIn className="h-4 w-4 text-gray-800" />
+            <ZoomIn className="h-4 w-4 text-foreground" />
           </Button>
         </div>
-        <div className="p-2">
-          <h3 className="font-bold text-gray-800 text-xs mb-0.5 line-clamp-1 cursor-pointer" onClick={handleClick}>{listing.title}</h3>
+        <div className="px-3 pt-2.5 pb-3">
+          <h3 className="font-bold text-foreground text-sm mb-0.5 line-clamp-1 cursor-pointer" onClick={handleClick}>{listing.title}</h3>
           {getPriceDisplay()}
-          <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mt-1">
             {/* Distance */}
             {calculateDistance() && (
               <div className="flex items-center gap-1">
@@ -113,7 +113,7 @@ const ToyCard = ({ listing, onClick, showPrice = false, userLocation }: ToyCardP
             
             {/* Coin Value */}
             {currentCurrency?.code === 'coins' && listing.price && (
-              <div className="flex items-center gap-1 text-amber-600 font-semibold">
+              <div className="flex items-center gap-1 rounded-full bg-[hsl(var(--sun-soft))] px-2 py-0.5 text-foreground font-bold tabular-nums">
                 <Coins className="w-3 h-3" />
                 <span>{listing.price}</span>
               </div>

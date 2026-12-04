@@ -355,29 +355,34 @@ const SearchPage = () => {
       {/* New Listings Banner */}
       <NewListingsBanner count={newListingsCount} onRefresh={handleRefresh} />
       
-      {/* Ultra Compact Header */}
-      <header className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b">
-        <div className="p-2.5">
-          {/* Single Row: Logo + Search + Settings */}
+      {/* Utforsk header (design system: teal header, rounded bottom, search on paper) */}
+      <header className="sticky top-0 z-20 bg-primary text-primary-foreground rounded-b-[32px] shadow-[0_8px_24px_hsl(var(--primary)/0.18)] pt-[env(safe-area-inset-top)]">
+        <div className="px-4 pt-3 pb-4 space-y-3">
+          <div className="flex items-center justify-between min-h-11">
+            <div className="flex items-center gap-2 min-w-0">
+              {logoUrl && (
+                <img
+                  src={logoUrl}
+                  alt="Lekebytte"
+                  className="h-8 w-8 rounded-lg cursor-pointer object-contain shrink-0 bg-background"
+                  onClick={() => navigate('/')}
+                />
+              )}
+              <h1 className="text-[28px] leading-none font-extrabold tracking-tight">Utforsk</h1>
+            </div>
+            <span className="text-[13px] text-[hsl(var(--teal-soft))] shrink-0">
+              {isLoading ? 'Søker…' : `${listings.length} leker`}
+            </span>
+          </div>
           <div className="flex items-center gap-2">
-            {/* Logo */}
-            {logoUrl && (
-              <img 
-                src={logoUrl} 
-                alt="Logo" 
-                className="h-9 cursor-pointer object-contain shrink-0"
-                onClick={() => navigate('/')}
-              />
-            )}
-            {/* Compact Search Input */}
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 type="text"
-                placeholder="Søk etter leker..."
+                placeholder="Hva vil barna bytte til?"
                 value={filters.query}
                 onChange={(e) => updateFilter('query', e.target.value)}
-                className="pl-9 pr-3 h-11 text-base border-muted bg-muted/50"
+                className="pl-11 pr-4 h-12 text-base rounded-full border-0 bg-background text-foreground placeholder:text-muted-foreground"
               />
             </div>
 
@@ -388,17 +393,17 @@ const SearchPage = () => {
                   variant="ghost" 
                   size="icon"
                   aria-label="Filtre og visning"
-                  className="h-11 w-11 shrink-0 relative"
+                  className="h-12 w-12 shrink-0 relative rounded-full bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground"
                 >
                   <SlidersHorizontal className="h-5 w-5" />
                   {activeFilterCount > 0 && (
-                    <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-medium">
+                    <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-secondary text-secondary-foreground text-xs flex items-center justify-center font-bold">
                       {activeFilterCount}
                     </span>
                   )}
                 </Button>
               </SheetTrigger>
-              <SheetContent side="bottom" className="h-[92dvh] w-full max-w-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain pt-14">
+              <SheetContent side="bottom" className="h-[92dvh] w-full max-w-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain pt-14 text-foreground rounded-t-[24px]">
                 <SheetHeader>
                   <SheetTitle className="flex items-center justify-between">
                     <span>Innstillinger og Filter</span>
@@ -607,18 +612,21 @@ const SearchPage = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow p-2">
-        {!filters.searchLocation && (
-          <Button
-            variant="outline"
-            onClick={findNearMe}
-            className="mx-auto mb-2 mt-1 flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition-all active:scale-[0.97]"
-          >
-            <MapPin className="w-4 h-4" /> Vis leker nær meg
-          </Button>
-        )}
+      <main className="flex-grow px-3 pt-4">
+        <div className="flex items-center justify-between gap-2 mb-3 px-1">
+          <h2 className="text-xl font-extrabold">{filters.searchLocation ? 'I nærheten' : 'Nye leker'}</h2>
+          {!filters.searchLocation && (
+            <Button
+              variant="outline"
+              onClick={findNearMe}
+              className="h-11 flex items-center gap-2 rounded-full border-2 border-primary bg-card px-4 text-sm font-bold text-primary transition-all active:scale-[0.97]"
+            >
+              <MapPin className="w-4 h-4" /> Nær meg
+            </Button>
+          )}
+        </div>
         {isLoading ? (
-          <div className={view === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2' : 'space-y-4'}>
+          <div className={view === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3' : 'space-y-4'}>
             {[...Array(4)].map((_, i) => (
               <div key={i} className="animate-pulse">
                 <div className={view === 'grid' ? 'aspect-square bg-muted rounded-md mb-1.5' : 'aspect-[4/5] bg-muted rounded-lg mb-3'} />
@@ -628,7 +636,7 @@ const SearchPage = () => {
             ))}
           </div>
         ) : view === 'grid' ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
             {listings.map((listing) => (
               <ToyCard
                 key={listing.id}
@@ -687,7 +695,7 @@ const SearchPage = () => {
           aria-label="Se på kart"
           title="Se på kart"
           size="icon"
-          className="h-11 w-11 rounded-xl bg-accent text-accent-foreground shadow-md"
+          className="h-12 w-12 rounded-full bg-secondary text-secondary-foreground shadow-md hover:bg-secondary/90"
         >
           <MapPin className="w-5 h-5" />
         </Button>

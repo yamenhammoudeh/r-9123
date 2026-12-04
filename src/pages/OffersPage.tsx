@@ -457,52 +457,52 @@ const OffersPage = () => {
 
   return (
     <div className="min-h-screen bg-background pb-20">
-      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
-        <div className="container flex items-center gap-4 py-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="font-semibold text-lg">Bytteforslag</h1>
+      <Tabs defaultValue="received" className="w-full">
+      <header className="sticky top-0 z-10 bg-primary text-primary-foreground rounded-b-[32px] pt-[env(safe-area-inset-top)] shadow-[0_8px_24px_hsl(var(--primary)/0.18)]">
+        <div className="container px-4 pt-3 pb-4 space-y-3">
+          <div className="flex items-center justify-between min-h-11 gap-2">
+            <div className="flex items-center gap-1 min-w-0">
+              <Button variant="ghost" size="icon" aria-label="Tilbake" className="h-11 w-11 -ml-2 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => navigate(-1)}>
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <h1 className="text-[28px] leading-none font-extrabold tracking-tight">Bytter</h1>
+            </div>
+            <span className="text-[13px] text-[hsl(var(--teal-soft))]">{activeReceived.length + activeSent.length} aktive</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <TabsList className="h-auto bg-transparent p-0 gap-2 justify-start">
+              <TabsTrigger value="received" className="min-h-9 rounded-full px-3.5 gap-1.5 text-sm font-semibold border border-primary-foreground/35 text-primary-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:border-transparent data-[state=active]:font-bold">
+                Venter på deg
+                {activeReceived.length > 0 && (
+                  <span className="rounded-full bg-secondary text-secondary-foreground text-xs font-bold px-1.5 min-w-5 tabular-nums">
+                    {activeReceived.length}
+                  </span>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="sent" className="min-h-9 rounded-full px-3.5 gap-1.5 text-sm font-semibold border border-primary-foreground/35 text-primary-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:border-transparent data-[state=active]:font-bold">
+                Sendt
+                {activeSent.length > 0 && (
+                  <span className="text-xs tabular-nums opacity-80">{activeSent.length}</span>
+                )}
+              </TabsTrigger>
+            </TabsList>
+            <Select value={sortBy} onValueChange={(v) => setSortBy(v as 'date' | 'type')}>
+              <SelectTrigger aria-label="Sorter" className="w-[110px] h-9 rounded-full border-primary-foreground/35 bg-transparent text-primary-foreground text-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="date">Dato</SelectItem>
+                <SelectItem value="type">Type</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div className="container py-4">
-        <div className="flex items-center justify-between mb-4">
-          <p className="text-sm text-muted-foreground">
-            {activeReceived.length + activeSent.length} aktive forslag
-          </p>
-          <Select value={sortBy} onValueChange={(v) => setSortBy(v as 'date' | 'type')}>
-            <SelectTrigger className="w-[140px] h-9">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="date">Sorter: Dato</SelectItem>
-              <SelectItem value="type">Sorter: Type</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <Tabs defaultValue="received" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-4">
-            <TabsTrigger value="received" className="gap-2">
-              Innkommende
-              {activeReceived.length > 0 && (
-                <Badge variant="secondary" className="ml-1 h-5 min-w-5 px-1.5">
-                  {activeReceived.length}
-                  {getNewOffersCount(activeReceived) > 0 && ` • ${getNewOffersCount(activeReceived)} nye`}
-                </Badge>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="sent" className="gap-2">
-              Utgående
-              {activeSent.length > 0 && (
-                <Badge variant="secondary" className="ml-1 h-5 min-w-5 px-1.5">
-                  {activeSent.length}
-                </Badge>
-              )}
-            </TabsTrigger>
-          </TabsList>
-
+      <div className="container px-4 py-4">
+          {getNewOffersCount(activeReceived) > 0 && (
+            <p className="mb-3 text-sm font-semibold">{getNewOffersCount(activeReceived)} nye forslag venter på svar fra deg</p>
+          )}
           <TabsContent value="received" className="mt-0">
             <AnimatePresence mode="wait">
               {sortedReceived.length === 0 ? (
@@ -530,8 +530,8 @@ const OffersPage = () => {
               )}
             </AnimatePresence>
           </TabsContent>
-        </Tabs>
       </div>
+      </Tabs>
 
       <AlertDialog open={!!deleteOfferId} onOpenChange={() => setDeleteOfferId(null)}>
         <AlertDialogContent>

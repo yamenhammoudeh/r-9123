@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { signInWithProvider } from "@/lib/oauth";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { registerToken, removeToken } from "@/lib/notifications";
@@ -300,20 +301,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signInWithGoogle = async () => {
     try {
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      const redirectTo = isMobile 
-        ? 'no.toyswap.app://auth-callback'
-        : `${window.location.origin}/auth/callback`;
-
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo,
-          skipBrowserRedirect: isMobile,
-        }
-      });
-
-      if (error) throw error;
+      await signInWithProvider("google");
     } catch (error: any) {
       toast({
         title: "Feil ved Google-innlogging",
@@ -326,20 +314,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signInWithFacebook = async () => {
     try {
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      const redirectTo = isMobile 
-        ? 'no.toyswap.app://auth-callback'
-        : `${window.location.origin}/auth/callback`;
-
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'facebook',
-        options: {
-          redirectTo,
-          skipBrowserRedirect: isMobile,
-        }
-      });
-
-      if (error) throw error;
+      await signInWithProvider("facebook");
     } catch (error: any) {
       toast({
         title: "Feil ved Facebook-innlogging",
@@ -352,20 +327,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signInWithApple = async () => {
     try {
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      const redirectTo = isMobile 
-        ? 'no.toyswap.app://auth-callback'
-        : `${window.location.origin}/auth/callback`;
-
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'apple',
-        options: {
-          redirectTo,
-          skipBrowserRedirect: isMobile,
-        }
-      });
-
-      if (error) throw error;
+      await signInWithProvider("apple");
     } catch (error: any) {
       toast({
         title: "Feil ved Apple-innlogging",

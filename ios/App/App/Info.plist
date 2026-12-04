@@ -57,5 +57,16 @@
 	<string>Lekebytte bruker mikrofonen når du tar opp video av en leke.</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>no.lekebytte.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>no.lekebytte.app</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

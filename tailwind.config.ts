@@ -69,8 +69,8 @@ export default {
         }
       },
       fontFamily: {
-        sans: ["Plus Jakarta Sans", "sans-serif"],
-        display: ["Fredoka One", "cursive"],
+        sans: ["DM Sans", "system-ui", "sans-serif"],
+        display: ["Bricolage Grotesque", "DM Sans", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius)",

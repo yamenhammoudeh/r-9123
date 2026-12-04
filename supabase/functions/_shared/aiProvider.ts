@@ -58,6 +58,11 @@ export async function getAIConfig(): Promise<AIConfig> {
   // If admin selected openai but didn't provide a key, fall back to lovable.
   if (cfg.textProvider === 'openai' && !cfg.openaiApiKey) cfg.textProvider = 'lovable';
   if (cfg.imageProvider === 'openai' && !cfg.openaiApiKey) cfg.imageProvider = 'lovable';
+  // Self-hosted (no Lovable AI gateway key): use OpenAI whenever an OpenAI key is configured.
+  if (!Deno.env.get('LOVABLE_API_KEY') && cfg.openaiApiKey) {
+    cfg.textProvider = 'openai';
+    cfg.imageProvider = 'openai';
+  }
   return cfg;
 }
 
@@ -169,11 +174,13 @@ export async function generateImage(opts: ImageGenOptions): Promise<ImageGenResu
   if (useOpenAI) {
     const apiKey = cfg.openaiApiKey;
     if (!apiKey) throw new AIError(500, 'OpenAI API-nøkkel mangler');
-    const model = cfg.openaiImageModel || 'gpt-image-1';
+    // Editing a reference photo only works with the gpt-image models (dall-e-3 ignores the photo).
+    const configured = cfg.openaiImageModel || 'gpt-image-1';
+    const model = opts.referenceImage && !configured.startsWith('gpt-image') ? 'gpt-image-1' : configured;
     const size = opts.size || '1024x1024';
 
     let resp: Response;
-    if (opts.referenceImage && model === 'gpt-image-1') {
+    if (opts.referenceImage && model.startsWith('gpt-image')) {
       // Image edit endpoint (multipart)
       const fd = new FormData();
       fd.append('model', model);
@@ -188,8 +195,8 @@ export async function generateImage(opts: ImageGenOptions): Promise<ImageGenResu
     } else {
       // Plain generation
       const body: Record<string, any> = { model, prompt: opts.prompt, size, n: 1 };
-      if (model === 'gpt-image-1') body.response_format = 'b64_json';
-      else body.response_format = 'b64_json';
+      // gpt-image models always return b64 and reject response_format; dall-e needs it.
+      if (!model.startsWith('gpt-image')) body.response_format = 'b64_json';
       resp = await fetch('https://api.openai.com/v1/images/generations', {
         method: 'POST',
         headers: {
