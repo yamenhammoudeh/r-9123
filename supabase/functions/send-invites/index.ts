@@ -77,7 +77,9 @@ serve(async (req) => {
     }
 
     const senderName = profile.full_name || 'En venn';
-    const referralUrl = `${Deno.env.get('SUPABASE_URL')?.replace('supabase.co', 'lovableproject.com')}/auth?ref=${profile.referral_code}`;
+    // SITE_URL is set on the self-hosted server; on Lovable Cloud it is unset and the old behaviour is kept
+    const appUrl = Deno.env.get('SITE_URL') ?? Deno.env.get('SUPABASE_URL')?.replace('supabase.co', 'lovableproject.com');
+    const referralUrl = `${appUrl}/auth?ref=${profile.referral_code}`;
 
     const defaultMessage = `Hei! 👋
 
