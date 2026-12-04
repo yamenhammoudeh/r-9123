@@ -4,52 +4,66 @@
 
 @layer base {
   :root {
-    /* Lekebytte design system (Byttebordet): deep teal + sun yellow on warm paper */
-    --background: 45 35% 93%;          /* paper #F4F1E8 */
-    --foreground: 189 65% 16%;         /* teal-900 #0E3B43 */
+    /* Default theme "Lekebutikk" (attached kids design): warm white, cobalt blue, sunny yellow, sky + peach pastels */
+    --background: 36 100% 99%;         /* #FFFDFA */
+    --foreground: 225 50% 13%;         /* navy #101830 */
 
     --card: 0 0% 100%;
-    --card-foreground: 189 65% 16%;
+    --card-foreground: 225 50% 13%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 189 65% 16%;
+    --popover-foreground: 225 50% 13%;
 
-    /* Primary = deep teal (headers, buttons, links) */
-    --primary: 189 65% 16%;
-    --primary-foreground: 45 35% 93%;
-    --primary-glow: 189 31% 27%;       /* teal-700 #24474D */
+    --primary: 226 92% 58%;            /* cobalt #3462F6 */
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 226 92% 68%;
 
-    /* Secondary = sun yellow, reserved for the main action, Match and focus */
-    --secondary: 46 100% 62%;          /* sun-400 #FFD23F */
-    --secondary-foreground: 189 65% 16%;
+    --secondary: 46 100% 69%;          /* sunny yellow #FFDA62 */
+    --secondary-foreground: 225 50% 13%;
 
-    --success: 163 69% 28%;            /* green-700 #167A5E */
+    --success: 152 55% 38%;
     --success-foreground: 0 0% 100%;
 
-    --muted: 44 22% 91%;               /* paper-200 #EDEAE2 */
-    --muted-foreground: 189 18% 37%;   /* teal-500 #4E6B70 */
+    --muted: 30 20% 95%;               /* soft grey #F4F2EF */
+    --muted-foreground: 232 8% 46%;    /* #6C6F80 */
 
-    /* Accent = mint */
-    --accent: 157 55% 76%;             /* mint-300 #9FE3C9 */
-    --accent-foreground: 189 65% 16%;
+    --accent: 212 80% 73%;             /* sky #81B5F1 */
+    --accent-foreground: 225 50% 13%;
 
-    --destructive: 3 71% 41%;          /* danger-700 #B3261E */
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 160 12% 85%;             /* line #D5DEDB */
-    --input: 160 12% 85%;
-    --ring: 46 100% 62%;
+    --border: 30 12% 90%;
+    --input: 30 12% 90%;
+    --ring: 226 92% 58%;
 
-    --radius: 1rem;
+    --radius: 1.25rem;
 
-    /* Custom tokens */
-    --sun-soft: 48 100% 88%;           /* sun-100 #FFF3C4 */
-    --teal-soft: 168 23% 83%;          /* teal-100 #C9DDD9 */
-    --info: 217 70% 35%;               /* info-700 #1B4C99 */
-    --info-soft: 215 70% 95%;          /* info-100 #EAF1FB */
+    --sun-soft: 45 100% 90%;           /* pale yellow */
+    --peach-soft: 15 100% 94%;         /* #FFE8E0 */
+    --sky-soft: 212 80% 93%;
+    --teal-soft: 232 8% 46%;
+    --info: 226 70% 45%;
+    --info-soft: 226 90% 96%;
+
+    /* App header (top bar of each screen) */
+    --header-bg: 36 100% 99%;
+    --header-fg: 225 50% 13%;
+    --header-muted: 232 8% 46%;
+    --header-field: 30 20% 95%;
+    --header-chip-border: 30 12% 86%;
+    --header-chip-active-bg: 226 92% 58%;
+    --header-chip-active-fg: 0 0% 100%;
+    --header-radius: 0px;
+    --header-shadow: none;
+    --font-display: "DM Sans", system-ui, sans-serif;
+    --display-weight: 800;
+    --tab-indicator: 226 92% 58%;
+    --add-fg: 0 0% 100%;
     --coin-gold: 46 100% 62%;
     --shadow-card: 0 2% 8% / 0.08;
-    --app-tab-height: 64px;
+    --app-tab-height: 68px;
+    --app-top-inset: env(safe-area-inset-top, 0px);
     --app-bottom-inset: env(safe-area-inset-bottom, 0px);
     --app-nav-space: calc(var(--app-tab-height) + var(--app-bottom-inset));
     --app-overlay: 0 0% 0%;
@@ -58,6 +72,57 @@
     /* Offer page colors */
     --offer-bg: 0 0% 96%;
     --offer-card: 0 0% 100%;
+    --offer-accept: 163 69% 28%;
+    --offer-decline: 3 71% 41%;
+    --offer-modify: 46 100% 62%;
+    --offer-timer: 3 71% 41%;
+  }
+
+  /* Alternative theme "Byttebordet": deep teal + sun yellow on warm paper */
+  .theme-teal {
+    --background: 45 35% 93%;
+    --foreground: 189 65% 16%;
+    --card: 0 0% 100%;
+    --card-foreground: 189 65% 16%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 189 65% 16%;
+    --primary: 189 65% 16%;
+    --primary-foreground: 45 35% 93%;
+    --primary-glow: 189 31% 27%;
+    --secondary: 46 100% 62%;
+    --secondary-foreground: 189 65% 16%;
+    --success: 163 69% 28%;
+    --success-foreground: 0 0% 100%;
+    --muted: 44 22% 91%;
+    --muted-foreground: 189 18% 37%;
+    --accent: 157 55% 76%;
+    --accent-foreground: 189 65% 16%;
+    --destructive: 3 71% 41%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 160 12% 85%;
+    --input: 160 12% 85%;
+    --ring: 46 100% 62%;
+    --radius: 1rem;
+    --sun-soft: 48 100% 88%;
+    --peach-soft: 48 100% 88%;
+    --sky-soft: 168 23% 90%;
+    --teal-soft: 168 23% 83%;
+    --info: 217 70% 35%;
+    --info-soft: 215 70% 95%;
+    --coin-gold: 46 100% 62%;
+    --header-bg: 189 65% 16%;
+    --header-fg: 45 35% 93%;
+    --header-muted: 168 23% 83%;
+    --header-field: 45 35% 93%;
+    --header-chip-border: 45 35% 93% / 0.35;
+    --header-chip-active-bg: 45 35% 93%;
+    --header-chip-active-fg: 189 65% 16%;
+    --header-radius: 32px;
+    --header-shadow: 0 8px 24px hsl(189 65% 16% / 0.18);
+    --font-display: "Bricolage Grotesque", "DM Sans", sans-serif;
+    --display-weight: 800;
+    --tab-indicator: 46 100% 62%;
+    --add-fg: 46 100% 62%;
     --offer-accept: 163 69% 28%;
     --offer-decline: 3 71% 41%;
     --offer-modify: 46 100% 62%;
@@ -110,9 +175,17 @@
   }
 }
 
+/* Safe areas: content starts below the status bar; a fixed strip in the header colour sits behind it. */
+body.mobile-app { padding-top: var(--app-top-inset, 0px); }
+body.mobile-app::before {
+  content: ""; position: fixed; inset: 0 0 auto 0; height: var(--app-top-inset, 0px);
+  background: hsl(var(--header-bg)); z-index: 60; pointer-events: none;
+}
+.mobile-app .fixed.inset-0.z-\[100\] { padding-top: var(--app-top-inset, 0px); }
+
 /* Shared app chrome: one bottom inset rather than nested page spacers. */
 .mobile-layout {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--app-top-inset, 0px));
   padding-bottom: var(--app-nav-space);
 }
 .app-page-transition > .min-h-screen {
@@ -141,15 +214,27 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
+  font-size: 12px;
 }
 .app-add-control { box-shadow: 0 6px 16px hsl(var(--primary) / 0.28); }
 .app-tab-active > span:first-child::after {
   content: ""; position: absolute; left: 50%; bottom: -6px; width: 18px; height: 4px;
-  margin-left: -9px; border-radius: 999px; background: hsl(var(--secondary));
+  margin-left: -9px; border-radius: 999px; background: hsl(var(--tab-indicator));
 }
 .app-tab-active > span:first-child { padding-bottom: 2px; }
-h1, h2 { font-family: "Bricolage Grotesque", "DM Sans", sans-serif; letter-spacing: -0.01em; }
+h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
+.app-header {
+  background: hsl(var(--header-bg)); color: hsl(var(--header-fg));
+  border-bottom-left-radius: var(--header-radius); border-bottom-right-radius: var(--header-radius);
+  box-shadow: var(--header-shadow);
+}
+.app-header-muted { color: hsl(var(--header-muted)); }
+.app-header-field { background: hsl(var(--header-field)); color: hsl(var(--foreground)); }
+.app-header-btn { background: hsl(var(--header-fg) / 0.08); color: hsl(var(--header-fg)); }
+.app-header-btn:hover { background: hsl(var(--header-fg) / 0.14); color: hsl(var(--header-fg)); }
+.app-header-chip { border: 1.5px solid hsl(var(--header-chip-border)); color: hsl(var(--header-fg)); background: transparent; }
+.app-header-chip[data-state="active"] { background: hsl(var(--header-chip-active-bg)); color: hsl(var(--header-chip-active-fg)); border-color: transparent; font-weight: 700; }
 :is(a, button, [role="button"], input, select, textarea):focus-visible {
   outline: 3px solid hsl(var(--secondary)); outline-offset: 2px; box-shadow: 0 0 0 5px hsl(var(--primary));
 }
@@ -165,7 +250,7 @@ h1, h2 { font-family: "Bricolage Grotesque", "DM Sans", sans-serif; letter-spaci
     letter-spacing: 0;
   }
   .mobile-app .container { padding-inline: 16px; }
-  .mobile-app .min-h-screen { min-height: 100dvh; }
+  .mobile-app .min-h-screen { min-height: calc(100dvh - var(--app-top-inset)); }
   .mobile-app .app-page-transition > .min-h-screen {
     min-height: calc(100dvh - var(--app-nav-space));
   }
@@ -175,22 +260,20 @@ h1, h2 { font-family: "Bricolage Grotesque", "DM Sans", sans-serif; letter-spaci
   .mobile-app .rounded-lg { border-radius: 8px; }
   .mobile-app .app-dialog > :first-child:not(img) { scroll-margin-top: 48px; }
   .mobile-app .app-dialog .app-dialog-header { padding-right: 36px; }
-  .mobile-app .sticky.top-0 {
-    padding-top: max(0px, env(safe-area-inset-top));
-  }
+  .mobile-app .sticky.top-0 { top: var(--app-top-inset); }
   .mobile-app .sticky.top-0.p-6 {
-    padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+    padding: 10px 16px 10px;
     border-radius: 0;
     box-shadow: none;
   }
   .mobile-app .container:is(.py-6, .py-8) { padding-block: 16px; }
-  .mobile-app .min-h-screen.py-12 { padding-top: max(16px, env(safe-area-inset-top)); }
+  .mobile-app .min-h-screen.py-12 { padding-top: 16px; }
   .mobile-app .container.space-y-6 { --tw-space-y-reverse: 0; }
   .mobile-app .container.space-y-6 > :not([hidden]) ~ :not([hidden]) {
     margin-top: 16px;
   }
-  .mobile-app .sticky h1 { font-size: 20px; line-height: 28px; }
-  .mobile-app .app-wizard-header h1 { font-size: 16px; line-height: 24px; }
+  .mobile-app .sticky:not(.app-header) h1 { font-size: 20px; line-height: 28px; }
+  .mobile-app .app-wizard-header h1 { font-size: 20px; line-height: 26px; }
   .mobile-app .app-wizard-photo { aspect-ratio: auto; height: min(42dvh, 320px); }
   .mobile-app .app-wizard-panel { border-radius: 8px; box-shadow: none; }
   .mobile-app .app-auth-screen { justify-content: flex-start; padding: 56px 16px calc(var(--app-nav-space) + 16px); }

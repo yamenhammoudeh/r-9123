@@ -458,20 +458,20 @@ const OffersPage = () => {
   return (
     <div className="min-h-screen bg-background pb-20">
       <Tabs defaultValue="received" className="w-full">
-      <header className="sticky top-0 z-10 bg-primary text-primary-foreground rounded-b-[32px] pt-[env(safe-area-inset-top)] shadow-[0_8px_24px_hsl(var(--primary)/0.18)]">
+      <header className="app-header sticky top-0 z-10">
         <div className="container px-4 pt-3 pb-4 space-y-3">
           <div className="flex items-center justify-between min-h-11 gap-2">
             <div className="flex items-center gap-1 min-w-0">
-              <Button variant="ghost" size="icon" aria-label="Tilbake" className="h-11 w-11 -ml-2 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => navigate(-1)}>
+              <Button variant="ghost" size="icon" aria-label="Tilbake" className="app-header-btn h-11 w-11 -ml-2 rounded-full bg-transparent" onClick={() => navigate(-1)}>
                 <ArrowLeft className="h-5 w-5" />
               </Button>
               <h1 className="text-[28px] leading-none font-extrabold tracking-tight">Bytter</h1>
             </div>
-            <span className="text-[13px] text-[hsl(var(--teal-soft))]">{activeReceived.length + activeSent.length} aktive</span>
+            <span className="app-header-muted text-[13px]">{activeReceived.length + activeSent.length} aktive</span>
           </div>
           <div className="flex items-center justify-between gap-2">
             <TabsList className="h-auto bg-transparent p-0 gap-2 justify-start">
-              <TabsTrigger value="received" className="min-h-9 rounded-full px-3.5 gap-1.5 text-sm font-semibold border border-primary-foreground/35 text-primary-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:border-transparent data-[state=active]:font-bold">
+              <TabsTrigger value="received" className="app-header-chip min-h-10 rounded-full px-4 gap-1.5 text-sm font-semibold data-[state=active]:shadow-none">
                 Venter på deg
                 {activeReceived.length > 0 && (
                   <span className="rounded-full bg-secondary text-secondary-foreground text-xs font-bold px-1.5 min-w-5 tabular-nums">
@@ -479,7 +479,7 @@ const OffersPage = () => {
                   </span>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="sent" className="min-h-9 rounded-full px-3.5 gap-1.5 text-sm font-semibold border border-primary-foreground/35 text-primary-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:border-transparent data-[state=active]:font-bold">
+              <TabsTrigger value="sent" className="app-header-chip min-h-10 rounded-full px-4 gap-1.5 text-sm font-semibold data-[state=active]:shadow-none">
                 Sendt
                 {activeSent.length > 0 && (
                   <span className="text-xs tabular-nums opacity-80">{activeSent.length}</span>
@@ -487,7 +487,7 @@ const OffersPage = () => {
               </TabsTrigger>
             </TabsList>
             <Select value={sortBy} onValueChange={(v) => setSortBy(v as 'date' | 'type')}>
-              <SelectTrigger aria-label="Sorter" className="w-[110px] h-9 rounded-full border-primary-foreground/35 bg-transparent text-primary-foreground text-sm">
+              <SelectTrigger aria-label="Sorter" className="app-header-chip w-[110px] h-10 rounded-full text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

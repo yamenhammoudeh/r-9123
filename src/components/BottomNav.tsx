@@ -126,14 +126,14 @@ const BottomNav = () => {
     >
       {({ isActive }) => <>
         <span className="relative">
-          <item.icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.5 : 1.8} />
+          <item.icon className="h-6 w-6" strokeWidth={isActive ? 2.5 : 1.8} />
           {item.badge !== undefined && item.badge > 0 && (
             <Badge className="absolute -top-1.5 -right-2 h-4 min-w-4 px-1 flex items-center justify-center text-[10px] font-bold bg-secondary text-secondary-foreground border-2 border-card hover:bg-secondary">
               {item.badge > 9 ? '9+' : item.badge}
             </Badge>
           )}
         </span>
-        <span className={cn("text-[11px] leading-4", isActive ? "font-semibold" : "font-medium")}>{item.label}</span>
+        <span className={cn("text-[12px] leading-4", isActive ? "font-bold" : "font-medium")}>{item.label}</span>
       </>}
     </NavLink>
   );
@@ -148,7 +148,7 @@ const BottomNav = () => {
             aria-label="Legg til leke"
             title="Legg til leke"
             data-tour="add-button"
-            className="app-add-control h-14 w-14 -mt-5 rounded-full bg-primary text-secondary hover:bg-primary/90 border-4 border-background"
+            className="app-add-control h-14 w-14 -mt-5 rounded-full bg-primary text-[hsl(var(--add-fg))] hover:bg-primary/90 border-4 border-background"
             onClick={() => {
               if (!user) {
                 requireLogin("Legg ut din første leke", "Lag en konto for å legge ut leker og bytte med andre familier.");

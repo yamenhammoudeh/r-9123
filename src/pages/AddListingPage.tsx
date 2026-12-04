@@ -19,6 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { removeBackground, loadImage } from "@/lib/backgroundRemoval";
 import { ImageVersionSelector } from "@/components/ImageVersionSelector";
+import { MagicPhotoTools, type MagicMode } from "@/components/MagicPhotoTools";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { z } from "zod";
@@ -49,6 +50,9 @@ const AddListingPage = () => {
     }
   });
   const [step, setStep] = useState(1);
+  const [magicResults, setMagicResults] = useState<Partial<Record<MagicMode, string>>>({});
+  const [magicSelected, setMagicSelected] = useState<MagicMode>("original");
+  const [magicBusy, setMagicBusy] = useState<MagicMode | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isEnhancing, setIsEnhancing] = useState(false);
@@ -290,6 +294,13 @@ const AddListingPage = () => {
     }
   };
   const totalSteps = 5;
+  const WIZARD_STEPS = [
+    { emoji: "📸", title: "Bilde" },
+    { emoji: "✏️", title: "Navn" },
+    { emoji: "🧸", title: "Type" },
+    { emoji: "⭐", title: "Tilstand" },
+    { emoji: "📍", title: "Pris og sted" },
+  ];
   const progress = step / totalSteps * 100;
   const conditions = [{
     id: "som ny",
@@ -385,9 +396,8 @@ const AddListingPage = () => {
           enhanced: null
         });
         setSelectedImageVersion('original');
-
-        // Automatically start AI enhancement
-        await autoEnhanceImage(file, imageData);
+        setMagicResults({ original: imageData });
+        setMagicSelected("original");
       };
       reader.readAsDataURL(file);
     }
@@ -639,6 +649,43 @@ const AddListingPage = () => {
       setUploadTime(null);
     }
   };
+  // Kid-friendly AI photo magic: remove background, fun background or studio photo.
+  const handleMagic = async (mode: MagicMode) => {
+    const original = magicResults.original;
+    if (!original) return;
+    if (magicResults[mode]) {
+      setMagicSelected(mode);
+      setFormData(prev => ({ ...prev, image: magicResults[mode]! }));
+      return;
+    }
+    setMagicBusy(mode);
+    setIsEnhancing(true);
+    try {
+      const small = await resizeImageForAI(original);
+      const { data, error } = await supabase.functions.invoke('enhance-toy-image', {
+        body: { imageData: small, mode: mode === "studio" ? undefined : mode },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      if (!data?.enhancedImage || data.fallback) throw new Error(data?.message || "AI er ikke tilgjengelig akkurat nå");
+      setMagicResults(prev => ({ ...prev, [mode]: data.enhancedImage }));
+      setMagicSelected(mode);
+      setProcessedImages(prev => ({ ...prev, enhanced: data.enhancedImage }));
+      setFormData(prev => ({ ...prev, image: data.enhancedImage }));
+      try { playRetroHappySound(); } catch { /* sound is optional */ }
+      toast({ title: "Tadaa! ✨", description: "Se så kult bildet ble!" });
+    } catch (err) {
+      console.error("Magic photo error:", err);
+      toast({
+        title: "Magien virket ikke denne gangen 😅",
+        description: "Originalbildet fungerer fint. Prøv igjen om litt.",
+      });
+    } finally {
+      setMagicBusy(null);
+      setIsEnhancing(false);
+    }
+  };
+
   const handleEnhanceImage = async () => {
     if (!formData.image || !imageFile) {
       toast({
@@ -991,42 +1038,59 @@ const AddListingPage = () => {
   };
   return <div className="min-h-screen bg-background pb-40">
       {/* Compact Header */}
-      <div className="app-wizard-header bg-primary text-primary-foreground p-2 pb-3 border-b sticky top-0 z-10">
-        <div className="flex items-center gap-2 mb-1.5">
-          <Button size="icon" variant="ghost" onClick={handleBack} className="text-primary-foreground h-11 w-11">
+      <div className="app-wizard-header app-header px-3 pt-2 pb-3 sticky top-0 z-10">
+        <div className="flex items-center gap-2">
+          <Button size="icon" variant="ghost" onClick={handleBack} aria-label="Tilbake" className="app-header-btn h-11 w-11 rounded-full bg-transparent">
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <div className="flex-1">
-            <h1 className="text-base font-bold">{t("addListing")}</h1>
-            <p className="text-[10px] opacity-90">Steg {step} av {totalSteps}</p>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-xl font-extrabold leading-tight">Legg ut en leke</h1>
+            <p className="app-header-muted text-xs">Steg {step} av {totalSteps} · {WIZARD_STEPS[step - 1].title}</p>
           </div>
         </div>
-        <Progress value={progress} className="h-1" />
+        <ol className="mt-3 flex items-center gap-1.5" aria-label="Steg">
+          {WIZARD_STEPS.map((ws, i) => (
+            <li key={ws.title} className="flex-1">
+              <div
+                aria-current={i + 1 === step ? "step" : undefined}
+                className={`grid h-10 place-items-center rounded-2xl text-lg transition-colors ${i + 1 < step ? "bg-primary/15" : i + 1 === step ? "bg-secondary shadow-sm" : "bg-muted opacity-60"}`}
+              >
+                <span aria-hidden="true">{i + 1 < step ? "✅" : ws.emoji}</span>
+                <span className="sr-only">{ws.title}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div className="p-3">
         {/* Step 1: Photo Upload */}
-        {step === 1 && <Card className="app-wizard-panel p-3 border-none shadow-lg space-y-3">
+        {step === 1 && <Card className="app-wizard-panel p-4 border-none shadow-none bg-transparent space-y-3">
             <div>
-              <h2 className="text-base font-bold mb-1">Last opp bilde</h2>
-              <p className="text-xs text-muted-foreground">
-                Ta et godt bilde av leken din
+              <h2 className="text-2xl font-extrabold mb-1">{formData.image ? "Så fin leke! 🤩" : "Ta et bilde av leken 📸"}</h2>
+              <p className="text-sm text-muted-foreground">
+                {formData.image ? "Velg en magisk knapp, eller trykk Neste." : "Legg leken på gulvet eller bordet, i godt lys."}
               </p>
             </div>
             
             <GuidedCamera open={cameraOpen} onClose={() => setCameraOpen(false)} onPickFile={() => document.getElementById('main-photo-input')?.click()} onCapture={(f) => handleImageUpload({ target: { files: [f] } } as any)} />
             <label className={formData.image ? "hidden" : "block"} onClick={(e) => { if (navigator.mediaDevices?.getUserMedia && (e.target as HTMLElement).tagName !== 'INPUT') { e.preventDefault(); setCameraOpen(true); } }}>
               <input id="main-photo-input" type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-              <div className={`app-wizard-photo aspect-square rounded-xl border-2 border-dashed cursor-pointer flex items-center justify-center transition-colors ${formData.image ? "border-primary bg-primary/5" : "border-muted-foreground/30 hover:border-primary"}`}>
-                {formData.image ? <img src={formData.image} alt="Preview" className="w-full h-full object-cover rounded-xl" /> : <div className="text-center">
-                    <Camera className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
-                    <p className="font-semibold text-sm">Trykk for å laste opp</p>
-                  </div>}
+              <div className="app-wizard-photo relative aspect-square overflow-hidden rounded-[28px] cursor-pointer flex items-center justify-center bg-[hsl(var(--sky-soft))] active:scale-[0.99] transition-transform">
+                <span aria-hidden="true" className="absolute -top-10 -left-10 h-40 w-40 rounded-full bg-secondary/70" />
+                <span aria-hidden="true" className="absolute -bottom-12 -right-8 h-48 w-48 rounded-full bg-[hsl(var(--peach-soft))]" />
+                <div className="relative text-center px-6">
+                  <div className="mx-auto mb-3 grid h-24 w-24 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_24px_hsl(var(--primary)/0.35)]">
+                    <Camera className="h-11 w-11" />
+                  </div>
+                  <p className="text-xl font-extrabold">Trykk her!</p>
+                  <p className="text-sm text-muted-foreground">Ta bilde eller velg fra album</p>
+                </div>
               </div>
             </label>
 
             {formData.image && <>
-                <ImageVersionSelector originalImage={processedImages.original!} backgroundRemovedImage={processedImages.backgroundRemoved} enhancedImage={processedImages.enhanced} selectedVersion={selectedImageVersion} onSelectVersion={handleSelectImageVersion} isEnhancing={isEnhancing} uploadTime={uploadTime} onChangePhoto={() => document.getElementById('main-photo-input')?.click()} />
+                <MagicPhotoTools results={magicResults} selected={magicSelected} busy={magicBusy} onPick={handleMagic} onChangePhoto={() => document.getElementById('main-photo-input')?.click()} />
 
                 {/* Additional Images Upload */}
                 <div className="space-y-2 pt-2 border-t border-muted">
@@ -1061,9 +1125,9 @@ const AddListingPage = () => {
         {/* Step 2: Title & Description */}
         {step === 2 && <Card className="app-wizard-panel p-3 border-none shadow-lg space-y-3">
             <div>
-              <h2 className="text-base font-bold mb-1">Beskriv leken din</h2>
+              <h2 className="text-2xl font-extrabold mb-1">Hva heter leken? ✏️</h2>
               <p className="text-xs text-muted-foreground">
-                {isAnalyzing ? "AI skriver beskrivelse for deg..." : "Gi en god beskrivelse"}
+                {isAnalyzing ? "AI-roboten skriver for deg … 🤖" : "Sjekk at det stemmer, og endre hvis du vil."}
               </p>
             </div>
 
@@ -1104,7 +1168,7 @@ const AddListingPage = () => {
 
         {/* Step 3: Category */}
         {step === 3 && <Card className="app-wizard-panel p-3 border-none shadow-lg">
-            <h2 className="text-lg font-bold mb-0.5">Hva slags leke er det?</h2>
+            <h2 className="text-2xl font-extrabold mb-0.5">Hva slags leke er det? 🧸</h2>
             <p className="text-xs text-muted-foreground mb-3">
               Trykk på bildet som passer best. Du kan velge flere – den første blir hovedkategori.
             </p>
@@ -1114,19 +1178,19 @@ const AddListingPage = () => {
 
         {/* Step 4: Condition */}
         {step === 4 && <Card className="app-wizard-panel p-3 border-none shadow-lg">
-            <h2 className="text-base font-bold mb-1">Tilstand</h2>
+            <h2 className="text-2xl font-extrabold mb-1">Hvor fin er den? ⭐</h2>
             <p className="text-xs text-muted-foreground mb-3">
-              Hvordan er tilstanden?
+              Vær ærlig, da blir byttene bedre!
             </p>
 
             <div className="space-y-2">
-              {conditions.map(condition => <Card key={condition.id} className={`p-2.5 cursor-pointer transition-all border flex items-center gap-2 ${formData.condition === condition.id ? "border-primary bg-primary/10 shadow-md" : "border-muted hover:border-primary/50"}`} onClick={() => setFormData({
+              {conditions.map(condition => <Card key={condition.id} className={`min-h-[64px] px-4 py-3 rounded-[20px] cursor-pointer transition-all border-2 flex items-center gap-3 active:scale-[0.98] ${formData.condition === condition.id ? "border-primary bg-primary/10 shadow-md" : "border-transparent bg-muted hover:border-primary/40"}`} onClick={() => setFormData({
             ...formData,
             condition: condition.id
           })}>
-                  <div className="text-xl">{condition.emoji}</div>
-                  <p className="font-semibold flex-1 text-sm">{condition.label}</p>
-                  {formData.condition === condition.id && <Check className="w-4 h-4 text-primary" />}
+                  <div className="text-3xl" aria-hidden="true">{condition.emoji}</div>
+                  <p className="font-bold flex-1 text-base">{condition.label}</p>
+                  {formData.condition === condition.id && <Check className="w-6 h-6 text-primary" />}
                 </Card>)}
             </div>
           </Card>}
@@ -1134,9 +1198,9 @@ const AddListingPage = () => {
         {/* Step 5: Price & Location */}
         {step === 5 && <Card className="app-wizard-panel p-3 border-none shadow-lg space-y-3">
             <div>
-              <h2 className="text-base font-bold mb-1">Pris og sted</h2>
+              <h2 className="text-2xl font-extrabold mb-1">Nesten ferdig! 🎉</h2>
               <p className="text-xs text-muted-foreground">
-                Siste detaljer
+                Hvordan vil du bytte, og hvor er leken?
               </p>
             </div>
 
@@ -1292,23 +1356,23 @@ const AddListingPage = () => {
           </Card>}
 
         {/* Action Buttons */}
-        <div className="app-wizard-actions fixed inset-x-0 z-20 flex gap-2 px-3 py-2 bg-background/90 backdrop-blur-md border-t border-border">
-          {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 h-14 text-base rounded-2xl">
+        <div className="app-wizard-actions fixed inset-x-0 z-20 flex gap-2 px-4 py-3 bg-background/95 backdrop-blur-md border-t border-border">
+          {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 h-14 text-base font-bold rounded-full border-2">
               Tilbake
             </Button>}
-          <Button onClick={step === totalSteps ? handlePublishClick : handleNext} className="flex-[1.6] h-14 text-base font-bold rounded-2xl shadow-lg" disabled={isSubmitting || step === 1 && isEnhancing || step === 2 && isAnalyzing}>
+          <Button onClick={step === totalSteps ? handlePublishClick : handleNext} className="flex-[1.6] h-14 text-lg font-extrabold rounded-full shadow-lg" disabled={isSubmitting || step === 1 && isEnhancing || step === 2 && isAnalyzing}>
             {isSubmitting ? <>
                 <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
                 Publiserer...
               </> : step === 1 && isEnhancing ? <>
                 <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                Venter på Studio-bilde...
+                Magien jobber …
               </> : step === 2 && isAnalyzing ? <>
                 <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
                 AI skriver beskrivelse...
               </> : step === totalSteps ? <>
                 <Check className="w-4 h-4 mr-1.5" />
-                Publiser
+                Legg ut leken! 🚀
               </> : <>
                 Neste
                 <ArrowRight className="w-4 h-4 ml-1.5" />

@@ -356,7 +356,7 @@ const SearchPage = () => {
       <NewListingsBanner count={newListingsCount} onRefresh={handleRefresh} />
       
       {/* Utforsk header (design system: teal header, rounded bottom, search on paper) */}
-      <header className="sticky top-0 z-20 bg-primary text-primary-foreground rounded-b-[32px] shadow-[0_8px_24px_hsl(var(--primary)/0.18)] pt-[env(safe-area-inset-top)]">
+      <header className="app-header sticky top-0 z-20">
         <div className="px-4 pt-3 pb-4 space-y-3">
           <div className="flex items-center justify-between min-h-11">
             <div className="flex items-center gap-2 min-w-0">
@@ -368,9 +368,9 @@ const SearchPage = () => {
                   onClick={() => navigate('/')}
                 />
               )}
-              <h1 className="text-[28px] leading-none font-extrabold tracking-tight">Utforsk</h1>
+              <h1 className="text-[30px] leading-none font-extrabold tracking-tight">Utforsk</h1>
             </div>
-            <span className="text-[13px] text-[hsl(var(--teal-soft))] shrink-0">
+            <span className="app-header-muted text-[13px] shrink-0">
               {isLoading ? 'Søker…' : `${listings.length} leker`}
             </span>
           </div>
@@ -382,7 +382,7 @@ const SearchPage = () => {
                 placeholder="Hva vil barna bytte til?"
                 value={filters.query}
                 onChange={(e) => updateFilter('query', e.target.value)}
-                className="pl-11 pr-4 h-12 text-base rounded-full border-0 bg-background text-foreground placeholder:text-muted-foreground"
+                className="app-header-field pl-11 pr-4 h-12 text-base rounded-full border-0 placeholder:text-muted-foreground"
               />
             </div>
 
@@ -393,7 +393,7 @@ const SearchPage = () => {
                   variant="ghost" 
                   size="icon"
                   aria-label="Filtre og visning"
-                  className="h-12 w-12 shrink-0 relative rounded-full bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground"
+                  className="app-header-btn h-12 w-12 shrink-0 relative rounded-full"
                 >
                   <SlidersHorizontal className="h-5 w-5" />
                   {activeFilterCount > 0 && (

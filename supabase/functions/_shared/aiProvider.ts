@@ -146,6 +146,7 @@ export interface ImageGenOptions {
   prompt: string;
   referenceImage?: string; // data URL or http URL
   size?: string; // e.g. "1024x1024"
+  background?: "transparent" | "opaque" | "auto"; // gpt-image only
   configOverride?: AIConfig;
 }
 
@@ -186,7 +187,10 @@ export async function generateImage(opts: ImageGenOptions): Promise<ImageGenResu
       fd.append('model', model);
       fd.append('prompt', opts.prompt);
       fd.append('size', size);
-      fd.append('image', await toBlob(opts.referenceImage), 'image.png');
+      if (opts.background) fd.append('background', opts.background);
+      const imgBlob = await toBlob(opts.referenceImage);
+      const ext = imgBlob.type.includes('png') ? 'png' : imgBlob.type.includes('webp') ? 'webp' : 'jpg';
+      fd.append('image', imgBlob, `image.${ext}`);
       resp = await fetch('https://api.openai.com/v1/images/edits', {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}` },
@@ -195,6 +199,7 @@ export async function generateImage(opts: ImageGenOptions): Promise<ImageGenResu
     } else {
       // Plain generation
       const body: Record<string, any> = { model, prompt: opts.prompt, size, n: 1 };
+      if (opts.background && model.startsWith('gpt-image')) body.background = opts.background;
       // gpt-image models always return b64 and reject response_format; dall-e needs it.
       if (!model.startsWith('gpt-image')) body.response_format = 'b64_json';
       resp = await fetch('https://api.openai.com/v1/images/generations', {

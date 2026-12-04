@@ -16,6 +16,7 @@ import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete"
 import { Switch } from "@/components/ui/switch";
 import { PhoneVerification } from "@/components/PhoneVerification";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ThemePicker } from "@/components/ThemePicker";
 
 const SettingsPage = () => {
   const navigate = useNavigate();
@@ -203,6 +204,8 @@ const SettingsPage = () => {
 
       <div className="container max-w-2xl py-6 space-y-6">
         {/* Profile Picture */}
+        <ThemePicker />
+
         <Card>
           <CardHeader>
             <CardTitle>Profilbilde</CardTitle>
