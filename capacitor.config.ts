@@ -1,20 +1,21 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
+// The native apps ship the built web bundle in `dist/` (no remote server.url),
+// so they work offline-first and pass App Store review (guideline 4.2).
+// The bundle talks to the backend set by VITE_SUPABASE_URL at build time
+// (https://api.lekebytte.no for store builds; see .github/workflows/ios-testflight.yml).
 const config: CapacitorConfig = {
-  appId: 'no.toyswap.app',
-  appName: 'ToySwap Norge',
+  appId: 'no.lekebytte.app',
+  appName: 'Lekebytte',
   webDir: 'dist',
-  server: {
-    url: 'https://26b23cf5-19c7-4538-ac92-0875c8f62175.lovableproject.com?forceHideBadge=true',
-    cleartext: true
+  ios: {
+    contentInset: 'never',
   },
   plugins: {
     PushNotifications: {
-      presentationOptions: ['badge', 'sound', 'alert']
-    }
+      presentationOptions: ['badge', 'sound', 'alert'],
+    },
   },
-  // Deep link configuration for OAuth
-  appUrlScheme: 'no.toyswap.app'
 };
 
 export default config;
