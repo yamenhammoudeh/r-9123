@@ -228,6 +228,23 @@ body.mobile-app::before {
   border: 3px solid hsl(var(--primary) / 0.45); animation: app-add-pulse 2.4s ease-out infinite; pointer-events: none;
 }
 @keyframes app-add-pulse { 0% { transform: scale(0.9); opacity: 0.9; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
+/* Swipe screen (Tinder-like, dark) */
+.swipe-btn {
+  pointer-events: auto; display: grid; place-items: center; border-radius: 999px;
+  background: rgba(20, 20, 24, 0.72); border: 1.5px solid rgba(255,255,255,0.16);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+}
+.swipe-gradient-text {
+  background: linear-gradient(90deg, #FF5A7A, #FF8A3D); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+body.mobile-app[data-app-route="/"] { background: #000; }
+body.mobile-app[data-app-route="/"]::before { background: #000; }
+body.mobile-app[data-app-route="/"] .app-tab-bar { background: #000; border-top-color: #1c1c1e; }
+body.mobile-app[data-app-route="/"] .app-tab { color: #6b6b70; }
+.app-tab-active svg { color: #FF5A7A; }
+body.mobile-app:not([data-app-route="/"]) .app-tab-active svg { color: hsl(var(--primary)); }
+
 h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
 .app-header {
   background: hsl(var(--header-bg)); color: hsl(var(--header-fg));

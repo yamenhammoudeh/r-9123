@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion, useMotionValue, useTransform, type PanInfo } from "framer-motion";
-import { Search, Plus, RotateCcw, X, Heart, Info, HelpCircle } from "lucide-react";
+import { Search, Plus, RotateCcw, X, Heart, HelpCircle, ArrowUp, MapPin, UserRound, Star, Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -55,14 +55,14 @@ function DeckCard({ toy, top, onDecide, onInfo }: { toy: SwipeToy; top: boolean;
 
   return (
     <motion.div
-      className={cn("absolute inset-0 overflow-hidden rounded-[30px] bg-muted shadow-[0_16px_40px_rgba(16,24,48,0.22)]", top ? "z-10" : "z-0")}
+      className={cn("absolute inset-0 overflow-hidden rounded-[14px] bg-neutral-900", top ? "z-10" : "z-0")}
       style={top ? { x, rotate } : undefined}
       drag={top ? "x" : false}
       dragElastic={0.9}
       dragConstraints={{ left: 0, right: 0 }}
       onDragEnd={top ? onDragEnd : undefined}
-      initial={top ? false : { scale: 0.94, y: 14 }}
-      animate={top ? { scale: 1, y: 0 } : { scale: 0.94, y: 14 }}
+      initial={top ? false : { scale: 0.96 }}
+      animate={top ? { scale: 1 } : { scale: 0.96 }}
       variants={EXIT}
       exit="exit"
       transition={{ type: "spring", stiffness: 260, damping: 24 }}
@@ -70,47 +70,57 @@ function DeckCard({ toy, top, onDecide, onInfo }: { toy: SwipeToy; top: boolean;
       <div className="absolute inset-0" onClick={top ? tap : undefined}>
         <img src={images[img]} alt={toy.title} draggable={false} className="h-full w-full select-none object-cover" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-black via-black/60 to-transparent" />
       </div>
 
       {images.length > 1 && (
-        <div className="absolute inset-x-3 top-2.5 flex gap-1.5" aria-hidden="true">
+        <div className="absolute inset-x-2 top-2 flex gap-1" aria-hidden="true">
           {images.map((_, i) => (
-            <span key={i} className={cn("h-1 flex-1 rounded-full", i === img ? "bg-white" : "bg-white/40")} />
+            <span key={i} className={cn("h-[4px] flex-1 rounded-full", i === img ? "bg-white" : "bg-black/30")} />
           ))}
         </div>
       )}
 
       {top && (
         <>
-          <motion.span style={{ opacity: likeOpacity }} className="pointer-events-none absolute left-5 top-12 -rotate-[18deg] rounded-xl border-[5px] border-[#21D07C] px-3 py-0.5 text-[34px] font-black tracking-wider text-[#21D07C]">
+          <motion.span style={{ opacity: likeOpacity }} className="pointer-events-none absolute left-6 top-14 -rotate-[20deg] rounded-lg border-[5px] border-[#21D07C] px-3 text-[44px] font-black leading-tight tracking-wider text-[#21D07C]">
             LIKER
           </motion.span>
-          <motion.span style={{ opacity: nopeOpacity }} className="pointer-events-none absolute right-5 top-12 rotate-[18deg] rounded-xl border-[5px] border-[#FF4D6D] px-3 py-0.5 text-[34px] font-black tracking-wider text-[#FF4D6D]">
+          <motion.span style={{ opacity: nopeOpacity }} className="pointer-events-none absolute right-6 top-14 rotate-[20deg] rounded-lg border-[5px] border-[#FF4D6D] px-3 text-[44px] font-black leading-tight tracking-wider text-[#FF4D6D]">
             NEI
           </motion.span>
         </>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+      <div className="absolute inset-x-0 bottom-0 px-4 pb-[104px] text-white">
         <div className="flex items-end gap-3">
           <div className="min-w-0 flex-1">
-            <h2 className="line-clamp-2 text-[28px] font-extrabold leading-[1.05] tracking-tight drop-shadow">{toy.title}</h2>
-            <p className="mt-1 text-sm font-semibold text-white/85">hos {first}</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {chips.slice(0, 3).map((c) => (
-                <span key={c} className="max-w-[180px] truncate rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur-md">{c}</span>
-              ))}
-            </div>
+            {toy.listing_type && (
+              <span className="mb-2 inline-flex items-center gap-1 rounded-md bg-[#21D07C] px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-black">
+                {TYPE[toy.listing_type] || toy.listing_type}
+              </span>
+            )}
+            <h2 className="line-clamp-2 text-[32px] font-extrabold leading-[1.05] tracking-tight">
+              {toy.title}
+            </h2>
+            <p className="mt-1.5 flex items-center gap-1.5 text-[15px] text-white/90">
+              <UserRound className="h-4 w-4 shrink-0" /> hos {first}
+              {toy.condition && <span className="text-white/60">· {CONDITION[toy.condition] || toy.condition}</span>}
+            </p>
+            {toy.location && (
+              <p className="mt-0.5 flex items-center gap-1.5 text-[15px] text-white/90">
+                <MapPin className="h-4 w-4 shrink-0" /> <span className="truncate">{toy.location}</span>
+              </p>
+            )}
           </div>
           {top && (
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); onInfo(); }}
               aria-label="Se detaljer"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/95 text-foreground shadow-lg active:scale-90"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-white/90 text-white active:scale-90"
             >
-              <Info className="h-6 w-6" />
+              <ArrowUp className="h-6 w-6" strokeWidth={2.75} />
             </button>
           )}
         </div>
@@ -210,29 +220,29 @@ const SwipePage = () => {
   const visible = useMemo(() => deck.slice(0, 2), [deck]);
 
   return (
-    <div className="flex h-[calc(100dvh-var(--app-top-inset,0px)-var(--app-nav-space))] flex-col bg-background">
+    <div className="swipe-dark flex h-[calc(100dvh-var(--app-top-inset,0px)-var(--app-nav-space))] flex-col bg-black text-white">
       {/* Header */}
-      <header className="flex items-center justify-between px-4 pb-2 pt-2">
-        <div className="flex items-center gap-1.5">
-          <Icon3D name="teddy" size={34} />
-          <span className="text-[26px] font-extrabold tracking-tight text-primary">lekebytte</span>
+      <header className="flex items-center justify-between px-3 pb-1.5 pt-1">
+        <div className="flex items-center gap-1">
+          <Icon3D name="teddy" size={32} />
+          <span className="swipe-gradient-text text-[27px] font-extrabold tracking-tight">lekebytte</span>
         </div>
         <div className="flex items-center gap-1">
-          <Button size="icon" variant="ghost" aria-label="Søk i alle leker" onClick={() => navigate("/utforsk")} className="h-11 w-11 rounded-full">
+          <Button size="icon" variant="ghost" aria-label="Søk i alle leker" onClick={() => navigate("/utforsk")} className="h-11 w-11 rounded-full text-white/80 hover:bg-white/10 hover:text-white">
             <Search className="h-6 w-6" />
           </Button>
-          <Button size="icon" variant="ghost" aria-label="Slik bytter du" onClick={() => navigate("/hjelp")} className="h-11 w-11 rounded-full">
+          <Button size="icon" variant="ghost" aria-label="Slik bytter du" onClick={() => navigate("/hjelp")} className="h-11 w-11 rounded-full text-white/80 hover:bg-white/10 hover:text-white">
             <HelpCircle className="h-6 w-6" />
           </Button>
-          <Button size="icon" aria-label="Legg ut leke" onClick={() => navigate("/add")} className="h-11 w-11 rounded-full shadow-md">
+          <Button size="icon" variant="ghost" aria-label="Legg ut leke" onClick={() => navigate("/add")} className="h-11 w-11 rounded-full text-white/80 hover:bg-white/10 hover:text-white">
             <Plus className="h-6 w-6" strokeWidth={2.75} />
           </Button>
         </div>
       </header>
 
       {/* Deck */}
-      <div className="relative mx-3 flex-1">
-        {isLoading && <div className="absolute inset-0 animate-pulse rounded-[30px] bg-muted" />}
+      <div className="relative mx-2 mb-2 flex-1">
+        {isLoading && <div className="absolute inset-0 animate-pulse rounded-[14px] bg-neutral-900" />}
 
         <AnimatePresence custom={exitDir}>
           {visible
@@ -263,7 +273,7 @@ const SwipePage = () => {
         {/* End of deck */}
         {ended && (
           <motion.div
-            className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-[30px] bg-[hsl(var(--sun-soft))] px-6 text-center"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-[14px] bg-[hsl(var(--sun-soft))] px-6 text-center text-foreground"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
           >
@@ -289,41 +299,44 @@ const SwipePage = () => {
         )}
 
         {!isLoading && toys.length === 0 && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[30px] bg-muted px-6 text-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[14px] bg-neutral-900 px-6 text-center">
             <Mascot size={120} mood="happy" />
             <h2 className="text-2xl font-extrabold">Ingen leker ennå</h2>
             <p className="text-muted-foreground">Bli den første som legger ut en leke!</p>
             <Button onClick={() => navigate("/add")} className="h-12 rounded-full px-6 font-extrabold">Legg ut leke</Button>
           </div>
         )}
+
+        {/* Tinder-style action buttons floating over the card */}
+        {deck.length > 0 && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex items-center justify-center gap-3.5">
+            <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={undo} disabled={!history.length} aria-label="Angre"
+              className="swipe-btn h-12 w-12 text-[#F7B500] disabled:opacity-40">
+              <RotateCcw className="h-6 w-6" strokeWidth={3} />
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => decide("left")} aria-label="Ikke interessert"
+              className="swipe-btn h-[62px] w-[62px] text-[#FF3B6B]">
+              <X className="h-9 w-9" strokeWidth={3.5} />
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => deck[0] && setDetailId(deck[0].id)} aria-label="Bytt nå"
+              className="swipe-btn h-12 w-12 text-[#2FA8FF]">
+              <Star className="h-6 w-6 fill-current" />
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => decide("right")} aria-label="Liker"
+              className="swipe-btn h-[62px] w-[62px] text-[#21D07C]">
+              <Heart className="h-9 w-9 fill-current" />
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={openWizard} aria-label="Bytt likte leker"
+              className="swipe-btn relative h-12 w-12 text-[#B36BFF]">
+              <Zap className="h-6 w-6 fill-current" />
+              {likesThisRound > 0 && (
+                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#B36BFF] px-1 text-[11px] font-bold text-white">{likesThisRound}</span>
+              )}
+            </motion.button>
+          </div>
+        )}
       </div>
 
-      {/* Tinder action row */}
-      <div className="flex items-center justify-center gap-4 px-4 py-3">
-        <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={undo} disabled={!history.length} aria-label="Angre"
-          className="grid h-12 w-12 place-items-center rounded-full bg-card text-[#F5B800] shadow-lg ring-1 ring-border/60 disabled:opacity-40">
-          <RotateCcw className="h-6 w-6" strokeWidth={2.75} />
-        </motion.button>
-        <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => decide("left")} disabled={!deck.length} aria-label="Ikke interessert"
-          className="grid h-16 w-16 place-items-center rounded-full bg-card text-[#FF4D6D] shadow-lg ring-1 ring-border/60 disabled:opacity-40">
-          <X className="h-9 w-9" strokeWidth={3} />
-        </motion.button>
-        <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => deck[0] && setDetailId(deck[0].id)} disabled={!deck.length} aria-label="Bytt nå"
-          className="grid h-12 w-12 place-items-center rounded-full bg-card shadow-lg ring-1 ring-border/60 disabled:opacity-40">
-          <Icon3D name="swap" size={28} />
-        </motion.button>
-        <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => decide("right")} disabled={!deck.length} aria-label="Liker"
-          className="grid h-16 w-16 place-items-center rounded-full bg-card text-[#21D07C] shadow-lg ring-1 ring-border/60 disabled:opacity-40">
-          <Heart className="h-9 w-9 fill-current" />
-        </motion.button>
-        <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={openWizard} aria-label="Bytt likte leker"
-          className="relative grid h-12 w-12 place-items-center rounded-full bg-card shadow-lg ring-1 ring-border/60">
-          <Icon3D name="gift" size={28} />
-          {likesThisRound > 0 && (
-            <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">{likesThisRound}</span>
-          )}
-        </motion.button>
-      </div>
 
       {detailId && <ListingDetailModal open={!!detailId} onOpenChange={(o) => !o && setDetailId(null)} listingId={detailId} />}
       <LikedSwapWizard
