@@ -29,6 +29,16 @@ function adminClient() {
   );
 }
 
+// "openai/gpt-5-mini" (Lovable gateway style) -> "gpt-5-mini"; strip quotes/spaces.
+function cleanModel(v?: string): string {
+  return (v || '').trim().replace(/^"+|"+$/g, '').replace(/^openai\//, '');
+}
+
+// GPT-5 and o-series models only accept max_completion_tokens and the default temperature.
+function isReasoningModel(model: string): boolean {
+  return /^(gpt-5|o\d)/.test(model);
+}
+
 export async function getAIConfig(): Promise<AIConfig> {
   const supabase = adminClient();
   const { data, error } = await supabase
@@ -52,9 +62,10 @@ export async function getAIConfig(): Promise<AIConfig> {
     imageProvider: (map.ai_image_provider as any) || DEFAULTS.imageProvider,
     imageModel: map.ai_image_model || DEFAULTS.imageModel,
     openaiApiKey: map.openai_api_key || '',
-    openaiTextModel: map.openai_text_model || DEFAULTS.openaiTextModel,
-    openaiImageModel: map.openai_image_model || DEFAULTS.openaiImageModel,
+    openaiTextModel: cleanModel(map.openai_text_model) || DEFAULTS.openaiTextModel,
+    openaiImageModel: cleanModel(map.openai_image_model) || DEFAULTS.openaiImageModel,
   };
+  cfg.openaiApiKey = cfg.openaiApiKey.trim();
   // If admin selected openai but didn't provide a key, fall back to lovable.
   if (cfg.textProvider === 'openai' && !cfg.openaiApiKey) cfg.textProvider = 'lovable';
   if (cfg.imageProvider === 'openai' && !cfg.openaiApiKey) cfg.imageProvider = 'lovable';
@@ -89,7 +100,9 @@ function mapStatusError(status: number, body: string): { status: number; message
   if (status === 429) return { status: 429, message: 'For mange forespørsler. Prøv igjen om litt.' };
   if (status === 402) return { status: 402, message: 'AI-tjenesten krever betaling/kreditt. Kontakt administrator.' };
   if (status === 401) return { status: 401, message: 'Ugyldig API-nøkkel for AI-leverandøren.' };
-  return { status: 500, message: `AI-feil (${status}): ${body.slice(0, 300)}` };
+  let detail = body.slice(0, 300);
+  try { detail = JSON.parse(body)?.error?.message || detail; } catch { /* not json */ }
+  return { status: 502, message: `AI-feil (${status}): ${detail}` };
 }
 
 export class AIError extends Error {
@@ -118,8 +131,16 @@ export async function chatCompletion(opts: ChatOptions): Promise<ChatResult> {
     messages: opts.messages,
   };
   if (opts.jsonMode) body.response_format = { type: 'json_object' };
-  if (typeof opts.temperature === 'number') body.temperature = opts.temperature;
-  if (typeof opts.maxTokens === 'number') body.max_tokens = opts.maxTokens;
+  if (useOpenAI) {
+    if (typeof opts.temperature === 'number' && !isReasoningModel(model)) body.temperature = opts.temperature;
+    if (typeof opts.maxTokens === 'number') {
+      // Reasoning models spend tokens thinking first; give them room.
+      body.max_completion_tokens = isReasoningModel(model) ? Math.max(opts.maxTokens, 2000) : opts.maxTokens;
+    }
+  } else {
+    if (typeof opts.temperature === 'number') body.temperature = opts.temperature;
+    if (typeof opts.maxTokens === 'number') body.max_tokens = opts.maxTokens;
+  }
 
   const resp = await fetch(url, {
     method: 'POST',

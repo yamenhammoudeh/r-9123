@@ -16,6 +16,14 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Brain, Save, Zap, Loader2 } from 'lucide-react';
 
+const OPENAI_TEXT_MODELS = ["gpt-5", "gpt-5-mini", "gpt-4.1", "gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-3.5-turbo"];
+const OPENAI_IMAGE_MODELS = ["gpt-image-1", "dall-e-3", "dall-e-2"];
+// Saved value may be missing, quoted or gateway-style ("openai/gpt-5-mini"); map it to a listed option.
+const pickModel = (v: unknown, list: string[], fallback: string) => {
+  const s = String(v ?? "").trim().replace(/^"+|"+$/g, "").replace(/^openai\//, "");
+  return list.includes(s) ? s : fallback;
+};
+
 const AISettings = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -66,8 +74,8 @@ const AISettings = () => {
         image_provider: settingsMap.ai_image_provider || 'lovable',
         image_model: settingsMap.ai_image_model || 'google/gemini-2.5-flash-image-preview',
         openai_api_key: settingsMap.openai_api_key || '',
-        openai_text_model: settingsMap.openai_text_model || 'gpt-4o-mini',
-        openai_image_model: settingsMap.openai_image_model || 'gpt-image-1',
+        openai_text_model: pickModel(settingsMap.openai_text_model, OPENAI_TEXT_MODELS, 'gpt-4o-mini'),
+        openai_image_model: pickModel(settingsMap.openai_image_model, OPENAI_IMAGE_MODELS, 'gpt-image-1'),
         deepseek_api_key: settingsMap.deepseek_api_key || '',
         deepseek_endpoint: settingsMap.deepseek_endpoint || '',
         custom_endpoint: settingsMap.custom_endpoint || '',
@@ -165,7 +173,15 @@ NEGATIVE PROMPT (AVOID):
       const { data, error } = await supabase.functions.invoke('ai-test-provider', {
         body: { kind },
       });
-      if (error) throw error;
+      if (error) {
+        // Show the real reason from the function instead of "non-2xx status code".
+        let msg = error.message;
+        try {
+          const body = await (error as any).context?.json?.();
+          if (body?.message) msg = body.message;
+        } catch { /* body not JSON */ }
+        throw new Error(msg);
+      }
       if (!data?.ok) throw new Error(data?.message || 'Test feilet');
       toast({
         title: 'Tilkobling OK ✅',
