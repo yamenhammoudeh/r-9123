@@ -114,7 +114,7 @@ serve(async (req) => {
       // Get the app URL from request origin or referer
       const origin = req.headers.get('origin') || 
         req.headers.get('referer')?.match(/^https?:\/\/[^\/]+/)?.[0] ||
-        'https://26b23cf5-19c7-4538-ac92-0875c8f62175.lovableproject.com';
+        Deno.env.get('SITE_URL') || 'https://app.lekebytte.no';
       
       const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
         type: 'magiclink',
@@ -141,6 +141,8 @@ serve(async (req) => {
           user_id: existingProfile.id,
           full_name: existingProfile.full_name,
           action_link: linkData.properties.action_link,
+          // Lets the app log in directly (verifyOtp) without a browser redirect – works in the iOS app too.
+          token_hash: linkData.properties.hashed_token,
           message: 'Verifisert! Logger inn...'
         }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

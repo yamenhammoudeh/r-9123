@@ -247,12 +247,21 @@ export const SMSAuthForm = ({ initialMode = "login" }: SMSAuthFormProps = {}) =>
         return;
       }
 
-      if (result.user_exists && result.action_link) {
+      if (result.user_exists && (result.token_hash || result.action_link)) {
         toast({
           title: mode === "recovery" ? "Gjenopprettet! ✅" : "Verifisert! ✅",
           description: "Logger deg inn...",
         });
-        window.location.href = result.action_link;
+        if (result.token_hash) {
+          // Log in right here – no redirect through the auth server (needed for the iOS app).
+          const { error: otpError } = await supabase.auth.verifyOtp({ token_hash: result.token_hash, type: "magiclink" });
+          if (!otpError) {
+            window.location.replace("/");
+            return;
+          }
+          console.error("verifyOtp failed, falling back to link:", otpError);
+        }
+        if (result.action_link) window.location.href = result.action_link;
       } else {
         toast({
           title: "Velkommen! 🎉",

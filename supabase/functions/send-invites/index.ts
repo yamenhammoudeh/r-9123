@@ -2,7 +2,15 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.0";
 import { Resend } from "npm:resend@2.0.0";
 
-const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
+// Created per request: a missing key must not crash the whole function at startup.
+async function getResend(supabase: any): Promise<Resend | null> {
+  let key = Deno.env.get('RESEND_API_KEY') || '';
+  if (!key) {
+    const { data } = await supabase.from('admin_settings').select('setting_value').eq('setting_key', 'resend_api_key').maybeSingle();
+    key = typeof data?.setting_value === 'string' ? data.setting_value.trim() : '';
+  }
+  return key ? new Resend(key) : null;
+}
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -78,7 +86,7 @@ serve(async (req) => {
 
     const senderName = profile.full_name || 'En venn';
     // SITE_URL is set on the self-hosted server; on Lovable Cloud it is unset and the old behaviour is kept
-    const appUrl = Deno.env.get('SITE_URL') ?? Deno.env.get('SUPABASE_URL')?.replace('supabase.co', 'lovableproject.com');
+    const appUrl = Deno.env.get('SITE_URL') || 'https://app.lekebytte.no';
     const referralUrl = `${appUrl}/auth?ref=${profile.referral_code}`;
 
     const defaultMessage = `Hei! 👋
@@ -126,6 +134,8 @@ Hilsen ${senderName}`;
       // Send based on channel
       if (channel === 'email' && recipient.email) {
         try {
+          const resend = await getResend(supabase);
+          if (!resend) throw new Error('E-post er ikke satt opp: legg inn Resend API-nøkkel under Admin → E-post');
           const { error: emailError } = await resend.emails.send({
             from: 'Lekebytte <onboarding@resend.dev>',
             to: [recipient.email],
