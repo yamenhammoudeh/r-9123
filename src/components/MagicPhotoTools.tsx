@@ -39,7 +39,7 @@ export function MagicPhotoTools({ results, selected, busy, onPick, onChangePhoto
             <div className="text-center px-6">
               <div className="mx-auto w-fit animate-bounce"><Icon3D name="wand" size={72} /></div>
               <p className="mt-2 text-lg font-extrabold">Magien jobber …</p>
-              <p className="text-sm text-muted-foreground">Det tar litt tid. Hold appen åpen!</p>
+              <p className="text-sm text-muted-foreground">Fjerner bakgrunnen og lager studiobilde …</p>
             </div>
           </div>
         )}
@@ -85,7 +85,7 @@ export function MagicPhotoTools({ results, selected, busy, onPick, onChangePhoto
                 <span className="min-w-0">
                   <span className="block text-sm font-extrabold leading-tight">{t.label}</span>
                   <span className="block text-xs text-muted-foreground">
-                    {loading ? "Jobber …" : done || t.mode === "original" ? t.hint : "Trykk for AI"}
+                    {loading ? "Jobber …" : done || t.mode === "original" ? t.hint : "Trykk for å lage"}
                   </span>
                 </span>
                 {active && (

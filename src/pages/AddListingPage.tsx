@@ -2,7 +2,7 @@ import { Maximize2, Minimize2 } from "lucide-react";
 import { GuidedCamera } from "@/components/GuidedCamera";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { AIWritingAnimation } from "@/components/AIWritingAnimation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -20,6 +20,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { removeBackground, loadImage } from "@/lib/backgroundRemoval";
 import { ImageVersionSelector } from "@/components/ImageVersionSelector";
 import { MagicPhotoTools, type MagicMode } from "@/components/MagicPhotoTools";
+import { composeStudioPhoto, trimCutout } from "@/lib/studioPhoto";
 import { Icon3D, emojiIcon, type Icon3DName } from "@/components/fun/Icon3D";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -399,6 +400,9 @@ const AddListingPage = () => {
         setSelectedImageVersion('original');
         setMagicResults({ original: imageData });
         setMagicSelected("original");
+        cutoutRef.current = null;
+        // Make a studio photo automatically (free, on our own server).
+        handleMagic("studio", imageData, true);
       };
       reader.readAsDataURL(file);
     }
@@ -651,35 +655,66 @@ const AddListingPage = () => {
     }
   };
   // Kid-friendly AI photo magic: remove background, fun background or studio photo.
-  const handleMagic = async (mode: MagicMode) => {
-    const original = magicResults.original;
+  // Free, self-hosted photo magic: rembg on our server cuts out the toy, the app builds the studio look.
+  const cutoutRef = useRef<{ src: string; cut: string } | null>(null);
+
+  const downscale = (src: string, max = 1600) =>
+    new Promise<string>((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k);
+        c.height = Math.round(img.height * k);
+        c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL("image/jpeg", 0.9));
+      };
+      img.onerror = () => resolve(src);
+      img.src = src;
+    });
+
+  const getCutout = async (original: string) => {
+    if (cutoutRef.current?.src === original) return cutoutRef.current.cut;
+    const { data, error } = await supabase.functions.invoke("remove-background", {
+      body: { imageData: await downscale(original) },
+    });
+    if (error) {
+      let msg = error.message;
+      try { const body = await (error as any).context?.json?.(); if (body?.error) msg = body.error; } catch { /* not json */ }
+      throw new Error(msg);
+    }
+    if (!data?.cutout) throw new Error(data?.error || "Ingen utklipp");
+    cutoutRef.current = { src: original, cut: data.cutout };
+    return data.cutout as string;
+  };
+
+  const handleMagic = async (mode: MagicMode, originalOverride?: string, quiet = false) => {
+    const original = originalOverride || magicResults.original;
     if (!original) return;
-    if (magicResults[mode]) {
+    const cached = originalOverride ? undefined : magicResults[mode];
+    if (cached || mode === "original") {
       setMagicSelected(mode);
-      setFormData(prev => ({ ...prev, image: magicResults[mode]! }));
+      setFormData(prev => ({ ...prev, image: cached || original }));
       return;
     }
     setMagicBusy(mode);
     setIsEnhancing(true);
     try {
-      const small = await resizeImageForAI(original);
-      const { data, error } = await supabase.functions.invoke('enhance-toy-image', {
-        body: { imageData: small, mode: mode === "studio" ? undefined : mode },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      if (!data?.enhancedImage || data.fallback) throw new Error(data?.message || "AI er ikke tilgjengelig akkurat nå");
-      setMagicResults(prev => ({ ...prev, [mode]: data.enhancedImage }));
+      const cut = await getCutout(original);
+      const result = mode === "remove_bg" ? await trimCutout(cut) : await composeStudioPhoto(cut, mode === "fun" ? "fun" : "studio");
+      setMagicResults(prev => ({ ...prev, original, [mode]: result }));
       setMagicSelected(mode);
-      setProcessedImages(prev => ({ ...prev, enhanced: data.enhancedImage }));
-      setFormData(prev => ({ ...prev, image: data.enhancedImage }));
-      try { playRetroHappySound(); } catch { /* sound is optional */ }
-      toast({ title: "Tadaa! ✨", description: "Se så kult bildet ble!" });
+      setProcessedImages(prev => ({ ...prev, enhanced: result }));
+      setFormData(prev => ({ ...prev, image: result }));
+      if (!quiet) {
+        try { playRetroHappySound(); } catch { /* sound is optional */ }
+        toast({ title: "Tadaa! ✨", description: "Se så proft bildet ble!" });
+      }
     } catch (err) {
       console.error("Magic photo error:", err);
       toast({
-        title: "Magien virket ikke denne gangen 😅",
-        description: "Originalbildet fungerer fint. Prøv igjen om litt.",
+        title: "Fikk ikke til magien denne gangen",
+        description: err instanceof Error ? err.message : "Originalbildet fungerer fint.",
       });
     } finally {
       setMagicBusy(null);
