@@ -16,7 +16,7 @@ import SwapOfferWizard from "@/components/SwapOfferWizard";
 import ReportDialog from "@/components/ReportDialog";
 import ReviewDialog from "@/components/ReviewDialog";
 import { ZoomableImage } from "@/components/ZoomableImage";
-import { motion, AnimatePresence } from "framer-motion";
+import { ToySwipeCard } from "@/components/ToySwipeCard";
 
 // Calculate distance between two coordinates using Haversine formula
 const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -202,286 +202,59 @@ const ListingDetailModal = ({ open, onOpenChange, listingId }: ListingDetailModa
     }
   };
 
-  if (!open) return null;
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogOverlay className="bg-black/80" />
-      <DialogContent className="h-[95vh] max-h-[95vh] w-full max-w-full m-0 p-0 rounded-t-3xl overflow-hidden border-0 sm:rounded-t-3xl [&>button]:hidden">
-        {/* Custom Close Button - Centered and Sticky */}
-        <div className="sticky top-0 z-50 flex justify-center pt-4 pb-2 bg-gradient-to-b from-background to-transparent pointer-events-none">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => onOpenChange(false)}
-            className="pointer-events-auto bg-background hover:bg-muted border-2 shadow-2xl rounded-full h-12 w-12"
-          >
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </Button>
-        </div>
-        
-        <motion.div
-          initial={{ y: "100%" }}
-          animate={{ y: 0 }}
-          exit={{ y: "100%" }}
-          transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="h-full overflow-y-auto bg-background -mt-16 pt-16"
-        >
-          {isLoading ? (
-            <div className="h-full flex items-center justify-center">
-              <div className="animate-pulse space-y-4 p-4 w-full">
-                <div className="h-64 bg-muted rounded-lg"></div>
-                <div className="h-8 bg-muted rounded w-3/4"></div>
-                <div className="h-4 bg-muted rounded w-1/2"></div>
-              </div>
-            </div>
-          ) : !listing ? (
-            <div className="h-full flex items-center justify-center p-4">
-              <Card className="p-6 text-center">
-                <p className="text-muted-foreground">Annonse ikke funnet</p>
-                <Button onClick={() => onOpenChange(false)} className="mt-4">
-                  Lukk
-                </Button>
-              </Card>
-            </div>
-          ) : (
-            <>
-              {/* Full Width Image Section */}
-              <div className="relative w-full bg-gradient-to-br from-orange-200 via-orange-100 to-orange-50">
-                {listing.images && listing.images.length > 0 && (
-                  <Carousel className="w-full">
-                    <CarouselContent>
-                      {listing.images.map((image, index) => (
-                        <CarouselItem key={index}>
-                          <div className="aspect-square w-full overflow-hidden relative group">
-                            <img
-                              src={image}
-                              alt={`${listing.title} - bilde ${index + 1}`}
-                              className="w-full h-full object-cover"
-                            />
-                            {/* Zoom Button */}
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              className="absolute bottom-4 right-4 bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-12 w-12 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
-                              onClick={() => {
-                                setZoomedImageIndex(index);
-                                setShowImageZoom(true);
-                              }}
-                            >
-                              <ZoomIn className="h-6 w-6 text-gray-800" />
-                            </Button>
-                          </div>
-                        </CarouselItem>
-                      ))}
-                    </CarouselContent>
-                    {listing.images.length > 1 && (
-                      <>
-                        <CarouselPrevious className="left-4" />
-                        <CarouselNext className="right-4" />
-                      </>
-                    )}
-                  </Carousel>
-                )}
-                
-                {/* Overlay Controls */}
-                <div className="absolute top-4 left-4 right-4 flex justify-end items-start z-10">
-                  <Button 
-                    variant="outline" 
-                    size="icon" 
-                    onClick={handleFavorite}
-                    className="bg-white/95 hover:bg-white border-2 border-gray-300 shadow-xl rounded-full h-12 w-12 backdrop-blur-sm"
-                  >
-                    <Heart className="h-6 w-6 text-red-500" />
-                  </Button>
-                </div>
-              </div>
-
-              {/* Single Continuous Card with All Content */}
-              <div className="px-4 py-4 pb-24">
-                <Card className="shadow-lg overflow-hidden">
-                  <CardContent className="p-6 space-y-6">
-                    {/* Title Section */}
-                    <div>
-                      <div className="flex items-center gap-2 mb-2 flex-wrap">
-                        <h1 className="text-2xl font-bold text-[#0EA5E9]">{listing.title}</h1>
-                        {listing.status === 'sold' && (
-                          <Badge variant="destructive" className="text-sm">SOLGT</Badge>
-                        )}
-                        {listing.status === 'swapped' && (
-                          <Badge variant="destructive" className="text-sm">BYTTET</Badge>
-                        )}
-                        {listing.status === 'inactive' && (
-                          <Badge variant="secondary" className="text-sm">INAKTIV</Badge>
-                        )}
-                        <div className="flex gap-1">
-                          {listing.listing_type === 'swap' && <span className="text-xl">🔄</span>}
-                          {listing.condition && <span className="text-xl">⭐</span>}
-                        </div>
-                      </div>
-                      <p className="text-base text-muted-foreground">
-                        {listing.listing_type === 'swap' ? 'Bytte!' : listing.listing_type === 'sell' ? 'Til salgs!' : 'Gratis!'}
-                      </p>
-                    </div>
-
-                    {/* Description Section */}
-                    <div>
-                      <h3 className="font-semibold text-base mb-2">Description</h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                        {listing.description}
-                      </p>
-                    </div>
-
-                    {/* Seller Info Section */}
-                    <div 
-                      className="flex items-center gap-3 py-2 cursor-pointer hover:bg-accent/50 rounded-lg px-2 -mx-2 transition-colors"
-                      onClick={() => {
-                        navigate(`/user/${listing.user_id}`);
-                        onOpenChange(false);
-                      }}
-                    >
-                      <Avatar className="h-12 w-12">
-                        <AvatarImage src={listing.profiles?.avatar_url} />
-                        <AvatarFallback className="bg-primary text-primary-foreground">
-                          {listing.profiles?.full_name?.[0]}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-base">{listing.profiles?.full_name}</p>
-                        <p className="text-sm text-muted-foreground flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5" />
-                          {listing.location}
-                          {loadingLocation && listing.latitude && listing.longitude && (
-                            <span className="text-xs"> (Beregner avstand...)</span>
-                          )}
-                          {!loadingLocation && distance !== null && (
-                            <span className="font-semibold text-primary"> · {distance} km unna</span>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Price and Action Buttons */}
-                    <div className="flex items-center gap-3 pt-2">
-                      {listing.listing_type === 'sell' && listing.price && (
-                        <div className="text-2xl font-bold text-primary flex-shrink-0">
-                          ${listing.price}
-                        </div>
-                      )}
-                      
-                      {listing.listing_type === 'swap' && (
-                        <Button 
-                          variant="secondary"
-                          className="flex-1 h-11 text-base font-semibold bg-secondary hover:bg-secondary/90"
-                          onClick={handleMessage}
-                          disabled={user?.id === listing.user_id}
-                        >
-                          <MessageSquare className="h-5 w-5 mr-2" />
-                          Melding
-                        </Button>
-                      )}
-                      
-                      <Button 
-                        className="flex-1 h-14 rounded-full text-lg font-extrabold shadow-lg"
-                        onClick={() => {
-                          if (!user) {
-                            navigate('/auth');
-                            onOpenChange(false);
-                            return;
-                          }
-                          setShowOfferDialog(true);
-                        }}
-                        disabled={user?.id === listing.user_id}
-                      >
-                        <ArrowLeftRight className="h-5 w-5 mr-2" />
-                        Bytt!
-                      </Button>
-                    </div>
-
-                    {/* Additional Actions */}
-                    <div className="flex gap-3 justify-center pt-2 border-t">
-                      <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-10 w-10 rounded-full"
-                        onClick={handleFavorite}
-                      >
-                        <Heart className="h-4 w-4" />
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        size="icon"
-                        className="h-10 w-10 rounded-full"
-                      >
-                        <Share2 className="h-4 w-4" />
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        size="icon"
-                        className="h-10 w-10 rounded-full"
-                        onClick={() => setShowReportDialog(true)}
-                      >
-                        <Flag className="h-4 w-4" />
-                      </Button>
-                    </div>
-
-                    {/* Review Button */}
-                    {user && user.id !== listing.user_id && (
-                      <Button 
-                        variant="outline" 
-                        className="w-full"
-                        onClick={() => setShowReviewDialog(true)}
-                      >
-                        <Star className="h-4 w-4 mr-2" />
-                        Gi vurdering til selger
-                      </Button>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Image Zoom Dialog */}
-              <Dialog open={showImageZoom} onOpenChange={setShowImageZoom}>
-                <DialogContent className="max-w-4xl w-full p-0 bg-black/95">
-                  <ZoomableImage
-                    src={listing.images?.[zoomedImageIndex] || ''}
-                    alt={`${listing.title} - zoomed`}
-                  />
-                </DialogContent>
-              </Dialog>
-
-              {listing && (
-                <>
-                  <SwapOfferWizard
-                    open={showOfferDialog}
-                    onOpenChange={setShowOfferDialog}
-                    targetListingId={listing.id}
-                    sellerId={listing.user_id}
-                    listingTitle={listing.title}
-                  />
-                  
-                  <ReportDialog
-                    open={showReportDialog}
-                    onOpenChange={setShowReportDialog}
-                    reportedUserId={listing.user_id}
-                    reportedListingId={listing.id}
-                  />
-
-                  <ReviewDialog
-                    open={showReviewDialog}
-                    onOpenChange={setShowReviewDialog}
-                    reviewedUserId={listing.user_id}
-                    listingId={listing.id}
-                  />
-                </>
-              )}
-            </>
-          )}
-        </motion.div>
-      </DialogContent>
-    </Dialog>
+    <ToySwipeCard
+      open={open}
+      onClose={() => onOpenChange(false)}
+      listing={listing}
+      isLoading={isLoading}
+      distance={distance}
+      averageRating={averageRating}
+      reviewCount={sellerReviews?.length || 0}
+      isOwn={user?.id === listing?.user_id}
+      canReview={!!user && user.id !== listing?.user_id}
+      onSwap={() => {
+        if (!user) {
+          navigate("/auth");
+          onOpenChange(false);
+          return;
+        }
+        setShowOfferDialog(true);
+      }}
+      onMessage={handleMessage}
+      onFavorite={handleFavorite}
+      onReport={() => setShowReportDialog(true)}
+      onReview={() => setShowReviewDialog(true)}
+      onSeller={() => {
+        if (!listing) return;
+        navigate(`/user/${listing.user_id}`);
+        onOpenChange(false);
+      }}
+    >
+      {listing && (
+        <>
+          <SwapOfferWizard
+            open={showOfferDialog}
+            onOpenChange={setShowOfferDialog}
+            targetListingId={listing.id}
+            sellerId={listing.user_id}
+            listingTitle={listing.title}
+          />
+          <ReportDialog
+            open={showReportDialog}
+            onOpenChange={setShowReportDialog}
+            reportedUserId={listing.user_id}
+            reportedListingId={listing.id}
+          />
+          <ReviewDialog
+            open={showReviewDialog}
+            onOpenChange={setShowReviewDialog}
+            reviewedUserId={listing.user_id}
+            listingId={listing.id}
+          />
+        </>
+      )}
+    </ToySwipeCard>
   );
 };
 
