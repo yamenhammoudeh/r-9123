@@ -16,6 +16,10 @@ import {
   likeToy, unlikeToy, fetchLikedToys, syncGuestLikes,
 } from "@/lib/swipeStore";
 import { cn } from "@/lib/utils";
+import { ReadAloudButton } from "@/components/fun/ReadAloudButton";
+import { SwipeTutorial, swipeTutorialSeen } from "@/components/fun/SwipeTutorial";
+import { say } from "@/lib/speech";
+import { playRetroHappySound, playArcadeBackSound } from "@/lib/soundEffects";
 
 const SWIPE = 110;
 const WIZARD_EVERY = 3;
@@ -185,6 +189,7 @@ const SwipePage = () => {
     markSeen(toy.id);
     setHistory((h) => [...h.slice(-30), { toy, dir }]);
     setDeck((d) => d.slice(1));
+    try { (dir === "right" ? playRetroHappySound : playArcadeBackSound)(); } catch { /* sound is optional */ }
     if (dir === "right") {
       likeToy(toy.id, user?.id).catch(() => {});
       setLikesThisRound((n) => n + 1);
@@ -217,6 +222,17 @@ const SwipePage = () => {
   };
 
   const ended = built.current && !isLoading && deck.length === 0 && toys.length > 0;
+
+  // Bamse says the name of each new toy (only when read-aloud is on).
+  const topId = deck[0]?.id;
+  useEffect(() => {
+    if (deck[0] && swipeTutorialSeen()) say(deck[0].title);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topId]);
+  useEffect(() => {
+    if (ended) say(likesThisRound > 0 ? "Hurra! Du har sett alle lekene. Vil du bytte noen av dem du likte?" : "Du har sett alle lekene!");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ended]);
   const visible = useMemo(() => deck.slice(0, 2), [deck]);
 
   return (
@@ -228,6 +244,7 @@ const SwipePage = () => {
           <span className="swipe-gradient-text text-[27px] font-extrabold tracking-tight">lekebytte</span>
         </div>
         <div className="flex items-center gap-1">
+          <ReadAloudButton text="Liker du leken? Dra den til høyre. Liker du den ikke? Dra den til venstre." className="text-white/80 hover:bg-white/10" />
           <Button size="icon" variant="ghost" aria-label="Søk i alle leker" onClick={() => navigate("/utforsk")} className="h-11 w-11 rounded-full text-white/80 hover:bg-white/10 hover:text-white">
             <Search className="h-6 w-6" />
           </Button>
@@ -252,6 +269,8 @@ const SwipePage = () => {
               <DeckCard key={t.id} toy={t} top={t.id === deck[0]?.id} onDecide={decide} onInfo={() => setDetailId(t.id)} />
             ))}
         </AnimatePresence>
+
+        {deck.length > 0 && <SwipeTutorial />}
 
         {/* Feedback flash */}
         <AnimatePresence>

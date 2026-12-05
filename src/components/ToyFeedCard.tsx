@@ -30,6 +30,17 @@ interface ToyFeedCardProps {
   userLocation?: { lat: number; lng: number } | null;
 }
 
+
+// likes has no foreign key to profiles on the self-hosted DB, so fetch the two separately.
+async function fetchLikesWithProfiles(listingId: string) {
+  const { data: likes } = await supabase.from('likes').select('user_id').eq('listing_id', listingId);
+  if (!likes?.length) return likes ?? [];
+  const ids = [...new Set(likes.map((l) => l.user_id))];
+  const { data: profiles } = await supabase.from('profiles').select('id, full_name, avatar_url').in('id', ids);
+  const byId = new Map((profiles ?? []).map((p) => [p.id, p]));
+  return likes.map((l) => ({ user_id: l.user_id, profiles: byId.get(l.user_id) ?? null }));
+}
+
 const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -54,10 +65,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
   useEffect(() => {
     const checkUserLikeAndFetchLikes = async () => {
       // Fetch all likes with profiles
-      const { data: likesData } = await supabase
-        .from('likes')
-        .select('user_id, profiles(id, full_name, avatar_url)')
-        .eq('listing_id', listing.id);
+      const likesData = await fetchLikesWithProfiles(listing.id);
 
       if (likesData) {
         setLikes(likesData);
@@ -168,10 +176,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
         if (error) throw error;
 
         // Fetch updated likes with profiles
-        const { data: updatedLikes } = await supabase
-          .from('likes')
-          .select('user_id, profiles(id, full_name, avatar_url)')
-          .eq('listing_id', listing.id);
+        const updatedLikes = await fetchLikesWithProfiles(listing.id);
 
         if (updatedLikes) {
           setLikes(updatedLikes);

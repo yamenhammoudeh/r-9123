@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Plus, Minus, Locate, List } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -11,6 +11,7 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import "leaflet.markercluster";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { geocodePlace, cachedPlace } from "@/lib/geocode";
 import ToyCard from "@/components/ToyCard";
 
 // Ensure Leaflet default icons load correctly
@@ -39,6 +40,7 @@ const MapPage = () => {
   const prevIdsRef = useRef<string>("");
   const prevCountRef = useRef<number>(-1);
 
+  const queryClient = useQueryClient();
   // Fetch listings with coordinates
   const { data: listings = [] } = useQuery({
     queryKey: ["map-listings"],
@@ -46,12 +48,34 @@ const MapPage = () => {
       const { data, error } = await supabase
         .from("listings")
         .select("*, profiles(full_name, avatar_url)")
-        .eq("status", "active")
-        .not("latitude", "is", null)
-        .not("longitude", "is", null);
-      
+        .eq("status", "active");
+
       if (error) throw error;
-      return data || [];
+      // Toys without coordinates (only a place like "4340 Bryne") are placed by looking the place up.
+      // Show what is already known right away; look up the rest in the background and refresh.
+      const missing: string[] = [];
+      const rows = (data || []).map((l: any) => {
+        if (l.latitude != null && l.longitude != null) return l;
+        if (!l.location) return null;
+        const pos = cachedPlace(l.location);
+        if (pos === undefined) {
+          missing.push(l.location);
+          return null;
+        }
+        return pos ? { ...l, latitude: pos.lat, longitude: pos.lng } : null;
+      });
+      if (missing.length) {
+        const unique = [...new Set(missing)];
+        let done = 0;
+        unique.forEach((place) =>
+          geocodePlace(place).then(() => {
+            done++;
+            // Refresh every few places so pins appear gradually.
+            if (done % 4 === 0 || done === unique.length) queryClient.invalidateQueries({ queryKey: ["map-listings"] });
+          }),
+        );
+      }
+      return rows.filter(Boolean) as any[];
     },
   });
 
@@ -168,6 +192,20 @@ const MapPage = () => {
       markerClusterRef.current = null;
     };
   }, [listings]);
+
+  // The map is created before the toys load, so zoom to them once they arrive
+  // (unless the user's own position already shows some).
+  const zoomedToToysRef = useRef(false);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || zoomedToToysRef.current || listings.length === 0) return;
+    const bounds = map.getBounds();
+    const anyVisible = listings.some((l: any) => bounds.contains([Number(l.latitude), Number(l.longitude)]));
+    if (!anyVisible) {
+      map.fitBounds(L.latLngBounds(listings.map((l: any) => [Number(l.latitude), Number(l.longitude)] as [number, number])), { padding: [50, 50], maxZoom: 13 });
+    }
+    zoomedToToysRef.current = true;
+  }, [listings, ready]);
 
   // Update visible listings when map moves or listings change
   useEffect(() => {

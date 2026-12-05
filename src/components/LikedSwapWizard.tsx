@@ -10,6 +10,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { requireLogin } from "@/lib/loginPrompt";
 import type { SwipeToy } from "@/lib/swipeStore";
 import { cn } from "@/lib/utils";
+import { useEffect } from "react";
+import { say } from "@/lib/speech";
 
 type Props = {
   open: boolean;
@@ -27,6 +29,9 @@ export function LikedSwapWizard({ open, onClose, toys, title = "Klar for å bytt
   const { user } = useAuth();
   const [picked, setPicked] = useState<SwipeToy | null>(null);
   const [swapOpen, setSwapOpen] = useState(false);
+  useEffect(() => {
+    if (open) say(`${title} Trykk på leken du helst vil ha.`);
+  }, [open, title]);
 
   const start = () => {
     if (!picked) return;

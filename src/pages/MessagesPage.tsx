@@ -71,11 +71,10 @@ const MessagesPage = () => {
             .limit(1)
             .maybeSingle();
 
-          const { data: listing } = await supabase
-            .from('listings')
-            .select('images, title')
-            .eq('id', cp.conversations.listing_id)
-            .maybeSingle();
+          const listingId = cp.conversations?.listing_id;
+          const { data: listing } = listingId
+            ? await supabase.from('listings').select('images, title').eq('id', listingId).maybeSingle()
+            : { data: null };
 
           return {
             id: cp.conversation_id,
@@ -248,7 +247,7 @@ const MessagesPage = () => {
                     "text-sm line-clamp-1 mb-2",
                     conversation.hasUnread ? "text-foreground font-medium" : "text-muted-foreground"
                   )}>
-                    {conversation.lastMessage || 'No messages yet'}
+                    {conversation.lastMessage || 'Ingen meldinger ennå'}
                   </p>
                 </div>
 

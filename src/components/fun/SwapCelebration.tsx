@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Mascot } from "./Mascot";
 import { Confetti } from "./Confetti";
 import { Icon3D } from "./Icon3D";
+import { useEffect } from "react";
+import { say } from "@/lib/speech";
 
 type Props = {
   open: boolean;
@@ -28,6 +30,9 @@ export function SwapCelebration({
   secondaryLabel = "Finn flere leker",
   onSecondary,
 }: Props) {
+  useEffect(() => {
+    if (open) say(`Hurra! ${title} ${subtitle}`);
+  }, [open, title, subtitle]);
   return (
     <AnimatePresence>
       {open && (

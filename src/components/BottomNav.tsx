@@ -129,7 +129,7 @@ const BottomNav = () => {
       {({ isActive }) => (
         <span className="relative grid place-items-center">
           <item.icon
-            className={cn("h-[26px] w-[26px] transition-transform", isActive && "scale-110")}
+            className={cn("h-7 w-7 transition-transform", isActive && "scale-110")}
             strokeWidth={isActive ? 2.4 : 1.9}
             fill={isActive && (item.icon === Heart || item.icon === Layers) ? "currentColor" : "none"}
           />

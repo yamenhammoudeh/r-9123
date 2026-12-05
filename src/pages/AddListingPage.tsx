@@ -21,6 +21,9 @@ import { removeBackground, loadImage } from "@/lib/backgroundRemoval";
 import { ImageVersionSelector } from "@/components/ImageVersionSelector";
 import { MagicPhotoTools, type MagicMode } from "@/components/MagicPhotoTools";
 import { composeStudioPhoto, trimCutout } from "@/lib/studioPhoto";
+import { geocodePlace } from "@/lib/geocode";
+import { say } from "@/lib/speech";
+import { ReadAloudButton } from "@/components/fun/ReadAloudButton";
 import { Icon3D, emojiIcon, type Icon3DName } from "@/components/fun/Icon3D";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -296,6 +299,14 @@ const AddListingPage = () => {
     }
   };
   const totalSteps = 5;
+  // What Bamse says on each step (read aloud for small children).
+  const STEP_SPEECH = [
+    "Ta et bilde av leken din. Trykk på den store knappen!",
+    "Hva heter leken? Bamse har skrevet et forslag. Sjekk at det stemmer.",
+    "Hva slags leke er det? Trykk på bildet som passer.",
+    "Hvor fin er leken? Trykk på en av knappene.",
+    "Nesten ferdig! Hvordan vil du bytte, og hvor er leken?",
+  ];
   const WIZARD_STEPS: { icon: Icon3DName; title: string }[] = [
     { icon: "camera", title: "Bilde" },
     { icon: "pencil", title: "Navn" },
@@ -304,6 +315,10 @@ const AddListingPage = () => {
     { icon: "pin", title: "Pris og sted" },
   ];
   const progress = step / totalSteps * 100;
+  useEffect(() => {
+    say(STEP_SPEECH[step - 1]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
   const conditions = [{
     id: "som ny",
     label: "Som ny",
@@ -1034,7 +1049,10 @@ const AddListingPage = () => {
       const {
         data: insertData,
         error: insertError
-      } = await supabase.from('listings').insert({
+      } = await (async () => {
+        // Coordinates for the map (looked up from the place text; never blocks publishing for long).
+        const pos = await Promise.race([geocodePlace(formData.location || ""), new Promise<null>((r) => setTimeout(() => r(null), 3000))]);
+        return supabase.from('listings').insert({
         user_id: user.id,
         title: formData.title,
         description: formData.description,
@@ -1045,9 +1063,12 @@ const AddListingPage = () => {
         additional_option: additionalOption,
         price: hasSell ? parseFloat(formData.price) : null,
         location: formData.location,
+        latitude: pos?.lat ?? null,
+        longitude: pos?.lng ?? null,
         images: allImageUrls,
         status: 'active' // Always published immediately
       }).select().single();
+      })();
       
       if (insertError) throw insertError;
       
@@ -1087,6 +1108,7 @@ const AddListingPage = () => {
             <h1 className="text-xl font-extrabold leading-tight">Legg ut en leke</h1>
             <p className="app-header-muted text-xs">Steg {step} av {totalSteps} · {WIZARD_STEPS[step - 1].title}</p>
           </div>
+          <ReadAloudButton text={STEP_SPEECH[step - 1]} className="app-header-btn bg-transparent" />
         </div>
         <ol className="mt-3 flex items-center gap-1.5" aria-label="Steg">
           {WIZARD_STEPS.map((ws, i) => (

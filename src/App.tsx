@@ -136,7 +136,7 @@ const App = () => (
             <Route path="/user/:userId" element={<PublicProfilePage />} />
             <Route path="/messages/:conversationId" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
             <Route path="/buy-coins" element={<ProtectedRoute><CoinsPurchase /></ProtectedRoute>} />
-            <Route path="/faq" element={<FAQPage />} />
+            <Route path="/faq" element={<Navigate to="/hjelp" replace />} />
             <Route path="/support" element={<SupportPage />} />
             <Route path="/page/:slug" element={<CMSPage />} />
             
