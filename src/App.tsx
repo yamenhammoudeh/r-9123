@@ -18,6 +18,8 @@ import UnauthenticatedRoute from "./components/UnauthenticatedRoute";
 import Home from "./pages/Home";
 import SearchPage from "./pages/SearchPage";
 import HowItWorksPage from "./pages/HowItWorksPage";
+import SwipePage from "./pages/SwipePage";
+import LikedPage from "./pages/LikedPage";
 import AddListingPage from "./pages/AddListingPage";
 import EditListingPage from "./pages/EditListingPage";
 import MessagesPage from "./pages/MessagesPage";
@@ -139,7 +141,9 @@ const App = () => (
             <Route path="/page/:slug" element={<CMSPage />} />
             
             <Route path="/" element={<MobileLayout />}>
-              <Route index element={<SearchPage />} />
+              <Route index element={<SwipePage />} />
+              <Route path="/utforsk" element={<SearchPage />} />
+              <Route path="/likte" element={<LikedPage />} />
               <Route path="/hjelp" element={<HowItWorksPage />} />
             </Route>
 

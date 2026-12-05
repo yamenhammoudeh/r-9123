@@ -1,7 +1,7 @@
 import { requireLogin } from "@/lib/loginPrompt";
 import { useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Compass, MessageCircle, Plus, ArrowLeftRight, UserRound } from "lucide-react";
+import { Layers, Heart, MessageCircle, ArrowLeftRight, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "./ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -99,7 +99,8 @@ const BottomNav = () => {
   }, [user?.id, refetch, refetchMessages]);
 
   const navItems = [
-    { to: "/", icon: Compass, label: "Utforsk", tourId: "search-button", requiresAuth: false, badge: undefined },
+    { to: "/", icon: Layers, label: "Sveip", tourId: "search-button", requiresAuth: false, badge: undefined },
+    { to: "/likte", icon: Heart, label: "Likte", tourId: "likes-button", requiresAuth: false, badge: undefined },
     { to: "/offers", icon: ArrowLeftRight, label: "Bytter", badge: offerCount, tourId: "offers-button", requiresAuth: true },
     { to: "/messages", icon: MessageCircle, label: "Meldinger", badge: messageCount, tourId: "messages-button", requiresAuth: true },
     { to: "/my-listings", icon: UserRound, label: "Meg", tourId: "home-button", requiresAuth: true, badge: undefined },
@@ -122,45 +123,30 @@ const BottomNav = () => {
       onClick={(event) => {
         if (!handleNavClick(item.to, item.requiresAuth)) event.preventDefault();
       }}
-      className={({ isActive }) => cn("app-tab transition-colors active:scale-95", isActive ? "app-tab-active text-primary" : "text-muted-foreground")}
+      className={({ isActive }) => cn("app-tab transition-colors active:scale-90", isActive ? "app-tab-active text-primary" : "text-muted-foreground/70")}
+      aria-label={item.label}
     >
-      {({ isActive }) => <>
-        <span className="relative">
-          <item.icon className="h-6 w-6" strokeWidth={isActive ? 2.5 : 1.8} />
+      {({ isActive }) => (
+        <span className="relative grid place-items-center">
+          <item.icon
+            className={cn("h-[26px] w-[26px] transition-transform", isActive && "scale-110")}
+            strokeWidth={isActive ? 2.4 : 1.9}
+            fill={isActive && (item.icon === Heart || item.icon === Layers) ? "currentColor" : "none"}
+          />
           {item.badge !== undefined && item.badge > 0 && (
-            <Badge className="absolute -top-1.5 -right-2 h-4 min-w-4 px-1 flex items-center justify-center text-[10px] font-bold bg-secondary text-secondary-foreground border-2 border-card hover:bg-secondary">
-              {item.badge > 9 ? '9+' : item.badge}
+            <Badge className="absolute -top-1.5 -right-2.5 h-[18px] min-w-[18px] px-1 flex items-center justify-center text-[10px] font-bold bg-[#FF4D6D] text-white border-2 border-card hover:bg-[#FF4D6D]">
+              {item.badge > 9 ? "9+" : item.badge}
             </Badge>
           )}
         </span>
-        <span className={cn("text-[12px] leading-4", isActive ? "font-bold" : "font-medium")}>{item.label}</span>
-      </>}
+      )}
     </NavLink>
   );
 
   return (
     <footer className="app-tab-bar fixed bottom-0 inset-x-0 z-30">
       <nav aria-label="Hovedmeny" className="app-tab-items">
-        {navItems.slice(0, 2).map(renderTab)}
-        <div className="flex justify-center">
-          <Button
-            size="icon"
-            aria-label="Legg til leke"
-            title="Legg til leke"
-            data-tour="add-button"
-            className="app-add-control h-14 w-14 -mt-5 rounded-full bg-primary text-[hsl(var(--add-fg))] hover:bg-primary/90 border-4 border-background"
-            onClick={() => {
-              if (!user) {
-                requireLogin("Legg ut din første leke", "Lag en konto for å legge ut leker og bytte med andre familier.");
-                return;
-              }
-              navigate('/add');
-            }}
-          >
-            <Plus className="h-7 w-7" strokeWidth={2.75} />
-          </Button>
-        </div>
-        {navItems.slice(2).map(renderTab)}
+        {navItems.map(renderTab)}
       </nav>
     </footer>
   );

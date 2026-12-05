@@ -62,7 +62,7 @@
     --add-fg: 0 0% 100%;
     --coin-gold: 46 100% 62%;
     --shadow-card: 0 2% 8% / 0.08;
-    --app-tab-height: 68px;
+    --app-tab-height: 60px;
     --app-top-inset: env(safe-area-inset-top, 0px);
     --app-bottom-inset: env(safe-area-inset-bottom, 0px);
     --app-nav-space: calc(var(--app-tab-height) + var(--app-bottom-inset));
@@ -218,10 +218,7 @@ body.mobile-app::before {
   font-size: 12px;
 }
 .app-add-control { box-shadow: 0 6px 16px hsl(var(--primary) / 0.28); }
-.app-tab-active > span:first-child::after {
-  content: ""; position: absolute; left: 50%; bottom: -6px; width: 18px; height: 4px;
-  margin-left: -9px; border-radius: 999px; background: hsl(var(--tab-indicator));
-}
+
 .app-tab-active > span:first-child { padding-bottom: 2px; }
 .app-tab-active svg { animation: app-tab-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes app-tab-pop { 0% { transform: scale(0.75); } 100% { transform: scale(1); } }
