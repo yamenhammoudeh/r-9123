@@ -675,17 +675,21 @@ const AddListingPage = () => {
 
   const getCutout = async (original: string) => {
     if (cutoutRef.current?.src === original) return cutoutRef.current.cut;
+    // Send raw JPEG bytes (no base64): the server just streams them to rembg and back.
+    const photo = await (await fetch(await downscale(original))).blob();
     const { data, error } = await supabase.functions.invoke("remove-background", {
-      body: { imageData: await downscale(original) },
+      body: photo,
+      headers: { "Content-Type": "image/jpeg" },
     });
     if (error) {
       let msg = error.message;
       try { const body = await (error as any).context?.json?.(); if (body?.error) msg = body.error; } catch { /* not json */ }
       throw new Error(msg);
     }
-    if (!data?.cutout) throw new Error(data?.error || "Ingen utklipp");
-    cutoutRef.current = { src: original, cut: data.cutout };
-    return data.cutout as string;
+    if (!(data instanceof Blob) || !data.size) throw new Error("Ingen utklipp fra serveren");
+    const cut = URL.createObjectURL(new Blob([data], { type: "image/png" }));
+    cutoutRef.current = { src: original, cut };
+    return cut;
   };
 
   const handleMagic = async (mode: MagicMode, originalOverride?: string, quiet = false) => {
