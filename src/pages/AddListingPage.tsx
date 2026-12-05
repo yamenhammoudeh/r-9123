@@ -20,6 +20,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { removeBackground, loadImage } from "@/lib/backgroundRemoval";
 import { ImageVersionSelector } from "@/components/ImageVersionSelector";
 import { MagicPhotoTools, type MagicMode } from "@/components/MagicPhotoTools";
+import { Icon3D, emojiIcon, type Icon3DName } from "@/components/fun/Icon3D";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { z } from "zod";
@@ -294,12 +295,12 @@ const AddListingPage = () => {
     }
   };
   const totalSteps = 5;
-  const WIZARD_STEPS = [
-    { emoji: "📸", title: "Bilde" },
-    { emoji: "✏️", title: "Navn" },
-    { emoji: "🧸", title: "Type" },
-    { emoji: "⭐", title: "Tilstand" },
-    { emoji: "📍", title: "Pris og sted" },
+  const WIZARD_STEPS: { icon: Icon3DName; title: string }[] = [
+    { icon: "camera", title: "Bilde" },
+    { icon: "pencil", title: "Navn" },
+    { icon: "teddy", title: "Type" },
+    { icon: "star", title: "Tilstand" },
+    { icon: "pin", title: "Pris og sted" },
   ];
   const progress = step / totalSteps * 100;
   const conditions = [{
@@ -1053,9 +1054,10 @@ const AddListingPage = () => {
             <li key={ws.title} className="flex-1">
               <div
                 aria-current={i + 1 === step ? "step" : undefined}
-                className={`grid h-10 place-items-center rounded-2xl text-lg transition-colors ${i + 1 < step ? "bg-primary/15" : i + 1 === step ? "bg-secondary shadow-sm" : "bg-muted opacity-60"}`}
+                className={`relative grid h-11 place-items-center rounded-2xl transition-all ${i + 1 < step ? "bg-primary/15" : i + 1 === step ? "bg-secondary shadow-sm scale-105" : "bg-muted opacity-60 grayscale"}`}
               >
-                <span aria-hidden="true">{i + 1 < step ? "✅" : ws.emoji}</span>
+                <Icon3D name={ws.icon} size={28} />
+                {i + 1 < step && <span aria-hidden="true" className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">✓</span>}
                 <span className="sr-only">{ws.title}</span>
               </div>
             </li>
@@ -1067,7 +1069,7 @@ const AddListingPage = () => {
         {/* Step 1: Photo Upload */}
         {step === 1 && <Card className="app-wizard-panel p-4 border-none shadow-none bg-transparent space-y-3">
             <div>
-              <h2 className="text-2xl font-extrabold mb-1">{formData.image ? "Så fin leke! 🤩" : "Ta et bilde av leken 📸"}</h2>
+              <h2 className="text-2xl font-extrabold mb-1">{formData.image ? "Så fin leke!" : "Ta et bilde av leken"}</h2>
               <p className="text-sm text-muted-foreground">
                 {formData.image ? "Velg en magisk knapp, eller trykk Neste." : "Legg leken på gulvet eller bordet, i godt lys."}
               </p>
@@ -1080,8 +1082,8 @@ const AddListingPage = () => {
                 <span aria-hidden="true" className="absolute -top-10 -left-10 h-40 w-40 rounded-full bg-secondary/70" />
                 <span aria-hidden="true" className="absolute -bottom-12 -right-8 h-48 w-48 rounded-full bg-[hsl(var(--peach-soft))]" />
                 <div className="relative text-center px-6">
-                  <div className="mx-auto mb-3 grid h-24 w-24 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_24px_hsl(var(--primary)/0.35)]">
-                    <Camera className="h-11 w-11" />
+                  <div className="mx-auto mb-3 grid h-28 w-28 place-items-center rounded-full bg-card shadow-[0_10px_24px_hsl(var(--primary)/0.25)]">
+                    <Icon3D name="camera" size={76} />
                   </div>
                   <p className="text-xl font-extrabold">Trykk her!</p>
                   <p className="text-sm text-muted-foreground">Ta bilde eller velg fra album</p>
@@ -1125,9 +1127,9 @@ const AddListingPage = () => {
         {/* Step 2: Title & Description */}
         {step === 2 && <Card className="app-wizard-panel p-3 border-none shadow-lg space-y-3">
             <div>
-              <h2 className="text-2xl font-extrabold mb-1">Hva heter leken? ✏️</h2>
+              <h2 className="text-2xl font-extrabold mb-1 flex items-center gap-2"><Icon3D name="pencil" size={32} /> Hva heter leken?</h2>
               <p className="text-xs text-muted-foreground">
-                {isAnalyzing ? "AI-roboten skriver for deg … 🤖" : "Sjekk at det stemmer, og endre hvis du vil."}
+                {isAnalyzing ? "AI-roboten skriver for deg …" : "Sjekk at det stemmer, og endre hvis du vil."}
               </p>
             </div>
 
@@ -1168,7 +1170,7 @@ const AddListingPage = () => {
 
         {/* Step 3: Category */}
         {step === 3 && <Card className="app-wizard-panel p-3 border-none shadow-lg">
-            <h2 className="text-2xl font-extrabold mb-0.5">Hva slags leke er det? 🧸</h2>
+            <h2 className="text-2xl font-extrabold mb-0.5 flex items-center gap-2"><Icon3D name="teddy" size={32} /> Hva slags leke er det?</h2>
             <p className="text-xs text-muted-foreground mb-3">
               Trykk på bildet som passer best. Du kan velge flere – den første blir hovedkategori.
             </p>
@@ -1178,7 +1180,7 @@ const AddListingPage = () => {
 
         {/* Step 4: Condition */}
         {step === 4 && <Card className="app-wizard-panel p-3 border-none shadow-lg">
-            <h2 className="text-2xl font-extrabold mb-1">Hvor fin er den? ⭐</h2>
+            <h2 className="text-2xl font-extrabold mb-1 flex items-center gap-2"><Icon3D name="star" size={32} /> Hvor fin er den?</h2>
             <p className="text-xs text-muted-foreground mb-3">
               Vær ærlig, da blir byttene bedre!
             </p>
@@ -1188,7 +1190,7 @@ const AddListingPage = () => {
             ...formData,
             condition: condition.id
           })}>
-                  <div className="text-3xl" aria-hidden="true">{condition.emoji}</div>
+                  <Icon3D name={emojiIcon(condition.emoji)} size={40} />
                   <p className="font-bold flex-1 text-base">{condition.label}</p>
                   {formData.condition === condition.id && <Check className="w-6 h-6 text-primary" />}
                 </Card>)}
@@ -1198,7 +1200,7 @@ const AddListingPage = () => {
         {/* Step 5: Price & Location */}
         {step === 5 && <Card className="app-wizard-panel p-3 border-none shadow-lg space-y-3">
             <div>
-              <h2 className="text-2xl font-extrabold mb-1">Nesten ferdig! 🎉</h2>
+              <h2 className="text-2xl font-extrabold mb-1 flex items-center gap-2"><Icon3D name="party" size={32} /> Nesten ferdig!</h2>
               <p className="text-xs text-muted-foreground">
                 Hvordan vil du bytte, og hvor er leken?
               </p>
@@ -1372,7 +1374,7 @@ const AddListingPage = () => {
                 AI skriver beskrivelse...
               </> : step === totalSteps ? <>
                 <Check className="w-4 h-4 mr-1.5" />
-                Legg ut leken! 🚀
+                Legg ut leken! <Icon3D name="rocket" size={26} className="ml-1.5" />
               </> : <>
                 Neste
                 <ArrowRight className="w-4 h-4 ml-1.5" />

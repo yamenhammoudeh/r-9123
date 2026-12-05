@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Mascot } from "./Mascot";
 import { Confetti } from "./Confetti";
+import { Icon3D, type Icon3DName } from "./Icon3D";
 import { playArcadeStartSound } from "@/lib/soundEffects";
 
 const KEY = "lekebytte-intro-seen-v1";
@@ -18,7 +19,7 @@ export const hasSeenIntro = () => {
 /** Open the intro again (e.g. from the help page). */
 export const showIntroAgain = () => window.dispatchEvent(new Event(EVENT));
 
-const FLOATING = ["🧸", "🚂", "🦖", "🎨", "🪀", "🚀"];
+const FLOATING: Icon3DName[] = ["rocket", "train", "dino", "palette", "kite", "car"];
 
 function OrbitToys() {
   const reduce = useReducedMotion();
@@ -32,13 +33,13 @@ function OrbitToys() {
           <motion.span
             key={e}
             aria-hidden="true"
-            className="absolute left-1/2 top-1/2 grid h-12 w-12 place-items-center rounded-2xl bg-card text-2xl shadow-md"
-            style={{ marginLeft: -24, marginTop: -24 }}
+            className="absolute left-1/2 top-1/2 grid h-14 w-14 place-items-center rounded-2xl bg-card shadow-md"
+            style={{ marginLeft: -28, marginTop: -28 }}
             initial={{ x: 0, y: 0, scale: 0 }}
             animate={reduce ? { x, y, scale: 1 } : { x, y: [y, y - 8, y], scale: 1 }}
             transition={{ delay: 0.1 * i, duration: 0.6, y: { duration: 2 + i * 0.2, repeat: Infinity, ease: "easeInOut" } }}
           >
-            {e}
+            <Icon3D name={e} size={38} />
           </motion.span>
         );
       })}
@@ -58,7 +59,7 @@ function PhotoScene() {
         animate={{ rotate: -4, y: 0, opacity: 1 }}
       >
         <div className="absolute inset-3 grid place-items-center rounded-2xl border-2 border-dashed border-primary/60">
-          <motion.span className="text-6xl" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 1.6, repeat: Infinity }}>🧸</motion.span>
+          <motion.span animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 1.6, repeat: Infinity }}><Icon3D name="teddy" size={84} /></motion.span>
         </div>
         <motion.div
           className="absolute inset-0 rounded-[22px] bg-white"
@@ -73,34 +74,34 @@ function PhotoScene() {
         animate={{ rotate: [-6, 6, -6] }}
         transition={{ duration: 2, repeat: Infinity }}
       >
-        AI skriver for deg ✨
+        <span className="inline-flex items-center gap-1">AI skriver for deg <Icon3D name="sparkles" size={18} /></span>
       </motion.span>
     </div>
   );
 }
 
 function FindScene() {
-  const cards = ["🚂", "🦖", "🎨"];
+  const cards: Icon3DName[] = ["train", "dino", "palette"];
   return (
     <div className="relative mx-auto grid h-64 w-64 place-items-center">
       {cards.map((c, i) => (
         <motion.div
           key={c}
-          className="absolute grid h-44 w-32 place-items-center rounded-[24px] bg-card text-6xl shadow-xl ring-1 ring-border"
+          className="absolute grid h-44 w-32 place-items-center rounded-[24px] bg-card shadow-xl ring-1 ring-border"
           initial={{ rotate: 0, x: 0, opacity: 0 }}
           animate={{ rotate: (i - 1) * 14, x: (i - 1) * 56, opacity: 1 }}
           transition={{ delay: 0.15 * i, type: "spring", stiffness: 160, damping: 14 }}
         >
-          <span aria-hidden="true">{c}</span>
+          <Icon3D name={c} size={76} />
         </motion.div>
       ))}
       <motion.span
         aria-hidden="true"
-        className="absolute bottom-4 right-10 grid h-14 w-14 place-items-center rounded-full bg-[#FF5C7A] text-2xl text-white shadow-lg"
+        className="absolute bottom-2 right-6"
         animate={{ scale: [1, 1.25, 1] }}
         transition={{ duration: 1.2, repeat: Infinity }}
       >
-        ♥
+        <Icon3D name="heart" size={64} />
       </motion.span>
     </div>
   );
@@ -113,21 +114,21 @@ function SwapScene() {
       <div className="absolute h-52 w-52 rounded-full bg-secondary/50" />
       <motion.span
         aria-hidden="true"
-        className="absolute grid h-20 w-20 place-items-center rounded-3xl bg-card text-5xl shadow-lg"
+        className="absolute grid h-20 w-20 place-items-center rounded-3xl bg-card shadow-lg"
         animate={reduce ? { x: -70 } : { x: [-70, 70, -70], y: [0, -40, 0] }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
       >
-        🧸
+        <Icon3D name="teddy" size={56} />
       </motion.span>
       <motion.span
         aria-hidden="true"
-        className="absolute grid h-20 w-20 place-items-center rounded-3xl bg-card text-5xl shadow-lg"
+        className="absolute grid h-20 w-20 place-items-center rounded-3xl bg-card shadow-lg"
         animate={reduce ? { x: 70 } : { x: [70, -70, 70], y: [0, 40, 0] }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
       >
-        🚂
+        <Icon3D name="train" size={56} />
       </motion.span>
-      <span className="relative grid h-14 w-14 place-items-center rounded-full bg-primary text-2xl font-bold text-primary-foreground shadow-lg">⇄</span>
+      <span className="relative grid h-16 w-16 place-items-center rounded-full bg-card shadow-lg"><Icon3D name="swap" size={44} /></span>
     </div>
   );
 }
@@ -142,11 +143,11 @@ function ReadyScene() {
 }
 
 const SLIDES = [
-  { scene: OrbitToys, tint: "bg-[hsl(var(--sun-soft))]", title: "Hei! Jeg er Bamse 👋", text: "I Lekebytte bytter barn leker med andre familier i nærheten. Gammel leke ut – ny leke inn!" },
+  { scene: OrbitToys, tint: "bg-[hsl(var(--sun-soft))]", title: "Hei! Jeg er Bamse", text: "I Lekebytte bytter barn leker med andre familier i nærheten. Gammel leke ut – ny leke inn!" },
   { scene: PhotoScene, tint: "bg-[hsl(var(--sky-soft))]", title: "1. Ta bilde av en leke", text: "Bare knips! AI skriver navn og beskrivelse, og kan fjerne bakgrunnen." },
-  { scene: FindScene, tint: "bg-[hsl(var(--peach-soft))]", title: "2. Finn noe du liker", text: "Bla blant leker i nærheten. Trykk ♥ på det du drømmer om." },
+  { scene: FindScene, tint: "bg-[hsl(var(--peach-soft))]", title: "2. Finn noe du liker", text: "Bla blant leker i nærheten. Trykk på hjertet for å lagre det du drømmer om." },
   { scene: SwapScene, tint: "bg-[hsl(var(--sun-soft))]", title: "3. Trykk «Bytt»", text: "Velg en av dine leker å gi. Når den andre sier ja, avtaler dere et trygt sted å møtes." },
-  { scene: ReadyScene, tint: "bg-[hsl(var(--sky-soft))]", title: "Klar? La oss bytte! 🎉", text: "Det er gratis og helt enkelt. Bamse hjelper deg på veien." },
+  { scene: ReadyScene, tint: "bg-[hsl(var(--sky-soft))]", title: "Klar? La oss bytte!", text: "Det er gratis og helt enkelt. Bamse hjelper deg på veien." },
 ];
 
 /** First-time, full-screen animated intro ("how it works for dummies"). */
@@ -255,7 +256,7 @@ export function FirstRunIntro({ onStartTour }: { onStartTour?: () => void }) {
             {last ? (
               <>
                 <Button onClick={() => finish(false)} className="h-14 rounded-full text-lg font-extrabold shadow-lg">
-                  Kom i gang! 🚀
+                  Kom i gang <Icon3D name="rocket" size={26} className="ml-2" />
                 </Button>
                 <Button variant="outline" onClick={() => finish(true)} className="h-14 rounded-full border-2 text-base font-bold">
                   Vis meg rundt i appen

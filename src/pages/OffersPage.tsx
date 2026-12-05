@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Mascot } from "@/components/fun/Mascot";
+import { Icon3D } from "@/components/fun/Icon3D";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SwapOfferDetailDialog from "@/components/SwapOfferDetailDialog";
 import {
@@ -429,11 +430,12 @@ const OffersPage = () => {
       </h3>
       <p className="text-sm text-muted-foreground mb-5 max-w-xs mx-auto">
         {type === 'received'
-          ? 'Legg ut flere leker, så får du flere bytteforslag! 📸'
-          : 'Finn en leke du liker og trykk «Bytt». Det tar bare et øyeblikk! ⇄'}
+          ? 'Legg ut flere leker, så får du flere bytteforslag!'
+          : 'Finn en leke du liker og trykk «Bytt». Det tar bare et øyeblikk!'}
       </p>
       <Button onClick={() => navigate(type === 'received' ? '/add' : '/')} className="h-12 rounded-full px-6 font-extrabold">
-        {type === 'received' ? '📸 Legg ut en leke' : '🔍 Finn leker'}
+        <Icon3D name={type === 'received' ? "camera" : "search"} size={24} className="mr-1.5" />
+        {type === 'received' ? 'Legg ut en leke' : 'Finn leker'}
       </Button>
     </motion.div>
   );

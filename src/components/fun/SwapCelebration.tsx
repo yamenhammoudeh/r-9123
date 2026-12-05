@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Mascot } from "./Mascot";
 import { Confetti } from "./Confetti";
+import { Icon3D } from "./Icon3D";
 
 type Props = {
   open: boolean;
@@ -20,7 +21,7 @@ export function SwapCelebration({
   open,
   giveImage,
   getImage,
-  title = "Bytteforslaget er sendt! 🎉",
+  title = "Bytteforslaget er sendt!",
   subtitle = "Vi sier fra med en gang den andre familien svarer.",
   primaryLabel = "Se byttene mine",
   onPrimary,
@@ -62,13 +63,13 @@ export function SwapCelebration({
             />
             <motion.span
               aria-hidden="true"
-              className="absolute left-1/2 top-1/2 grid h-14 w-14 place-items-center rounded-full bg-primary text-2xl text-primary-foreground shadow-lg"
+              className="absolute left-1/2 top-1/2 grid h-16 w-16 place-items-center rounded-full bg-card shadow-lg"
               style={{ x: "-50%", y: "-50%" }}
               initial={{ scale: 0 }}
               animate={{ scale: [0, 1.25, 1], rotate: [0, 360] }}
               transition={{ duration: 0.8, delay: 1.3 }}
             >
-              ⇄
+              <Icon3D name="swap" size={44} />
             </motion.span>
           </div>
 

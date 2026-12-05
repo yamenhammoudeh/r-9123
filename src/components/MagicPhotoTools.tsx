@@ -1,13 +1,14 @@
 import { Loader2, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Icon3D, type Icon3DName } from "@/components/fun/Icon3D";
 
 export type MagicMode = "original" | "remove_bg" | "fun" | "studio";
 
-export const MAGIC_TOOLS: { mode: MagicMode; emoji: string; label: string; hint: string; tint: string }[] = [
-  { mode: "original", emoji: "📷", label: "Originalen", hint: "Bildet ditt", tint: "bg-muted" },
-  { mode: "remove_bg", emoji: "✂️", label: "Fjern bakgrunn", hint: "Bare leken", tint: "bg-[hsl(var(--sky-soft))]" },
-  { mode: "fun", emoji: "🌈", label: "Lekebakgrunn", hint: "Farger og moro", tint: "bg-[hsl(var(--sun-soft))]" },
-  { mode: "studio", emoji: "✨", label: "Studio-bilde", hint: "Som i butikken", tint: "bg-[hsl(var(--peach-soft))]" },
+export const MAGIC_TOOLS: { mode: MagicMode; icon: Icon3DName; label: string; hint: string; tint: string }[] = [
+  { mode: "original", icon: "picture", label: "Originalen", hint: "Bildet ditt", tint: "bg-muted" },
+  { mode: "remove_bg", icon: "scissors", label: "Fjern bakgrunn", hint: "Bare leken", tint: "bg-[hsl(var(--sky-soft))]" },
+  { mode: "fun", icon: "rainbow", label: "Lekebakgrunn", hint: "Farger og moro", tint: "bg-[hsl(var(--sun-soft))]" },
+  { mode: "studio", icon: "sparkles", label: "Studio-bilde", hint: "Som i butikken", tint: "bg-[hsl(var(--peach-soft))]" },
 ];
 
 type Props = {
@@ -36,7 +37,7 @@ export function MagicPhotoTools({ results, selected, busy, onPick, onChangePhoto
         {busy && (
           <div className="absolute inset-0 grid place-items-center bg-background/70 backdrop-blur-sm" role="status" aria-live="polite">
             <div className="text-center px-6">
-              <div className="text-6xl animate-bounce" aria-hidden="true">🪄</div>
+              <div className="mx-auto w-fit animate-bounce"><Icon3D name="wand" size={72} /></div>
               <p className="mt-2 text-lg font-extrabold">Magien jobber …</p>
               <p className="text-sm text-muted-foreground">Det tar litt tid. Hold appen åpen!</p>
             </div>
@@ -53,7 +54,7 @@ export function MagicPhotoTools({ results, selected, busy, onPick, onChangePhoto
       </div>
 
       <div>
-        <p className="mb-2 text-base font-extrabold">Gjør bildet magisk 🪄</p>
+        <p className="mb-2 flex items-center gap-2 text-base font-extrabold"><Icon3D name="wand" size={26} /> Gjør bildet magisk</p>
         <div className="grid grid-cols-2 gap-3">
           {MAGIC_TOOLS.map((t) => {
             const done = !!results[t.mode];
@@ -72,13 +73,13 @@ export function MagicPhotoTools({ results, selected, busy, onPick, onChangePhoto
                   active ? "border-primary shadow-[0_6px_16px_hsl(var(--primary)/0.25)]" : "border-transparent",
                 )}
               >
-                <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-card text-3xl">
+                <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-card">
                   {loading ? (
                     <Loader2 className="h-7 w-7 animate-spin text-primary" />
                   ) : done && t.mode !== "original" ? (
                     <img src={results[t.mode]} alt="" className="h-full w-full object-contain" />
                   ) : (
-                    <span aria-hidden="true">{t.emoji}</span>
+                    <Icon3D name={t.icon} size={40} />
                   )}
                 </span>
                 <span className="min-w-0">

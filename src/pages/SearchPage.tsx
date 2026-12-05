@@ -29,6 +29,7 @@ import { useProductTour } from "@/hooks/useProductTour";
 import { motion } from "framer-motion";
 import { HelpCircle } from "lucide-react";
 import { Mascot } from "@/components/fun/Mascot";
+import { Icon3D, categoryIcon } from "@/components/fun/Icon3D";
 import { useAuth } from "@/contexts/AuthContext";
 
 // Pastel bubble colours for the category row.
@@ -639,7 +640,7 @@ const SearchPage = () => {
               <div className="min-w-0 flex-1">
                 <p className="text-xl font-extrabold leading-tight">Hei{user ? "" : " der"}! Hva vil du bytte i dag?</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <Button onClick={() => navigate('/add')} className="h-11 rounded-full px-4 text-sm font-extrabold">📸 Legg ut leke</Button>
+                  <Button onClick={() => navigate('/add')} className="h-11 rounded-full px-4 text-sm font-extrabold"><Icon3D name="camera" size={22} className="mr-1" /> Legg ut leke</Button>
                   <Button variant="outline" onClick={() => navigate('/hjelp')} className="h-11 rounded-full border-2 bg-card/70 px-4 text-sm font-bold">Slik gjør du</Button>
                 </div>
               </div>
@@ -665,11 +666,10 @@ const SearchPage = () => {
                   whileTap={{ scale: 0.9 }}
                 >
                   <span
-                    className={`grid h-16 w-16 place-items-center rounded-full text-3xl transition-shadow ${active ? "ring-[3px] ring-primary shadow-lg" : ""}`}
+                    className={`grid h-16 w-16 place-items-center rounded-full transition-shadow ${active ? "ring-[3px] ring-primary shadow-lg" : ""}`}
                     style={{ background: BUBBLE_TINTS[i % BUBBLE_TINTS.length] }}
-                    aria-hidden="true"
                   >
-                    {c.emoji || "🧸"}
+                    <Icon3D name={categoryIcon(c.name, c.emoji)} size={40} />
                   </span>
                   <span className={`line-clamp-1 text-xs ${active ? "font-extrabold text-primary" : "font-semibold"}`}>{c.name}</span>
                 </motion.button>

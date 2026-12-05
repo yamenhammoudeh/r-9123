@@ -89,7 +89,7 @@ const ListingSuccessPage = () => {
 
         {/* Success Message */}
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-extrabold">Hurra! Leken er lagt ut! 🎉</h1>
+          <h1 className="text-3xl font-extrabold">Hurra! Leken er lagt ut!</h1>
           <p className="text-sm text-muted-foreground">
             Nå kan andre familier se den og foreslå et bytte. Vi sier fra når noen spør!
           </p>
@@ -121,7 +121,7 @@ const ListingSuccessPage = () => {
           <div className="flex gap-2">
             <img src={coinIcon} alt="Coin" className="w-8 h-8" />
             <div className="flex-1">
-              <h3 className="font-bold text-sm ">Tjen mynter ved å dele! 💰</h3>
+              <h3 className="font-bold text-sm ">Tjen mynter ved å dele!</h3>
               <p className="text-xs text-muted-foreground mt-1">
                 Når noen registrerer seg via din link får dere begge <span className="font-bold">10 coins</span>!
               </p>

@@ -5,13 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Mascot } from "@/components/fun/Mascot";
 import { showIntroAgain } from "@/components/fun/FirstRunIntro";
+import { Icon3D, type Icon3DName } from "@/components/fun/Icon3D";
 
-const STEPS = [
-  { emoji: "📸", tint: "bg-[hsl(var(--sky-soft))]", title: "Ta bilde av en leke", text: "Trykk på den store + knappen nederst. Ta et bilde, så skriver AI navnet og teksten for deg. Du kan også fjerne bakgrunnen med ett trykk." },
-  { emoji: "🔍", tint: "bg-[hsl(var(--sun-soft))]", title: "Finn noe du liker", text: "På Utforsk ser du leker i nærheten. Trykk på en leke for å se mer, og på ♥ for å lagre den." },
-  { emoji: "⇄", tint: "bg-[hsl(var(--peach-soft))]", title: "Trykk «Bytt»", text: "Velg hvilken av dine leker du vil gi, og trykk «Send bytte!». Den andre familien får beskjed med en gang." },
-  { emoji: "🤝", tint: "bg-[hsl(var(--sky-soft))]", title: "Møtes og bytt", text: "Når de sier ja, avtaler dere tid og sted i chatten. Møtes på et trygt, offentlig sted – gjerne med en voksen." },
-  { emoji: "⭐", tint: "bg-[hsl(var(--sun-soft))]", title: "Gi en stjerne", text: "Etter byttet gir dere hverandre en vurdering. Da blir det tryggere for alle." },
+const STEPS: { icon: Icon3DName; tint: string; title: string; text: string }[] = [
+  { icon: "camera", tint: "bg-[hsl(var(--sky-soft))]", title: "Ta bilde av en leke", text: "Trykk på den store + knappen nederst. Ta et bilde, så skriver AI navnet og teksten for deg. Du kan også fjerne bakgrunnen med ett trykk." },
+  { icon: "search", tint: "bg-[hsl(var(--sun-soft))]", title: "Finn noe du liker", text: "På Utforsk ser du leker i nærheten. Trykk på en leke for å se mer, og på hjertet for å lagre den." },
+  { icon: "swap", tint: "bg-[hsl(var(--peach-soft))]", title: "Trykk «Bytt»", text: "Velg hvilken av dine leker du vil gi, og trykk «Send bytte!». Den andre familien får beskjed med en gang." },
+  { icon: "handshake", tint: "bg-[hsl(var(--sky-soft))]", title: "Møtes og bytt", text: "Når de sier ja, avtaler dere tid og sted i chatten. Møtes på et trygt, offentlig sted – gjerne med en voksen." },
+  { icon: "star", tint: "bg-[hsl(var(--sun-soft))]", title: "Gi en stjerne", text: "Etter byttet gir dere hverandre en vurdering. Da blir det tryggere for alle." },
 ];
 
 const FAQ = [
@@ -63,8 +64,8 @@ const HowItWorksPage = () => {
               viewport={{ once: true, margin: "-40px" }}
               transition={{ delay: i * 0.05 }}
             >
-              <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-3xl font-bold ${s.tint}`} aria-hidden="true">
-                {s.emoji}
+              <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${s.tint}`}>
+                <Icon3D name={s.icon} size={44} />
               </span>
               <div>
                 <p className="text-xs font-bold uppercase tracking-wide text-primary">Steg {i + 1}</p>
@@ -76,7 +77,7 @@ const HowItWorksPage = () => {
         </ol>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <Button onClick={() => navigate("/add")} className="h-14 rounded-full text-base font-extrabold">📸 Legg ut leke</Button>
+          <Button onClick={() => navigate("/add")} className="h-14 rounded-full text-base font-extrabold"><Icon3D name="camera" size={26} className="mr-1.5" /> Legg ut leke</Button>
           <Button variant="outline" onClick={() => { localStorage.setItem("forceProductTour", "1"); navigate("/"); }} className="h-14 rounded-full border-2 text-base font-bold">
             <MapPinned className="mr-1.5 h-5 w-5" /> Vis rundt
           </Button>
