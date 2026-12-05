@@ -26,6 +26,13 @@ import { playRetroHappySound } from "@/lib/soundEffects";
 import { AreaMapDialog } from "@/components/AreaMapDialog";
 import ProductTour from "@/components/ProductTour";
 import { useProductTour } from "@/hooks/useProductTour";
+import { motion } from "framer-motion";
+import { HelpCircle } from "lucide-react";
+import { Mascot } from "@/components/fun/Mascot";
+import { useAuth } from "@/contexts/AuthContext";
+
+// Pastel bubble colours for the category row.
+const BUBBLE_TINTS = ["hsl(var(--sun-soft))", "hsl(var(--sky-soft))", "hsl(var(--peach-soft))", "hsl(152 60% 90%)", "hsl(268 80% 94%)"];
 
 const SearchPage = () => {
   const { t } = useTranslation();
@@ -44,6 +51,7 @@ const SearchPage = () => {
   const [localFilters, setLocalFilters] = useState(filters);
 
   const { shouldShowTour, setShouldShowTour, markTourSeen } = useProductTour();
+  const { user } = useAuth();
 
   // Fetch logo from admin settings
   const { data: logoUrl } = useQuery({
@@ -370,9 +378,14 @@ const SearchPage = () => {
               )}
               <h1 className="text-[30px] leading-none font-extrabold tracking-tight">Utforsk</h1>
             </div>
-            <span className="app-header-muted text-[13px] shrink-0">
-              {isLoading ? 'Søker…' : `${listings.length} leker`}
-            </span>
+            <div className="flex items-center gap-1 shrink-0">
+              <span className="app-header-muted text-[13px]">
+                {isLoading ? 'Søker…' : `${listings.length} leker`}
+              </span>
+              <Button size="icon" variant="ghost" aria-label="Slik bytter du" onClick={() => navigate('/hjelp')} className="app-header-btn h-11 w-11 rounded-full bg-transparent">
+                <HelpCircle className="h-6 w-6" />
+              </Button>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
@@ -613,6 +626,57 @@ const SearchPage = () => {
 
       {/* Main Content */}
       <main className="flex-grow px-3 pt-4">
+        {!filters.query && filters.categories.length === 0 && (
+          <motion.section
+            className="relative mb-4 overflow-hidden rounded-[28px] bg-[hsl(var(--sun-soft))] p-4"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <span aria-hidden="true" className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-secondary/70" />
+            <span aria-hidden="true" className="absolute -bottom-12 right-16 h-24 w-24 rounded-full bg-[hsl(var(--sky-soft))]" />
+            <div className="relative flex items-center gap-3">
+              <Mascot size={84} mood="wave" />
+              <div className="min-w-0 flex-1">
+                <p className="text-xl font-extrabold leading-tight">Hei{user ? "" : " der"}! Hva vil du bytte i dag?</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Button onClick={() => navigate('/add')} className="h-11 rounded-full px-4 text-sm font-extrabold">📸 Legg ut leke</Button>
+                  <Button variant="outline" onClick={() => navigate('/hjelp')} className="h-11 rounded-full border-2 bg-card/70 px-4 text-sm font-bold">Slik gjør du</Button>
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {categories.length > 0 && (
+          <div className="-mx-3 mb-3 flex gap-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none]" role="list" aria-label="Kategorier">
+            {categories.map((c: any, i: number) => {
+              const active = filters.categories.includes(c.name);
+              return (
+                <motion.button
+                  key={c.id}
+                  type="button"
+                  role="listitem"
+                  aria-pressed={active}
+                  onClick={() => updateFilter('categories', active ? [] : [c.name])}
+                  className="flex w-[72px] shrink-0 flex-col items-center gap-1.5"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: Math.min(i, 10) * 0.03 }}
+                  whileTap={{ scale: 0.9 }}
+                >
+                  <span
+                    className={`grid h-16 w-16 place-items-center rounded-full text-3xl transition-shadow ${active ? "ring-[3px] ring-primary shadow-lg" : ""}`}
+                    style={{ background: BUBBLE_TINTS[i % BUBBLE_TINTS.length] }}
+                    aria-hidden="true"
+                  >
+                    {c.emoji || "🧸"}
+                  </span>
+                  <span className={`line-clamp-1 text-xs ${active ? "font-extrabold text-primary" : "font-semibold"}`}>{c.name}</span>
+                </motion.button>
+              );
+            })}
+          </div>
+        )}
         <div className="flex items-center justify-between gap-2 mb-3 px-1">
           <h2 className="text-xl font-extrabold">{filters.searchLocation ? 'I nærheten' : 'Nye leker'}</h2>
           {!filters.searchLocation && (
@@ -637,9 +701,14 @@ const SearchPage = () => {
           </div>
         ) : view === 'grid' ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-            {listings.map((listing) => (
-              <ToyCard
+            {listings.map((listing, idx) => (
+              <motion.div
                 key={listing.id}
+                initial={{ opacity: 0, y: 16, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ delay: Math.min(idx, 12) * 0.04, type: "spring", stiffness: 220, damping: 22 }}
+              >
+              <ToyCard
                 listing={listing}
                 onClick={() => {
                   setSelectedListingId(listing.id);
@@ -648,6 +717,7 @@ const SearchPage = () => {
                 showPrice={true}
                 userLocation={filters.searchLocation}
               />
+              </motion.div>
             ))}
           </div>
         ) : (
@@ -667,8 +737,9 @@ const SearchPage = () => {
         )}
 
         {!isLoading && listings.length === 0 && (
-          <div className="text-center py-12 space-y-4">
-            <p className="text-muted-foreground text-lg">Ingen resultater funnet</p>
+          <div className="text-center py-10 space-y-4">
+            <div className="mx-auto grid h-36 w-36 place-items-center rounded-full bg-[hsl(var(--peach-soft))]"><Mascot size={110} mood="wow" /></div>
+            <p className="text-xl font-extrabold">Fant ingen leker her</p>
             <p className="text-sm text-muted-foreground">
               Prøv å justere filtrene eller{' '}
               <button

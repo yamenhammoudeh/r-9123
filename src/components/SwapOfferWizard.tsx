@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import emptySwapIllustration from "@/assets/empty-swap-illustration.jpg";
 import { playRetroSuccessSound, playRetroHappySound } from "@/lib/soundEffects";
 import { useEffect, useRef } from "react";
+import { SwapCelebration } from "@/components/fun/SwapCelebration";
 
 interface SwapOfferWizardProps {
   open: boolean;
@@ -39,6 +40,8 @@ const SwapOfferWizard = ({
   const [message, setMessage] = useState("");
   const [viewingListingId, setViewingListingId] = useState<string | null>(null);
   const [showGoalAnimation, setShowGoalAnimation] = useState(false);
+  const [showExtras, setShowExtras] = useState(false);
+  const [celebrate, setCelebrate] = useState<{ give?: string; get?: string } | null>(null);
   const previousPercentageRef = useRef(0);
 
   // Fetch user's active listings
@@ -155,12 +158,10 @@ const SwapOfferWizard = ({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['offers-sent'] });
-      toast({
-        title: "Bytteforslag sendt!",
-        description: "Selgeren vil bli varslet om ditt forslag.",
-      });
+      const give = userListings.find(l => selectedListings.includes(l.id))?.images?.[0];
+      setCelebrate({ give, get: targetListing?.images?.[0] });
+      try { playRetroHappySound(); } catch { /* optional */ }
       handleClose();
-      navigate('/offers');
     },
     onError: (error: Error) => {
       toast({
@@ -176,6 +177,7 @@ const SwapOfferWizard = ({
     setSelectedListings([]);
     setCoinAmount(0);
     setMessage("");
+    setShowExtras(false);
     onOpenChange(false);
   };
 
@@ -237,23 +239,16 @@ const SwapOfferWizard = ({
   }, [percentageReached]);
 
   const enough = percentageReached >= 100;
-  const meterPct = targetPrice > 0 ? Math.min(((totalCoins + (step === 2 ? coinAmount : 0)) / targetPrice) * 100, 100) : 100;
+  const meterPct = targetPrice > 0 ? Math.min(((totalCoins + coinAmount) / targetPrice) * 100, 100) : 100;
 
   return (
+    <>
     <Dialog open={open} onOpenChange={(v) => v ? setStep(1) : handleClose()}>
       <DialogContent className="w-[96vw] max-w-lg h-[90vh] max-h-[90vh] p-0 gap-0 overflow-hidden rounded-[2rem] flex flex-col">
         {/* Header */}
         <DialogHeader className="px-5 pt-5 pb-3 space-y-3">
-          <DialogTitle className="text-xl font-bold text-center">Foreslå bytte</DialogTitle>
-          <div className="flex items-center justify-center gap-2">
-            {["Velg leker", "Send tilbud"].map((label, i) => (
-              <div key={label} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all",
-                step === i + 1 ? "bg-primary text-primary-foreground shadow-md" : step > i + 1 ? "bg-success/15 text-success" : "bg-muted text-muted-foreground")}>
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-background/30">{step > i + 1 ? <Check className="h-3 w-3" /> : i + 1}</span>
-                {label}
-              </div>
-            ))}
-          </div>
+          <DialogTitle className="text-2xl font-extrabold text-center">Bytt til deg «{listingTitle}» ⇄</DialogTitle>
+          <p className="text-center text-sm text-muted-foreground">Trykk på en leke du vil gi. Så trykker du «Send bytte!».</p>
         </DialogHeader>
 
         {/* Trade hero */}
@@ -284,7 +279,7 @@ const SwapOfferWizard = ({
                   <div className={cn("h-full rounded-full transition-all duration-500", meterPct >= 100 ? "bg-success" : "bg-gradient-to-r from-primary to-accent")} style={{ width: `${meterPct}%` }} />
                 </div>
                 <p className="mt-1.5 text-xs font-semibold text-center text-foreground">
-                  {meterPct >= 100 ? "🎉 Et rettferdig bytte!" : `${totalCoins + (step === 2 ? coinAmount : 0)} av ${targetPrice} 💰 – legg til flere leker eller mynter`}
+                  {meterPct >= 100 ? "🎉 Et rettferdig bytte!" : `${totalCoins + coinAmount} av ${targetPrice} 💰 – legg til flere leker eller mynter`}
                 </p>
               </div>
             )}
@@ -293,7 +288,7 @@ const SwapOfferWizard = ({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-4 py-3">
-          {step === 1 && (userListings.length === 0 ? (
+          {(userListings.length === 0 ? (
             <div className="flex flex-col items-center text-center gap-3 py-2">
               <div className="relative w-full max-w-xs">
                 <img src={emptySwapIllustration} alt="Ta bilde av leken din med mobilen" width={1024} height={768} className="w-full rounded-3xl shadow-lg animate-fade-in" />
@@ -308,7 +303,7 @@ const SwapOfferWizard = ({
             </div>
           ) : (
             <>
-              <p className="text-sm font-semibold mb-2">Trykk på lekene du vil gi 👇</p>
+              <p className="text-base font-extrabold mb-2">Hva vil du gi? 👇</p>
               <div className="grid grid-cols-2 gap-3">
                 {userListings.map((listing, i) => {
                   const isSelected = selectedListings.includes(listing.id);
@@ -331,8 +326,13 @@ const SwapOfferWizard = ({
             </>
           ))}
 
-          {step === 2 && (
-            <div className="space-y-5">
+          {userListings.length > 0 && !showExtras && (
+            <button type="button" onClick={() => setShowExtras(true)} className="mt-4 w-full min-h-12 rounded-2xl border-2 border-dashed border-border text-sm font-bold text-muted-foreground active:scale-[0.98]">
+              ＋ Legg til mynter eller en hilsen (valgfritt)
+            </button>
+          )}
+          {userListings.length > 0 && showExtras && (
+            <div className="space-y-5 mt-4">
               <div>
                 <p className="text-sm font-semibold mb-2">Vil du legge til mynter? <span className="text-muted-foreground font-normal">(valgfritt)</span></p>
                 <div className="flex items-center gap-3 rounded-3xl bg-muted/60 p-3">
@@ -363,14 +363,9 @@ const SwapOfferWizard = ({
         {/* Footer */}
         {userListings.length > 0 && (
           <div className="border-t border-border bg-background/95 backdrop-blur px-4 py-3 flex gap-2">
-            {step === 2 && <Button variant="outline" onClick={() => setStep(1)} className="h-14 rounded-2xl px-5 text-base"><ArrowLeft className="h-5 w-5" /></Button>}
-            {step === 1
-              ? <Button onClick={() => setStep(2)} disabled={selectedListings.length === 0} className="flex-1 h-14 rounded-2xl text-base font-bold shadow-lg">
-                  {selectedListings.length === 0 ? "Velg minst én leke" : <>Neste ({selectedListings.length}) <ArrowRight className="ml-2 h-5 w-5" /></>}
-                </Button>
-              : <Button onClick={handleSubmit} disabled={createOfferMutation.isPending} className="flex-1 h-14 rounded-2xl text-base font-bold shadow-lg">
-                  {createOfferMutation.isPending ? "Sender…" : <>Send tilbud 🚀</>}
-                </Button>}
+            <Button onClick={handleSubmit} disabled={selectedListings.length === 0 || createOfferMutation.isPending} className="flex-1 h-14 rounded-full text-lg font-extrabold shadow-lg">
+              {createOfferMutation.isPending ? "Sender…" : selectedListings.length === 0 ? "Trykk på en leke først 👆" : <>Send bytte! 🚀</>}
+            </Button>
           </div>
         )}
       </DialogContent>
@@ -452,6 +447,14 @@ const SwapOfferWizard = ({
         </DialogContent>
       </Dialog>
     </Dialog>
+    <SwapCelebration
+      open={!!celebrate}
+      giveImage={celebrate?.give}
+      getImage={celebrate?.get}
+      onPrimary={() => { setCelebrate(null); navigate('/offers'); }}
+      onSecondary={() => { setCelebrate(null); navigate('/'); }}
+    />
+    </>
   );
 };
 

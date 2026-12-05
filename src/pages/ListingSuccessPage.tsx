@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Mascot } from "@/components/fun/Mascot";
+import { Confetti } from "@/components/fun/Confetti";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -76,26 +78,26 @@ const ListingSuccessPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white pb-20 flex items-center justify-center p-4">
-      <Card className="max-w-md w-full p-6 space-y-6 border-none shadow-xl">
-        {/* Success Icon */}
+    <div className="min-h-screen bg-background pb-20 flex items-center justify-center p-4">
+      <Confetti />
+      <Card className="max-w-md w-full p-6 space-y-6 border-none shadow-none bg-transparent">
         <div className="flex justify-center">
-          <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center">
-            <Check className="w-12 h-12 text-green-600" />
+          <div className="grid h-44 w-44 place-items-center rounded-full bg-[hsl(var(--sun-soft))]">
+            <Mascot size={136} mood="wow" />
           </div>
         </div>
 
         {/* Success Message */}
         <div className="text-center space-y-2">
-          <h1 className="text-2xl font-bold text-green-900">Produktet er lagt ut! 🎉</h1>
+          <h1 className="text-3xl font-extrabold">Hurra! Leken er lagt ut! 🎉</h1>
           <p className="text-sm text-muted-foreground">
-            Din annonse er nå synlig for alle brukere
+            Nå kan andre familier se den og foreslå et bytte. Vi sier fra når noen spør!
           </p>
         </div>
 
         {/* Listing Preview */}
         {listing && (
-          <Card className="p-4 bg-gradient-to-br from-blue-50 to-purple-50">
+          <Card className="p-4 rounded-[24px] bg-[hsl(var(--sky-soft))] border-none">
             <div className="flex gap-3">
               {listing.images?.[0] && (
                 <img
@@ -115,12 +117,12 @@ const ListingSuccessPage = () => {
         )}
 
         {/* Referral Info */}
-        <Card className="p-4 bg-gradient-to-br from-yellow-50 to-orange-50 border-yellow-200">
+        <Card className="p-4 rounded-[24px] bg-[hsl(var(--peach-soft))] border-none">
           <div className="flex gap-2">
             <img src={coinIcon} alt="Coin" className="w-8 h-8" />
             <div className="flex-1">
-              <h3 className="font-bold text-sm text-yellow-900">Tjen coins ved å dele! 💰</h3>
-              <p className="text-xs text-yellow-800 mt-1">
+              <h3 className="font-bold text-sm ">Tjen mynter ved å dele! 💰</h3>
+              <p className="text-xs text-muted-foreground mt-1">
                 Når noen registrerer seg via din link får dere begge <span className="font-bold">10 coins</span>!
               </p>
             </div>

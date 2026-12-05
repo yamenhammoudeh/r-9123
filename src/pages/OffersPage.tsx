@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Mascot } from "@/components/fun/Mascot";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SwapOfferDetailDialog from "@/components/SwapOfferDetailDialog";
 import {
@@ -420,17 +421,20 @@ const OffersPage = () => {
       animate={{ opacity: 1 }}
       className="text-center py-12"
     >
-      <div className="w-20 h-20 mx-auto mb-4 bg-primary/10 rounded-full flex items-center justify-center">
-        <Package className="h-10 w-10 text-primary" />
+      <div className="mx-auto mb-3 grid h-40 w-40 place-items-center rounded-full bg-[hsl(var(--sky-soft))]">
+        <Mascot size={120} mood={type === 'received' ? "happy" : "wave"} />
       </div>
-      <h3 className="text-lg font-semibold mb-2">
-        {type === 'received' ? 'Ingen innkommende forslag' : 'Ingen utgående forslag'}
+      <h3 className="text-xl font-extrabold mb-2">
+        {type === 'received' ? 'Ingen har spurt ennå' : 'Du har ikke sendt noe ennå'}
       </h3>
-      <p className="text-sm text-muted-foreground">
-        {type === 'received' 
-          ? 'Du har ikke mottatt noen forslag ennå'
-          : 'Du har ikke sendt noen forslag ennå'}
+      <p className="text-sm text-muted-foreground mb-5 max-w-xs mx-auto">
+        {type === 'received'
+          ? 'Legg ut flere leker, så får du flere bytteforslag! 📸'
+          : 'Finn en leke du liker og trykk «Bytt». Det tar bare et øyeblikk! ⇄'}
       </p>
+      <Button onClick={() => navigate(type === 'received' ? '/add' : '/')} className="h-12 rounded-full px-6 font-extrabold">
+        {type === 'received' ? '📸 Legg ut en leke' : '🔍 Finn leker'}
+      </Button>
     </motion.div>
   );
 

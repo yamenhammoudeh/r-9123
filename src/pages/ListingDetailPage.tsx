@@ -363,7 +363,7 @@ const ListingDetailPage = () => {
               )}
               
               <Button 
-                className="flex-1 h-11 text-base font-semibold"
+                className="flex-1 h-14 rounded-full text-lg font-extrabold shadow-lg"
                 onClick={() => {
                   if (!user) {
                     navigate('/auth');
@@ -374,7 +374,7 @@ const ListingDetailPage = () => {
                 disabled={user?.id === listing.user_id}
               >
                 <ArrowLeftRight className="h-5 w-5 mr-2" />
-                Bytte
+                Bytt!
               </Button>
             </div>
 

@@ -16,6 +16,13 @@ export const useProductTour = () => {
     }
   }, []);
 
+  // Started from the first-run intro ("Vis meg rundt") or the help page.
+  useEffect(() => {
+    const start = () => setShouldShowTour(true);
+    window.addEventListener("lekebytte:start-tour", start);
+    return () => window.removeEventListener("lekebytte:start-tour", start);
+  }, []);
+
   // Fetch tour status
   const { data: profile, isLoading } = useQuery({
     queryKey: ['product-tour-status', user?.id],
@@ -65,7 +72,8 @@ export const useProductTour = () => {
   });
 
   useEffect(() => {
-    if (!isLoading && profile && !profile.has_seen_product_tour) {
+    // Only auto-start after the first-run intro has been seen (the intro explains the basics first).
+    if (!isLoading && profile && !profile.has_seen_product_tour && localStorage.getItem("lekebytte-intro-seen-v1") === "1") {
       // Delay tour start by 1 second to let the page load
       const timer = setTimeout(() => {
         setShouldShowTour(true);

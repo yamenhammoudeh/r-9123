@@ -474,20 +474,20 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
               Legg i kurv
             </Button>
           ) : (
-            <Button variant="outline" className="h-11 gap-2" onClick={handleChatClick}>
+            <Button variant="outline" className="h-12 gap-2 rounded-full border-2 font-bold" onClick={handleChatClick}>
               <MessageCircle className="h-5 w-5" />
               Spør eieren
             </Button>
           )}
           <Button
-            className="h-11 gap-2"
+            className="h-12 gap-2 rounded-full text-base font-extrabold"
             onClick={(e) => {
               e.stopPropagation();
               handleSwapClick();
             }}
           >
             <ArrowLeftRight className="h-5 w-5" />
-            Foreslå bytte
+            Bytt!
           </Button>
         </div>
 

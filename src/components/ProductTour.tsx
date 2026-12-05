@@ -33,7 +33,7 @@ const ProductTour = ({ onComplete }: ProductTourProps) => {
         {
           popover: {
             title: '👋',
-            description: '<div class="tour-content"><h2>Velkommen til ByttePortalen</h2><p>Lær å bytte leker på ett minutt</p></div>',
+            description: '<div class="tour-content"><h2>Velkommen til Lekebytte</h2><p>Lær å bytte leker på ett minutt</p></div>',
           }
         },
         {

@@ -17,6 +17,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import UnauthenticatedRoute from "./components/UnauthenticatedRoute";
 import Home from "./pages/Home";
 import SearchPage from "./pages/SearchPage";
+import HowItWorksPage from "./pages/HowItWorksPage";
 import AddListingPage from "./pages/AddListingPage";
 import EditListingPage from "./pages/EditListingPage";
 import MessagesPage from "./pages/MessagesPage";
@@ -139,6 +140,7 @@ const App = () => (
             
             <Route path="/" element={<MobileLayout />}>
               <Route index element={<SearchPage />} />
+              <Route path="/hjelp" element={<HowItWorksPage />} />
             </Route>
 
             <Route element={<ProtectedRoute><MobileLayout /></ProtectedRoute>}>

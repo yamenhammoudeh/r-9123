@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import BottomNav from "./BottomNav";
 import PageTransition from "./PageTransition";
+import { FirstRunIntro } from "./fun/FirstRunIntro";
 
 const MobileLayout = () => {
   return (
@@ -11,6 +12,7 @@ const MobileLayout = () => {
         </PageTransition>
       </main>
       <BottomNav />
+      <FirstRunIntro onStartTour={() => setTimeout(() => window.dispatchEvent(new Event("lekebytte:start-tour")), 300)} />
     </div>
   );
 };

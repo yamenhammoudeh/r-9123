@@ -223,6 +223,14 @@ body.mobile-app::before {
   margin-left: -9px; border-radius: 999px; background: hsl(var(--tab-indicator));
 }
 .app-tab-active > span:first-child { padding-bottom: 2px; }
+.app-tab-active svg { animation: app-tab-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes app-tab-pop { 0% { transform: scale(0.75); } 100% { transform: scale(1); } }
+.app-add-control { position: relative; }
+.app-add-control::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 999px;
+  border: 3px solid hsl(var(--primary) / 0.45); animation: app-add-pulse 2.4s ease-out infinite; pointer-events: none;
+}
+@keyframes app-add-pulse { 0% { transform: scale(0.9); opacity: 0.9; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
 h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
 .app-header {
   background: hsl(var(--header-bg)); color: hsl(var(--header-fg));
