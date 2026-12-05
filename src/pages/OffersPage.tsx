@@ -205,7 +205,7 @@ const OffersPage = () => {
         title: "Godtatt!",
         description: "Tilbudet er godtatt",
       });
-      navigate(`/arrange-meeting?offerId=${offerId}`);
+      navigate(`/arrange-meeting/${offerId}`);
     },
   });
 
@@ -294,125 +294,142 @@ const OffersPage = () => {
     return R * c;
   };
 
+  const STATUS: Record<string, { label: string; cls: string }> = {
+    pending: { label: "Venter på svar", cls: "bg-[hsl(var(--sun-soft))] text-foreground" },
+    accepted: { label: "Godtatt", cls: "bg-[hsl(152_60%_90%)] text-[hsl(152_55%_25%)]" },
+    rejected: { label: "Avslått", cls: "bg-muted text-muted-foreground" },
+    cancelled: { label: "Avbrutt", cls: "bg-muted text-muted-foreground" },
+    archived: { label: "Arkivert", cls: "bg-muted text-muted-foreground" },
+  };
+
+  const timeAgo = (iso: string) => {
+    const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (m < 1) return "nå";
+    if (m < 60) return `${m} min siden`;
+    const h = Math.round(m / 60);
+    if (h < 24) return `${h} t siden`;
+    const d = Math.round(h / 24);
+    return d === 1 ? "i går" : `${d} dager siden`;
+  };
+
+  /** One toy (or a small stack of toys) on a swap card. */
+  const ToyTile = ({ label, images, title, extra }: { label: string; images: string[]; title: string; extra?: number }) => (
+    <div className="min-w-0 flex-1">
+      <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <div className="relative aspect-square overflow-hidden rounded-[20px] bg-muted">
+        <img src={images[0] || "/placeholder.svg"} alt="" className="h-full w-full object-cover" />
+        {extra && extra > 0 ? (
+          <span className="absolute bottom-2 right-2 rounded-full bg-card/95 px-2 py-0.5 text-xs font-bold shadow">+{extra}</span>
+        ) : null}
+      </div>
+      <p className="mt-1.5 line-clamp-1 text-sm font-bold">{title}</p>
+    </div>
+  );
+
   const OfferCard = ({ offer, isSent }: { offer: OfferWithDetails; isSent: boolean }) => {
     const profile = isSent ? offer.to_user : offer.from_user;
-    const isExpired = new Date(offer.expires_at) < new Date();
-    const isPending = offer.status === 'pending';
+    const isExpired = offer.expires_at && new Date(offer.expires_at) < new Date();
+    const isPending = offer.status === "pending" && !isExpired;
     const isNew = !isSent && !offer.viewed;
+    const status = isExpired && offer.status === "pending" ? { label: "Utløpt", cls: "bg-muted text-muted-foreground" } : STATUS[offer.status] || STATUS.pending;
+
+    // Their toys in the offer vs. the toy the offer is about.
+    const offeredToys = (offer.offer_items || []).map((it: any) => it.listings).filter(Boolean);
+    const offeredImages = offeredToys.map((l: any) => l.images?.[0]).filter(Boolean);
+    const offeredTitle = offeredToys.length > 1 ? `${offeredToys[0].title} + ${offeredToys.length - 1}` : offeredToys[0]?.title || (offer.coin_amount ? `${offer.coin_amount} mynter` : "Tilbud");
+    const target = { images: offer.listings?.images || [], title: offer.listings?.title || "Leke" };
+    const give = isSent ? { images: offeredImages, title: offeredTitle, extra: offeredToys.length - 1 } : { ...target, extra: 0 };
+    const get = isSent ? { ...target, extra: 0 } : { images: offeredImages, title: offeredTitle, extra: offeredToys.length - 1 };
+    const first = profile?.full_name?.split(" ")[0] || "Noen";
 
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
+      <motion.article
+        layout
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        transition={{ duration: 0.2 }}
+        exit={{ opacity: 0, scale: 0.96 }}
+        transition={{ type: "spring", stiffness: 260, damping: 26 }}
         onClick={() => handleOfferClick(offer, isSent ? "sent" : "received")}
-        className="cursor-pointer"
+        className={`relative cursor-pointer rounded-[28px] bg-card p-4 shadow-[0_2px_10px_hsl(var(--foreground)/0.06)] ring-1 transition-shadow active:scale-[0.99] ${isNew ? "ring-2 ring-primary" : "ring-border/60"}`}
       >
-        <Card className="overflow-hidden hover:shadow-lg transition-all relative">
-          {isNew && (
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              className="absolute -top-2 -right-2 z-10"
-            >
-              <Badge className="bg-gradient-to-r from-pink-500 to-purple-500 text-white font-bold animate-pulse shadow-lg">
-                NY
-              </Badge>
-            </motion.div>
-          )}
-          <CardContent className="p-4">
-            <div className="flex items-start gap-3">
-              <Avatar className="h-12 w-12 border-2 border-primary/20">
-                <AvatarImage src={profile?.avatar_url} />
-                <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-                  {profile?.full_name?.[0]}
-                </AvatarFallback>
-              </Avatar>
+        {/* Who + status */}
+        <header className="mb-3 flex items-center gap-3">
+          <Avatar className="h-10 w-10">
+            <AvatarImage src={profile?.avatar_url} />
+            <AvatarFallback className="bg-[hsl(var(--sky-soft))] font-bold text-foreground">{first[0]}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-extrabold">
+              {isSent ? `Til ${first}` : first}
+              {isNew && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 align-middle text-[10px] font-bold uppercase text-primary-foreground">Ny</span>}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              {timeAgo(offer.created_at)}{profile?.location ? ` · ${profile.location}` : ""}
+            </p>
+          </div>
+          <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${status.cls}`}>{status.label}</span>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+              <Button size="icon" variant="ghost" aria-label="Flere valg" className="-mr-2 h-10 w-10 rounded-full">
+                <MoreVertical className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+              {isSent && isPending && (
+                <>
+                  <DropdownMenuItem onClick={() => cancelMutation.mutate(offer.id)}>
+                    <X className="mr-2 h-4 w-4" /> Trekk tilbake
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              )}
+              <DropdownMenuItem onClick={() => archiveMutation.mutate(offer.id)}>
+                <Archive className="mr-2 h-4 w-4" /> Arkiver
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setDeleteOfferId(offer.id)} className="text-destructive focus:text-destructive">
+                <Trash2 className="mr-2 h-4 w-4" /> Slett
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </header>
 
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <p className="font-semibold text-sm truncate">{profile?.full_name}</p>
-                  {getStatusBadge(offer.status)}
-                  {isExpired && isPending && (
-                    <Badge variant="destructive" className="text-xs">Utløpt</Badge>
-                  )}
-                </div>
+        {/* The swap: you give ⇄ you get */}
+        <div className="flex items-center gap-3">
+          <ToyTile label="Du gir" images={give.images} title={give.title} extra={give.extra} />
+          <div className="mt-3 grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[hsl(var(--sun-soft))] shadow-sm">
+            <Icon3D name="swap" size={30} />
+          </div>
+          <ToyTile label="Du får" images={get.images} title={get.title} extra={get.extra} />
+        </div>
 
-                <div className="flex items-center gap-2 mb-2 text-xs text-muted-foreground">
-                  {getOfferTypeIcon(offer.offer_type)}
-                  <span className="capitalize">{offer.offer_type === 'swap' ? 'Bytte' : offer.offer_type === 'coins' ? 'Coins' : 'Gratis'}</span>
-                  <span>•</span>
-                  <Clock className="h-3 w-3" />
-                  <span>{new Date(offer.created_at).toLocaleDateString('nb-NO')}</span>
-                </div>
+        {offer.coin_amount > 0 && offeredToys.length > 0 && (
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[hsl(var(--sun-soft))] px-3 py-1 text-xs font-bold">
+            <Icon3D name="coin" size={16} /> {isSent ? "Du legger til" : "Pluss"} {offer.coin_amount} mynter
+          </p>
+        )}
 
-                {profile?.location && (
-                  <p className="text-xs text-muted-foreground mb-2">
-                    📍 {profile.location}
-                    {userLocation && offer.listings?.latitude && offer.listings?.longitude && (
-                      <> · {Math.round(calculateDistance(
-                        userLocation.lat,
-                        userLocation.lng,
-                        parseFloat(offer.listings.latitude),
-                        parseFloat(offer.listings.longitude)
-                      ))} km unna</>
-                    )}
-                  </p>
-                )}
+        {offer.message && (
+          <p className="mt-3 line-clamp-2 rounded-2xl bg-muted px-3 py-2 text-sm text-muted-foreground">«{offer.message}»</p>
+        )}
 
-                <div className="flex items-center gap-2">
-                  <img 
-                    src={offer.listings?.images?.[0] || '/placeholder.svg'} 
-                    alt={offer.listings?.title}
-                    className="w-12 h-12 object-cover rounded-md"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium truncate">{offer.listings?.title}</p>
-                    {offer.offer_items && offer.offer_items.length > 0 && (
-                      <p className="text-xs text-muted-foreground">
-                        {offer.offer_items.length} leke{offer.offer_items.length > 1 ? 'r' : ''}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                    <Button size="sm" variant="ghost" className="h-8 w-8 p-0">
-                      <MoreVertical className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {isSent && isPending && (
-                      <>
-                        <DropdownMenuItem onClick={() => cancelMutation.mutate(offer.id)}>
-                          <X className="h-4 w-4 mr-2" />
-                          Avbryt tilbud
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                      </>
-                    )}
-                    <DropdownMenuItem onClick={() => archiveMutation.mutate(offer.id)}>
-                      <Archive className="h-4 w-4 mr-2" />
-                      Arkiver
-                    </DropdownMenuItem>
-                    <DropdownMenuItem 
-                      onClick={() => setDeleteOfferId(offer.id)}
-                      className="text-destructive focus:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      Slett
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
+        {/* One clear next step */}
+        {!isSent && isPending ? (
+          <div className="mt-4 grid grid-cols-[1fr_1.5fr] gap-2" onClick={(e) => e.stopPropagation()}>
+            <Button variant="outline" onClick={() => declineMutation.mutate(offer.id)} disabled={declineMutation.isPending} className="h-12 rounded-full border-2 font-bold">
+              Nei takk
+            </Button>
+            <Button onClick={() => acceptMutation.mutate(offer.id)} disabled={acceptMutation.isPending} className="h-12 rounded-full text-base font-extrabold">
+              Godta byttet
+            </Button>
+          </div>
+        ) : offer.status === "accepted" ? (
+          <Button onClick={(e) => { e.stopPropagation(); navigate(`/arrange-meeting/${offer.id}`); }} className="mt-4 h-12 w-full rounded-full text-base font-extrabold">
+            <Icon3D name="handshake" size={24} className="mr-2" /> Avtal møte
+          </Button>
+        ) : isSent && isPending ? (
+          <p className="mt-3 text-center text-xs text-muted-foreground">Vi sier fra når {first} svarer.</p>
+        ) : null}
+      </motion.article>
     );
   };
 
@@ -445,7 +462,7 @@ const OffersPage = () => {
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="max-w-md w-full">
           <CardContent className="p-6 text-center">
-            <h2 className="text-xl font-semibold mb-2">Logg inn først! 🎮</h2>
+            <h2 className="text-xl font-extrabold mb-2">Logg inn først</h2>
             <p className="text-muted-foreground mb-4">Du må være logget inn for å se forslag</p>
             <Button onClick={() => navigate('/auth')}>
               Logg inn
@@ -492,29 +509,20 @@ const OffersPage = () => {
                 )}
               </TabsTrigger>
             </TabsList>
-            <Select value={sortBy} onValueChange={(v) => setSortBy(v as 'date' | 'type')}>
-              <SelectTrigger aria-label="Sorter" className="app-header-chip w-[110px] h-10 rounded-full text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="date">Dato</SelectItem>
-                <SelectItem value="type">Type</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
         </div>
       </header>
 
       <div className="container px-4 py-4">
           {getNewOffersCount(activeReceived) > 0 && (
-            <p className="mb-3 text-sm font-semibold">{getNewOffersCount(activeReceived)} nye forslag venter på svar fra deg</p>
+            <p className="mb-3 flex items-center gap-2 text-sm font-bold"><Icon3D name="gift" size={22} /> {getNewOffersCount(activeReceived)} nye bytteforslag til deg</p>
           )}
           <TabsContent value="received" className="mt-0">
             <AnimatePresence mode="wait">
               {sortedReceived.length === 0 ? (
                 <EmptyState key="empty-received" type="received" />
               ) : (
-                <div key="content-received" className="space-y-3">
+                <div key="content-received" className="space-y-4">
                   {sortedReceived.map((offer) => (
                     <OfferCard key={offer.id} offer={offer} isSent={false} />
                   ))}
@@ -528,7 +536,7 @@ const OffersPage = () => {
               {sortedSent.length === 0 ? (
                 <EmptyState key="empty-sent" type="sent" />
               ) : (
-                <div key="content-sent" className="space-y-3">
+                <div key="content-sent" className="space-y-4">
                   {sortedSent.map((offer) => (
                     <OfferCard key={offer.id} offer={offer} isSent={true} />
                   ))}
