@@ -36,24 +36,50 @@ serve(async (req) => {
     if (!bytes.length) return json({ error: 'Bilde mangler' }, 400);
     if (bytes.length > MAX_BYTES) return json({ error: 'Bildet er for stort' }, 413);
 
-    const resp = await fetch(`${OLLAMA_URL}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: MODEL,
-        stream: true,
-        format: 'json',
-        keep_alive: '30m',
-        options: { temperature: 0.3, num_predict: 260 },
-        messages: [{ role: 'user', content: PROMPT, images: [encode(bytes)] }],
-      }),
+    const body = JSON.stringify({
+      model: MODEL,
+      stream: true,
+      format: 'json',
+      keep_alive: '30m',
+      options: { temperature: 0.3, num_predict: 260 },
+      messages: [{ role: 'user', content: PROMPT, images: [encode(bytes)] }],
     });
-    if (!resp.ok || !resp.body) {
-      console.error('ollama error', resp.status, (await resp.text()).slice(0, 300));
-      return json({ error: `Beskrivelse feilet (${resp.status})` }, 502);
-    }
-    // NDJSON stream: one {"message":{"content":"..."},"done":false} per token.
-    return new Response(resp.body, { headers: { ...corsHeaders, 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store' } });
+
+    // Answer at once and send a small heartbeat line every 5 s until the model starts writing,
+    // so the gateway (60 s idle timeout) never cuts slow CPU inference.
+    const enc = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        const beat = setInterval(() => controller.enqueue(enc.encode('{"heartbeat":true}
+')), 5000);
+        try {
+          const resp = await fetch(`${OLLAMA_URL}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+          if (!resp.ok || !resp.body) {
+            const text = (await resp.text()).slice(0, 300);
+            console.error('ollama error', resp.status, text);
+            controller.enqueue(enc.encode(JSON.stringify({ error: `Beskrivelse feilet (${resp.status})` }) + '
+'));
+          } else {
+            const reader = resp.body.getReader();
+            for (;;) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              controller.enqueue(value);
+            }
+          }
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : 'Ukjent feil';
+          console.error('describe-toy stream error:', msg);
+          const unreachable = /connect|dns|refused|lookup/i.test(msg);
+          controller.enqueue(enc.encode(JSON.stringify({ error: unreachable ? 'Beskrivelses-tjenesten på serveren svarer ikke' : msg }) + '
+'));
+        } finally {
+          clearInterval(beat);
+          controller.close();
+        }
+      },
+    });
+    return new Response(stream, { headers: { ...corsHeaders, 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('describe-toy error:', error);
     const msg = error instanceof Error ? error.message : 'Ukjent feil';
