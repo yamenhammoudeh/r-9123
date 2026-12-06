@@ -50,15 +50,14 @@ serve(async (req) => {
     const enc = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
-        const beat = setInterval(() => controller.enqueue(enc.encode('{"heartbeat":true}
-')), 5000);
+        const NL = String.fromCharCode(10);
+        const beat = setInterval(() => controller.enqueue(enc.encode('{"heartbeat":true}' + NL)), 5000);
         try {
           const resp = await fetch(`${OLLAMA_URL}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
           if (!resp.ok || !resp.body) {
             const text = (await resp.text()).slice(0, 300);
             console.error('ollama error', resp.status, text);
-            controller.enqueue(enc.encode(JSON.stringify({ error: `Beskrivelse feilet (${resp.status})` }) + '
-'));
+            controller.enqueue(enc.encode(JSON.stringify({ error: `Beskrivelse feilet (${resp.status})` }) + NL));
           } else {
             const reader = resp.body.getReader();
             for (;;) {
@@ -71,8 +70,7 @@ serve(async (req) => {
           const msg = e instanceof Error ? e.message : 'Ukjent feil';
           console.error('describe-toy stream error:', msg);
           const unreachable = /connect|dns|refused|lookup/i.test(msg);
-          controller.enqueue(enc.encode(JSON.stringify({ error: unreachable ? 'Beskrivelses-tjenesten på serveren svarer ikke' : msg }) + '
-'));
+          controller.enqueue(enc.encode(JSON.stringify({ error: unreachable ? 'Beskrivelses-tjenesten på serveren svarer ikke' : msg }) + NL));
         } finally {
           clearInterval(beat);
           controller.close();
