@@ -154,7 +154,7 @@ const HomePage = () => {
           </button>
         </div>
         {isLoading ? (
-          <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-[92px] animate-pulse rounded-[20px] bg-muted" />)}</div>
+          <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-[174px] animate-pulse rounded-[32px] bg-muted" />)}</div>
         ) : shown.length === 0 ? (
           <p className="py-8 text-center text-muted-foreground">Ingen leker her ennå.</p>
         ) : (

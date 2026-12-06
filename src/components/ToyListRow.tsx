@@ -73,18 +73,18 @@ export function ToyListRow({ toy, index = 0, onOpen }: { toy: RowToy; index?: nu
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 10) * 0.035 }}
-      className="group flex cursor-pointer items-center gap-4 border-b border-border/70 py-4 last:border-b-0 active:bg-muted/50"
+      className="group flex cursor-pointer items-center gap-3.5 border-b border-border/70 py-4 last:border-b-0 active:bg-muted/50"
     >
       <div
-        className="relative h-[116px] w-[116px] shrink-0 rounded-[26px] p-[5px] shadow-[0_10px_24px_-6px_rgba(16,24,48,0.28),0_2px_6px_rgba(16,24,48,0.08)] ring-1 ring-black/5 transition-transform duration-300 group-hover:-rotate-1"
+        className="relative h-[174px] w-[174px] shrink-0 rounded-[32px] p-[6px] shadow-[0_10px_24px_-6px_rgba(16,24,48,0.28),0_2px_6px_rgba(16,24,48,0.08)] ring-1 ring-black/5 transition-transform duration-300 group-hover:-rotate-1"
         style={{ background: TINTS[index % TINTS.length] }}
       >
-        <div className="h-full w-full overflow-hidden rounded-[21px] border-[3px] border-white bg-white">
+        <div className="h-full w-full overflow-hidden rounded-[26px] border-[3px] border-white bg-white">
           <img src={toy.images?.[0] || "/placeholder.svg"} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
         </div>
       </div>
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 text-[17px] font-extrabold leading-snug">{toy.title}</p>
+        <p className="line-clamp-3 text-[17px] font-extrabold leading-snug">{toy.title}</p>
         {sub && <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{sub}</p>}
         <p className="mt-1 text-[15px] font-extrabold">{toy.listing_type ? TYPE[toy.listing_type] || "Til bytte" : "Til bytte"}</p>
       </div>
@@ -94,9 +94,9 @@ export function ToyListRow({ toy, index = 0, onOpen }: { toy: RowToy; index?: nu
         onClick={toggle}
         aria-pressed={liked}
         aria-label={liked ? `Fjern ${toy.title} fra likte` : `Lik ${toy.title}`}
-        className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-full shadow-sm transition-colors", liked ? "bg-[#FF4D6D] text-white" : "bg-secondary text-secondary-foreground")}
+        className={cn("grid h-11 w-11 shrink-0 self-center place-items-center rounded-full shadow-sm transition-colors", liked ? "bg-[#FF4D6D] text-white" : "bg-secondary text-secondary-foreground")}
       >
-        <Heart className={cn("h-6 w-6", liked && "fill-current")} strokeWidth={2.5} />
+        <Heart className={cn("h-5 w-5", liked && "fill-current")} strokeWidth={2.5} />
       </motion.button>
     </motion.div>
   );
