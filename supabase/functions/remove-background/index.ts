@@ -11,8 +11,8 @@ const corsHeaders = {
 };
 
 const REMBG_URL = Deno.env.get('REMBG_URL') || 'http://lekebytte-rembg:7000';
-// birefnet-general-lite: much cleaner cut-outs of objects than isnet/u2net, still OK on CPU.
-const MODEL = Deno.env.get('REMBG_MODEL') || 'birefnet-general-lite';
+// isnet-general-use: clean cut-outs on CPU within the 2 GB rembg container (birefnet runs out of memory there).
+const MODEL = Deno.env.get('REMBG_MODEL') || 'isnet-general-use';
 const ALLOWED_MODELS = ['birefnet-general-lite', 'birefnet-general', 'isnet-general-use', 'u2net'];
 const MAX_BYTES = 12 * 1024 * 1024;
 
