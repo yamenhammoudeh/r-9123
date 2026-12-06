@@ -168,9 +168,7 @@ const AuthPage = () => {
       <Card className="app-auth-card w-full max-w-md shadow-2xl border-border/60 bg-card/95 backdrop-blur relative z-10 overflow-hidden">
         {/* Hero header */}
         <div className="app-auth-heading relative px-6 pt-8 pb-6 text-center bg-gradient-to-b from-primary/10 to-transparent">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center shadow-lg shadow-primary/30 mb-4">
-            <Sparkles className="w-8 h-8 text-primary-foreground" />
-          </div>
+          <img src="/icon-192.png" alt="Lekebytte" className="mx-auto mb-4 h-20 w-20 rounded-[22px] shadow-lg" />
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
             {isSignup ? "Opprett kontoen din" : "Velkommen tilbake"}
           </h1>

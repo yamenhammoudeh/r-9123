@@ -74,7 +74,7 @@ const LikedPage = () => {
             <div className="grid h-40 w-40 place-items-center rounded-full bg-[hsl(var(--peach-soft))]"><Mascot size={120} mood="wink" /></div>
             <h2 className="text-2xl font-extrabold">Ingen likte leker ennå</h2>
             <p className="text-muted-foreground">Sveip til høyre på leker du liker, så havner de her.</p>
-            <Button onClick={() => navigate("/")} className="mt-1 h-12 rounded-full px-6 font-extrabold">Begynn å sveipe</Button>
+            <Button onClick={() => navigate("/sveip")} className="mt-1 h-12 rounded-full px-6 font-extrabold">Begynn å sveipe</Button>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">

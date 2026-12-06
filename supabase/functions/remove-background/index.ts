@@ -11,8 +11,9 @@ const corsHeaders = {
 };
 
 const REMBG_URL = Deno.env.get('REMBG_URL') || 'http://lekebytte-rembg:7000';
-// isnet-general-use: clean edges on objects/toys and fast enough on CPU.
-const MODEL = Deno.env.get('REMBG_MODEL') || 'isnet-general-use';
+// birefnet-general-lite: much cleaner cut-outs of objects than isnet/u2net, still OK on CPU.
+const MODEL = Deno.env.get('REMBG_MODEL') || 'birefnet-general-lite';
+const ALLOWED_MODELS = ['birefnet-general-lite', 'birefnet-general', 'isnet-general-use', 'u2net'];
 const MAX_BYTES = 12 * 1024 * 1024;
 
 const json = (body: unknown, status = 200) =>
@@ -33,7 +34,10 @@ serve(async (req) => {
 
     const fd = new FormData();
     fd.append('file', photo, type.includes('png') ? 'toy.png' : 'toy.jpg');
-    fd.append('model', MODEL);
+    // ?model= lets us compare models without redeploying.
+    const asked = new URL(req.url).searchParams.get('model') || '';
+    fd.append('model', ALLOWED_MODELS.includes(asked) ? asked : MODEL);
+    fd.append('ppm', 'true'); // post-process mask: smoother, cleaner edges
 
     const resp = await fetch(`${REMBG_URL}/api/remove`, { method: 'POST', body: fd });
     if (!resp.ok || !resp.body) {

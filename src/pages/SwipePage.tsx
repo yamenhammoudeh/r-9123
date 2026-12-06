@@ -248,8 +248,8 @@ const SwipePage = () => {
           <Button size="icon" variant="ghost" aria-label="Søk i alle leker" onClick={() => navigate("/utforsk")} className="h-11 w-11 rounded-full text-white/80 hover:bg-white/10 hover:text-white">
             <Search className="h-6 w-6" />
           </Button>
-          <Button size="icon" variant="ghost" aria-label="Slik bytter du" onClick={() => navigate("/hjelp")} className="h-11 w-11 rounded-full text-white/80 hover:bg-white/10 hover:text-white">
-            <HelpCircle className="h-6 w-6" />
+          <Button size="icon" variant="ghost" aria-label="Likte leker" onClick={() => navigate("/likte")} className="h-11 w-11 rounded-full text-white/80 hover:bg-white/10 hover:text-white">
+            <Heart className="h-6 w-6" />
           </Button>
           <Button size="icon" variant="ghost" aria-label="Legg ut leke" onClick={() => navigate("/add")} className="h-11 w-11 rounded-full text-white/80 hover:bg-white/10 hover:text-white">
             <Plus className="h-6 w-6" strokeWidth={2.75} />

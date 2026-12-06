@@ -19,6 +19,7 @@ import Home from "./pages/Home";
 import SearchPage from "./pages/SearchPage";
 import HowItWorksPage from "./pages/HowItWorksPage";
 import SwipePage from "./pages/SwipePage";
+import HomePage from "./pages/HomePage";
 import LikedPage from "./pages/LikedPage";
 import AddListingPage from "./pages/AddListingPage";
 import EditListingPage from "./pages/EditListingPage";
@@ -141,7 +142,8 @@ const App = () => (
             <Route path="/page/:slug" element={<CMSPage />} />
             
             <Route path="/" element={<MobileLayout />}>
-              <Route index element={<SwipePage />} />
+              <Route index element={<HomePage />} />
+              <Route path="/sveip" element={<SwipePage />} />
               <Route path="/utforsk" element={<SearchPage />} />
               <Route path="/likte" element={<LikedPage />} />
               <Route path="/hjelp" element={<HowItWorksPage />} />

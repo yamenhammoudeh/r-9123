@@ -1,7 +1,7 @@
 import { requireLogin } from "@/lib/loginPrompt";
 import { useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Layers, Heart, MessageCircle, ArrowLeftRight, UserRound } from "lucide-react";
+import { Home, Search, Layers, ArrowLeftRight, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "./ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -99,11 +99,11 @@ const BottomNav = () => {
   }, [user?.id, refetch, refetchMessages]);
 
   const navItems = [
-    { to: "/", icon: Layers, label: "Sveip", tourId: "search-button", requiresAuth: false, badge: undefined },
-    { to: "/likte", icon: Heart, label: "Likte", tourId: "likes-button", requiresAuth: false, badge: undefined },
+    { to: "/", icon: Home, label: "Hjem", tourId: "home-tab", requiresAuth: false, badge: undefined },
+    { to: "/utforsk", icon: Search, label: "Leker", tourId: "search-button", requiresAuth: false, badge: undefined },
+    { to: "/sveip", icon: Layers, label: "Sveip", tourId: "likes-button", requiresAuth: false, badge: undefined },
     { to: "/offers", icon: ArrowLeftRight, label: "Bytter", badge: offerCount, tourId: "offers-button", requiresAuth: true },
-    { to: "/messages", icon: MessageCircle, label: "Meldinger", badge: messageCount, tourId: "messages-button", requiresAuth: true },
-    { to: "/my-listings", icon: UserRound, label: "Meg", tourId: "home-button", requiresAuth: true, badge: undefined },
+    { to: "/my-listings", icon: UserRound, label: "Meg", badge: messageCount, tourId: "home-button", requiresAuth: true },
   ];
 
   const handleNavClick = (to: string, requiresAuth: boolean) => {
@@ -127,17 +127,20 @@ const BottomNav = () => {
       aria-label={item.label}
     >
       {({ isActive }) => (
+        <span className="flex flex-col items-center gap-0.5">
         <span className="relative grid place-items-center">
           <item.icon
             className={cn("h-7 w-7 transition-transform", isActive && "scale-110")}
             strokeWidth={isActive ? 2.4 : 1.9}
-            fill={isActive && (item.icon === Heart || item.icon === Layers) ? "currentColor" : "none"}
+            fill="none"
           />
           {item.badge !== undefined && item.badge > 0 && (
             <Badge className="absolute -top-1.5 -right-2.5 h-[18px] min-w-[18px] px-1 flex items-center justify-center text-[10px] font-bold bg-[#FF4D6D] text-white border-2 border-card hover:bg-[#FF4D6D]">
               {item.badge > 9 ? "9+" : item.badge}
             </Badge>
           )}
+        </span>
+          <span className={cn("text-[11px] leading-none", isActive ? "font-extrabold" : "font-medium")}>{item.label}</span>
         </span>
       )}
     </NavLink>

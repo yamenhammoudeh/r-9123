@@ -19,6 +19,79 @@ const loadImage = (src: string) =>
     img.src = src;
   });
 
+/**
+ * Clean a cut-out: keep only the toy (largest solid shape plus anything touching it),
+ * drop stray bits of wall/floor the remover left behind, and tidy faint edge haze.
+ */
+export async function cleanCutout(src: string): Promise<string> {
+  const img = await loadImage(src);
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(img, 0, 0);
+  const id = ctx.getImageData(0, 0, W, H);
+  const d = id.data;
+
+  // Work on a small grid for speed.
+  const G = 160;
+  const k = Math.min(1, G / Math.max(W, H));
+  const gw = Math.max(1, Math.round(W * k)), gh = Math.max(1, Math.round(H * k));
+  const solid = new Uint8Array(gw * gh);
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+    const x = Math.min(W - 1, Math.floor(gx / k)), y = Math.min(H - 1, Math.floor(gy / k));
+    solid[gy * gw + gx] = d[(y * W + x) * 4 + 3] > 96 ? 1 : 0;
+  }
+  // Label connected shapes (4-neighbour flood fill), find the biggest.
+  const label = new Int32Array(gw * gh);
+  let best = 0, bestSize = 0, next = 0;
+  const sizes: number[] = [0];
+  const stack: number[] = [];
+  for (let i = 0; i < solid.length; i++) {
+    if (!solid[i] || label[i]) continue;
+    next++;
+    let size = 0;
+    stack.push(i);
+    label[i] = next;
+    while (stack.length) {
+      const p = stack.pop()!;
+      size++;
+      const x = p % gw, y = (p - x) / gw;
+      const nb = [x > 0 ? p - 1 : -1, x < gw - 1 ? p + 1 : -1, y > 0 ? p - gw : -1, y < gh - 1 ? p + gw : -1];
+      for (const q of nb) if (q >= 0 && solid[q] && !label[q]) { label[q] = next; stack.push(q); }
+    }
+    sizes[next] = size;
+    if (size > bestSize) { bestSize = size; best = next; }
+  }
+  if (!best) return src;
+  // Keep the main shape and other big pieces (toy sets have several parts),
+  // grown by 2 cells so soft edges survive. Small specks are dropped.
+  const keep = new Uint8Array(gw * gh);
+  for (let i = 0; i < keep.length; i++) if (label[i] && sizes[label[i]] >= bestSize * 0.12) keep[i] = 1;
+  for (let pass = 0; pass < 2; pass++) {
+    const prev = keep.slice();
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+      const i = y * gw + x;
+      if (prev[i]) continue;
+      if ((x > 0 && prev[i - 1]) || (x < gw - 1 && prev[i + 1]) || (y > 0 && prev[i - gw]) || (y < gh - 1 && prev[i + gw])) keep[i] = 1;
+    }
+  }
+  for (let y = 0; y < H; y++) {
+    const gy = Math.min(gh - 1, Math.floor(y * k));
+    for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4 + 3;
+      const a = d[o];
+      if (!a) continue;
+      const gx = Math.min(gw - 1, Math.floor(x * k));
+      if (!keep[gy * gw + gx] || a < 24) d[o] = 0; // stray bit or faint haze
+      else if (a > 235) d[o] = 255;
+    }
+  }
+  ctx.putImageData(id, 0, 0);
+  return c.toDataURL("image/png");
+}
+
 /** Bounding box of the non-transparent pixels. */
 function alphaBounds(img: HTMLImageElement) {
   const scan = 256;

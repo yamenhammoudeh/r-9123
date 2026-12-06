@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import ToyCard from "@/components/ToyCard";
+import { ToyListRow } from "@/components/ToyListRow";
 import ToyFeedCard from "@/components/ToyFeedCard";
 import ListingDetailModal from "@/components/ListingDetailModal";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -369,15 +370,13 @@ const SearchPage = () => {
         <div className="px-4 pt-3 pb-4 space-y-3">
           <div className="flex items-center justify-between min-h-11">
             <div className="flex items-center gap-2 min-w-0">
-              {logoUrl && (
-                <img
-                  src={logoUrl}
-                  alt="Lekebytte"
-                  className="h-8 w-8 rounded-lg cursor-pointer object-contain shrink-0 bg-background"
-                  onClick={() => navigate('/')}
-                />
-              )}
-              <h1 className="text-[30px] leading-none font-extrabold tracking-tight">Utforsk</h1>
+              <img
+                src="/icon-192.png"
+                alt="Lekebytte"
+                className="h-9 w-9 rounded-xl cursor-pointer shrink-0 shadow-sm"
+                onClick={() => navigate('/')}
+              />
+              <h1 className="text-[30px] leading-none font-extrabold tracking-tight">Leker</h1>
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <span className="app-header-muted text-[13px]">
@@ -627,26 +626,6 @@ const SearchPage = () => {
 
       {/* Main Content */}
       <main className="flex-grow px-3 pt-4">
-        {!filters.query && filters.categories.length === 0 && (
-          <motion.section
-            className="relative mb-4 overflow-hidden rounded-[28px] bg-[hsl(var(--sun-soft))] p-4"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <span aria-hidden="true" className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-secondary/70" />
-            <span aria-hidden="true" className="absolute -bottom-12 right-16 h-24 w-24 rounded-full bg-[hsl(var(--sky-soft))]" />
-            <div className="relative flex items-center gap-3">
-              <Mascot size={84} mood="wave" />
-              <div className="min-w-0 flex-1">
-                <p className="text-xl font-extrabold leading-tight">Hei{user ? "" : " der"}! Hva vil du bytte i dag?</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <Button onClick={() => navigate('/add')} className="h-11 rounded-full px-4 text-sm font-extrabold"><Icon3D name="camera" size={22} className="mr-1" /> Legg ut leke</Button>
-                  <Button variant="outline" onClick={() => navigate('/hjelp')} className="h-11 rounded-full border-2 bg-card/70 px-4 text-sm font-bold">Slik gjør du</Button>
-                </div>
-              </div>
-            </div>
-          </motion.section>
-        )}
 
         {categories.length > 0 && (
           <div className="-mx-3 mb-3 flex gap-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none]" role="list" aria-label="Kategorier">
@@ -699,38 +678,17 @@ const SearchPage = () => {
               </div>
             ))}
           </div>
-        ) : view === 'grid' ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-            {listings.map((listing, idx) => (
-              <motion.div
-                key={listing.id}
-                initial={{ opacity: 0, y: 16, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ delay: Math.min(idx, 12) * 0.04, type: "spring", stiffness: 220, damping: 22 }}
-              >
-              <ToyCard
-                listing={listing}
-                onClick={() => {
-                  setSelectedListingId(listing.id);
-                  setShowDetailModal(true);
-                }}
-                showPrice={true}
-                userLocation={filters.searchLocation}
-              />
-              </motion.div>
-            ))}
-          </div>
         ) : (
-          <div className="space-y-2 mx-auto w-full max-w-2xl">
-            {listings.map((listing) => (
-              <ToyFeedCard
+          <div className="mx-auto w-full max-w-2xl px-2">
+            {listings.map((listing: any, idx: number) => (
+              <ToyListRow
                 key={listing.id}
-                listing={listing}
-                onClick={() => {
+                toy={listing}
+                index={idx}
+                onOpen={() => {
                   setSelectedListingId(listing.id);
                   setShowDetailModal(true);
                 }}
-                userLocation={filters.searchLocation}
               />
             ))}
           </div>

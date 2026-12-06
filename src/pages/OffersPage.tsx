@@ -119,6 +119,20 @@ const OffersPage = () => {
     enabled: !!user
   });
 
+  // Meetings for accepted swaps (to show "Møte lørdag kl. 12" etc.)
+  const offerIds = [...receivedOffers, ...sentOffers].map((o: any) => o.id);
+  const { data: meetings = [] } = useQuery({
+    queryKey: ["offer-meetings", offerIds.join(",")],
+    queryFn: async () => {
+      if (!offerIds.length) return [];
+      const { data, error } = await supabase.from("exchange_meetings" as any).select("offer_id, meeting_date, meeting_time, location_type, status").in("offer_id", offerIds);
+      if (error) return [];
+      return (data || []) as any[];
+    },
+    enabled: !!user && offerIds.length > 0,
+  });
+  const meetingByOffer = new Map<string, any>(meetings.map((m: any) => [m.offer_id, m]));
+
   // Mark offer as viewed mutation
   const markAsViewedMutation = useMutation({
     mutationFn: async (offerId: string) => {
@@ -326,7 +340,58 @@ const OffersPage = () => {
     </div>
   );
 
+  type Stage = { step: 1 | 2 | 3 | 4; mine: boolean; section: "turn" | "meeting" | "waiting" | "done"; text: string; tone: "turn" | "wait" | "good" | "off" };
+  const STEPS = ["Sendt", "Svar", "Møte", "Byttet"];
+
+  /** Where is this swap, and who has to do something next? */
+  const stageOf = (offer: any, isSent: boolean): Stage => {
+    const other = (isSent ? offer.to_user : offer.from_user)?.full_name?.split(" ")[0] || "den andre";
+    const expired = offer.status === "pending" && offer.expires_at && new Date(offer.expires_at) < new Date();
+    const meeting = meetingByOffer.get(offer.id);
+    if (offer.status === "rejected") return { step: 2, mine: false, section: "done", text: isSent ? `${other} sa nei takk denne gangen` : "Du sa nei takk", tone: "off" };
+    if (offer.status === "cancelled") return { step: 1, mine: false, section: "done", text: "Forslaget ble trukket tilbake", tone: "off" };
+    if (expired) return { step: 1, mine: false, section: "done", text: "Forslaget gikk ut på tid", tone: "off" };
+    if (offer.status === "pending")
+      return isSent
+        ? { step: 1, mine: false, section: "waiting", text: `Venter på at ${other} svarer`, tone: "wait" }
+        : { step: 1, mine: true, section: "turn", text: `Din tur: vil du bytte med ${other}?`, tone: "turn" };
+    if (offer.status === "accepted" || offer.status === "confirmed") {
+      if (!meeting) return { step: 2, mine: true, section: "turn", text: "Ja! Din tur: avtal tid og sted", tone: "turn" };
+      const when = meeting.meeting_date ? new Date(`${meeting.meeting_date}T${meeting.meeting_time || "12:00"}`) : null;
+      if (meeting.location_type === "post") return { step: 3, mine: false, section: "meeting", text: "Sendes i posten", tone: "good" };
+      if (when && when.getTime() < Date.now() - 3 * 3600 * 1000) return { step: 4, mine: false, section: "done", text: "Byttet! Husk å gi en stjerne", tone: "good" };
+      const label = when ? when.toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" }) + (meeting.meeting_time ? ` kl. ${String(meeting.meeting_time).slice(0, 5)}` : "") : "snart";
+      return { step: 3, mine: false, section: "meeting", text: `Møte ${label}`, tone: "good" };
+    }
+    return { step: 1, mine: false, section: "done", text: "Arkivert", tone: "off" };
+  };
+
+  const Tracker = ({ step, tone }: { step: number; tone: Stage["tone"] }) => (
+    <ol className="mt-4 flex items-center" aria-label={`Steg ${step} av 4`}>
+      {STEPS.map((label, i) => {
+        const n = i + 1;
+        const done = n < step || (n === step && tone === "good");
+        const now = n === step && tone !== "good" && tone !== "off";
+        return (
+          <li key={label} className="flex flex-1 flex-col items-center gap-1 text-center">
+            <div className="flex w-full items-center">
+              <span className={`h-1 flex-1 rounded-full ${i === 0 ? "opacity-0" : n <= step ? "bg-primary" : "bg-border"}`} />
+              <span
+                className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-extrabold ${done ? "bg-primary text-primary-foreground" : now ? "bg-secondary text-secondary-foreground ring-4 ring-secondary/40" : "bg-muted text-muted-foreground"}`}
+              >
+                {done ? "✓" : n}
+              </span>
+              <span className={`h-1 flex-1 rounded-full ${i === STEPS.length - 1 ? "opacity-0" : n < step ? "bg-primary" : "bg-border"}`} />
+            </div>
+            <span className={`text-[11px] ${now ? "font-extrabold" : "font-medium text-muted-foreground"}`}>{label}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+
   const OfferCard = ({ offer, isSent }: { offer: OfferWithDetails; isSent: boolean }) => {
+    const stage = stageOf(offer, isSent);
     const profile = isSent ? offer.to_user : offer.from_user;
     const isExpired = offer.expires_at && new Date(offer.expires_at) < new Date();
     const isPending = offer.status === "pending" && !isExpired;
@@ -367,7 +432,6 @@ const OffersPage = () => {
               {timeAgo(offer.created_at)}{profile?.location ? ` · ${profile.location}` : ""}
             </p>
           </div>
-          <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${status.cls}`}>{status.label}</span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
               <Button size="icon" variant="ghost" aria-label="Flere valg" className="-mr-2 h-10 w-10 rounded-full">
@@ -412,6 +476,18 @@ const OffersPage = () => {
           <p className="mt-3 line-clamp-2 rounded-2xl bg-muted px-3 py-2 text-sm text-muted-foreground">«{offer.message}»</p>
         )}
 
+        {/* What happens now – in one sentence, with a 4-step track */}
+        <div
+          className={`mt-4 flex items-center gap-3 rounded-2xl px-4 py-3 ${stage.tone === "turn" ? "bg-[hsl(var(--sun-soft))]" : stage.tone === "good" ? "bg-[hsl(152_60%_92%)]" : stage.tone === "wait" ? "bg-[hsl(var(--sky-soft))]" : "bg-muted"}`}
+        >
+          <Icon3D name={stage.tone === "turn" ? "wave" : stage.tone === "good" ? (stage.step === 4 ? "party" : "handshake") : stage.tone === "wait" ? "package" : "smile"} size={30} />
+          <div className="min-w-0">
+            <p className="text-[11px] font-extrabold uppercase tracking-wide text-foreground/60">{stage.mine ? "Din tur" : stage.tone === "wait" ? "Venter" : stage.section === "meeting" ? "Avtalt" : "Status"}</p>
+            <p className="text-[15px] font-extrabold leading-snug">{stage.text}</p>
+          </div>
+        </div>
+        <Tracker step={stage.step} tone={stage.tone} />
+
         {/* One clear next step */}
         {!isSent && isPending ? (
           <div className="mt-4 grid grid-cols-[1fr_1.5fr] gap-2" onClick={(e) => e.stopPropagation()}>
@@ -422,12 +498,10 @@ const OffersPage = () => {
               Godta byttet
             </Button>
           </div>
-        ) : offer.status === "accepted" ? (
+        ) : (offer.status === "accepted" || offer.status === "confirmed") && !meetingByOffer.get(offer.id) ? (
           <Button onClick={(e) => { e.stopPropagation(); navigate(`/arrange-meeting/${offer.id}`); }} className="mt-4 h-12 w-full rounded-full text-base font-extrabold">
             <Icon3D name="handshake" size={24} className="mr-2" /> Avtal møte
           </Button>
-        ) : isSent && isPending ? (
-          <p className="mt-3 text-center text-xs text-muted-foreground">Vi sier fra når {first} svarer.</p>
         ) : null}
       </motion.article>
     );
@@ -478,74 +552,58 @@ const OffersPage = () => {
   const sortedReceived = sortOffers(activeReceived);
   const sortedSent = sortOffers(activeSent);
 
+  const all = [
+    ...sortedReceived.map((o: any) => ({ offer: o, isSent: false })),
+    ...sortedSent.map((o: any) => ({ offer: o, isSent: true })),
+  ].map((x) => ({ ...x, stage: stageOf(x.offer, x.isSent) }));
+  const SECTIONS: { key: Stage["section"]; title: string; icon: any; hint: string }[] = [
+    { key: "turn", title: "Din tur", icon: "wave", hint: "Disse venter på deg" },
+    { key: "meeting", title: "Avtalte møter", icon: "handshake", hint: "Husk tid og sted" },
+    { key: "waiting", title: "Venter på andre", icon: "package", hint: "Vi sier fra når de svarer" },
+    { key: "done", title: "Ferdig", icon: "star", hint: "Tidligere bytter" },
+  ];
+  const turnCount = all.filter((x) => x.stage.section === "turn").length;
+
   return (
     <div className="min-h-screen bg-background pb-20">
-      <Tabs defaultValue="received" className="w-full">
       <header className="app-header sticky top-0 z-10">
-        <div className="container px-4 pt-3 pb-4 space-y-3">
+        <div className="container px-4 pt-3 pb-3">
           <div className="flex items-center justify-between min-h-11 gap-2">
-            <div className="flex items-center gap-1 min-w-0">
-              <Button variant="ghost" size="icon" aria-label="Tilbake" className="app-header-btn h-11 w-11 -ml-2 rounded-full bg-transparent" onClick={() => navigate(-1)}>
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-              <h1 className="text-[28px] leading-none font-extrabold tracking-tight">Bytter</h1>
-            </div>
-            <span className="app-header-muted text-[13px]">{activeReceived.length + activeSent.length} aktive</span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <TabsList className="h-auto bg-transparent p-0 gap-2 justify-start">
-              <TabsTrigger value="received" className="app-header-chip min-h-10 rounded-full px-4 gap-1.5 text-sm font-semibold data-[state=active]:shadow-none">
-                Venter på deg
-                {activeReceived.length > 0 && (
-                  <span className="rounded-full bg-secondary text-secondary-foreground text-xs font-bold px-1.5 min-w-5 tabular-nums">
-                    {activeReceived.length}
-                  </span>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="sent" className="app-header-chip min-h-10 rounded-full px-4 gap-1.5 text-sm font-semibold data-[state=active]:shadow-none">
-                Sendt
-                {activeSent.length > 0 && (
-                  <span className="text-xs tabular-nums opacity-80">{activeSent.length}</span>
-                )}
-              </TabsTrigger>
-            </TabsList>
+            <h1 className="text-[30px] leading-none font-extrabold tracking-tight">Bytter</h1>
+            {turnCount > 0 ? (
+              <span className="rounded-full bg-secondary px-3 py-1.5 text-sm font-extrabold text-secondary-foreground">{turnCount} venter på deg</span>
+            ) : (
+              <span className="app-header-muted text-[13px]">{all.length} bytter</span>
+            )}
           </div>
         </div>
       </header>
 
-      <div className="container px-4 py-4">
-          {getNewOffersCount(activeReceived) > 0 && (
-            <p className="mb-3 flex items-center gap-2 text-sm font-bold"><Icon3D name="gift" size={22} /> {getNewOffersCount(activeReceived)} nye bytteforslag til deg</p>
-          )}
-          <TabsContent value="received" className="mt-0">
-            <AnimatePresence mode="wait">
-              {sortedReceived.length === 0 ? (
-                <EmptyState key="empty-received" type="received" />
-              ) : (
-                <div key="content-received" className="space-y-4">
-                  {sortedReceived.map((offer) => (
-                    <OfferCard key={offer.id} offer={offer} isSent={false} />
+      <div className="container px-4 py-2">
+        {all.length === 0 ? (
+          <EmptyState type="sent" />
+        ) : (
+          SECTIONS.map((sec) => {
+            const items = all.filter((x) => x.stage.section === sec.key);
+            if (!items.length) return null;
+            return (
+              <section key={sec.key} className="mt-4">
+                <div className="mb-2 flex items-center gap-2">
+                  <Icon3D name={sec.icon} size={26} />
+                  <h2 className="text-xl font-extrabold">{sec.title}</h2>
+                  <span className="rounded-full bg-muted px-2 text-sm font-bold tabular-nums">{items.length}</span>
+                </div>
+                <p className="-mt-1 mb-3 text-sm text-muted-foreground">{sec.hint}</p>
+                <div className="space-y-4">
+                  {items.map(({ offer, isSent }) => (
+                    <OfferCard key={offer.id} offer={offer} isSent={isSent} />
                   ))}
                 </div>
-              )}
-            </AnimatePresence>
-          </TabsContent>
-
-          <TabsContent value="sent" className="mt-0">
-            <AnimatePresence mode="wait">
-              {sortedSent.length === 0 ? (
-                <EmptyState key="empty-sent" type="sent" />
-              ) : (
-                <div key="content-sent" className="space-y-4">
-                  {sortedSent.map((offer) => (
-                    <OfferCard key={offer.id} offer={offer} isSent={true} />
-                  ))}
-                </div>
-              )}
-            </AnimatePresence>
-          </TabsContent>
+              </section>
+            );
+          })
+        )}
       </div>
-      </Tabs>
 
       <AlertDialog open={!!deleteOfferId} onOpenChange={() => setDeleteOfferId(null)}>
         <AlertDialogContent>

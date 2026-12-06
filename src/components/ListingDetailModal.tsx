@@ -16,7 +16,7 @@ import SwapOfferWizard from "@/components/SwapOfferWizard";
 import ReportDialog from "@/components/ReportDialog";
 import ReviewDialog from "@/components/ReviewDialog";
 import { ZoomableImage } from "@/components/ZoomableImage";
-import { ToySwipeCard } from "@/components/ToySwipeCard";
+import { ToyDetailSheet as ToySwipeCard } from "@/components/ToyDetailSheet";
 
 // Calculate distance between two coordinates using Haversine formula
 const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {

@@ -20,8 +20,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { removeBackground, loadImage } from "@/lib/backgroundRemoval";
 import { ImageVersionSelector } from "@/components/ImageVersionSelector";
 import { MagicPhotoTools, type MagicMode } from "@/components/MagicPhotoTools";
-import { composeStudioPhoto, trimCutout } from "@/lib/studioPhoto";
+import { composeStudioPhoto, trimCutout, cleanCutout } from "@/lib/studioPhoto";
 import { geocodePlace } from "@/lib/geocode";
+import { describeToy, partialDescription } from "@/lib/describeToy";
 import { say } from "@/lib/speech";
 import { ReadAloudButton } from "@/components/fun/ReadAloudButton";
 import { Icon3D, emojiIcon, type Icon3DName } from "@/components/fun/Icon3D";
@@ -58,6 +59,7 @@ const AddListingPage = () => {
   const [magicResults, setMagicResults] = useState<Partial<Record<MagicMode, string>>>({});
   const [magicSelected, setMagicSelected] = useState<MagicMode>("original");
   const [magicBusy, setMagicBusy] = useState<MagicMode | null>(null);
+  const [liveDesc, setLiveDesc] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isEnhancing, setIsEnhancing] = useState(false);
@@ -702,7 +704,8 @@ const AddListingPage = () => {
       throw new Error(msg);
     }
     if (!(data instanceof Blob) || !data.size) throw new Error("Ingen utklipp fra serveren");
-    const cut = URL.createObjectURL(new Blob([data], { type: "image/png" }));
+    const raw = URL.createObjectURL(new Blob([data], { type: "image/png" }));
+    const cut = await cleanCutout(raw).catch(() => raw);
     cutoutRef.current = { src: original, cut };
     return cut;
   };
@@ -839,24 +842,17 @@ const AddListingPage = () => {
     }
     setIsAnalyzing(true);
     try {
-      const {
-        data,
-        error
-      } = await supabase.functions.invoke('analyze-toy-image', {
-        body: {
-          imageData: formData.image
-        }
-      });
-      if (error) throw error;
-      if (data?.error) {
-        throw new Error(data.error);
-      }
+      // Free: local vision model on our own server (no paid AI API). Streams text as it writes.
+      setLiveDesc("");
+      const data: any = await describeToy(magicResults.original || formData.image, (soFar) => setLiveDesc(partialDescription(soFar)));
+      // Match the suggested category to a real category name.
+      const match = (categories as any[]).find((c: any) => c.name?.toLowerCase() === String(data.category || "").toLowerCase());
       if (data?.title && data?.description) {
         const newFormData: any = {
           ...formData,
           title: data.title,
           description: data.description,
-          category: data.category || formData.category
+          category: match?.name || formData.category
         };
 
         // Store estimated new price for later calculations
@@ -865,8 +861,8 @@ const AddListingPage = () => {
         }
         setFormData(newFormData);
         toast({
-          title: "✨ AI-analyse fullført!",
-          description: data.category ? "Tittel, beskrivelse og kategori er satt. Du kan endre dem hvis du vil." : "Tittel og beskrivelse er generert. Du kan redigere dem hvis du vil."
+          title: "Bamse har skrevet for deg!",
+          description: "Sjekk teksten, og endre hvis du vil."
         });
       } else {
         throw new Error('Ugyldig respons fra AI');
@@ -874,9 +870,8 @@ const AddListingPage = () => {
     } catch (error) {
       console.error('AI analysis error:', error);
       toast({
-        title: "Kunne ikke analysere bildet",
-        description: error instanceof Error ? error.message : "Prøv igjen senere",
-        variant: "destructive"
+        title: "Bamse klarte ikke å skrive denne gangen",
+        description: "Skriv navnet på leken selv – det går fint!",
       });
     } finally {
       setIsAnalyzing(false);
@@ -1195,6 +1190,7 @@ const AddListingPage = () => {
             </div>
 
             {isAnalyzing && <AIWritingAnimation image={processedImages.enhanced || processedImages.original} />}
+            {isAnalyzing && liveDesc && <p className="rounded-2xl bg-muted p-4 text-base leading-relaxed">{liveDesc}<span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary align-middle" /></p>}
 
             {!isAnalyzing && <>
                 <div>
