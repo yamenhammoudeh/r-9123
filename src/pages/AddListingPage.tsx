@@ -694,16 +694,20 @@ const AddListingPage = () => {
     if (cutoutRef.current?.src === original) return cutoutRef.current.cut;
     // Send raw JPEG bytes (no base64): the server just streams them to rembg and back.
     const photo = await (await fetch(await downscale(original))).blob();
-    const { data, error } = await supabase.functions.invoke("remove-background", {
-      body: photo,
-      headers: { "Content-Type": "image/jpeg" },
+    const { data: { session } } = await supabase.auth.getSession();
+    const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+    const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/remove-background`, {
+      method: "POST",
+      headers: { "Content-Type": "image/jpeg", apikey: key, Authorization: `Bearer ${session?.access_token || key}` },
+      body: await photo.arrayBuffer(),
     });
-    if (error) {
-      let msg = error.message;
-      try { const body = await (error as any).context?.json?.(); if (body?.error) msg = body.error; } catch { /* not json */ }
+    if (!resp.ok) {
+      let msg = `Bakgrunnsfjerning feilet (${resp.status})`;
+      try { msg = (await resp.json())?.error || msg; } catch { /* not json */ }
       throw new Error(msg);
     }
-    if (!(data instanceof Blob) || !data.size) throw new Error("Ingen utklipp fra serveren");
+    const data = await resp.blob();
+    if (!data.size) throw new Error("Ingen utklipp fra serveren");
     const raw = URL.createObjectURL(new Blob([data], { type: "image/png" }));
     const cut = await cleanCutout(raw).catch(() => raw);
     cutoutRef.current = { src: original, cut };

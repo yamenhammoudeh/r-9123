@@ -73,18 +73,13 @@ export function ToyListRow({ toy, index = 0, onOpen }: { toy: RowToy; index?: nu
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 10) * 0.035 }}
-      className="group flex cursor-pointer items-center gap-3.5 border-b border-border/70 py-4 last:border-b-0 active:bg-muted/50"
+      className="group flex cursor-pointer items-center gap-4 border-b border-border/70 py-5 last:border-b-0 active:bg-muted/50"
     >
-      <div
-        className="relative h-[174px] w-[174px] shrink-0 rounded-[32px] p-[6px] shadow-[0_10px_24px_-6px_rgba(16,24,48,0.28),0_2px_6px_rgba(16,24,48,0.08)] ring-1 ring-black/5 transition-transform duration-300 group-hover:-rotate-1"
-        style={{ background: TINTS[index % TINTS.length] }}
-      >
-        <div className="h-full w-full overflow-hidden rounded-[26px] border-[3px] border-white bg-white">
-          <img src={toy.images?.[0] || "/placeholder.svg"} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-        </div>
+      <div className="relative aspect-square w-[clamp(150px,46vw,260px)] shrink-0 overflow-hidden rounded-[28px] bg-muted shadow-[0_18px_36px_-12px_rgba(16,24,48,0.35),0_4px_10px_rgba(16,24,48,0.08)] transition-transform duration-300 group-hover:-rotate-1">
+        <img src={toy.images?.[0] || "/placeholder.svg"} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-3 text-[17px] font-extrabold leading-snug">{toy.title}</p>
+        <p className="line-clamp-3 text-[18px] font-extrabold leading-snug">{toy.title}</p>
         {sub && <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{sub}</p>}
         <p className="mt-1 text-[15px] font-extrabold">{toy.listing_type ? TYPE[toy.listing_type] || "Til bytte" : "Til bytte"}</p>
       </div>

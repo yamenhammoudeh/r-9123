@@ -38,7 +38,7 @@ export async function describeToy(imageSrc: string, onText?: (soFar: string) => 
   const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/describe-toy`, {
     method: "POST",
     headers: { "Content-Type": "image/jpeg", apikey: key, Authorization: `Bearer ${session?.access_token || key}` },
-    body: photo,
+    body: await photo.arrayBuffer(),
     signal,
   });
   if (!resp.ok || !resp.body) {
