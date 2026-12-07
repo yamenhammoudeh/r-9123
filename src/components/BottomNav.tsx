@@ -1,7 +1,8 @@
 import { requireLogin } from "@/lib/loginPrompt";
 import { useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Home, Search, Layers, ArrowLeftRight, UserRound } from "lucide-react";
+import { Home, Search, Plus, ArrowLeftRight, UserRound } from "lucide-react";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Badge } from "./ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -101,7 +102,6 @@ const BottomNav = () => {
   const navItems = [
     { to: "/", icon: Home, label: "Hjem", tourId: "home-tab", requiresAuth: false, badge: undefined },
     { to: "/utforsk", icon: Search, label: "Leker", tourId: "search-button", requiresAuth: false, badge: undefined },
-    { to: "/sveip", icon: Layers, label: "Sveip", tourId: "likes-button", requiresAuth: false, badge: undefined },
     { to: "/offers", icon: ArrowLeftRight, label: "Bytter", badge: offerCount, tourId: "offers-button", requiresAuth: true },
     { to: "/my-listings", icon: UserRound, label: "Meg", badge: messageCount, tourId: "home-button", requiresAuth: true },
   ];
@@ -149,7 +149,27 @@ const BottomNav = () => {
   return (
     <footer className="app-tab-bar fixed bottom-0 inset-x-0 z-30">
       <nav aria-label="Hovedmeny" className="app-tab-items">
-        {navItems.map(renderTab)}
+        {navItems.slice(0, 2).map(renderTab)}
+        {/* Big friendly + in the middle: add a toy */}
+        <div className="flex justify-center">
+          <motion.button
+            type="button"
+            data-tour="add-button"
+            aria-label="Legg ut en leke"
+            onClick={() => navigate("/add")}
+            whileTap={{ scale: 0.86, rotate: 90 }}
+            whileHover={{ scale: 1.06 }}
+            initial={{ y: 30, scale: 0.6, opacity: 0 }}
+            animate={{ y: -14, scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 260, damping: 16 }}
+            className="app-add-control grid h-[62px] w-[62px] place-items-center rounded-full bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--primary)/0.78)] text-primary-foreground shadow-[0_10px_24px_-6px_hsl(var(--primary)/0.65)] ring-4 ring-card"
+          >
+            <motion.span animate={{ rotate: [0, 0, 8, -8, 0] }} transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 3 }}>
+              <Plus className="h-8 w-8" strokeWidth={3} />
+            </motion.span>
+          </motion.button>
+        </div>
+        {navItems.slice(2).map(renderTab)}
       </nav>
     </footer>
   );

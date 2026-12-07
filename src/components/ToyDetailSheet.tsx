@@ -112,7 +112,7 @@ export function ToyDetailSheet(props: Props) {
           {isLoading || !listing ? (
             <div className="space-y-4 p-5">
               <div className="h-10 w-3/4 animate-pulse rounded-xl bg-muted" />
-              <div className="aspect-square animate-pulse rounded-[32px] bg-muted" />
+              <div className="aspect-square animate-pulse rounded-[14px] bg-muted" />
             </div>
           ) : (
             <div className="pb-[max(24px,env(safe-area-inset-bottom))]">
@@ -125,8 +125,8 @@ export function ToyDetailSheet(props: Props) {
                   <p className="mt-1.5 text-[15px] text-muted-foreground">hos {first}{place ? ` · ${place}` : ""}</p>
                   <p className="mt-2 text-xl font-extrabold">{TYPE[listing.listing_type || "swap"] || "Til bytte"}</p>
                 </div>
-                <div className="relative z-10 mx-auto mt-4 w-[86%]">
-                  <div className="relative aspect-square overflow-hidden rounded-[32px] bg-card shadow-[0_20px_40px_rgba(16,24,48,0.18)]">
+                <div className="relative z-10 mx-auto mt-4 w-full">
+                  <div className="relative aspect-square overflow-hidden rounded-[14px] bg-card shadow-[0_22px_44px_-12px_rgba(16,24,48,0.32)]">
                     <AnimatePresence initial={false} mode="wait">
                       <motion.img
                         key={images[img]}
@@ -147,7 +147,7 @@ export function ToyDetailSheet(props: Props) {
                           type="button"
                           onClick={() => setImg(i)}
                           aria-label={`Vis bilde ${i + 1}`}
-                          className={cn("h-14 w-14 overflow-hidden rounded-2xl border-2", i === img ? "border-primary" : "border-transparent opacity-70")}
+                          className={cn("h-16 w-16 overflow-hidden rounded-lg border-2", i === img ? "border-primary" : "border-transparent opacity-70")}
                         >
                           <img src={src} alt="" className="h-full w-full object-cover" />
                         </button>

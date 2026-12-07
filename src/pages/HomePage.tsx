@@ -88,21 +88,21 @@ const HomePage = () => {
         {categories.map((c: any, i: number) => {
           const active = cat === c.name;
           return (
-            <button key={c.id} type="button" role="listitem" aria-pressed={active} onClick={() => setCat(active ? null : c.name)} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
+            <motion.button key={c.id} type="button" role="listitem" aria-pressed={active} onClick={() => setCat(active ? null : c.name)} whileTap={{ scale: 0.85 }} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 16, delay: Math.min(i, 8) * 0.04 }} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
               <span className={cn("grid h-16 w-16 place-items-center rounded-full transition-all", active && "ring-[3px] ring-primary")} style={{ background: BUBBLES[i % BUBBLES.length] }}>
                 <Icon3D name={categoryIcon(c.name, c.emoji)} size={38} />
               </span>
               <span className={cn("line-clamp-1 text-xs", active ? "font-extrabold text-primary" : "font-semibold text-muted-foreground")}>{c.name}</span>
-            </button>
+            </motion.button>
           );
         })}
       </div>
 
       {/* Hero */}
       <section className="relative mt-3 h-[310px] overflow-hidden px-5">
-        <span aria-hidden="true" className="absolute -left-20 top-0 h-[330px] w-[330px] rounded-full bg-secondary/80" />
-        <span aria-hidden="true" className="absolute -right-20 top-10 h-[250px] w-[250px] rounded-full bg-accent/80" />
-        <div className="relative z-10 flex h-full max-w-[64%] flex-col justify-center">
+        <motion.span aria-hidden="true" className="absolute -left-20 top-0 h-[330px] w-[330px] rounded-full bg-secondary/80" animate={{ x: [0, 14, 0], y: [0, 10, 0], scale: [1, 1.04, 1] }} transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }} />
+        <motion.span aria-hidden="true" className="absolute -right-20 top-10 h-[250px] w-[250px] rounded-full bg-accent/80" animate={{ x: [0, -12, 0], y: [0, -14, 0], scale: [1, 1.06, 1] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }} />
+        <div className="relative z-10 flex h-full max-w-[55%] flex-col justify-center pb-6">
           <h2 className="text-[36px] font-extrabold leading-[1.02] tracking-tight">
             Små leker.
             <br />
@@ -118,10 +118,10 @@ const HomePage = () => {
           </button>
         </div>
         <motion.div
-          className="absolute bottom-8 right-4 z-10 h-36 w-36 overflow-hidden rounded-[28px] border-4 border-card shadow-xl"
-          initial={{ rotate: 6, y: 20, opacity: 0 }}
-          animate={{ rotate: 6, y: 0, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 120 }}
+          className="absolute bottom-7 -right-2 z-10 h-40 w-40 overflow-hidden rounded-[16px] border-4 border-card shadow-xl"
+          initial={{ rotate: 6, y: 30, opacity: 0 }}
+          animate={{ rotate: [6, 3, 6], y: [0, -8, 0], opacity: 1 }}
+          transition={{ opacity: { duration: 0.4 }, rotate: { duration: 4, repeat: Infinity, ease: "easeInOut" }, y: { duration: 4, repeat: Infinity, ease: "easeInOut" } }}
         >
           {hero ? <img src={hero.images![0]} alt="" className="h-full w-full object-cover" /> : <Icon3D name="teddy" size={150} />}
         </motion.div>
@@ -135,12 +135,12 @@ const HomePage = () => {
         </div>
         <div className="grid grid-cols-4 gap-2">
           {START.map((s) => (
-            <button key={s.label} type="button" onClick={() => navigate(s.to)} className="flex flex-col items-center gap-1.5 active:scale-95">
-              <span className="grid h-[68px] w-[68px] place-items-center rounded-full bg-card shadow-sm">
+            <motion.button key={s.label} type="button" onClick={() => navigate(s.to)} whileTap={{ scale: 0.88 }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.15 + START.indexOf(s) * 0.07 }} className="flex flex-col items-center gap-1.5">
+              <motion.span whileHover={{ rotate: [0, -8, 8, 0] }} className="grid h-[68px] w-[68px] place-items-center rounded-full bg-card shadow-sm">
                 <Icon3D name={s.icon} size={36} />
-              </span>
+              </motion.span>
               <span className="text-center text-xs font-bold leading-tight">{s.label}</span>
-            </button>
+            </motion.button>
           ))}
         </div>
       </section>
@@ -154,7 +154,7 @@ const HomePage = () => {
           </button>
         </div>
         {isLoading ? (
-          <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-[260px] animate-pulse rounded-[28px] bg-muted" />)}</div>
+          <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="aspect-[5/4] animate-pulse rounded-[14px] bg-muted" />)}</div>
         ) : shown.length === 0 ? (
           <p className="py-8 text-center text-muted-foreground">Ingen leker her ennå.</p>
         ) : (

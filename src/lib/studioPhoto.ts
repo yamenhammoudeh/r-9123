@@ -84,12 +84,71 @@ export async function cleanCutout(src: string): Promise<string> {
       const a = d[o];
       if (!a) continue;
       const gx = Math.min(gw - 1, Math.floor(x * k));
-      if (!keep[gy * gw + gx] || a < 24) d[o] = 0; // stray bit or faint haze
-      else if (a > 235) d[o] = 255;
+      if (!keep[gy * gw + gx] || a < 16) d[o] = 0; // stray bit or faint haze
     }
   }
+  refineEdges(d, W, H);
   ctx.putImageData(id, 0, 0);
   return c.toDataURL("image/png");
+}
+
+/**
+ * Make the outline look like a pro cut-out:
+ * 1) smooth the alpha (3×3 blur) and choke it a hair, so jaggies and the thin halo of old
+ *    background disappear;
+ * 2) "decontaminate" the soft edge pixels – give them the colour of the toy just inside,
+ *    so no grey/brown fringe from the floor or wall shows on the new white backdrop.
+ */
+function refineEdges(d: Uint8ClampedArray, W: number, H: number) {
+  const N = W * H;
+  const a0 = new Uint8ClampedArray(N);
+  for (let i = 0; i < N; i++) a0[i] = d[i * 4 + 3];
+  // Separable 3×3 box blur of alpha.
+  const tmp = new Float32Array(N);
+  for (let y = 0; y < H; y++) {
+    const r = y * W;
+    for (let x = 0; x < W; x++) {
+      const l = x > 0 ? a0[r + x - 1] : a0[r + x], m = a0[r + x], rr = x < W - 1 ? a0[r + x + 1] : m;
+      tmp[r + x] = (l + m + rr) / 3;
+    }
+  }
+  const CHOKE = 28;
+  const k = 255 / (255 - CHOKE);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const up = y > 0 ? tmp[i - W] : tmp[i], dn = y < H - 1 ? tmp[i + W] : tmp[i];
+      const b = (up + tmp[i] + dn) / 3;
+      const a = Math.max(0, Math.min(255, (b - CHOKE) * k));
+      d[i * 4 + 3] = a > 248 ? 255 : a < 6 ? 0 : a;
+    }
+  }
+  // Colour decontamination for semi-transparent edge pixels.
+  const R = 3;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const a = d[i * 4 + 3];
+      if (a === 0 || a === 255) continue;
+      let sr = 0, sg = 0, sb = 0, n = 0;
+      for (let dy = -R; dy <= R; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= H) continue;
+        for (let dx = -R; dx <= R; dx++) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= W) continue;
+          const j = yy * W + xx;
+          if (a0[j] < 250) continue; // only solid toy pixels (original alpha)
+          sr += d[j * 4]; sg += d[j * 4 + 1]; sb += d[j * 4 + 2]; n++;
+        }
+      }
+      if (n) {
+        d[i * 4] = sr / n;
+        d[i * 4 + 1] = sg / n;
+        d[i * 4 + 2] = sb / n;
+      }
+    }
+  }
 }
 
 /** Bounding box of the non-transparent pixels. */

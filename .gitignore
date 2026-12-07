@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Free Gemini key for describe-toy (lives only on the server)
+supabase/functions/describe-toy/gemini.key

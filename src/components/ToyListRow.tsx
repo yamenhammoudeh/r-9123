@@ -17,7 +17,6 @@ export type RowToy = {
   profiles?: { full_name?: string | null } | null;
 };
 
-const TINTS = ["hsl(var(--sun-soft))", "hsl(var(--sky-soft))", "hsl(var(--peach-soft))", "hsl(152 60% 92%)"];
 const TYPE: Record<string, string> = { swap: "Til bytte", sell: "Til salgs", giveaway: "Gis bort" };
 const CONDITION: Record<string, string> = { new: "Ny", like_new: "Som ny", good: "God stand", fair: "Brukt", poor: "Mye brukt" };
 
@@ -70,29 +69,44 @@ export function ToyListRow({ toy, index = 0, onOpen }: { toy: RowToy; index?: nu
       tabIndex={0}
       onClick={onOpen}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onOpen()}
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 10) * 0.035 }}
-      className="group flex cursor-pointer items-center gap-4 border-b border-border/70 py-5 last:border-b-0 active:bg-muted/50"
+      initial={{ opacity: 0, y: 28, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: "-40px" }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 220, damping: 24, delay: Math.min(index, 3) * 0.05 }}
+      className="group cursor-pointer py-4"
     >
-      <div className="relative aspect-square w-[clamp(150px,46vw,260px)] shrink-0 overflow-hidden rounded-[28px] bg-muted shadow-[0_18px_36px_-12px_rgba(16,24,48,0.35),0_4px_10px_rgba(16,24,48,0.08)] transition-transform duration-300 group-hover:-rotate-1">
-        <img src={toy.images?.[0] || "/placeholder.svg"} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      {/* Big photo, gently rounded */}
+      <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[14px] bg-muted shadow-[0_18px_36px_-14px_rgba(16,24,48,0.38),0_3px_8px_rgba(16,24,48,0.07)]">
+        <img
+          src={toy.images?.[0] || "/placeholder.svg"}
+          alt=""
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        />
+        <span className="absolute left-3 top-3 rounded-full bg-card/95 px-3 py-1 text-[13px] font-extrabold shadow-sm">
+          {toy.listing_type ? TYPE[toy.listing_type] || "Til bytte" : "Til bytte"}
+        </span>
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.75 }}
+          animate={liked ? { scale: [1, 1.3, 1] } : { scale: 1 }}
+          transition={{ duration: 0.35 }}
+          onClick={toggle}
+          aria-pressed={liked}
+          aria-label={liked ? `Fjern ${toy.title} fra likte` : `Lik ${toy.title}`}
+          className={cn(
+            "absolute bottom-3 right-3 grid h-12 w-12 place-items-center rounded-full shadow-lg transition-colors",
+            liked ? "bg-[#FF4D6D] text-white" : "bg-card/95 text-foreground",
+          )}
+        >
+          <Heart className={cn("h-6 w-6", liked && "fill-current")} strokeWidth={2.5} />
+        </motion.button>
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="line-clamp-3 text-[18px] font-extrabold leading-snug">{toy.title}</p>
-        {sub && <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{sub}</p>}
-        <p className="mt-1 text-[15px] font-extrabold">{toy.listing_type ? TYPE[toy.listing_type] || "Til bytte" : "Til bytte"}</p>
+      <div className="mt-3 px-0.5">
+        <p className="line-clamp-2 text-[19px] font-extrabold leading-snug">{toy.title}</p>
+        {sub && <p className="mt-0.5 truncate text-[14px] text-muted-foreground">{sub}</p>}
       </div>
-      <motion.button
-        type="button"
-        whileTap={{ scale: 0.85 }}
-        onClick={toggle}
-        aria-pressed={liked}
-        aria-label={liked ? `Fjern ${toy.title} fra likte` : `Lik ${toy.title}`}
-        className={cn("grid h-11 w-11 shrink-0 self-center place-items-center rounded-full shadow-sm transition-colors", liked ? "bg-[#FF4D6D] text-white" : "bg-secondary text-secondary-foreground")}
-      >
-        <Heart className={cn("h-5 w-5", liked && "fill-current")} strokeWidth={2.5} />
-      </motion.button>
     </motion.div>
   );
 }

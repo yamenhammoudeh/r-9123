@@ -22,7 +22,7 @@ import { ImageVersionSelector } from "@/components/ImageVersionSelector";
 import { MagicPhotoTools, type MagicMode } from "@/components/MagicPhotoTools";
 import { composeStudioPhoto, trimCutout, cleanCutout } from "@/lib/studioPhoto";
 import { geocodePlace } from "@/lib/geocode";
-import { describeToy, partialDescription } from "@/lib/describeToy";
+import { describeToy, partialDescription, type ToyDescription } from "@/lib/describeToy";
 import { say } from "@/lib/speech";
 import { ReadAloudButton } from "@/components/fun/ReadAloudButton";
 import { Icon3D, emojiIcon, type Icon3DName } from "@/components/fun/Icon3D";
@@ -418,8 +418,10 @@ const AddListingPage = () => {
         setMagicResults({ original: imageData });
         setMagicSelected("original");
         cutoutRef.current = null;
-        // Make a studio photo automatically (free, on our own server).
+        // Make a studio photo automatically and start writing the text right away,
+        // so both are ready (or nearly) when the child taps Neste.
         handleMagic("studio", imageData, true);
+        startDescribe(imageData);
       };
       reader.readAsDataURL(file);
     }
@@ -835,6 +837,23 @@ const AddListingPage = () => {
       });
     }
   };
+  // Description is started as soon as the photo is added; step 2 just waits for it.
+  const describeRef = useRef<{ src: string; text: string; promise: Promise<ToyDescription> } | null>(null);
+  const startDescribe = (src: string) => {
+    if (describeRef.current?.src === src) return describeRef.current.promise;
+    const entry = { src, text: "", promise: Promise.resolve(null as unknown as ToyDescription) };
+    entry.promise = describeToy(src, (soFar) => {
+      entry.text = soFar;
+      if (describeRef.current === entry) setLiveDesc(partialDescription(soFar));
+    });
+    entry.promise.catch(() => {
+      if (describeRef.current === entry) describeRef.current = null; // allow a retry
+    });
+    describeRef.current = entry;
+    setLiveDesc("");
+    return entry.promise;
+  };
+
   const handleAIAnalysis = async () => {
     if (!formData.image) {
       toast({
@@ -847,8 +866,7 @@ const AddListingPage = () => {
     setIsAnalyzing(true);
     try {
       // Free: local vision model on our own server (no paid AI API). Streams text as it writes.
-      setLiveDesc("");
-      const data: any = await describeToy(magicResults.original || formData.image, (soFar) => setLiveDesc(partialDescription(soFar)));
+      const data: any = await startDescribe(magicResults.original || formData.image);
       // Match the suggested category to a real category name.
       const match = (categories as any[]).find((c: any) => c.name?.toLowerCase() === String(data.category || "").toLowerCase());
       if (data?.title && data?.description) {
@@ -1131,7 +1149,7 @@ const AddListingPage = () => {
             <div>
               <h2 className="text-2xl font-extrabold mb-1">{formData.image ? "Så fin leke!" : "Ta et bilde av leken"}</h2>
               <p className="text-sm text-muted-foreground">
-                {formData.image ? "Velg en magisk knapp, eller trykk Neste." : "Legg leken på gulvet eller bordet, i godt lys."}
+                {formData.image ? (magicBusy ? "Vent litt – vi gjør bildet fint." : "Så fint! Trykk Neste.") : "Legg leken på gulvet eller bordet, i godt lys."}
               </p>
             </div>
             
