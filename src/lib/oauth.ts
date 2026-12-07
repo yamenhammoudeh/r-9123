@@ -73,3 +73,16 @@ export async function signInWithProvider(provider: OAuthProvider) {
   });
   if (error) throw error;
 }
+
+
+/** Which social logins are switched on in our auth server (so we never show a button that errors). */
+let providersPromise: Promise<Record<string, boolean>> | null = null;
+export function enabledProviders(): Promise<Record<string, boolean>> {
+  providersPromise ||= fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, {
+    headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string },
+  })
+    .then((r) => (r.ok ? r.json() : { external: {} }))
+    .then((j) => (j?.external || {}) as Record<string, boolean>)
+    .catch(() => ({}));
+  return providersPromise;
+}

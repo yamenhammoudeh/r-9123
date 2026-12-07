@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Sparkles, UserPlus, LogIn, ChevronRight, Gift, Repeat, Heart } from "lucide-react";
+import { UserPlus, LogIn, ChevronRight, Gift, Repeat, Heart } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import toysVideo from "@/assets/videos/toys_floating_loop.mp4.asset.json";
 import { onLoginPrompt, LoginPromptReason } from "@/lib/loginPrompt";
@@ -20,8 +20,7 @@ export const LoginPromptDialog = () => {
         <DialogHeader className="relative items-center text-center">
           <div className="relative w-24 h-24 mb-3 flex items-center justify-center">
             <span className="absolute inset-0 rounded-full bg-primary/15 animate-ping [animation-duration:2.4s]" />
-            <span className="absolute inset-2 rounded-full bg-gradient-to-br from-primary to-accent shadow-lg" />
-            <Sparkles className="relative w-11 h-11 text-primary-foreground animate-pulse" />
+            <img src="/icon-192.png" alt="Lekebytte" className="relative h-20 w-20 rounded-[24px] bg-white shadow-lg" />
             <span className="absolute -top-1 -left-2 w-9 h-9 rounded-full bg-background shadow-md flex items-center justify-center animate-bounce [animation-duration:2s]"><Gift className="w-4 h-4 text-primary" /></span>
             <span className="absolute -bottom-1 -right-2 w-9 h-9 rounded-full bg-background shadow-md flex items-center justify-center animate-bounce [animation-duration:2.6s]"><Repeat className="w-4 h-4 text-primary" /></span>
             <span className="absolute top-1 -right-4 w-7 h-7 rounded-full bg-background shadow-md flex items-center justify-center animate-bounce [animation-duration:3s]"><Heart className="w-3.5 h-3.5 text-destructive" /></span>
