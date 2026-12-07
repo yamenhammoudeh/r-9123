@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Heart, ArrowLeftRight, ShoppingBag } from "lucide-react";
+import { Heart, ArrowLeftRight, ShoppingBag, Pencil } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { likeToy, unlikeToy, getGuestLikes, LIKES_CHANGED } from "@/lib/swipeStore";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +16,7 @@ export type RowToy = {
   location?: string | null;
   category?: string | null;
   price?: number | string | null;
+  user_id?: string | null;
   profiles?: { full_name?: string | null } | null;
 };
 
@@ -36,6 +38,8 @@ export type RowAction = "swap" | "buy";
 export function ToyListRow({ toy, index = 0, onOpen, onAction }: { toy: RowToy; index?: number; onOpen: () => void; onAction?: (a: RowAction) => void }) {
   const { user } = useAuth();
   const [liked, setLiked] = useState(false);
+  const navigate = useNavigate();
+  const isOwn = !!user?.id && toy.user_id === user.id;
 
   useEffect(() => {
     let alive = true;
@@ -98,6 +102,20 @@ export function ToyListRow({ toy, index = 0, onOpen, onAction }: { toy: RowToy; 
         </span>
         {/* Quick actions: swap, buy (when it has a price) and like */}
         <div className="absolute bottom-3 right-3 flex items-center gap-2">
+          {isOwn ? (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.85 }}
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/listing/${toy.id}/edit`);
+              }}
+              aria-label={`Dette er din leke. Endre ${toy.title}`}
+              className="flex h-12 items-center gap-1.5 rounded-full bg-card/95 pl-3.5 pr-4 text-[15px] font-extrabold text-foreground shadow-lg"
+            >
+              <Pencil className="h-5 w-5" strokeWidth={2.5} /> Din leke · Endre
+            </motion.button>
+          ) : (<>
           <motion.button
             type="button"
             whileTap={{ scale: 0.8 }}
@@ -118,7 +136,8 @@ export function ToyListRow({ toy, index = 0, onOpen, onAction }: { toy: RowToy; 
               <ShoppingBag className="h-5 w-5" strokeWidth={2.5} /> {Math.round(price)} kr
             </motion.button>
           )}
-          <motion.button
+          </>)}
+          {!isOwn && <motion.button
             type="button"
             whileTap={{ scale: 0.75 }}
             animate={liked ? { scale: [1, 1.3, 1] } : { scale: 1 }}
@@ -132,7 +151,7 @@ export function ToyListRow({ toy, index = 0, onOpen, onAction }: { toy: RowToy; 
             )}
           >
             <Heart className={cn("h-6 w-6", liked && "fill-current")} strokeWidth={2.5} />
-          </motion.button>
+          </motion.button>}
         </div>
       </div>
       <div className="mt-3 px-0.5">
