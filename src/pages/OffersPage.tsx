@@ -34,13 +34,52 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Clock, Package, Coins, MoreVertical, Trash2, X, Archive, CheckCircle2, ArrowRightLeft, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, Clock, Package, Coins, MoreVertical, Trash2, X, Archive, CheckCircle2, ArrowRightLeft, Sparkles, Bell, Check, Timer } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUserLocation } from "@/hooks/useUserLocation";
 
 type OfferWithDetails = any;
+
+
+/** Live countdown to a swap request's deadline, with a thin bar that empties. */
+function Countdown({ from, to, mine }: { from: string; to: string; mine: boolean }) {
+  const [now, setNow] = useState(() => Date.now());
+  const end = new Date(to).getTime();
+  const left = end - now;
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), left < 3600_000 ? 1000 : 30_000);
+    return () => clearInterval(id);
+  }, [left < 3600_000]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (left <= 0) return null;
+  const total = Math.max(1, end - new Date(from).getTime());
+  const share = Math.min(1, left / total);
+  const h = Math.floor(left / 3600_000);
+  const m = Math.floor((left % 3600_000) / 60_000);
+  const sec = Math.floor((left % 60_000) / 1000);
+  const d = Math.floor(h / 24);
+  const text = d >= 1 ? `${d} d ${h % 24} t` : h >= 1 ? `${h} t ${m} min` : `${m}:${String(sec).padStart(2, "0")}`;
+  const urgent = left < 3600_000;
+  return (
+    <div className="mt-3">
+      <div className="flex items-center justify-between text-[13px]">
+        <span className={`inline-flex items-center gap-1.5 font-semibold ${urgent ? "text-[#C8102E]" : "text-foreground"}`}>
+          <Timer className="h-4 w-4" strokeWidth={2} />
+          {mine ? "Svar innen" : "Går ut om"}
+        </span>
+        <span className={`font-bold tabular-nums ${urgent ? "text-[#C8102E]" : ""}`} aria-live="off">{text}</span>
+      </div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-border">
+        <div
+          className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${urgent ? "bg-[#E41E3F]" : "bg-primary"}`}
+          style={{ width: `${share * 100}%` }}
+        />
+      </div>
+    </div>
+  );
+}
 
 const OffersPage = () => {
   const navigate = useNavigate();
@@ -326,17 +365,37 @@ const OffersPage = () => {
     return d === 1 ? "i går" : `${d} dager siden`;
   };
 
-  /** One toy (or a small stack of toys) on a swap card. */
-  const ToyTile = ({ label, images, title, extra }: { label: string; images: string[]; title: string; extra?: number }) => (
-    <div className="min-w-0 flex-1">
-      <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{label}</p>
-      <div className="relative aspect-square overflow-hidden rounded-[20px] bg-muted">
-        <img src={images[0] || "/placeholder.svg"} alt="" className="h-full w-full object-cover" />
-        {extra && extra > 0 ? (
-          <span className="absolute bottom-2 right-2 rounded-full bg-card/95 px-2 py-0.5 text-xs font-bold shadow">+{extra}</span>
-        ) : null}
+  /** One side of the swap: the toy (or toys, or coins) with a coloured "you give / you get" label. */
+  const ToyTile = ({ label, tone, images, title, extra, coins }: { label: string; tone: "give" | "get"; images: string[]; title: string; extra?: number; coins?: number }) => (
+    <div className="flex min-w-0 flex-1 flex-col items-center text-center">
+      <span className={`mb-2 rounded-[6px] px-2 py-0.5 text-[12px] font-bold ${tone === "give" ? "bg-[hsl(var(--peach-soft))] text-[#B4532A]" : "bg-[hsl(var(--sky-soft))] text-[#0A6FB0]"}`}>
+        {label}
+      </span>
+      <div className="relative aspect-square w-full max-w-[168px]">
+        {images[0] ? (
+          <>
+            {extra && extra > 0 ? (
+              <span aria-hidden="true" className="absolute inset-0 translate-x-1.5 -translate-y-1.5 rotate-3 rounded-[10px] bg-card ring-1 ring-border" />
+            ) : null}
+            <img src={images[0]} alt="" className="relative h-full w-full rounded-[10px] bg-card object-cover shadow-[0_8px_20px_-10px_rgba(16,24,48,0.35)] ring-1 ring-black/5" />
+            {extra && extra > 0 ? (
+              <span className="absolute -bottom-2 -right-2 grid h-8 min-w-8 place-items-center rounded-full bg-foreground px-2 text-xs font-extrabold text-background shadow">+{extra}</span>
+            ) : null}
+          </>
+        ) : coins ? (
+          <div className="grid h-full w-full place-items-center rounded-[10px] bg-[hsl(var(--sun-soft))]">
+            <div className="flex flex-col items-center gap-1">
+              <Icon3D name="coin" size={56} />
+              <span className="text-lg font-extrabold">{coins} mynter</span>
+            </div>
+          </div>
+        ) : (
+          <div className="grid h-full w-full place-items-center rounded-[10px] border-2 border-dashed border-border bg-card px-3">
+            <Package className="h-9 w-9 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
+          </div>
+        )}
       </div>
-      <p className="mt-1.5 line-clamp-1 text-sm font-bold">{title}</p>
+      <p className="mt-2 line-clamp-2 w-full max-w-[168px] text-[14px] font-bold leading-snug">{title}</p>
     </div>
   );
 
@@ -356,10 +415,10 @@ const OffersPage = () => {
         ? { step: 1, mine: false, section: "waiting", text: `Venter på at ${other} svarer`, tone: "wait" }
         : { step: 1, mine: true, section: "turn", text: `Din tur: vil du bytte med ${other}?`, tone: "turn" };
     if (offer.status === "accepted" || offer.status === "confirmed") {
-      if (!meeting) return { step: 2, mine: true, section: "turn", text: "Ja! Din tur: avtal tid og sted", tone: "turn" };
+      if (!meeting) return { step: 2, mine: true, section: "turn", text: "Din tur: avtal tid og sted", tone: "turn" };
       const when = meeting.meeting_date ? new Date(`${meeting.meeting_date}T${meeting.meeting_time || "12:00"}`) : null;
       if (meeting.location_type === "post") return { step: 3, mine: false, section: "meeting", text: "Sendes i posten", tone: "good" };
-      if (when && when.getTime() < Date.now() - 3 * 3600 * 1000) return { step: 4, mine: false, section: "done", text: "Byttet! Husk å gi en stjerne", tone: "good" };
+      if (when && when.getTime() < Date.now() - 3 * 3600 * 1000) return { step: 4, mine: false, section: "done", text: "Byttet – husk å gi en stjerne", tone: "good" };
       const label = when ? when.toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" }) + (meeting.meeting_time ? ` kl. ${String(meeting.meeting_time).slice(0, 5)}` : "") : "snart";
       return { step: 3, mine: false, section: "meeting", text: `Møte ${label}`, tone: "good" };
     }
@@ -379,7 +438,7 @@ const OffersPage = () => {
               <span
                 className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-extrabold ${done ? "bg-primary text-primary-foreground" : now ? "bg-secondary text-secondary-foreground ring-4 ring-secondary/40" : "bg-muted text-muted-foreground"}`}
               >
-                {done ? "✓" : n}
+                {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : n}
               </span>
               <span className={`h-1 flex-1 rounded-full ${i === STEPS.length - 1 ? "opacity-0" : n < step ? "bg-primary" : "bg-border"}`} />
             </div>
@@ -403,8 +462,10 @@ const OffersPage = () => {
     const offeredImages = offeredToys.map((l: any) => l.images?.[0]).filter(Boolean);
     const offeredTitle = offeredToys.length > 1 ? `${offeredToys[0].title} + ${offeredToys.length - 1}` : offeredToys[0]?.title || (offer.coin_amount ? `${offer.coin_amount} mynter` : "Tilbud");
     const target = { images: offer.listings?.images || [], title: offer.listings?.title || "Leke" };
-    const give = isSent ? { images: offeredImages, title: offeredTitle, extra: offeredToys.length - 1 } : { ...target, extra: 0 };
-    const get = isSent ? { ...target, extra: 0 } : { images: offeredImages, title: offeredTitle, extra: offeredToys.length - 1 };
+    const offeredCoins = !offeredToys.length && offer.coin_amount > 0 ? offer.coin_amount : 0;
+    const offered = { images: offeredImages, title: offeredToys.length ? offeredTitle : offeredCoins ? "Betaler med mynter" : "Ingen leke valgt ennå", extra: offeredToys.length - 1, coins: offeredCoins };
+    const give = isSent ? offered : { ...target, extra: 0, coins: 0 };
+    const get = isSent ? { ...target, extra: 0, coins: 0 } : offered;
     const first = profile?.full_name?.split(" ")[0] || "Noen";
 
     return (
@@ -415,7 +476,7 @@ const OffersPage = () => {
         exit={{ opacity: 0, scale: 0.96 }}
         transition={{ type: "spring", stiffness: 260, damping: 26 }}
         onClick={() => handleOfferClick(offer, isSent ? "sent" : "received")}
-        className={`relative cursor-pointer rounded-[28px] bg-card p-4 shadow-[0_2px_10px_hsl(var(--foreground)/0.06)] ring-1 transition-shadow active:scale-[0.99] ${isNew ? "ring-2 ring-primary" : "ring-border/60"}`}
+        className={`relative cursor-pointer rounded-[16px] bg-card p-4 shadow-[0_2px_10px_hsl(var(--foreground)/0.06)] ring-1 transition-shadow active:scale-[0.99] ${isNew ? "ring-2 ring-primary" : "ring-border/60"}`}
       >
         {/* Who + status */}
         <header className="mb-3 flex items-center gap-3">
@@ -458,12 +519,14 @@ const OffersPage = () => {
         </header>
 
         {/* The swap: you give ⇄ you get */}
-        <div className="flex items-center gap-3">
-          <ToyTile label="Du gir" images={give.images} title={give.title} extra={give.extra} />
-          <div className="mt-3 grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[hsl(var(--sun-soft))] shadow-sm">
-            <Icon3D name="swap" size={30} />
+        <div className="relative flex items-start gap-2 rounded-[12px] bg-muted/60 px-3 pb-3 pt-3">
+          <ToyTile label="Du gir" tone="give" images={give.images} title={give.title} extra={give.extra} coins={give.coins} />
+          <div className="mt-[calc(28px+min(84px,18vw))] -translate-y-1/2 shrink-0">
+            <div className="grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_4px_10px_-4px_rgba(16,24,48,0.35)] ring-4 ring-card">
+              <ArrowRightLeft className="h-5 w-5" strokeWidth={2.5} />
+            </div>
           </div>
-          <ToyTile label="Du får" images={get.images} title={get.title} extra={get.extra} />
+          <ToyTile label="Du får" tone="get" images={get.images} title={get.title} extra={get.extra} coins={get.coins} />
         </div>
 
         {offer.coin_amount > 0 && offeredToys.length > 0 && (
@@ -473,33 +536,34 @@ const OffersPage = () => {
         )}
 
         {offer.message && (
-          <p className="mt-3 line-clamp-2 rounded-2xl bg-muted px-3 py-2 text-sm text-muted-foreground">«{offer.message}»</p>
+          <p className="mt-3 line-clamp-2 rounded-[10px] bg-muted px-3 py-2 text-sm text-muted-foreground">«{offer.message}»</p>
         )}
 
         {/* What happens now – in one sentence, with a 4-step track */}
         <div
-          className={`mt-4 flex items-center gap-3 rounded-2xl px-4 py-3 ${stage.tone === "turn" ? "bg-[hsl(var(--sun-soft))]" : stage.tone === "good" ? "bg-[hsl(152_60%_92%)]" : stage.tone === "wait" ? "bg-[hsl(var(--sky-soft))]" : "bg-muted"}`}
+          className={`mt-4 flex items-center gap-3 rounded-[12px] px-4 py-3 ${stage.tone === "turn" ? "bg-[hsl(var(--sun-soft))]" : stage.tone === "good" ? "bg-[hsl(152_60%_92%)]" : stage.tone === "wait" ? "bg-[hsl(var(--sky-soft))]" : "bg-muted"}`}
         >
           <Icon3D name={stage.tone === "turn" ? "wave" : stage.tone === "good" ? (stage.step === 4 ? "party" : "handshake") : stage.tone === "wait" ? "package" : "smile"} size={30} />
           <div className="min-w-0">
-            <p className="text-[11px] font-extrabold uppercase tracking-wide text-foreground/60">{stage.mine ? "Din tur" : stage.tone === "wait" ? "Venter" : stage.section === "meeting" ? "Avtalt" : "Status"}</p>
+            <p className="text-[12px] font-semibold text-foreground/60">{stage.mine ? "Din tur" : stage.tone === "wait" ? "Venter" : stage.section === "meeting" ? "Avtalt" : "Status"}</p>
             <p className="text-[15px] font-extrabold leading-snug">{stage.text}</p>
           </div>
         </div>
+        {isPending && offer.expires_at && <Countdown from={offer.created_at} to={offer.expires_at} mine={!isSent} />}
         <Tracker step={stage.step} tone={stage.tone} />
 
         {/* One clear next step */}
         {!isSent && isPending ? (
           <div className="mt-4 grid grid-cols-[1fr_1.5fr] gap-2" onClick={(e) => e.stopPropagation()}>
-            <Button variant="outline" onClick={() => declineMutation.mutate(offer.id)} disabled={declineMutation.isPending} className="h-12 rounded-full border-2 font-bold">
+            <Button variant="outline" onClick={() => declineMutation.mutate(offer.id)} disabled={declineMutation.isPending} className="h-12 rounded-[10px] border-2 font-bold">
               Nei takk
             </Button>
-            <Button onClick={() => acceptMutation.mutate(offer.id)} disabled={acceptMutation.isPending} className="h-12 rounded-full text-base font-extrabold">
+            <Button onClick={() => acceptMutation.mutate(offer.id)} disabled={acceptMutation.isPending} className="h-12 rounded-[10px] text-base font-extrabold">
               Godta byttet
             </Button>
           </div>
         ) : (offer.status === "accepted" || offer.status === "confirmed") && !meetingByOffer.get(offer.id) ? (
-          <Button onClick={(e) => { e.stopPropagation(); navigate(`/arrange-meeting/${offer.id}`); }} className="mt-4 h-12 w-full rounded-full text-base font-extrabold">
+          <Button onClick={(e) => { e.stopPropagation(); navigate(`/arrange-meeting/${offer.id}`); }} className="mt-4 h-12 w-full rounded-[10px] text-base font-extrabold">
             <Icon3D name="handshake" size={24} className="mr-2" /> Avtal møte
           </Button>
         ) : null}
@@ -570,11 +634,72 @@ const OffersPage = () => {
         <div className="container px-4 pt-3 pb-3">
           <div className="flex items-center justify-between min-h-11 gap-2">
             <h1 className="text-[30px] leading-none font-extrabold tracking-tight">Bytter</h1>
-            {turnCount > 0 ? (
-              <span className="rounded-full bg-secondary px-3 py-1.5 text-sm font-extrabold text-secondary-foreground">{turnCount} venter på deg</span>
-            ) : (
-              <span className="app-header-muted text-[13px]">{all.length} bytter</span>
-            )}
+            {/* Facebook-style bell: red bubble with the number, tap to see what it is about */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={turnCount ? `${turnCount} bytter venter på deg` : "Ingen varsler"}
+                  className="relative grid h-12 w-12 place-items-center rounded-full bg-muted active:scale-90"
+                >
+                  <motion.span
+                    animate={turnCount ? { rotate: [0, -16, 14, -10, 6, 0] } : {}}
+                    transition={{ duration: 0.9, repeat: Infinity, repeatDelay: 4 }}
+                    className="grid place-items-center"
+                  >
+                    <Bell className="h-6 w-6" strokeWidth={2.25} />
+                  </motion.span>
+                  {turnCount > 0 && (
+                    <motion.span
+                      key={turnCount}
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: "spring", stiffness: 500, damping: 15 }}
+                      className="absolute -right-1 -top-1 grid h-6 min-w-6 place-items-center rounded-full bg-[#E41E3F] px-1.5 text-[13px] font-bold leading-none text-white ring-2 ring-background tabular-nums"
+                    >
+                      {turnCount > 9 ? "9+" : turnCount}
+                    </motion.span>
+                  )}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-[min(92vw,360px)] rounded-2xl p-0 shadow-xl">
+                <div className="border-b px-4 py-3">
+                  <p className="text-lg font-extrabold">Varsler</p>
+                  <p className="text-xs text-muted-foreground">{turnCount ? "Disse venter på deg" : "Ingenting venter på deg nå"}</p>
+                </div>
+                <ul className="max-h-[60vh] overflow-y-auto py-1">
+                  {all.filter((x) => x.stage.section === "turn" || x.stage.section === "meeting").map(({ offer, isSent, stage }) => {
+                    const other = isSent ? offer.to_user : offer.from_user;
+                    const img = offer.listings?.images?.[0];
+                    return (
+                      <li key={offer.id}>
+                        <button
+                          type="button"
+                          onClick={() => document.getElementById(`offer-${offer.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                          className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-muted active:bg-muted"
+                        >
+                          <span className="relative shrink-0">
+                            <Avatar className="h-12 w-12">
+                              <AvatarImage src={other?.avatar_url || undefined} />
+                              <AvatarFallback className="bg-[hsl(var(--sky-soft))] font-bold">{other?.full_name?.[0] || "?"}</AvatarFallback>
+                            </Avatar>
+                            {img && <img src={img} alt="" className="absolute -bottom-1 -right-1 h-6 w-6 rounded-md object-cover ring-2 ring-background" />}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="line-clamp-2 text-sm font-semibold leading-snug">{stage.text}</span>
+                            <span className="block truncate text-xs text-muted-foreground">{offer.listings?.title || "Leke"}</span>
+                          </span>
+                          {stage.section === "turn" && <span className="h-3 w-3 shrink-0 rounded-full bg-[#1877F2]" aria-hidden="true" />}
+                        </button>
+                      </li>
+                    );
+                  })}
+                  {!all.some((x) => x.stage.section === "turn" || x.stage.section === "meeting") && (
+                    <li className="px-4 py-6 text-center text-sm text-muted-foreground">Ingen nye varsler 🎉</li>
+                  )}
+                </ul>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
       </header>
@@ -596,7 +721,9 @@ const OffersPage = () => {
                 <p className="-mt-1 mb-3 text-sm text-muted-foreground">{sec.hint}</p>
                 <div className="space-y-4">
                   {items.map(({ offer, isSent }) => (
-                    <OfferCard key={offer.id} offer={offer} isSent={isSent} />
+                    <div key={offer.id} id={`offer-${offer.id}`} className="scroll-mt-24">
+                      <OfferCard offer={offer} isSent={isSent} />
+                    </div>
                   ))}
                 </div>
               </section>

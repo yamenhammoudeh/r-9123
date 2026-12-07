@@ -38,6 +38,7 @@ const SwapOfferWizard = ({
   const [selectedListings, setSelectedListings] = useState<string[]>([]);
   const [coinAmount, setCoinAmount] = useState(0);
   const [message, setMessage] = useState("");
+  const [deadlineHours, setDeadlineHours] = useState(24);
   const [viewingListingId, setViewingListingId] = useState<string | null>(null);
   const [showGoalAnimation, setShowGoalAnimation] = useState(false);
   const [showExtras, setShowExtras] = useState(false);
@@ -125,6 +126,7 @@ const SwapOfferWizard = ({
           offer_type: 'swap',
           coin_amount: coinAmount > 0 ? coinAmount : null,
           message: message || null,
+          expires_at: new Date(Date.now() + deadlineHours * 3600 * 1000).toISOString(),
         })
         .select()
         .single();
@@ -362,7 +364,29 @@ const SwapOfferWizard = ({
 
         {/* Footer */}
         {userListings.length > 0 && (
-          <div className="border-t border-border bg-background/95 backdrop-blur px-4 py-3 flex gap-2">
+          <div className="border-t border-border bg-background/95 backdrop-blur px-4 py-3 flex flex-col gap-2">
+            {/* Deadline: how long the owner has to answer */}
+            <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none]" role="radiogroup" aria-label="Frist for svar">
+              <span className="shrink-0 text-sm font-bold">⏰ Svar innen</span>
+              {[
+                { h: 1, label: "1 t" },
+                { h: 2, label: "2 t" },
+                { h: 6, label: "6 t" },
+                { h: 24, label: "1 dag" },
+                { h: 72, label: "3 dager" },
+              ].map((o) => (
+                <button
+                  key={o.h}
+                  type="button"
+                  role="radio"
+                  aria-checked={deadlineHours === o.h}
+                  onClick={() => setDeadlineHours(o.h)}
+                  className={`h-9 shrink-0 rounded-full px-3.5 text-sm font-bold transition-colors active:scale-95 ${deadlineHours === o.h ? "bg-foreground text-background" : "bg-muted text-foreground"}`}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
             <Button onClick={handleSubmit} disabled={selectedListings.length === 0 || createOfferMutation.isPending} className="flex-1 h-14 rounded-full text-lg font-extrabold shadow-lg">
               {createOfferMutation.isPending ? "Sender…" : selectedListings.length === 0 ? "Trykk på en leke først 👆" : <>Send bytte! 🚀</>}
             </Button>
