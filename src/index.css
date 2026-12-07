@@ -646,3 +646,11 @@ h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
 .cta-hand { animation: cta-tap 1.8s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); pointer-events: none; }
 @keyframes cta-tap { 0%, 100% { transform: translate(6px, 8px) rotate(-10deg); opacity: 0; } 30% { opacity: 1; } 50% { transform: translate(0, 0) rotate(-10deg) scale(0.9); } 70% { transform: translate(0, 0) rotate(-10deg) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .turn-banner, .cta-glow, .cta-hand { animation: none; } }
+
+/* "Tap here" on the add-toy photo button */
+.tap-ripple { border: 3px solid hsl(var(--primary) / 0.55); animation: tap-ripple 2s ease-out infinite; }
+.tap-ripple-2 { animation-delay: 1s; }
+@keyframes tap-ripple { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.7); opacity: 0; } }
+.tap-bob { animation: tap-bob 2s ease-in-out infinite; }
+@keyframes tap-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .tap-ripple, .tap-bob { animation: none; } }

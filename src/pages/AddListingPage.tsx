@@ -1166,8 +1166,14 @@ const AddListingPage = () => {
                 <span aria-hidden="true" className="absolute -top-10 -left-10 h-40 w-40 rounded-full bg-secondary/70" />
                 <span aria-hidden="true" className="absolute -bottom-12 -right-8 h-48 w-48 rounded-full bg-[hsl(var(--peach-soft))]" />
                 <div className="relative text-center px-6">
-                  <div className="mx-auto mb-3 grid h-28 w-28 place-items-center rounded-full bg-card shadow-[0_10px_24px_hsl(var(--primary)/0.25)]">
-                    <Icon3D name="camera" size={76} />
+                  <div className="relative mx-auto mb-3 h-28 w-28">
+                    {/* Rings rippling out: "tap here" */}
+                    <span aria-hidden="true" className="tap-ripple absolute inset-0 rounded-full" />
+                    <span aria-hidden="true" className="tap-ripple tap-ripple-2 absolute inset-0 rounded-full" />
+                    <div className="tap-bob relative grid h-28 w-28 place-items-center rounded-full bg-card shadow-[0_10px_24px_hsl(var(--primary)/0.25)]">
+                      <Icon3D name="camera" size={76} />
+                    </div>
+                    <span aria-hidden="true" className="cta-hand absolute -bottom-4 -right-3 text-4xl">👆</span>
                   </div>
                   <p className="text-xl font-extrabold">Trykk her!</p>
                   <p className="text-sm text-muted-foreground">Ta bilde eller velg fra album</p>

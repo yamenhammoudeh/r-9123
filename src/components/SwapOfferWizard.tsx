@@ -395,7 +395,9 @@ const SwapOfferWizard = ({
                 {userListings.map((listing, i) => {
                   const isSelected = selectedListings.includes(listing.id);
                   return (
-                    <button type="button" key={listing.id} onClick={() => toggleListing(listing.id)} style={{ animationDelay: `${i * 40}ms` }}
+                    <motion.button type="button" key={listing.id} onClick={() => toggleListing(listing.id)} style={{ animationDelay: `${i * 40}ms` }}
+                      animate={selectedListings.length === 0 ? { rotate: [0, -2.5, 2.5, -1.5, 0], scale: [1, 1.03, 1.03, 1, 1] } : { rotate: 0, scale: 1 }}
+                      transition={selectedListings.length === 0 ? { duration: 0.7, repeat: Infinity, repeatDelay: Math.max(0, Math.min(userListings.length, 4) - 1) * 1.2 + 0.5, delay: (i % 4) * 1.2 } : { duration: 0.2 }}
                       className={cn("group relative aspect-square overflow-hidden rounded-[10px] text-left animate-fade-in transition-[transform,box-shadow] active:scale-95",
                         isSelected ? "ring-[3px] ring-primary shadow-xl" : "ring-1 ring-border")}>
                       <img src={listing.images?.[0] || '/placeholder.svg'} alt={listing.title} className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-500", isSelected && "scale-110")} />
@@ -404,7 +406,7 @@ const SwapOfferWizard = ({
                           {/* Glow that travels from toy to toy until one is chosen */}
                           <motion.span
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 z-10 rounded-[10px] ring-[3px] ring-inset ring-primary"
+                            className="pointer-events-none absolute inset-0 z-10 rounded-[10px] ring-[4px] ring-inset ring-primary shadow-[inset_0_0_24px_hsl(var(--primary)/0.6)]"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: [0, 1, 0] }}
                             transition={{ duration: 1.2, repeat: Infinity, repeatDelay: Math.max(0, Math.min(userListings.length, 4) - 1) * 1.2, delay: (i % 4) * 1.2 }}
@@ -417,7 +419,7 @@ const SwapOfferWizard = ({
                               animate={{ opacity: [0, 1, 1, 1, 0], x: [20, 0, 0, 0, 0], y: [30, 0, 0, 0, 0], scale: [1, 1, 0.8, 1, 1] }}
                               transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 1.4, times: [0, 0.35, 0.5, 0.65, 1] }}
                             >
-                              <Pointer className="h-10 w-10 fill-white text-foreground" strokeWidth={1.5} />
+                              <Pointer className="h-14 w-14 fill-white text-foreground" strokeWidth={1.5} />
                             </motion.span>
                           )}
                         </>
@@ -429,7 +431,7 @@ const SwapOfferWizard = ({
                       <span role="button" onClick={(e) => { e.stopPropagation(); setViewingListingId(listing.id); }} className="absolute bottom-2 left-2.5 right-10 line-clamp-1 text-[13px] font-bold text-white">{listing.title}</span>
                       <span role="button" aria-label="Se detaljer" onClick={(e) => { e.stopPropagation(); setViewingListingId(listing.id); }}
                         className="absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 shadow"><Info className="h-3.5 w-3.5 text-foreground" /></span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </motion.div>
