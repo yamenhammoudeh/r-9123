@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, DialogContent, DialogOverlay } from "@/components/ui/dialog";
 import SwapOfferWizard from "@/components/SwapOfferWizard";
+import { BuyWizard } from "@/components/BuyWizard";
 import ReportDialog from "@/components/ReportDialog";
 import ReviewDialog from "@/components/ReviewDialog";
 import { ZoomableImage } from "@/components/ZoomableImage";
@@ -35,14 +36,17 @@ interface ListingDetailModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   listingId: string;
+  /** Open the swap or buy flow right away (from the quick buttons on a list card). */
+  initialAction?: "swap" | "buy";
 }
 
-const ListingDetailModal = ({ open, onOpenChange, listingId }: ListingDetailModalProps) => {
+const ListingDetailModal = ({ open, onOpenChange, listingId, initialAction }: ListingDetailModalProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
   const [showOfferDialog, setShowOfferDialog] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
+  const [showBuy, setShowBuy] = useState(false);
   const [showReviewDialog, setShowReviewDialog] = useState(false);
   const [showImageZoom, setShowImageZoom] = useState(false);
   const [zoomedImageIndex, setZoomedImageIndex] = useState(0);
@@ -202,6 +206,32 @@ const ListingDetailModal = ({ open, onOpenChange, listingId }: ListingDetailModa
     }
   };
 
+  const startSwap = () => {
+    if (!user) {
+      navigate("/auth");
+      onOpenChange(false);
+      return;
+    }
+    setShowOfferDialog(true);
+  };
+  const startBuy = () => {
+    if (!user) {
+      navigate("/auth");
+      onOpenChange(false);
+      return;
+    }
+    setShowBuy(true);
+  };
+
+  // Quick action from a list card: open the right flow as soon as the toy has loaded.
+  const [autoDone, setAutoDone] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open || !listing || !initialAction || autoDone === listing.id + initialAction) return;
+    setAutoDone(listing.id + initialAction);
+    if (initialAction === "buy" && Number(listing.price || 0) > 0) startBuy();
+    else if (initialAction === "swap") startSwap();
+  }, [open, listing, initialAction]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <ToySwipeCard
       open={open}
@@ -213,14 +243,8 @@ const ListingDetailModal = ({ open, onOpenChange, listingId }: ListingDetailModa
       reviewCount={sellerReviews?.length || 0}
       isOwn={user?.id === listing?.user_id}
       canReview={!!user && user.id !== listing?.user_id}
-      onSwap={() => {
-        if (!user) {
-          navigate("/auth");
-          onOpenChange(false);
-          return;
-        }
-        setShowOfferDialog(true);
-      }}
+      onSwap={startSwap}
+      onBuy={startBuy}
       onMessage={handleMessage}
       onFavorite={handleFavorite}
       onReport={() => setShowReportDialog(true)}
@@ -240,6 +264,7 @@ const ListingDetailModal = ({ open, onOpenChange, listingId }: ListingDetailModa
             sellerId={listing.user_id}
             listingTitle={listing.title}
           />
+          {showBuy && <BuyWizard open={showBuy} onOpenChange={setShowBuy} listing={listing} />}
           <ReportDialog
             open={showReportDialog}
             onOpenChange={setShowReportDialog}

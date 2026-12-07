@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Heart } from "lucide-react";
+import { Heart, ArrowLeftRight, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { likeToy, unlikeToy, getGuestLikes, LIKES_CHANGED } from "@/lib/swipeStore";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +14,7 @@ export type RowToy = {
   condition?: string | null;
   location?: string | null;
   category?: string | null;
+  price?: number | string | null;
   profiles?: { full_name?: string | null } | null;
 };
 
@@ -30,7 +31,9 @@ async function loadLiked(userId?: string | null) {
 }
 
 /** Shop-style row: soft picture tile, name, owner/place, type – and a round yellow like button. */
-export function ToyListRow({ toy, index = 0, onOpen }: { toy: RowToy; index?: number; onOpen: () => void }) {
+export type RowAction = "swap" | "buy";
+
+export function ToyListRow({ toy, index = 0, onOpen, onAction }: { toy: RowToy; index?: number; onOpen: () => void; onAction?: (a: RowAction) => void }) {
   const { user } = useAuth();
   const [liked, setLiked] = useState(false);
 
@@ -60,6 +63,12 @@ export function ToyListRow({ toy, index = 0, onOpen }: { toy: RowToy; index?: nu
     }
   };
 
+  const price = Number(toy.price || 0);
+  const canBuy = price > 0;
+  const act = (a: RowAction) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    (onAction || (() => onOpen()))(a);
+  };
   const owner = toy.profiles?.full_name?.split(" ")[0];
   const sub = [owner ? `hos ${owner}` : null, toy.condition ? CONDITION[toy.condition] || toy.condition : null].filter(Boolean).join(" · ");
 
@@ -87,21 +96,44 @@ export function ToyListRow({ toy, index = 0, onOpen }: { toy: RowToy; index?: nu
         <span className="absolute left-3 top-3 rounded-full bg-card/95 px-3 py-1 text-[13px] font-extrabold shadow-sm">
           {toy.listing_type ? TYPE[toy.listing_type] || "Til bytte" : "Til bytte"}
         </span>
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.75 }}
-          animate={liked ? { scale: [1, 1.3, 1] } : { scale: 1 }}
-          transition={{ duration: 0.35 }}
-          onClick={toggle}
-          aria-pressed={liked}
-          aria-label={liked ? `Fjern ${toy.title} fra likte` : `Lik ${toy.title}`}
-          className={cn(
-            "absolute bottom-3 right-3 grid h-12 w-12 place-items-center rounded-full shadow-lg transition-colors",
-            liked ? "bg-[#FF4D6D] text-white" : "bg-card/95 text-foreground",
+        {/* Quick actions: swap, buy (when it has a price) and like */}
+        <div className="absolute bottom-3 right-3 flex items-center gap-2">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.8 }}
+            onClick={act("swap")}
+            aria-label={`Bytt til deg ${toy.title}`}
+            className="flex h-12 items-center gap-1.5 rounded-full bg-primary pl-3.5 pr-4 text-[15px] font-extrabold text-primary-foreground shadow-lg"
+          >
+            <ArrowLeftRight className="h-5 w-5" strokeWidth={2.75} /> Bytt
+          </motion.button>
+          {canBuy && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.8 }}
+              onClick={act("buy")}
+              aria-label={`Kjøp ${toy.title} for ${price} kroner`}
+              className="flex h-12 items-center gap-1.5 rounded-full bg-secondary pl-3.5 pr-4 text-[15px] font-extrabold text-secondary-foreground shadow-lg"
+            >
+              <ShoppingBag className="h-5 w-5" strokeWidth={2.5} /> {Math.round(price)} kr
+            </motion.button>
           )}
-        >
-          <Heart className={cn("h-6 w-6", liked && "fill-current")} strokeWidth={2.5} />
-        </motion.button>
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.75 }}
+            animate={liked ? { scale: [1, 1.3, 1] } : { scale: 1 }}
+            transition={{ duration: 0.35 }}
+            onClick={toggle}
+            aria-pressed={liked}
+            aria-label={liked ? `Fjern ${toy.title} fra likte` : `Lik ${toy.title}`}
+            className={cn(
+              "grid h-12 w-12 place-items-center rounded-full shadow-lg transition-colors",
+              liked ? "bg-[#FF4D6D] text-white" : "bg-card/95 text-foreground",
+            )}
+          >
+            <Heart className={cn("h-6 w-6", liked && "fill-current")} strokeWidth={2.5} />
+          </motion.button>
+        </div>
       </div>
       <div className="mt-3 px-0.5">
         <p className="line-clamp-2 text-[19px] font-extrabold leading-snug">{toy.title}</p>

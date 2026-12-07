@@ -6,7 +6,7 @@ import { ArrowRight, Search, Heart, ChevronRight, Sparkles, MessageCircle } from
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Icon3D, categoryIcon, type Icon3DName } from "@/components/fun/Icon3D";
-import { ToyListRow, type RowToy } from "@/components/ToyListRow";
+import { ToyListRow, type RowToy, type RowAction } from "@/components/ToyListRow";
 import ListingDetailModal from "@/components/ListingDetailModal";
 import { ReadAloudButton } from "@/components/fun/ReadAloudButton";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,7 @@ const HomePage = () => {
   const { user } = useAuth();
   const [cat, setCat] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [detailAction, setDetailAction] = useState<RowAction | undefined>();
 
   const { data: categories = [] } = useQuery({
     queryKey: ["categories"],
@@ -41,7 +42,7 @@ const HomePage = () => {
     queryFn: async () => {
       let q = supabase
         .from("listings")
-        .select("id,title,images,listing_type,condition,location,category,user_id,profiles:user_id(full_name)")
+        .select("id,title,images,listing_type,condition,location,category,price,user_id,profiles:user_id(full_name)")
         .eq("status", "active")
         .order("created_at", { ascending: false })
         .limit(40);
@@ -158,11 +159,11 @@ const HomePage = () => {
         ) : shown.length === 0 ? (
           <p className="py-8 text-center text-muted-foreground">Ingen leker her ennå.</p>
         ) : (
-          shown.map((t, i) => <ToyListRow key={t.id} toy={t} index={i} onOpen={() => setDetailId(t.id)} />)
+          shown.map((t, i) => <ToyListRow key={t.id} toy={t} index={i} onOpen={() => { setDetailAction(undefined); setDetailId(t.id); }} onAction={(a) => { setDetailAction(a); setDetailId(t.id); }} />)
         )}
       </section>
 
-      {detailId && <ListingDetailModal open={!!detailId} onOpenChange={(o) => !o && setDetailId(null)} listingId={detailId} />}
+      {detailId && <ListingDetailModal open={!!detailId} onOpenChange={(o) => !o && setDetailId(null)} listingId={detailId} initialAction={detailAction} />}
     </div>
   );
 };

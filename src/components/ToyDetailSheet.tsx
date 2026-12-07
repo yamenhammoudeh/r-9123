@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Heart, MessageCircle, Flag, ChevronDown, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Heart, MessageCircle, Flag, ChevronDown, Star, ShoppingBag } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Icon3D } from "@/components/fun/Icon3D";
 import { say } from "@/lib/speech";
@@ -16,6 +16,7 @@ type Listing = {
   condition?: string | null;
   location?: string | null;
   status?: string | null;
+  price?: number | string | null;
   user_id: string;
   profiles?: { full_name?: string | null; avatar_url?: string | null } | null;
 };
@@ -31,6 +32,7 @@ type Props = {
   isOwn?: boolean;
   canReview?: boolean;
   onSwap: () => void;
+  onBuy?: () => void;
   onMessage: () => void;
   onFavorite: () => void;
   onReport: () => void;
@@ -76,8 +78,7 @@ export function ToyDetailSheet(props: Props) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 overflow-y-auto bg-background"
-          style={{ paddingTop: "var(--app-top-inset, 0px)" }}
+          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-background"
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
@@ -87,12 +88,16 @@ export function ToyDetailSheet(props: Props) {
           aria-label={listing?.title || "Leke"}
         >
           {/* Top bar */}
-          <div className="sticky top-0 z-20 flex items-center justify-between bg-background/90 px-3 py-2 backdrop-blur">
-            <button type="button" onClick={onClose} aria-label="Tilbake" className="grid h-12 w-12 place-items-center rounded-full bg-muted active:scale-90">
+          {/* Top bar: glued to the very top (also behind the status bar), solid so nothing shows through. */}
+          <div
+            className="sticky z-20 flex h-[calc(var(--app-top-inset,0px)+48px)] items-end justify-between bg-background px-2 pb-1 shadow-[0_6px_14px_-12px_rgba(16,24,48,0.35)]"
+            style={{ top: 0 }}
+          >
+            <button type="button" onClick={onClose} aria-label="Tilbake" className="grid h-10 w-10 place-items-center rounded-full active:scale-90 active:bg-muted">
               <ArrowLeft className="h-6 w-6" strokeWidth={2.5} />
             </button>
             <div className="flex items-center gap-1">
-              <button type="button" onClick={props.onReport} aria-label="Rapporter annonse" className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground">
+              <button type="button" onClick={props.onReport} aria-label="Rapporter annonse" className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground">
                 <Flag className="h-5 w-5" />
               </button>
               <button
@@ -102,7 +107,7 @@ export function ToyDetailSheet(props: Props) {
                   props.onFavorite();
                 }}
                 aria-label="Lagre i likte"
-                className={cn("grid h-12 w-12 place-items-center rounded-full active:scale-90", liked ? "bg-[#FF4D6D] text-white" : "bg-muted")}
+                className={cn("grid h-10 w-10 place-items-center rounded-full active:scale-90", liked ? "bg-[#FF4D6D] text-white" : "")}
               >
                 <Heart className={cn("h-6 w-6", liked && "fill-current")} />
               </button>
@@ -169,6 +174,17 @@ export function ToyDetailSheet(props: Props) {
                     >
                       Foreslå bytte <ArrowRight className="h-6 w-6" />
                     </button>
+                    {props.onBuy && Number(listing.price || 0) > 0 && (
+                      <button
+                        type="button"
+                        onClick={props.onBuy}
+                        disabled={!!unavailable}
+                        aria-label={`Kjøp for ${Math.round(Number(listing.price))} kroner`}
+                        className="flex h-16 shrink-0 items-center gap-1.5 rounded-full bg-secondary px-5 text-lg font-extrabold text-secondary-foreground shadow-md active:scale-95 disabled:opacity-50"
+                      >
+                        <ShoppingBag className="h-6 w-6" /> {Math.round(Number(listing.price))} kr
+                      </button>
+                    )}
                     <button type="button" onClick={props.onMessage} aria-label={`Send melding til ${first}`} className="grid h-16 w-16 place-items-center rounded-full bg-muted active:scale-95">
                       <MessageCircle className="h-7 w-7" />
                     </button>

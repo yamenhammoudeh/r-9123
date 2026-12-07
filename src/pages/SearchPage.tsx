@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import ToyCard from "@/components/ToyCard";
-import { ToyListRow } from "@/components/ToyListRow";
+import { ToyListRow, type RowAction } from "@/components/ToyListRow";
 import ToyFeedCard from "@/components/ToyFeedCard";
 import ListingDetailModal from "@/components/ListingDetailModal";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -47,6 +47,7 @@ const SearchPage = () => {
     return (localStorage.getItem('search-view') as 'grid' | 'feed') || 'feed';
   });
   const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
+  const [detailAction, setDetailAction] = useState<RowAction | undefined>();
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showMapDialog, setShowMapDialog] = useState(false);
@@ -686,6 +687,12 @@ const SearchPage = () => {
                 toy={listing}
                 index={idx}
                 onOpen={() => {
+                  setDetailAction(undefined);
+                  setSelectedListingId(listing.id);
+                  setShowDetailModal(true);
+                }}
+                onAction={(a) => {
+                  setDetailAction(a);
                   setSelectedListingId(listing.id);
                   setShowDetailModal(true);
                 }}
@@ -736,6 +743,7 @@ const SearchPage = () => {
           open={showDetailModal}
           onOpenChange={setShowDetailModal}
           listingId={selectedListingId}
+          initialAction={detailAction}
         />
       )}
 

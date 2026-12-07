@@ -53,8 +53,12 @@ public class SubjectLiftPlugin: CAPPlugin, CAPBridgedPlugin {
                     call.reject("Fant ingen leke i bildet", "NO_SUBJECT")
                     return
                 }
+                // Only the toy: Vision finds every object in the photo, so keep the one that is
+                // big and near the middle (where children aim the camera), plus any other piece
+                // that is almost as important (e.g. a toy made of two parts).
+                let chosen = Self.mainInstances(result)
                 let buffer = try result.generateMaskedImage(
-                    ofInstances: result.allInstances,
+                    ofInstances: chosen,
                     from: handler,
                     croppedToInstancesExtent: false
                 )
@@ -73,6 +77,38 @@ public class SubjectLiftPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.reject("Utklipp feilet: \(error.localizedDescription)")
             }
         }
+    }
+
+    /// Score each instance by area, weighted towards the centre of the photo.
+    @available(iOS 17.0, *)
+    static func mainInstances(_ result: VNInstanceMaskObservation) -> IndexSet {
+        let all = result.allInstances
+        guard all.count > 1 else { return all }
+        let mask = result.instanceMask
+        CVPixelBufferLockBaseAddress(mask, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(mask, .readOnly) }
+        guard let base = CVPixelBufferGetBaseAddress(mask) else { return all }
+        let w = CVPixelBufferGetWidth(mask), h = CVPixelBufferGetHeight(mask)
+        let rowBytes = CVPixelBufferGetBytesPerRow(mask)
+        let px = base.assumingMemoryBound(to: UInt8.self)
+        var score = [Int: Double]()
+        let step = 2
+        for y in stride(from: 0, to: h, by: step) {
+            let dy = Double(y) / Double(h) - 0.5
+            for x in stride(from: 0, to: w, by: step) {
+                let label = Int(px[y * rowBytes + x])
+                if label == 0 { continue }
+                let dx = Double(x) / Double(w) - 0.5
+                let centre = max(0, 1 - (dx * dx + dy * dy).squareRoot() * 1.6) // 1 in the middle, 0 at the corners
+                score[label, default: 0] += 0.25 + centre
+            }
+        }
+        guard let best = score.max(by: { $0.value < $1.value }) else { return all }
+        var keep = IndexSet(integer: best.key)
+        for (label, s) in score where label != best.key && s >= best.value * 0.6 {
+            keep.insert(label)
+        }
+        return keep
     }
 }
 

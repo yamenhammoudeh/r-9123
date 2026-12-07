@@ -45,30 +45,45 @@ export async function cleanCutout(src: string, opts: { refine?: boolean } = {}):
   }
   // Label connected shapes (4-neighbour flood fill), find the biggest.
   const label = new Int32Array(gw * gh);
-  let best = 0, bestSize = 0, next = 0;
+  // Pick the toy: big AND near the middle of the photo (children aim at the toy).
+  let best = 0, bestScore = 0, next = 0;
   const sizes: number[] = [0];
+  const scores: number[] = [0];
+  const cx: number[] = [0], cy: number[] = [0];
   const stack: number[] = [];
   for (let i = 0; i < solid.length; i++) {
     if (!solid[i] || label[i]) continue;
     next++;
-    let size = 0;
+    let size = 0, centre = 0, sx = 0, sy = 0;
     stack.push(i);
     label[i] = next;
     while (stack.length) {
       const p = stack.pop()!;
       size++;
       const x = p % gw, y = (p - x) / gw;
+      const dx = x / gw - 0.5, dy = y / gh - 0.5;
+      centre += 0.25 + Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) * 1.6);
+      sx += x; sy += y;
       const nb = [x > 0 ? p - 1 : -1, x < gw - 1 ? p + 1 : -1, y > 0 ? p - gw : -1, y < gh - 1 ? p + gw : -1];
       for (const q of nb) if (q >= 0 && solid[q] && !label[q]) { label[q] = next; stack.push(q); }
     }
     sizes[next] = size;
-    if (size > bestSize) { bestSize = size; best = next; }
+    scores[next] = centre;
+    cx[next] = sx / size; cy[next] = sy / size;
+    if (centre > bestScore) { bestScore = centre; best = next; }
   }
   if (!best) return src;
   // Keep the main shape and other big pieces (toy sets have several parts),
   // grown by 2 cells so soft edges survive. Small specks are dropped.
   const keep = new Uint8Array(gw * gh);
-  for (let i = 0; i < keep.length; i++) if (label[i] && sizes[label[i]] >= bestSize * 0.12) keep[i] = 1;
+  // Other pieces only if they matter almost as much and sit close to the toy (a toy in two parts),
+  // so cups, plants, hands or furniture elsewhere in the photo are dropped.
+  const near = (l: number) => Math.hypot(cx[l] - cx[best], cy[l] - cy[best]) < Math.max(gw, gh) * 0.35;
+  for (let i = 0; i < keep.length; i++) {
+    const l = label[i];
+    if (!l) continue;
+    if (l === best || (scores[l] >= bestScore * 0.35 && near(l))) keep[i] = 1;
+  }
   for (let pass = 0; pass < 2; pass++) {
     const prev = keep.slice();
     for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {

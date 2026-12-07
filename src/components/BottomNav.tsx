@@ -123,7 +123,7 @@ const BottomNav = () => {
       onClick={(event) => {
         if (!handleNavClick(item.to, item.requiresAuth)) event.preventDefault();
       }}
-      className={({ isActive }) => cn("app-tab transition-colors active:scale-90", isActive ? "app-tab-active text-primary" : "text-muted-foreground/70")}
+      className={({ isActive }) => cn("app-tab transition-colors active:scale-90", isActive ? "app-tab-active text-[#0A9FE0]" : "text-muted-foreground/70")}
       aria-label={item.label}
     >
       {({ isActive }) => (
@@ -162,7 +162,7 @@ const BottomNav = () => {
             initial={{ y: 30, scale: 0.6, opacity: 0 }}
             animate={{ y: -14, scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 260, damping: 16 }}
-            className="app-add-control grid h-[62px] w-[62px] place-items-center rounded-full bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--primary)/0.78)] text-primary-foreground shadow-[0_10px_24px_-6px_hsl(var(--primary)/0.65)] ring-4 ring-card"
+            className="app-add-control grid h-[62px] w-[62px] place-items-center rounded-full bg-gradient-to-br from-[#2BBEF5] to-[#0A9FE0] text-white shadow-[0_10px_24px_-6px_rgba(10,159,224,0.6)] ring-4 ring-card"
           >
             <motion.span animate={{ rotate: [0, 0, 8, -8, 0] }} transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 3 }}>
               <Plus className="h-8 w-8" strokeWidth={3} />
