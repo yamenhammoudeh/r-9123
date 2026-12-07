@@ -1,4 +1,6 @@
 import { Maximize2, Minimize2 } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
+import { SubjectLift } from "@/lib/subjectLift";
 import { GuidedCamera } from "@/components/GuidedCamera";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { AIWritingAnimation } from "@/components/AIWritingAnimation";
@@ -350,14 +352,7 @@ const AddListingPage = () => {
       });
       return;
     }
-    if (step === 1 && isEnhancing) {
-      toast({
-        title: "Vent litt...",
-        description: "Studio-versjonen blir fortsatt laget!",
-        variant: "destructive"
-      });
-      return;
-    }
+    // Studio photo may still be finishing – that's fine, it swaps in by itself.
     if (step === 2 && isAnalyzing) {
       toast({
         title: "AI jobber fortsatt! ⏳",
@@ -694,6 +689,17 @@ const AddListingPage = () => {
 
   const getCutout = async (original: string) => {
     if (cutoutRef.current?.src === original) return cutoutRef.current.cut;
+    // iPhone: Apple's own subject lifting on the device – best edges, ~1 s, free.
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const { image } = await SubjectLift.lift({ image: await downscale(original) });
+        const cut = await cleanCutout(image, { refine: false }).catch(() => image);
+        cutoutRef.current = { src: original, cut };
+        return cut;
+      } catch (e) {
+        console.warn("On-device cut-out not available, using server", e);
+      }
+    }
     // Send raw JPEG bytes (no base64): the server just streams them to rembg and back.
     const photo = await (await fetch(await downscale(original))).blob();
     const { data: { session } } = await supabase.auth.getSession();
@@ -1441,13 +1447,10 @@ const AddListingPage = () => {
           {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 h-14 text-base font-bold rounded-full border-2">
               Tilbake
             </Button>}
-          <Button onClick={step === totalSteps ? handlePublishClick : handleNext} className="flex-[1.6] h-14 text-lg font-extrabold rounded-full shadow-lg" disabled={isSubmitting || step === 1 && isEnhancing || step === 2 && isAnalyzing}>
+          <Button onClick={step === totalSteps ? handlePublishClick : handleNext} className="flex-[1.6] h-14 text-lg font-extrabold rounded-full shadow-lg" disabled={isSubmitting || step === 2 && isAnalyzing}>
             {isSubmitting ? <>
                 <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
                 Publiserer...
-              </> : step === 1 && isEnhancing ? <>
-                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                Magien jobber …
               </> : step === 2 && isAnalyzing ? <>
                 <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
                 AI skriver beskrivelse...

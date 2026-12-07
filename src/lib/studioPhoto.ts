@@ -23,7 +23,7 @@ const loadImage = (src: string) =>
  * Clean a cut-out: keep only the toy (largest solid shape plus anything touching it),
  * drop stray bits of wall/floor the remover left behind, and tidy faint edge haze.
  */
-export async function cleanCutout(src: string): Promise<string> {
+export async function cleanCutout(src: string, opts: { refine?: boolean } = {}): Promise<string> {
   const img = await loadImage(src);
   const W = img.naturalWidth, H = img.naturalHeight;
   const c = document.createElement("canvas");
@@ -87,7 +87,7 @@ export async function cleanCutout(src: string): Promise<string> {
       if (!keep[gy * gw + gx] || a < 16) d[o] = 0; // stray bit or faint haze
     }
   }
-  refineEdges(d, W, H);
+  if (opts.refine !== false) refineEdges(d, W, H);
   ctx.putImageData(id, 0, 0);
   return c.toDataURL("image/png");
 }
