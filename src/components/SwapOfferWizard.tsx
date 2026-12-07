@@ -40,6 +40,9 @@ const SwapOfferWizard = ({
   const [coinAmount, setCoinAmount] = useState(0);
   const [message, setMessage] = useState("");
   const [deadlineHours, setDeadlineHours] = useState(24);
+  // Top-up ("mellomlegg") the child asks for when their toys are worth more. null = use the suggestion.
+  const [askTopUp, setAskTopUp] = useState(true);
+  const [topUp, setTopUp] = useState<number | null>(null);
   const gridShake = useAnimationControls();
   const nudge = () => gridShake.start({ x: [0, -10, 10, -8, 8, -4, 4, 0], transition: { duration: 0.5 } });
   const [viewingListingId, setViewingListingId] = useState<string | null>(null);
@@ -119,20 +122,30 @@ const SwapOfferWizard = ({
       if (!user?.id) throw new Error("User not authenticated");
       if (selectedListings.length === 0) throw new Error("Please select at least one toy");
 
-      // Create the offer
-      const { data: offer, error: offerError } = await supabase
+      // Create the offer (with the requested top-up, if any)
+      const base = {
+        from_user_id: user.id,
+        to_user_id: sellerId,
+        listing_id: targetListingId,
+        offer_type: 'swap',
+        coin_amount: coinAmount > 0 ? coinAmount : null,
+        message: message || null,
+        expires_at: new Date(Date.now() + deadlineHours * 3600 * 1000).toISOString(),
+      };
+      let { data: offer, error: offerError } = await supabase
         .from('offers')
-        .insert({
-          from_user_id: user.id,
-          to_user_id: sellerId,
-          listing_id: targetListingId,
-          offer_type: 'swap',
-          coin_amount: coinAmount > 0 ? coinAmount : null,
-          message: message || null,
-          expires_at: new Date(Date.now() + deadlineHours * 3600 * 1000).toISOString(),
-        })
+        .insert(requestedTopUp ? ({ ...base, requested_coin_amount: requestedTopUp } as any) : base)
         .select()
         .single();
+      // Database without the requested_coin_amount column yet: keep the request in the message instead.
+      if (offerError && requestedTopUp && /requested_coin_amount/.test(offerError.message || '')) {
+        const note = `💰 Jeg ber om ${requestedTopUp} mynter i mellomlegg.`;
+        ({ data: offer, error: offerError } = await supabase
+          .from('offers')
+          .insert({ ...base, message: message ? `${message}\n${note}` : note })
+          .select()
+          .single());
+      }
 
       if (offerError) throw offerError;
 
@@ -241,6 +254,9 @@ const SwapOfferWizard = ({
 
   const enough = percentageReached >= 100;
   const meterPct = targetPrice > 0 ? Math.min(((totalCoins + coinAmount) / targetPrice) * 100, 100) : 100;
+  const valueDiff = totalCoins + coinAmount - targetPrice; // > 0: my toys are worth more
+  const topUpAmount = topUp ?? Math.max(0, valueDiff);
+  const requestedTopUp = askTopUp && valueDiff > 0 && topUpAmount > 0 ? topUpAmount : 0;
 
   return (
     <>
@@ -255,6 +271,7 @@ const SwapOfferWizard = ({
         {userListings.length > 0 && (
           <div className="relative mx-4">
             {showGoalAnimation && <div className="absolute inset-0 z-20 grid place-items-center rounded-[10px] bg-success/20 animate-fade-in"><Sparkles className="h-10 w-10 text-success" /></div>}
+            <div className="relative">
             <div className="grid grid-cols-2 gap-2">
               {/* You give */}
               <div className="relative aspect-square overflow-hidden rounded-[10px] bg-muted">
@@ -274,14 +291,21 @@ const SwapOfferWizard = ({
                   </motion.div>
                 ) : (
                   <>
-                    <img key={selectedListingsData[0].id} src={selectedListingsData[0].images?.[0] || '/placeholder.svg'} alt={selectedListingsData[0].title} className="h-full w-full object-cover animate-scale-in" />
+                    {/* 1 toy: full picture. 2: side by side. 3+: a 2×2 collage. */}
+                    <div className={cn("grid h-full w-full gap-0.5 bg-white", selectedListingsData.length === 2 ? "grid-cols-2" : selectedListingsData.length > 2 ? "grid-cols-2 grid-rows-2" : "")}>
+                      {selectedListingsData.slice(0, 4).map((l, idx) => (
+                        <div key={l.id} className="relative min-h-0 overflow-hidden">
+                          <img src={l.images?.[0] || '/placeholder.svg'} alt={l.title} className="h-full w-full object-cover animate-scale-in" />
+                          {idx === 3 && selectedListingsData.length > 4 && (
+                            <span className="absolute inset-0 grid place-items-center bg-black/55 text-lg font-extrabold text-white">+{selectedListingsData.length - 3}</span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                     <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/70 to-transparent" />
                     <p className="absolute bottom-2 left-2.5 right-2.5 line-clamp-1 text-[13px] font-bold text-white">
-                      {selectedListingsData[0].title}
+                      {selectedListingsData.length === 1 ? selectedListingsData[0].title : `${selectedListingsData.length} leker`}
                     </p>
-                    {selectedListingsData.length > 1 && (
-                      <span className="absolute right-2 top-2 grid h-7 min-w-7 place-items-center rounded-full bg-white px-2 text-xs font-extrabold text-foreground shadow">+{selectedListingsData.length - 1}</span>
-                    )}
                   </>
                 )}
                 <span className="absolute left-2 top-2 rounded-[6px] bg-white/90 px-2 py-0.5 text-[12px] font-extrabold text-[#B4532A] shadow-sm backdrop-blur">Du gir</span>
@@ -298,12 +322,52 @@ const SwapOfferWizard = ({
             <div className={cn("absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full shadow-lg ring-4 ring-background transition-colors", enough || selectedListingsData.length ? "bg-primary text-primary-foreground" : "bg-background text-primary")}>
               <ArrowRightLeft className="h-5 w-5" strokeWidth={2.75} />
             </div>
-            {targetPrice > 0 && (
-              <div className="mt-2.5 flex items-center gap-2">
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                  <div className={cn("h-full rounded-full transition-[width] duration-500", meterPct >= 100 ? "bg-success" : "bg-primary")} style={{ width: `${meterPct}%` }} />
+            </div>
+            {/* What each side is worth, and the difference */}
+            {selectedListingsData.length > 0 && (targetPrice > 0 || totalCoins > 0) && (
+              <div className="mt-2.5 rounded-[10px] bg-muted/70 px-3 py-2">
+                <div className="flex items-center justify-between text-[13px] font-bold tabular-nums">
+                  <span>Du gir <span className="text-[#B4532A]">{totalCoins + coinAmount} 💰</span></span>
+                  <span>Du får <span className="text-[#0A6FB0]">{targetPrice} 💰</span></span>
                 </div>
-                <span className="shrink-0 text-xs font-bold tabular-nums">{meterPct >= 100 ? "Rettferdig ✓" : `${totalCoins + coinAmount}/${targetPrice} 💰`}</span>
+                <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-background">
+                  <div className="h-full bg-[#F2A07B] transition-[width] duration-500" style={{ width: `${((totalCoins + coinAmount) / Math.max(1, totalCoins + coinAmount + targetPrice)) * 100}%` }} />
+                  <div className="h-full flex-1 bg-[#7CC4EE]" />
+                </div>
+                <p className="mt-1 text-center text-xs font-semibold text-muted-foreground">
+                  {valueDiff === 0 ? "Helt likt – et rettferdig bytte ✓" : valueDiff > 0 ? `Lekene dine er verdt ${valueDiff} 💰 mer` : `Leken du får er verdt ${-valueDiff} 💰 mer`}
+                </p>
+
+                {/* Mellomlegg: ask for the difference (suggested, editable) */}
+                {valueDiff > 0 && (
+                  <div className="mt-2 rounded-[8px] border border-border bg-card p-2.5">
+                    <label className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold">Be om mellomlegg</span>
+                      <input type="checkbox" checked={askTopUp} onChange={(e) => setAskTopUp(e.target.checked)} className="h-5 w-5 accent-[hsl(var(--primary))]" />
+                    </label>
+                    {askTopUp && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <button type="button" onClick={() => setTopUp(Math.max(0, topUpAmount - 10))} className="grid h-10 w-10 place-items-center rounded-[8px] bg-muted active:scale-95" aria-label="Mindre mellomlegg"><Minus className="h-5 w-5" /></button>
+                        <div className="relative flex-1">
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            value={topUpAmount}
+                            onChange={(e) => setTopUp(Math.max(0, Math.round(Number(e.target.value) || 0)))}
+                            aria-label="Mellomlegg i mynter"
+                            className="h-10 w-full rounded-[8px] border-2 border-border bg-background text-center text-lg font-extrabold tabular-nums"
+                          />
+                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">💰</span>
+                        </div>
+                        <button type="button" onClick={() => setTopUp(topUpAmount + 10)} className="grid h-10 w-10 place-items-center rounded-[8px] bg-muted active:scale-95" aria-label="Mer mellomlegg"><Plus className="h-5 w-5" /></button>
+                      </div>
+                    )}
+                    {askTopUp && topUp !== null && topUp !== valueDiff && (
+                      <button type="button" onClick={() => setTopUp(null)} className="mt-1.5 w-full text-xs font-bold text-primary">Bruk forslaget: {valueDiff} 💰</button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
