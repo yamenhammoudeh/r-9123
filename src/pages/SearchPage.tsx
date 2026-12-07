@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { MapPin, Search, SlidersHorizontal, Check, RotateCcw } from "lucide-react";
+import { MapPin, Search, SlidersHorizontal, Check, RotateCcw, Plus } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ViewToggle } from "@/components/ViewToggle";
@@ -151,6 +151,22 @@ const SearchPage = () => {
     setNewListingsCount(0);
     playRetroHappySound();
   };
+
+  // The child's own toys, shown as a small row at the top of the list.
+  const { data: myToys = [] } = useQuery({
+    queryKey: ['my-toys-strip', user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('listings')
+        .select('id,title,images')
+        .eq('user_id', user!.id)
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(20);
+      return data || [];
+    },
+  });
 
   const { data: listings = [], isLoading } = useQuery({
     queryKey: ['search-listings', debouncedQuery, filters.categories, filters.listingTypes, filters.maxDistance, filters.searchLocation, filters.minPrice, filters.maxPrice, filters.condition, filters.sortBy, searchParams.get('seller')],
@@ -656,6 +672,31 @@ const SearchPage = () => {
               );
             })}
           </div>
+        )}
+        {myToys.length > 0 && !searchParams.get('seller') && (
+          <section className="mb-5 px-1" aria-label="Dine leker">
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-xl font-extrabold">Dine leker</h2>
+              <button type="button" onClick={() => navigate('/my-listings')} className="min-h-11 text-sm font-bold text-primary">Se alle</button>
+            </div>
+            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+              {myToys.map((t: any) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => { setDetailAction(undefined); setSelectedListingId(t.id); setShowDetailModal(true); }}
+                  className="relative h-32 w-32 shrink-0 overflow-hidden rounded-[10px] bg-muted shadow-[0_8px_18px_-10px_rgba(16,24,48,0.4)] active:scale-95"
+                >
+                  <img src={t.images?.[0] || '/placeholder.svg'} alt="" className="h-full w-full object-cover" />
+                  <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
+                  <span className="absolute bottom-1.5 left-2 right-2 line-clamp-1 text-left text-[12px] font-bold text-white">{t.title}</span>
+                </button>
+              ))}
+              <button type="button" onClick={() => navigate('/add')} aria-label="Legg ut en ny leke" className="grid h-32 w-24 shrink-0 place-items-center rounded-[10px] border-2 border-dashed border-primary/40 bg-primary/5 text-primary active:scale-95">
+                <span className="flex flex-col items-center gap-1 text-xs font-bold"><Plus className="h-6 w-6" strokeWidth={2.5} /> Ny leke</span>
+              </button>
+            </div>
+          </section>
         )}
         <div className="flex items-center justify-between gap-2 mb-3 px-1">
           <h2 className="text-xl font-extrabold">{filters.searchLocation ? 'I nærheten' : 'Nye leker'}</h2>

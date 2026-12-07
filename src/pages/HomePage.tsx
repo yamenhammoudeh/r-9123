@@ -39,7 +39,6 @@ const HomePage = () => {
         .eq("status", "active")
         .order("created_at", { ascending: false })
         .limit(40);
-      if (user?.id) q = q.neq("user_id", user.id);
       const { data, error } = await q;
       if (error) throw error;
       return (data || []) as unknown as (RowToy & { user_id: string })[];
