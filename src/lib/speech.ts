@@ -1,3 +1,4 @@
+import { duckMusic } from "@/lib/bgMusic";
 /**
  * "Bamse leser høyt" – reads short instructions aloud for children who
  * can't read yet. Uses a natural Norwegian voice from our own server (Piper, free),
@@ -26,6 +27,37 @@ export function setReadAloud(on: boolean) {
   window.dispatchEvent(new Event(EVENT));
 }
 
+// Which voice reads aloud: natural Norwegian voices on our server (Piper), or the phone's own.
+// nvcc has 10 speakers from Språkbanken; K = kvinne, M = mann, then the region.
+export type VoiceId = string;
+type VoiceOption = { id: VoiceId; label: string; hint: string; group: "Dame" | "Mann" | "Annet"; model?: string; speaker?: number };
+const NVCC = "no_NO-nvcc-medium";
+export const VOICE_OPTIONS: VoiceOption[] = [
+  { id: "nvcc:3", label: "Kari", hint: "Østlandet", group: "Dame", model: NVCC, speaker: 3 },
+  { id: "nvcc:1", label: "Siri", hint: "Sørvestlandet", group: "Dame", model: NVCC, speaker: 1 },
+  { id: "nvcc:9", label: "Ingrid", hint: "Vestlandet", group: "Dame", model: NVCC, speaker: 9 },
+  { id: "nvcc:8", label: "Marit", hint: "Trøndelag", group: "Dame", model: NVCC, speaker: 8 },
+  { id: "nvcc:0", label: "Hanne", hint: "Nord-Norge", group: "Dame", model: NVCC, speaker: 0 },
+  { id: "talesyntese", label: "Bamse", hint: "Klar og rolig", group: "Mann", model: "no_NO-talesyntese-medium" },
+  { id: "nvcc:6", label: "Ola", hint: "Østlandet", group: "Mann", model: NVCC, speaker: 6 },
+  { id: "nvcc:5", label: "Lars", hint: "Sørvestlandet", group: "Mann", model: NVCC, speaker: 5 },
+  { id: "phone", label: "Telefonens stemme", hint: "Virker uten nett", group: "Annet" },
+];
+const LEGACY: Record<string, VoiceId> = { "no_NO-talesyntese-medium": "talesyntese", "no_NO-nvcc-medium": "nvcc:0" };
+const VOICE_KEY = "lekebytte-voice";
+export function getVoice(): VoiceId {
+  try {
+    let v = localStorage.getItem(VOICE_KEY) || "";
+    v = LEGACY[v] || v;
+    if (VOICE_OPTIONS.some((o) => o.id === v)) return v;
+  } catch { /* ignore */ }
+  return "talesyntese";
+}
+export function setVoice(v: VoiceId) {
+  try { localStorage.setItem(VOICE_KEY, v); } catch { /* ignore */ }
+  window.dispatchEvent(new Event(EVENT));
+}
+
 export function onReadAloudChange(cb: () => void) {
   window.addEventListener(EVENT, cb);
   return () => window.removeEventListener(EVENT, cb);
@@ -47,7 +79,11 @@ let ticket = 0;
 let serverDown = 0; // timestamp of last failure; retry after a minute
 
 async function serverVoice(text: string): Promise<string | null> {
-  const hit = audioCache.get(text);
+  const v = getVoice();
+  const opt = VOICE_OPTIONS.find((o) => o.id === v);
+  if (!opt?.model) return null;
+  const cacheKey = v + "|" + text;
+  const hit = audioCache.get(cacheKey);
   if (hit) return hit;
   if (Date.now() - serverDown < 60_000) return null;
   try {
@@ -55,7 +91,7 @@ async function serverVoice(text: string): Promise<string | null> {
     const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speak`, {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, voice: opt.model, ...(opt.speaker != null ? { speaker_id: opt.speaker } : {}) }),
       signal: AbortSignal.timeout(6000),
     });
     if (!resp.ok) throw new Error(String(resp.status));
@@ -65,7 +101,7 @@ async function serverVoice(text: string): Promise<string | null> {
       URL.revokeObjectURL(oldUrl);
       audioCache.delete(oldText);
     }
-    audioCache.set(text, url);
+    audioCache.set(cacheKey, url);
     return url;
   } catch {
     serverDown = Date.now();
@@ -83,6 +119,9 @@ function robotVoice(text: string) {
   if (v) u.voice = v;
   u.rate = 0.95;
   u.pitch = 1.05;
+  u.onend = () => duckMusic(false);
+  u.onerror = () => duckMusic(false);
+  duckMusic(true);
   synth.speak(u);
 }
 
@@ -97,6 +136,8 @@ export function say(text: string, opts: { force?: boolean } = {}) {
     if (!url) return robotVoice(text);
     const a = new Audio(url);
     current = a;
+    duckMusic(true);
+    a.onended = () => duckMusic(false);
     a.play().catch(() => {
       if (mine === ticket) robotVoice(text);
     });
@@ -115,4 +156,5 @@ export function stopSpeaking() {
     current = null;
   }
   if (speechSupported()) window.speechSynthesis.cancel();
+  duckMusic(false);
 }

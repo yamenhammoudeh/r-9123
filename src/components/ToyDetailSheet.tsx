@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Heart, MessageCircle, Flag, ChevronDown, Star, ShoppingBag } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Icon3D } from "@/components/fun/Icon3D";
+import { FollowSellerButton } from "@/components/FollowSellerButton";
 import { say } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +19,7 @@ type Listing = {
   status?: string | null;
   price?: number | string | null;
   user_id: string;
-  profiles?: { full_name?: string | null; avatar_url?: string | null } | null;
+  profiles?: { full_name?: string | null; avatar_url?: string | null; school_name?: string | null } | null;
 };
 
 type Props = {
@@ -170,9 +171,9 @@ export function ToyDetailSheet(props: Props) {
                       type="button"
                       onClick={props.onSwap}
                       disabled={!!unavailable}
-                      className="flex h-16 flex-1 items-center justify-center gap-2 rounded-full bg-primary text-lg font-extrabold text-primary-foreground shadow-[0_10px_24px_hsl(var(--primary)/0.35)] active:scale-[0.98] disabled:opacity-50"
+                      className="flex h-14 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] bg-primary px-4 text-[17px] font-extrabold text-primary-foreground shadow-[0_6px_16px_-6px_hsl(var(--primary)/0.6)] active:scale-[0.98] disabled:opacity-50"
                     >
-                      Foreslå bytte <ArrowRight className="h-6 w-6" />
+                      Foreslå bytte <ArrowRight className="h-5 w-5 shrink-0" />
                     </button>
                     {props.onBuy && Number(listing.price || 0) > 0 && (
                       <button
@@ -180,17 +181,17 @@ export function ToyDetailSheet(props: Props) {
                         onClick={props.onBuy}
                         disabled={!!unavailable}
                         aria-label={`Kjøp for ${Math.round(Number(listing.price))} kroner`}
-                        className="flex h-16 shrink-0 items-center gap-1.5 rounded-full bg-secondary px-5 text-lg font-extrabold text-secondary-foreground shadow-md active:scale-95 disabled:opacity-50"
+                        className="flex h-14 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[14px] bg-secondary px-4 text-[17px] font-extrabold text-secondary-foreground tabular-nums active:scale-95 disabled:opacity-50"
                       >
-                        <ShoppingBag className="h-6 w-6" /> {Math.round(Number(listing.price))} kr
+                        <ShoppingBag className="h-5 w-5" /> {Math.round(Number(listing.price))} kr
                       </button>
                     )}
-                    <button type="button" onClick={props.onMessage} aria-label={`Send melding til ${first}`} className="grid h-16 w-16 place-items-center rounded-full bg-muted active:scale-95">
-                      <MessageCircle className="h-7 w-7" />
+                    <button type="button" onClick={props.onMessage} aria-label={`Send melding til ${first}`} className="grid h-14 w-14 shrink-0 place-items-center rounded-[14px] bg-muted active:scale-95">
+                      <MessageCircle className="h-6 w-6" />
                     </button>
                   </>
                 ) : (
-                  <p className="w-full rounded-2xl bg-muted p-4 text-center font-bold">Dette er din leke</p>
+                  <p className="w-full rounded-[14px] bg-muted p-4 text-center font-bold">Dette er din leke</p>
                 )}
               </div>
 
@@ -222,6 +223,16 @@ export function ToyDetailSheet(props: Props) {
                   </span>
                 </button>
               </div>
+              {listing.profiles?.school_name && (
+                <div className="mx-5 mt-4 flex items-center gap-3 rounded-[14px] bg-[hsl(var(--sun-soft))] px-4 py-3">
+                  <span className="text-2xl" aria-hidden="true">🏫</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs text-muted-foreground">{first} går på</span>
+                    <span className="block truncate text-[15px] font-bold">{listing.profiles.school_name}</span>
+                  </span>
+                </div>
+              )}
+              {listing.user_id && <FollowSellerButton sellerId={listing.user_id} name={first} className="mx-5 mt-4" />}
 
               {/* Description */}
               {listing.description && (
@@ -235,7 +246,7 @@ export function ToyDetailSheet(props: Props) {
               )}
 
               {props.canReview && (
-                <button type="button" onClick={props.onReview} className="mx-5 mt-5 flex min-h-12 w-[calc(100%-40px)] items-center justify-center gap-2 rounded-full border-2 border-border text-sm font-bold">
+                <button type="button" onClick={props.onReview} className="mx-5 mt-5 flex min-h-12 w-[calc(100%-40px)] items-center justify-center gap-2 rounded-[14px] border border-border text-sm font-bold active:bg-muted">
                   <Icon3D name="star" size={22} /> Gi {first} en stjerne
                 </button>
               )}

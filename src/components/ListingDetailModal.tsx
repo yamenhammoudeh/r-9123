@@ -66,7 +66,8 @@ const ListingDetailModal = ({ open, onOpenChange, listingId, initialAction }: Li
             id,
             full_name,
             avatar_url,
-            location
+            location,
+            school_name
           )
         `)
         .eq('id', listingId)

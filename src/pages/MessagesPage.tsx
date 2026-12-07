@@ -1,4 +1,5 @@
-import { cleanMessage } from "@/lib/orderMessage";
+import { cleanMessage, parseOrder, parseReply, encodeReply, encodeCancel } from "@/lib/orderMessage";
+import { OrderCard } from "@/components/OrderCard";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -305,9 +306,19 @@ const MessagesPage = () => {
                 {selectedConvDetails?.otherUser?.full_name || 'Unknown'}
               </h3>
               {selectedConvDetails?.listingTitle && (
-                <p className="text-xs text-primary-foreground/80 truncate">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const listingId = conversations.find(c => c.id === selectedConversation)?.listingId;
+                    if (listingId) {
+                      setSelectedListingId(listingId);
+                      setShowListingModal(true);
+                    }
+                  }}
+                  className="block max-w-full truncate text-left text-xs text-primary-foreground/90 underline decoration-primary-foreground/40 underline-offset-2"
+                >
                   {selectedConvDetails.listingTitle}
-                </p>
+                </button>
               )}
             </div>
             
@@ -319,10 +330,35 @@ const MessagesPage = () => {
 
           <div className="flex-1 overflow-y-auto p-4 pb-2">
             <div className="space-y-3">
-              {messages.map((msg) => (
+              {messages.map((msg) => {
+                const isOwn = msg.sender_id === user?.id;
+                const time = new Date(msg.created_at).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+                const parsed = parseReply(msg.content) ? null : parseOrder(msg.content);
+                if (parsed?.order) {
+                  const order = parsed.order;
+                  const answer = messages.map((m: any) => parseReply(m.content)).find((x) => x?.msgId === msg.id);
+                  return (
+                    <div key={msg.id} className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}>
+                      <OrderCard
+                        order={order}
+                        text={parsed.text}
+                        isOwn={isOwn}
+                        answer={answer}
+                        busy={sendMessageMutation.isPending}
+                        onOpen={(id) => { setSelectedListingId(id); setShowListingModal(true); }}
+                        onCancel={isOwn ? (reason) => sendMessageMutation.mutate(encodeCancel(msg.id, `Jeg avbryter kjøpet. Årsak: ${reason}`)) : undefined}
+                        onAnswer={(ok) => sendMessageMutation.mutate(ok
+                          ? encodeReply(true, msg.id, `Godkjent! Jeg ${order.delivery === "ship" ? "sender lekene til adressen din" : "avtaler henting med deg"} 🎉`)
+                          : encodeReply(false, msg.id, "Beklager, det passer ikke denne gangen."))}
+                      />
+                      <span className="mt-1 text-xs text-muted-foreground">{time}</span>
+                    </div>
+                  );
+                }
+                return (
                 <div
                   key={msg.id}
-                  className={`flex ${msg.sender_id === user?.id ? "justify-end" : "justify-start"}`}
+                  className={`flex ${isOwn ? "justify-end" : "justify-start"}`}
                 >
                   <div
                     className={`max-w-[75%] rounded-2xl px-4 py-2 ${
@@ -333,11 +369,12 @@ const MessagesPage = () => {
                   >
                     <p className="text-sm">{cleanMessage(msg.content)}</p>
                     <span className="text-xs opacity-70 mt-1 block">
-                      {new Date(msg.created_at).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}
+                      {time}
                     </span>
                   </div>
                 </div>
-              ))}
+                );
+              })}
               <div ref={messagesEndRef} />
             </div>
           </div>

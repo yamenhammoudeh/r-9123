@@ -44,7 +44,7 @@ const SearchPage = () => {
   const queryClient = useQueryClient();
   const [newListingsCount, setNewListingsCount] = useState(0);
   const [view, setView] = useState<'grid' | 'feed'>(() => {
-    return (localStorage.getItem('search-view') as 'grid' | 'feed') || 'feed';
+    return (localStorage.getItem('search-view-v2') as 'grid' | 'feed') || 'feed';
   });
   const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
   const [detailAction, setDetailAction] = useState<RowAction | undefined>();
@@ -119,7 +119,7 @@ const SearchPage = () => {
 
   // Save view preference
   useEffect(() => {
-    localStorage.setItem('search-view', view);
+    localStorage.setItem('search-view-v2', view);
   }, [view]);
 
   // Setup realtime subscription for new listings
@@ -721,8 +721,18 @@ const SearchPage = () => {
             ))}
           </div>
         ) : (
-          <div className="mx-auto w-full max-w-2xl px-2">
-            {listings.map((listing: any, idx: number) => (
+          <div className="-mx-1 max-w-2xl space-y-3 sm:mx-auto">
+            {listings.map((listing: any, idx: number) => view === "feed" ? (
+              <ToyFeedCard
+                key={listing.id}
+                listing={listing}
+                onClick={() => {
+                  setDetailAction(undefined);
+                  setSelectedListingId(listing.id);
+                  setShowDetailModal(true);
+                }}
+              />
+            ) : (
               <ToyListRow
                 key={listing.id}
                 toy={listing}

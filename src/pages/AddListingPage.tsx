@@ -32,6 +32,39 @@ import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { z } from "zod";
 import { playRetroHappySound } from "@/lib/soundEffects";
+
+// Words that point to a category, for when the AI answer is loose ("bil", "Lego") or missing.
+const CATEGORY_WORDS: Record<string, string[]> = {
+  Biler: ["bil", "biler", "lastebil", "traktor", "tog", "fly", "buss", "motorsykkel", "kjøretøy", "racerbil", "brannbil", "politibil", "gravemaskin"],
+  Dukker: ["dukke", "dukker", "barbie", "baby born", "figur", "actionfigur", "dukkehus"],
+  Puslespill: ["puslespill", "puzzle", "brikker"],
+  Brettspill: ["brettspill", "spill", "terning", "sjakk", "monopol", "ludo"],
+  Kort: ["kort", "pokémon", "pokemon", "samlekort", "kortstokk"],
+  Bøker: ["bok", "bøker", "tegneserie", "eventyr", "billedbok"],
+  Videospill: ["videospill", "playstation", "xbox", "nintendo", "switch", "konsoll", "håndkontroll", "kontroller", "gamepad"],
+  Sport: ["ball", "fotball", "sykkel", "sparkesykkel", "skate", "rulleskøyter", "ski", "racket", "hjelm"],
+  Musikk: ["gitar", "piano", "tromme", "keyboard", "fløyte", "instrument", "xylofon", "mikrofon"],
+  Elektronikk: ["nettbrett", "telefon", "høyttaler", "hodetelefoner", "robot", "drone", "kamera", "klokke"],
+  Klær: ["genser", "jakke", "bukse", "kjole", "sko", "lue", "votter", "t-skjorte", "klær", "kostyme"],
+  Leker: ["lego", "bamse", "kosedyr", "klosser", "leke"],
+};
+function matchCategory(raw: string, names: string[]): string {
+  const text = raw.toLowerCase().trim();
+  if (!text) return "";
+  const exact = names.find(n => n.toLowerCase() === text);
+  if (exact) return exact;
+  const named = names.find(n => text.includes(n.toLowerCase()));
+  if (named) return named;
+  const words = text.split(/[^a-zæøåé0-9-]+/).filter(Boolean);
+  let best = "", bestHits = 0;
+  for (const n of names) {
+    const keys = CATEGORY_WORDS[n] || [];
+    const hits = keys.filter(k => k.includes(" ") ? text.includes(k) : words.some(w => w === k || (k.length > 3 && w.startsWith(k)))).length;
+    if (hits > bestHits) { best = n; bestHits = hits; }
+  }
+  return best;
+}
+
 const AddListingPage = () => {
   const {
     t
@@ -64,6 +97,10 @@ const AddListingPage = () => {
   const [liveDesc, setLiveDesc] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  // The child chose to write the name and description without waiting for Bamse.
+  const [writeSelf, setWriteSelf] = useState(false);
+  const writeSelfRef = useRef(false);
+  writeSelfRef.current = writeSelf;
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [uploadTime, setUploadTime] = useState<number | null>(null);
@@ -126,9 +163,31 @@ const AddListingPage = () => {
     }
   }, [step]);
 
+  // Step 3: pick the category that fits the photo automatically (the child can still change it).
+  const [autoCategory, setAutoCategory] = useState("");
+  useEffect(() => {
+    if (step !== 3 || formData.category || !(categories as any[]).length) return;
+    let alive = true;
+    const names = (categories as any[]).map((c: any) => String(c.name));
+    const pick = (raw: string) => {
+      const name = matchCategory(raw, names);
+      if (!alive || !name) return false;
+      setFormData((f: any) => f.category ? f : { ...f, category: name });
+      setAutoCategory(name);
+      return true;
+    };
+    const src = magicResults.original || formData.image;
+    const fromText = () => pick(`${formData.title} ${formData.description}`);
+    if (!src) { fromText(); return; }
+    startDescribe(src)
+      .then((d: any) => { if (!pick(String(d?.category || ""))) fromText(); })
+      .catch(() => fromText());
+    return () => { alive = false; };
+  }, [step, categories]);
+
   // Get GPS location on component mount
   useEffect(() => {
-    if (step === 5 && !formData.location) {
+    if (step === 6 && !formData.location) {
       getCurrentLocation();
     }
   }, [step]);
@@ -302,21 +361,28 @@ const AddListingPage = () => {
       setIsEstimatingPrice(false);
     }
   };
-  const totalSteps = 5;
+  const totalSteps = 6;
   // What Bamse says on each step (read aloud for small children).
   const STEP_SPEECH = [
     "Ta et bilde av leken din. Trykk på den store knappen!",
-    "Hva heter leken? Bamse har skrevet et forslag. Sjekk at det stemmer.",
+    "Hva heter leken? Bamse skriver et forslag. Vent litt, eller skriv selv.",
     "Hva slags leke er det? Trykk på bildet som passer.",
     "Hvor fin er leken? Trykk på en av knappene.",
-    "Nesten ferdig! Hvordan vil du bytte, og hvor er leken?",
+    "Vil du bytte, selge eller gi bort leken? Trykk på det du vil.",
+    "Nesten ferdig! Hvor er leken? Trykk på knappen, så finner vi stedet.",
+  ];
+  const LISTING_TYPES: { id: "swap" | "sell" | "giveaway"; icon: Icon3DName; label: string; hint: string; tint: string }[] = [
+    { id: "swap", icon: "swap", label: "Bytte", hint: "mot en annen leke", tint: "bg-sky-50" },
+    { id: "sell", icon: "coin", label: "Selge", hint: "for coins", tint: "bg-amber-50" },
+    { id: "giveaway", icon: "gift", label: "Gi bort", hint: "til noen som vil ha den", tint: "bg-rose-50" },
   ];
   const WIZARD_STEPS: { icon: Icon3DName; title: string }[] = [
     { icon: "camera", title: "Bilde" },
     { icon: "pencil", title: "Navn" },
     { icon: "teddy", title: "Type" },
     { icon: "star", title: "Tilstand" },
-    { icon: "pin", title: "Pris og sted" },
+    { icon: "handshake", title: "Bytte eller selge" },
+    { icon: "pin", title: "Sted" },
   ];
   const progress = step / totalSteps * 100;
   useEffect(() => {
@@ -353,7 +419,7 @@ const AddListingPage = () => {
       return;
     }
     // Studio photo may still be finishing – that's fine, it swaps in by itself.
-    if (step === 2 && isAnalyzing) {
+    if (step === 2 && isAnalyzing && !writeSelf) {
       toast({
         title: "AI jobber fortsatt! ⏳",
         description: "Vent til beskrivelsen er ferdig generert",
@@ -378,6 +444,13 @@ const AddListingPage = () => {
     if (step === 4 && !formData.condition) {
       toast({
         title: "Vennligst velg tilstand",
+        variant: "destructive"
+      });
+      return;
+    }
+    if (step === 5 && formData.listingTypes.includes("sell") && !(Number(formData.price) > 0)) {
+      toast({
+        title: "Skriv en pris",
         variant: "destructive"
       });
       return;
@@ -874,24 +947,25 @@ const AddListingPage = () => {
       // Free: local vision model on our own server (no paid AI API). Streams text as it writes.
       const data: any = await startDescribe(magicResults.original || formData.image);
       // Match the suggested category to a real category name.
-      const match = (categories as any[]).find((c: any) => c.name?.toLowerCase() === String(data.category || "").toLowerCase());
+      const names = (categories as any[]).map((c: any) => String(c.name));
+      const match = { name: matchCategory(String(data.category || ""), names) || matchCategory(`${data.title} ${data.description}`, names) };
       if (data?.title && data?.description) {
-        const newFormData: any = {
-          ...formData,
-          title: data.title,
-          description: data.description,
-          category: match?.name || formData.category
-        };
-
-        // Store estimated new price for later calculations
-        if (data.estimatedNewPrice) {
-          newFormData.estimatedPrice = data.estimatedNewPrice.toString();
+        // Never overwrite what the child has typed themselves.
+        const own = writeSelfRef.current;
+        setFormData((f: any) => ({
+          ...f,
+          title: own && f.title ? f.title : data.title,
+          description: own && f.description ? f.description : data.description,
+          category: f.category || match?.name || "",
+          ...(data.estimatedNewPrice ? { estimatedPrice: data.estimatedNewPrice.toString() } : {})
+        }));
+        if (!own) {
+          toast({
+            title: "Bamse har skrevet for deg!",
+            description: "Sjekk teksten, og endre hvis du vil."
+          });
+          say("Bamse har skrevet et forslag. Sjekk at det stemmer.");
         }
-        setFormData(newFormData);
-        toast({
-          title: "Bamse har skrevet for deg!",
-          description: "Sjekk teksten, og endre hvis du vil."
-        });
       } else {
         throw new Error('Ugyldig respons fra AI');
       }
@@ -1219,14 +1293,23 @@ const AddListingPage = () => {
             <div>
               <h2 className="text-2xl font-extrabold mb-1 flex items-center gap-2"><Icon3D name="pencil" size={32} /> Hva heter leken?</h2>
               <p className="text-xs text-muted-foreground">
-                {isAnalyzing ? "AI-roboten skriver for deg …" : "Sjekk at det stemmer, og endre hvis du vil."}
+                {isAnalyzing && !writeSelf ? "Bamse skriver et forslag. Vent litt, eller skriv selv." : writeSelf && !formData.title ? "Skriv navnet på leken, og litt om den." : "Sjekk at det stemmer, og endre hvis du vil."}
               </p>
             </div>
 
-            {isAnalyzing && <AIWritingAnimation image={processedImages.enhanced || processedImages.original} />}
-            {isAnalyzing && liveDesc && <p className="rounded-2xl bg-muted p-4 text-base leading-relaxed">{liveDesc}<span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary align-middle" /></p>}
+            {isAnalyzing && !writeSelf && <>
+                <AIWritingAnimation image={processedImages.enhanced || processedImages.original} />
+                {liveDesc && <p className="rounded-2xl bg-muted p-4 text-base leading-relaxed">{liveDesc}<span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary align-middle" /></p>}
+                <button type="button" onClick={() => { setWriteSelf(true); say("Skriv navnet på leken, og litt om den."); }}
+                  className="mx-auto flex items-center gap-2 rounded-full bg-background px-5 py-3 text-base font-bold ring-1 ring-border shadow-sm active:scale-95">
+                  <Icon3D name="pencil" size={24} /> Jeg vil skrive selv
+                </button>
+              </>}
+            {isAnalyzing && writeSelf && <p className="flex items-center gap-2 rounded-2xl bg-muted px-4 py-2.5 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" /> Bamse skriver fortsatt. Det du skriver selv blir stående.
+              </p>}
 
-            {!isAnalyzing && <>
+            {(!isAnalyzing || writeSelf) && <>
                 <div>
                   <label className="block text-xs font-semibold mb-1.5">
                     Tittel *
@@ -1263,7 +1346,9 @@ const AddListingPage = () => {
         {step === 3 && <Card className="app-wizard-panel p-3 border-none shadow-lg">
             <h2 className="text-2xl font-extrabold mb-0.5 flex items-center gap-2"><Icon3D name="teddy" size={32} /> Hva slags leke er det?</h2>
             <p className="text-xs text-muted-foreground mb-3">
-              Trykk på bildet som passer best. Du kan velge flere – den første blir hovedkategori.
+              {autoCategory && formData.category === autoCategory
+                ? <>Bamse valgte <b className="text-foreground">{autoCategory}</b> ut fra bildet. Trykk på et annet bilde hvis det passer bedre.</>
+                : "Trykk på bildet som passer best. Du kan velge flere – den første blir hovedkategori."}
             </p>
 
             <CategoryPicker categories={categories as any} selected={[formData.category, ...extraCategories].filter(Boolean)} onChange={(sel) => { setFormData({ ...formData, category: sel[0] || "" }); setExtraCategories(sel.slice(1)); }} />
@@ -1289,180 +1374,119 @@ const AddListingPage = () => {
           </Card>}
 
         {/* Step 5: Price & Location */}
-        {step === 5 && <Card className="app-wizard-panel p-3 border-none shadow-lg space-y-3">
+        {/* Step 5: Swap, sell or give away */}
+        {step === 5 && <Card className="app-wizard-panel p-4 border-none shadow-lg space-y-4">
             <div>
-              <h2 className="text-2xl font-extrabold mb-1 flex items-center gap-2"><Icon3D name="party" size={32} /> Nesten ferdig!</h2>
-              <p className="text-xs text-muted-foreground">
-                Hvordan vil du bytte, og hvor er leken?
-              </p>
+              <h2 className="text-2xl font-extrabold mb-0.5">Hva vil du gjøre med leken?</h2>
+              <p className="text-sm text-muted-foreground">Du kan velge flere, men ikke både selge og gi bort</p>
             </div>
 
-            <div className="space-y-2">
-              <div>
-                <label className="block text-xs font-semibold mb-1">
-                  Hva vil du gjøre?
-                </label>
-                <p className="text-[10px] text-muted-foreground mb-2">
-                  Du kan ikke både selge og gi bort samtidig
-                </p>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <Button 
-                  type="button" 
-                  size="sm" 
-                  variant={formData.listingTypes.includes("swap") ? "default" : "outline"} 
-                  onClick={() => handleListingTypeToggle("swap")}
-                  className="h-auto py-2.5 px-2"
-                >
-                  <div className="text-center">
-                    <div className="text-xl mb-0.5">🔄</div>
-                    <div className="font-semibold text-[10px]">Bytte</div>
-                  </div>
-                </Button>
-                
-                <Button 
-                  type="button" 
-                  size="sm" 
-                  variant={formData.listingTypes.includes("sell") ? "default" : "outline"} 
-                  onClick={() => handleListingTypeToggle("sell")}
-                  className="h-auto py-2.5 px-2"
-                >
-                  <div className="text-center">
-                    <div className="text-xl mb-0.5">💰</div>
-                    <div className="font-semibold text-[10px]">Selge</div>
-                  </div>
-                </Button>
-                
-                <Button 
-                  type="button" 
-                  size="sm" 
-                  variant={formData.listingTypes.includes("giveaway") ? "default" : "outline"} 
-                  onClick={() => handleListingTypeToggle("giveaway")}
-                  className="h-auto py-2.5 px-2"
-                >
-                  <div className="text-center">
-                    <div className="text-xl mb-0.5">🎁</div>
-                    <div className="font-semibold text-[10px]">Gi bort</div>
-                  </div>
-                </Button>
-              </div>
+            <div className="grid grid-cols-3 gap-2.5">
+              {LISTING_TYPES.map((t, i) => {
+                const on = formData.listingTypes.includes(t.id);
+                return (
+                  <button key={t.id} type="button" onClick={() => handleListingTypeToggle(t.id)}
+                    aria-pressed={on}
+                    style={{ animationDelay: `${i * 60}ms` }}
+                    className={`relative flex flex-col items-center rounded-3xl px-2 pt-4 pb-3 animate-fade-in transition-all duration-300 active:scale-95 ${t.tint} ${on ? "ring-[3px] ring-primary shadow-xl -translate-y-0.5" : "ring-1 ring-border opacity-80 hover:opacity-100"}`}>
+                    <Icon3D name={t.icon} size={64} className={`transition-transform duration-500 ${on ? "scale-110 animate-bounce-subtle" : "grayscale-[35%]"}`} />
+                    <span className="mt-2 text-base font-extrabold text-foreground">{t.label}</span>
+                    <span className="text-[11px] leading-tight text-muted-foreground text-center">{t.hint}</span>
+                    {on && <span className="absolute top-2 right-2 grid w-6 h-6 place-items-center rounded-full bg-primary text-primary-foreground shadow animate-scale-in">
+                      <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                    </span>}
+                  </button>
+                );
+              })}
             </div>
 
-            {formData.listingTypes.includes("sell") && <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs font-semibold">Pris (kr)</label>
-                  <Button 
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={handleAIPriceEstimate}
-                    disabled={isEstimatingPrice || !formData.image}
-                    className="h-7 text-[10px] px-2"
-                  >
-                    {isEstimatingPrice ? (
-                      <>
-                        <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                        AI jobber...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-3 h-3 mr-1" />
-                        Bruk AI estimat
-                      </>
-                    )}
+            {formData.listingTypes.includes("sell") && <div className="rounded-3xl bg-muted/60 p-4 space-y-3 animate-fade-in">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="listing-price" className="text-sm font-bold flex items-center gap-1.5"><Icon3D name="coin" size={22} /> Hvor mye vil du ha?</label>
+                  <Button type="button" size="sm" variant="outline" onClick={handleAIPriceEstimate} disabled={isEstimatingPrice || !formData.image} className="h-8 rounded-full text-xs px-3">
+                    {isEstimatingPrice ? <><Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" />Bamse tenker</> : <><Sparkles className="w-3.5 h-3.5 mr-1" />Foreslå pris</>}
                   </Button>
                 </div>
-                
-                <Input 
-                  type="number" 
-                  placeholder="100" 
-                  value={formData.price} 
-                  onChange={e => setFormData({
-                    ...formData,
-                    price: e.target.value
-                  })} 
-                  required 
-                  className="h-9 text-sm" 
-                />
-                
-                {formData.price && <p className="text-[10px] text-muted-foreground">
-                  Vises som <span className="font-semibold text-primary">{formData.price} coins</span> for andre brukere
-                </p>}
-                
-                {priceEstimate && (
-                  <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-300 rounded-xl p-3 space-y-2 animate-in fade-in duration-500">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="text-2xl">🎯</div>
-                        <div>
-                          <p className="text-xs font-bold text-purple-900">AI-anbefalt pris</p>
-                          <p className="text-lg font-bold text-purple-600">{priceEstimate.price} kr</p>
-                        </div>
+                <div className="relative">
+                  <Input id="listing-price" type="number" inputMode="numeric" placeholder="100" value={formData.price}
+                    onChange={e => setFormData({ ...formData, price: e.target.value })} required
+                    className="h-14 rounded-2xl pr-12 text-2xl font-extrabold tabular-nums" />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">kr</span>
+                </div>
+                {formData.price && <p className="text-xs text-muted-foreground">Andre ser den som <span className="font-semibold text-foreground tabular-nums">{formData.price} coins</span></p>}
+                {priceEstimate && <div className="rounded-2xl bg-background p-3 ring-1 ring-border animate-fade-in">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Bamse foreslår</p>
+                        <p className="text-lg font-extrabold tabular-nums">{priceEstimate.price} kr</p>
                       </div>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setShowPriceReport(!showPriceReport)}
-                        className="h-6 text-[10px] text-purple-700"
-                      >
-                        {showPriceReport ? "Skjul 📋" : "Se rapport 📊"}
-                      </Button>
+                      <div className="flex gap-1.5">
+                        <Button type="button" size="sm" className="h-8 rounded-full text-xs" onClick={() => setFormData({ ...formData, price: String(priceEstimate.price) })}>Bruk</Button>
+                        <Button type="button" size="sm" variant="ghost" className="h-8 rounded-full text-xs" onClick={() => setShowPriceReport(!showPriceReport)}>{showPriceReport ? "Skjul" : "Hvorfor?"}</Button>
+                      </div>
                     </div>
-                    
-                    {showPriceReport && (
-                      <div className="bg-white rounded-lg p-2.5 border border-purple-200 animate-in slide-in-from-top duration-300">
-                        <p className="text-[10px] font-semibold text-purple-900 mb-1">📊 Basert på:</p>
-                        <p className="text-[10px] text-purple-700 whitespace-pre-wrap">{priceEstimate.report}</p>
-                      </div>
-                    )}
-                  </div>
-                )}
+                    {showPriceReport && <p className="mt-2 border-t border-border pt-2 text-xs text-muted-foreground whitespace-pre-wrap">{priceEstimate.report}</p>}
+                  </div>}
               </div>}
+          </Card>}
+
+        {/* Step 6: Where is the toy */}
+        {step === 6 && <Card className="app-wizard-panel p-4 border-none shadow-lg space-y-4">
+            <div>
+              <h2 className="text-2xl font-extrabold mb-0.5">Hvor er leken?</h2>
+              <p className="text-sm text-muted-foreground">Andre ser bare området, ikke adressen din</p>
+            </div>
+
+            {/* The toy on a little map */}
+            <div className="relative overflow-hidden rounded-3xl bg-[#e6f0e8] ring-1 ring-border" style={{ height: 208 }}>
+              <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 400 208" preserveAspectRatio="xMidYMid slice">
+                <circle cx="60" cy="50" r="30" fill="#cfe2d3" /><circle cx="345" cy="172" r="40" fill="#cfe2d3" /><circle cx="320" cy="40" r="18" fill="#cfe2d3" />
+                <rect x="200" y="150" width="70" height="44" rx="10" fill="#d6e6f4" />
+                <path d="M-10 148 C 80 126, 140 178, 230 146 S 360 96, 420 116" stroke="#fff" strokeWidth="16" fill="none" strokeLinecap="round" />
+                <path d="M118 -10 C 130 60, 98 124, 140 220" stroke="#fff" strokeWidth="11" fill="none" strokeLinecap="round" />
+                <path d="M300 -10 L 278 220" stroke="#fff" strokeWidth="8" fill="none" strokeLinecap="round" />
+              </svg>
+              {formData.location && <span className="absolute left-1/2 top-[64%] h-10 w-24 -translate-x-1/2 rounded-[50%] bg-primary/25 animate-ping" style={{ animationDuration: "2.4s" }} />}
+              <div key={formData.location ? "set" : "empty"} className="absolute left-1/2 top-[8%] -translate-x-1/2 flex flex-col items-center animate-bounce-celebration">
+                <div className="rounded-2xl bg-background p-1.5 shadow-xl ring-1 ring-border">
+                  {formData.image ? <img src={formData.image} alt="" className="h-24 w-24 rounded-xl object-cover" /> : <Icon3D name="teddy" size={96} />}
+                </div>
+                <Icon3D name="pin" size={40} className="-mt-3" />
+              </div>
+              {(formData.location || formData.title) && <span className="absolute left-3 bottom-3 max-w-[70%] truncate rounded-full bg-background/95 px-3 py-1 text-xs font-bold shadow">
+                {formData.location ? formData.location.split(",").slice(-1)[0].trim() : formData.title}
+              </span>}
+            </div>
+
+            <Button type="button" onClick={getCurrentLocation} disabled={isLoadingLocation} className="w-full h-14 rounded-2xl text-base font-extrabold">
+              {isLoadingLocation ? <><Loader2 className="w-5 h-5 mr-2 animate-spin" />Finner deg</> : <><MapPin className="w-5 h-5 mr-2" />Bruk der jeg er nå</>}
+            </Button>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-semibold">
-                  Hvor er du? (ca. område)
-                </label>
-                <Button type="button" variant="ghost" size="sm" onClick={getCurrentLocation} disabled={isLoadingLocation} className="text-[10px] h-7">
-                  {isLoadingLocation ? <>
-                      <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                      Henter...
-                    </> : <>
-                      <MapPin className="w-3 h-3 mr-1" />
-                      Bruk GPS
-                    </>}
-                </Button>
-              </div>
-              <AddressAutocomplete value={formData.location} onChange={value => setFormData({
-            ...formData,
-            location: value
-          })} placeholder="F.eks. Figgenveien 8, 4332 Figgjo" className="h-9 text-sm" />
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5">Eller skriv stedet</label>
+              <AddressAutocomplete value={formData.location} onChange={value => setFormData({ ...formData, location: value })} placeholder="F.eks. Figgjo" className="h-12 rounded-2xl text-base" />
             </div>
 
-            <div className="bg-sky-50 border border-sky-200 rounded-lg p-2.5">
-              <p className="text-xs text-sky-900 font-medium">
-                ℹ️ Foreldrene dine og admin vil bli varslet når du publiserer
-              </p>
-            </div>
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Icon3D name="heart" size={20} /> Foreldrene dine og admin får beskjed når du legger ut leken
+            </p>
           </Card>}
 
         {/* Action Buttons */}
         <div className="app-wizard-actions fixed inset-x-0 z-20 flex gap-2 px-4 py-3 bg-background/95 backdrop-blur-md border-t border-border">
-          {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 h-14 text-base font-bold rounded-full border-2">
+          {step > 1 && <Button variant="outline" onClick={handleBack} className="flex-1 min-w-0 h-14 px-3 text-base font-bold rounded-full border-2">
               Tilbake
             </Button>}
-          <Button onClick={step === totalSteps ? handlePublishClick : handleNext} className="flex-[1.6] h-14 text-lg font-extrabold rounded-full shadow-lg" disabled={isSubmitting || step === 2 && isAnalyzing}>
+          <Button onClick={step === totalSteps ? handlePublishClick : handleNext} className="flex-[1.6] min-w-0 h-14 px-4 text-lg font-extrabold rounded-full shadow-lg overflow-hidden" disabled={isSubmitting || step === 2 && isAnalyzing && !writeSelf}>
             {isSubmitting ? <>
                 <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
                 Publiserer...
-              </> : step === 2 && isAnalyzing ? <>
+              </> : step === 2 && isAnalyzing && !writeSelf ? <>
                 <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                AI skriver beskrivelse...
+                <span className="truncate">Bamse skriver</span>
               </> : step === totalSteps ? <>
                 <Check className="w-4 h-4 mr-1.5" />
-                Legg ut leken! <Icon3D name="rocket" size={26} className="ml-1.5" />
+                <span className="truncate">Legg ut leken</span> <Icon3D name="rocket" size={26} className="ml-1.5 shrink-0" />
               </> : <>
                 Neste
                 <ArrowRight className="w-4 h-4 ml-1.5" />

@@ -73,7 +73,7 @@ export function LikedSwapWizard({ open, onClose, toys, title = "Klar for å bytt
               <Mascot size={72} mood="wow" />
               <div>
                 <h2 id="liked-swap-title" className="text-2xl font-extrabold leading-tight">{title}</h2>
-                <p className="text-sm text-muted-foreground">Trykk på leken du helst vil ha.</p>
+                <p className="text-sm text-muted-foreground">Trykk på leken du helst vil ha</p>
               </div>
             </div>
 
@@ -81,7 +81,7 @@ export function LikedSwapWizard({ open, onClose, toys, title = "Klar for å bytt
               {toys.length === 0 ? (
                 <p className="py-10 text-center text-muted-foreground">Du har ikke likt noen leker ennå. Sveip til høyre på leker du liker!</p>
               ) : (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-3 pb-2">
                   {toys.map((t, i) => {
                     const active = picked?.id === t.id;
                     return (
@@ -94,15 +94,15 @@ export function LikedSwapWizard({ open, onClose, toys, title = "Klar for å bytt
                         animate={{ opacity: 1, scale: active ? 1.03 : 1 }}
                         transition={{ delay: Math.min(i, 10) * 0.04 }}
                         className={cn(
-                          "relative aspect-[3/4] overflow-hidden rounded-[24px] text-left ring-1 ring-border/60",
-                          active && "ring-[4px] ring-primary shadow-xl",
+                          "relative aspect-[3/4] overflow-hidden rounded-[14px] bg-muted text-left shadow-[0_1px_2px_rgba(16,24,48,0.06),0_6px_16px_-4px_rgba(16,24,48,0.14)] ring-1 ring-black/[0.06] transition-shadow",
+                          active && "ring-[3px] ring-primary shadow-[0_2px_4px_rgba(16,24,48,0.08),0_14px_28px_-8px_rgba(16,24,48,0.28)]",
                         )}
                       >
                         <img src={t.images?.[0] || "/placeholder.svg"} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                        <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />
-                        <span className="absolute inset-x-3 bottom-3 line-clamp-2 text-sm font-extrabold text-white">{t.title}</span>
+                        <span className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/70 to-transparent" />
+                        <span className="absolute inset-x-3 bottom-2.5 line-clamp-2 text-[14px] font-bold leading-snug text-white">{t.title}</span>
                         {active && (
-                          <span className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg">
+                          <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground shadow-md">
                             <Check className="h-5 w-5" strokeWidth={3} />
                           </span>
                         )}
@@ -114,8 +114,8 @@ export function LikedSwapWizard({ open, onClose, toys, title = "Klar for å bytt
             </div>
 
             <div className="border-t border-border bg-background px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
-              <Button onClick={start} disabled={!picked} className="h-14 w-full rounded-full text-lg font-extrabold shadow-lg">
-                <Icon3D name="swap" size={28} className="mr-2" />
+              <Button onClick={start} disabled={!picked} className="h-14 w-full rounded-full text-lg font-extrabold shadow-none disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100">
+                {picked && <Icon3D name="swap" size={28} className="mr-1" />}
                 {picked ? `Bytt til meg «${picked.title.slice(0, 22)}${picked.title.length > 22 ? "…" : ""}»` : "Velg en leke først"}
               </Button>
             </div>

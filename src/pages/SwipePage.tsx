@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { AnimatePresence, motion, useMotionValue, useTransform, type PanInfo } from "framer-motion";
-import { Search, Plus, RotateCcw, X, Heart, HelpCircle, ArrowUp, MapPin, UserRound, Star, Zap } from "lucide-react";
+import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue, type PanInfo, type Variants } from "framer-motion";
+import { Search, Plus, RotateCcw, X, Heart, ArrowUp, MapPin, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -28,26 +28,64 @@ const CONDITION: Record<string, string> = { new: "Ny", like_new: "Som ny", good:
 
 type Dir = "left" | "right";
 
-// Exit direction comes from AnimatePresence's `custom` (set when the card is decided).
-const EXIT = {
-  exit: (dir: Dir) => ({ x: dir === "right" ? 640 : -640, rotate: dir === "right" ? 22 : -22, opacity: 0, transition: { duration: 0.3 } }),
+// Exit direction comes from AnimatePresence's `custom`. The card turns away like a page in a flipbook.
+const EXIT: Variants = {
+  exit: (dir: Dir) => ({
+    x: dir === "right" ? 520 : -520,
+    rotate: dir === "right" ? 16 : -16,
+    rotateY: dir === "right" ? -48 : 48,
+    opacity: 0,
+    transition: { duration: 0.42, ease: [0.32, 0.72, 0, 1] },
+  }),
 };
+const PAGE_SPRING = { type: "spring", stiffness: 320, damping: 30, mass: 0.8 } as const;
 
-/** One swipeable toy card (only the top card is interactive). */
-function DeckCard({ toy, top, onDecide, onInfo }: { toy: SwipeToy; top: boolean; onDecide: (d: Dir) => void; onInfo: () => void }) {
+/** One swipeable toy card. depth 0 is the top card; the cards behind it rise as you drag. */
+function DeckCard({ toy, depth, progress, hint, onDecide, onInfo }: {
+  toy: SwipeToy; depth: number; progress: MotionValue<number>; hint: boolean;
+  onDecide: (d: Dir) => void; onInfo: () => void;
+}) {
+  const top = depth === 0;
   const x = useMotionValue(0);
-  const rotate = useTransform(x, [-260, 0, 260], [-14, 0, 14]);
+  // Tilt follows where the finger grabbed: top half tilts one way, bottom half the other, like a real card.
+  const grab = useRef(1);
+  const rotate = useTransform(x, (v) => (v / 280) * 13 * grab.current);
+  const rotateY = useTransform(x, [-300, 0, 300], [-14, 0, 14]);
   const likeOpacity = useTransform(x, [30, SWIPE], [0, 1]);
   const nopeOpacity = useTransform(x, [-SWIPE, -30], [1, 0]);
+  const sheenRight = useTransform(x, [0, 260], [0, 0.55]);
+  const sheenLeft = useTransform(x, [-260, 0], [0.55, 0]);
+  // Cards behind rise and brighten as the top card is dragged away.
+  const base = depth === 1 ? 0.94 : 0.88;
+  const step = depth === 1 ? 0.06 : 0.06;
+  const scale = useTransform(progress, [0, 1], [base, base + step]);
+  const y = useTransform(progress, [0, 1], [depth === 1 ? 14 : 28, depth === 1 ? 0 : 14]);
+  const dim = useTransform(progress, [0, 1], [depth === 1 ? 0.35 : 0.6, depth === 1 ? 0 : 0.35]);
+
   const [img, setImg] = useState(0);
   const images = toy.images?.length ? toy.images : ["/placeholder.svg"];
   const first = toy.profiles?.full_name?.split(" ")[0] || "Eier";
-  const chips = [toy.listing_type ? TYPE[toy.listing_type] : null, toy.condition ? CONDITION[toy.condition] || toy.condition : null, toy.location]
-    .filter(Boolean) as string[];
+
+  useEffect(() => {
+    if (!top) return;
+    progress.set(0);
+    const off = x.on("change", (v) => progress.set(Math.min(1, Math.abs(v) / (SWIPE * 1.6))));
+    return off;
+  }, [top, x, progress]);
+
+  // First card: a gentle nudge left and right so children see it can be dragged.
+  useEffect(() => {
+    if (!top || !hint) return;
+    const t = setTimeout(() => {
+      animate(x, [0, 46, 0, -46, 0], { duration: 1.6, ease: "easeInOut" });
+    }, 900);
+    return () => clearTimeout(t);
+  }, [top, hint, x]);
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
-    if (info.offset.x > SWIPE || info.velocity.x > 650) onDecide("right");
-    else if (info.offset.x < -SWIPE || info.velocity.x < -650) onDecide("left");
+    if (info.offset.x > SWIPE || info.velocity.x > 600) onDecide("right");
+    else if (info.offset.x < -SWIPE || info.velocity.x < -600) onDecide("left");
+    else animate(x, 0, PAGE_SPRING);
   };
 
   const tap = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -59,23 +97,35 @@ function DeckCard({ toy, top, onDecide, onInfo }: { toy: SwipeToy; top: boolean;
 
   return (
     <motion.div
-      className={cn("absolute inset-0 overflow-hidden rounded-[14px] bg-neutral-900", top ? "z-10" : "z-0")}
-      style={top ? { x, rotate } : undefined}
+      className={cn("absolute inset-0 overflow-hidden rounded-[14px] bg-neutral-900 will-change-transform", top ? "z-10 touch-pan-y" : depth === 1 ? "z-[5]" : "z-0")}
+      style={top ? { x, rotate, rotateY, transformPerspective: 1100 } : { scale, y, transformPerspective: 1100 }}
       drag={top ? "x" : false}
-      dragElastic={0.9}
+      dragElastic={1}
+      dragMomentum={false}
       dragConstraints={{ left: 0, right: 0 }}
+      onPointerDown={top ? (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        grab.current = e.clientY - r.top < r.height * 0.55 ? 1 : -1;
+      } : undefined}
       onDragEnd={top ? onDragEnd : undefined}
-      initial={top ? false : { scale: 0.96 }}
-      animate={top ? { scale: 1 } : { scale: 0.96 }}
+      initial={false}
+      animate={top ? { scale: 1, y: 0 } : undefined}
       variants={EXIT}
       exit="exit"
-      transition={{ type: "spring", stiffness: 260, damping: 24 }}
+      transition={PAGE_SPRING}
     >
       <div className="absolute inset-0" onClick={top ? tap : undefined}>
         <img src={images[img]} alt={toy.title} draggable={false} className="h-full w-full select-none object-cover" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-black via-black/60 to-transparent" />
       </div>
+
+      {/* Page shading: the edge that lifts catches the light, like turning a page */}
+      {top && <>
+        <motion.div aria-hidden="true" style={{ opacity: sheenRight }} className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_left,rgba(255,255,255,0.5),rgba(255,255,255,0)_45%)]" />
+        <motion.div aria-hidden="true" style={{ opacity: sheenLeft }} className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.5),rgba(255,255,255,0)_45%)]" />
+      </>}
+      {!top && <motion.div aria-hidden="true" style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-black" />}
 
       {images.length > 1 && (
         <div className="absolute inset-x-2 top-2 flex gap-1" aria-hidden="true">
@@ -87,11 +137,11 @@ function DeckCard({ toy, top, onDecide, onInfo }: { toy: SwipeToy; top: boolean;
 
       {top && (
         <>
-          <motion.span style={{ opacity: likeOpacity }} className="pointer-events-none absolute left-6 top-14 -rotate-[20deg] rounded-lg border-[5px] border-[#21D07C] px-3 text-[44px] font-black leading-tight tracking-wider text-[#21D07C]">
-            LIKER
+          <motion.span style={{ opacity: likeOpacity }} className="pointer-events-none absolute left-5 top-14 flex -rotate-[14deg] items-center gap-1.5 rounded-2xl bg-white px-3 py-1.5 text-[30px] font-black leading-none text-[#14A862] shadow-xl">
+            <Icon3D name="heart" size={34} /> Liker!
           </motion.span>
-          <motion.span style={{ opacity: nopeOpacity }} className="pointer-events-none absolute right-6 top-14 rotate-[20deg] rounded-lg border-[5px] border-[#FF4D6D] px-3 text-[44px] font-black leading-tight tracking-wider text-[#FF4D6D]">
-            NEI
+          <motion.span style={{ opacity: nopeOpacity }} className="pointer-events-none absolute right-5 top-14 flex rotate-[14deg] items-center gap-1.5 rounded-2xl bg-white px-3 py-1.5 text-[30px] font-black leading-none text-[#E2335A] shadow-xl">
+            Nei takk <Icon3D name="wave" size={34} />
           </motion.span>
         </>
       )}
@@ -100,7 +150,7 @@ function DeckCard({ toy, top, onDecide, onInfo }: { toy: SwipeToy; top: boolean;
         <div className="flex items-end gap-3">
           <div className="min-w-0 flex-1">
             {toy.listing_type && (
-              <span className="mb-2 inline-flex items-center gap-1 rounded-md bg-[#21D07C] px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-black">
+              <span className="mb-2 inline-flex items-center gap-1 rounded-md bg-[#21D07C] px-2 py-0.5 text-[12px] font-extrabold text-black">
                 {TYPE[toy.listing_type] || toy.listing_type}
               </span>
             )}
@@ -133,7 +183,7 @@ function DeckCard({ toy, top, onDecide, onInfo }: { toy: SwipeToy; top: boolean;
   );
 }
 
-/** Tinder-style discovery: swipe right = like, left = not interested. */
+/** Swipe discovery: right = I like it, left = no thanks. */
 const SwipePage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -145,6 +195,8 @@ const SwipePage = () => {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [likedToys, setLikedToys] = useState<SwipeToy[]>([]);
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [swapId, setSwapId] = useState<string | null>(null);
+  const progress = useMotionValue(0);
   const [flash, setFlash] = useState<Dir | null>(null);
   const built = useRef(false);
 
@@ -233,23 +285,25 @@ const SwipePage = () => {
     if (ended) say(likesThisRound > 0 ? "Hurra! Du har sett alle lekene. Vil du bytte noen av dem du likte?" : "Du har sett alle lekene!");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ended]);
-  const visible = useMemo(() => deck.slice(0, 2), [deck]);
+  const visible = useMemo(() => deck.slice(0, 3), [deck]);
+  const showIntro = history.length < 3;
 
   return (
     <div className="swipe-dark flex h-[calc(100dvh-var(--app-top-inset,0px)-var(--app-nav-space))] flex-col bg-black text-white">
       {/* Header */}
       <header className="flex items-center justify-between px-3 pb-1.5 pt-1">
-        <div className="flex items-center gap-1">
-          <Icon3D name="teddy" size={32} />
-          <span className="swipe-gradient-text text-[27px] font-extrabold tracking-tight">lekebytte</span>
+        <div className="flex items-center gap-2 pl-1">
+          <img src="/icon-192.png" alt="" className="h-8 w-8 rounded-[10px]" />
+          <span className="text-[20px] font-extrabold leading-none tracking-tight">Lekebytte</span>
         </div>
         <div className="flex items-center gap-1">
           <ReadAloudButton text="Liker du leken? Dra den til høyre. Liker du den ikke? Dra den til venstre." className="text-white/80 hover:bg-white/10" />
           <Button size="icon" variant="ghost" aria-label="Søk i alle leker" onClick={() => navigate("/utforsk")} className="h-11 w-11 rounded-full text-white/80 hover:bg-white/10 hover:text-white">
             <Search className="h-6 w-6" />
           </Button>
-          <Button size="icon" variant="ghost" aria-label="Likte leker" onClick={() => navigate("/likte")} className="h-11 w-11 rounded-full text-white/80 hover:bg-white/10 hover:text-white">
+          <Button size="icon" variant="ghost" aria-label="Likte leker" onClick={() => navigate("/likte")} className="relative h-11 w-11 rounded-full text-white/80 hover:bg-white/10 hover:text-white">
             <Heart className="h-6 w-6" />
+            {likesThisRound > 0 && <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#FF5A7A] px-1 text-[11px] font-bold text-white">{likesThisRound}</span>}
           </Button>
           <Button size="icon" variant="ghost" aria-label="Legg ut leke" onClick={() => navigate("/add")} className="h-11 w-11 rounded-full text-white/80 hover:bg-white/10 hover:text-white">
             <Plus className="h-6 w-6" strokeWidth={2.75} />
@@ -258,7 +312,27 @@ const SwipePage = () => {
       </header>
 
       {/* Deck */}
-      <div className="relative mx-2 mb-2 flex-1">
+      {/* How to swipe, shown for the first few toys */}
+      <AnimatePresence>
+        {showIntro && deck.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+            className="mx-2 mb-2 overflow-hidden"
+          >
+            <div className="flex items-center justify-between rounded-2xl bg-white/[0.07] px-3 py-2 text-[13px] font-bold">
+              <motion.span animate={{ x: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }} className="flex items-center gap-1 text-[#FF7A93]">
+                ← Nei takk
+              </motion.span>
+              <span className="text-white/60">Dra leken</span>
+              <motion.span animate={{ x: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }} className="flex items-center gap-1 text-[#4ADE95]">
+                Liker →
+              </motion.span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="relative mx-2 mb-2 flex-1 [perspective:1100px]">
         {isLoading && <div className="absolute inset-0 animate-pulse rounded-[14px] bg-neutral-900" />}
 
         <AnimatePresence custom={exitDir}>
@@ -266,7 +340,8 @@ const SwipePage = () => {
             .slice()
             .reverse()
             .map((t) => (
-              <DeckCard key={t.id} toy={t} top={t.id === deck[0]?.id} onDecide={decide} onInfo={() => setDetailId(t.id)} />
+              <DeckCard key={t.id} toy={t} depth={visible.indexOf(t)} progress={progress} hint={history.length === 0 && t.id === deck[0]?.id}
+                onDecide={decide} onInfo={() => setDetailId(t.id)} />
             ))}
         </AnimatePresence>
 
@@ -326,31 +401,24 @@ const SwipePage = () => {
           </div>
         )}
 
-        {/* Tinder-style action buttons floating over the card */}
+        {/* Action buttons: no thanks, swap now, like */}
         {deck.length > 0 && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex items-center justify-center gap-3.5">
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex items-center justify-center gap-3">
             <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={undo} disabled={!history.length} aria-label="Angre"
-              className="swipe-btn h-12 w-12 text-[#F7B500] disabled:opacity-40">
-              <RotateCcw className="h-6 w-6" strokeWidth={3} />
+              className="swipe-btn h-11 w-11 text-white/80 disabled:opacity-30">
+              <RotateCcw className="h-5 w-5" strokeWidth={2.75} />
             </motion.button>
-            <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => decide("left")} aria-label="Ikke interessert"
-              className="swipe-btn h-[62px] w-[62px] text-[#FF3B6B]">
-              <X className="h-9 w-9" strokeWidth={3.5} />
+            <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => decide("left")} aria-label="Nei takk"
+              className="swipe-btn h-16 w-16 text-[#FF5577]">
+              <X className="h-9 w-9" strokeWidth={3.25} />
             </motion.button>
-            <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => deck[0] && setDetailId(deck[0].id)} aria-label="Bytt nå"
-              className="swipe-btn h-12 w-12 text-[#2FA8FF]">
-              <Star className="h-6 w-6 fill-current" />
+            <motion.button whileTap={{ scale: 0.9 }} type="button" onClick={() => deck[0] && setSwapId(deck[0].id)} aria-label="Bytt denne leken"
+              className="pointer-events-auto flex h-16 items-center gap-1.5 rounded-full bg-white pl-3 pr-5 text-lg font-extrabold text-neutral-900 shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+              <Icon3D name="swap" size={36} /> Bytt
             </motion.button>
             <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => decide("right")} aria-label="Liker"
-              className="swipe-btn h-[62px] w-[62px] text-[#21D07C]">
-              <Heart className="h-9 w-9 fill-current" />
-            </motion.button>
-            <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={openWizard} aria-label="Bytt likte leker"
-              className="swipe-btn relative h-12 w-12 text-[#B36BFF]">
-              <Zap className="h-6 w-6 fill-current" />
-              {likesThisRound > 0 && (
-                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#B36BFF] px-1 text-[11px] font-bold text-white">{likesThisRound}</span>
-              )}
+              className="swipe-btn h-16 w-16">
+              <Icon3D name="heart" size={38} />
             </motion.button>
           </div>
         )}
@@ -358,6 +426,7 @@ const SwipePage = () => {
 
 
       {detailId && <ListingDetailModal open={!!detailId} onOpenChange={(o) => !o && setDetailId(null)} listingId={detailId} />}
+      {swapId && <ListingDetailModal open={!!swapId} onOpenChange={(o) => !o && setSwapId(null)} listingId={swapId} initialAction="swap" />}
       <LikedSwapWizard
         open={wizardOpen}
         onClose={() => setWizardOpen(false)}

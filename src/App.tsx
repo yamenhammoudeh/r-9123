@@ -22,6 +22,7 @@ import SwipePage from "./pages/SwipePage";
 import HomePage from "./pages/HomePage";
 import LikedPage from "./pages/LikedPage";
 import AddListingPage from "./pages/AddListingPage";
+import SchoolPage from "./pages/SchoolPage";
 import EditListingPage from "./pages/EditListingPage";
 import MessagesPage from "./pages/MessagesPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -160,6 +161,7 @@ const App = () => (
               <Route path="/favorites" element={<FavoritesPage />} />
               <Route path="/profile/favorites" element={<FavoritesPage />} />
               <Route path="/innstillinger" element={<SettingsMenuPage />} />
+              <Route path="/innstillinger/skole" element={<SchoolPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/profile/settings" element={<SettingsPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />

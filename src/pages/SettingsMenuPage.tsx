@@ -2,6 +2,7 @@ import { useEffect, useState, type ComponentType } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
+  School,
   ArrowLeft, ChevronRight, UserRound, MapPin, Phone, KeyRound, Bell, Volume2, Package, Heart, Bookmark,
   Coins, Users, ShieldCheck, LifeBuoy, HelpCircle, FileText, Lock, LogOut, Trash2, Baby, QrCode,
 } from "lucide-react";
@@ -32,7 +33,7 @@ export default function SettingsMenuPage() {
     queryKey: ["settings-profile", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data } = await supabase.from("profiles").select("full_name, avatar_url, location, coins").eq("id", user!.id).maybeSingle();
+      const { data } = await supabase.from("profiles").select("full_name, avatar_url, location, coins, school_name").eq("id", user!.id).maybeSingle();
       return data;
     },
   });
@@ -42,6 +43,7 @@ export default function SettingsMenuPage() {
       title: "Konto",
       rows: [
         { icon: UserRound, label: "Profil og bilde", to: "/settings#profil" },
+        { icon: School, label: "Skole", value: profile?.school_name || "Velg skole", to: "/innstillinger/skole" },
         { icon: MapPin, label: "Adresser og møtesteder", value: profile?.location || undefined, to: "/settings#info" },
         { icon: Phone, label: "Telefon og e-post", to: "/settings#kontakt" },
         { icon: KeyRound, label: "Passord", to: "/settings#passord" },

@@ -299,7 +299,7 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
       return (
         <Badge variant="secondary" className="flex items-center gap-1">
           <Gift className="w-3 h-3" />
-          Gratis!
+          Gratis
         </Badge>
       );
     }
@@ -321,41 +321,34 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
 
   return (
     <>
-      <div className="bg-card rounded-[24px] ring-1 ring-border/70 overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between p-2.5">
-          <div className="flex items-center gap-2.5">
-            <Avatar 
-              className="h-9 w-9 cursor-pointer ring-2 ring-primary/20" 
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowProfileDialog(true);
-              }}
-            >
+      <article className="overflow-hidden rounded-[16px] bg-card shadow-[0_1px_2px_rgba(16,24,48,0.06),0_8px_20px_-8px_rgba(16,24,48,0.12)] ring-1 ring-black/[0.05]">
+        {/* Owner */}
+        <div className="flex items-center justify-between gap-2 px-3 py-2">
+          <button
+            type="button"
+            className="flex min-w-0 items-center gap-2 rounded-[10px] py-1 pr-2 text-left"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowProfileDialog(true);
+            }}
+          >
+            <Avatar className="h-8 w-8 ring-1 ring-black/[0.06]">
               <AvatarImage src={listing.profiles?.avatar_url || ""} />
-              <AvatarFallback className="text-xs font-semibold bg-primary/10">{sellerInitial}</AvatarFallback>
+              <AvatarFallback className="bg-[hsl(var(--sky-soft))] text-xs font-semibold">{sellerInitial}</AvatarFallback>
             </Avatar>
-            <div className="flex flex-col">
-              <span 
-                className="text-sm font-semibold text-foreground cursor-pointer hover:underline"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowProfileDialog(true);
-                }}
-              >
-                {sellerName}
-              </span>
-              {calculateDistance() && (
-                <span className="text-xs text-muted-foreground flex items-center gap-1">
-                  <MapPin className="w-3 h-3" />
-                  {calculateDistance()}
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold text-foreground">{sellerName}</span>
+              {(calculateDistance() || timeAgo) && (
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  {calculateDistance() && <><MapPin className="h-3 w-3" />{calculateDistance()}<span aria-hidden="true">·</span></>}
+                  {timeAgo}
                 </span>
               )}
-            </div>
-          </div>
+            </span>
+          </button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
+              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-[10px] text-muted-foreground" aria-label="Flere valg">
                 <MoreVertical className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>
@@ -382,148 +375,122 @@ const ToyFeedCard = ({ listing, onClick, userLocation }: ToyFeedCardProps) => {
           </DropdownMenu>
         </div>
 
-        {/* Image */}
-        <div 
-          className="relative aspect-square overflow-hidden bg-muted cursor-pointer group"
-          onClick={handleCardClick}
-        >
+        {/* Photo with the price tag */}
+        <div className="relative aspect-square cursor-pointer overflow-hidden bg-muted" onClick={handleCardClick}>
           <img
             src={listing.images?.[0] || listing.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800'}
             alt={listing.title}
-            className="object-cover w-full h-full"
+            loading="lazy"
+            className="h-full w-full object-cover"
             onError={(e) => {
               const target = e.target as HTMLImageElement;
               target.src = 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800';
             }}
           />
-          
-          {/* Vintage Price Tag - Show for ALL listings with price */}
+
           {listing.price && listing.price > 0 && (
             <VintagePriceTag price={listing.price} position="top-left" />
           )}
-          
-          {/* Giveaway Tag - only for giveaways without price */}
+
           {listing.listing_type === 'giveaway' && (!listing.price || listing.price === 0) && (
-            <div className="absolute top-3 left-3 bg-[hsl(var(--accent))] text-accent-foreground font-bold px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5 z-10">
-              <Gift className="h-5 w-5" />
-              <span className="text-sm">Gratis</span>
-            </div>
-          )}
-          
-          {/* Time ago - Bottom Left */}
-          {timeAgo && (
-            <div className="absolute bottom-3 left-3 bg-primary/70 backdrop-blur-sm text-primary-foreground px-2.5 py-1 rounded-full text-xs font-medium">
-              {timeAgo}
-            </div>
-          )}
-          
-          {/* Til bytte Button - Top Right (only for swap listings) */}
-          {listing.listing_type === 'swap' && (
-            <Button
-              className="absolute top-3 right-3 bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold rounded-full px-4 min-h-11 h-auto text-sm shadow-md"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleSwapClick();
-              }}
-            >
-              <ArrowLeftRight className="h-4 w-4 mr-1" />
-              Til bytte
-            </Button>
+            <span className="absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-[8px] bg-white px-2.5 py-1 text-sm font-bold text-foreground shadow-[0_2px_6px_rgba(0,0,0,0.18)]">
+              <Gift className="h-4 w-4 text-[hsl(var(--accent-foreground))]" /> Gratis
+            </span>
           )}
 
-          {/* Zoom Button - Bottom Right */}
-          <Button
-            variant="outline"
-            size="icon"
-            className="absolute bottom-3 right-3 bg-card/95 hover:bg-card border-0 shadow-md rounded-full h-11 w-11 backdrop-blur-sm transition-opacity"
+          {listing.listing_type === 'swap' && (
+            <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-[8px] bg-white/95 px-2.5 py-1 text-xs font-bold text-foreground shadow-[0_2px_6px_rgba(0,0,0,0.15)]">
+              <ArrowLeftRight className="h-3.5 w-3.5" /> Til bytte
+            </span>
+          )}
+
+          <button
+            type="button"
+            aria-label="Se bildet større"
+            className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-foreground shadow-[0_2px_6px_rgba(0,0,0,0.15)] transition-colors hover:bg-white"
             onClick={(e) => {
               e.stopPropagation();
               setShowImageZoom(true);
             }}
           >
-            <ZoomIn className="h-5 w-5 text-foreground" />
-          </Button>
+            <ZoomIn className="h-[18px] w-[18px]" />
+          </button>
         </div>
 
-        {/* Action Bar */}
-        <div className="flex items-center gap-2 px-3 pt-3 pb-2">
+        {/* Title and text */}
+        <div className="space-y-1 px-4 pt-3">
+          <div className="flex cursor-pointer items-start justify-between gap-2" onClick={handleCardClick}>
+            <h3 className="line-clamp-2 text-[17px] font-bold leading-snug text-foreground">{listing.title}</h3>
+
+          </div>
+          {description && (
+            <p className="cursor-pointer text-sm leading-relaxed text-muted-foreground" onClick={handleCardClick}>
+              {displayDescription}
+              {shouldTruncate && !showFullDescription && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowFullDescription(true);
+                  }}
+                  className="ml-1 font-semibold text-foreground"
+                >
+                  se mer
+                </button>
+              )}
+            </p>
+          )}
+        </div>
+
+        {/* Likes and save */}
+        <div className="flex items-center gap-1 px-2 pt-1">
           <Button
             variant="ghost"
             size="icon"
-            className="h-10 w-10 rounded-full shrink-0"
+            className="h-10 w-10 shrink-0 rounded-[10px]"
             onClick={toggleLike}
             aria-label={isLiked ? "Fjern like" : "Lik"}
           >
-            <Heart
-              className={`h-6 w-6 transition-all ${isLiked ? "text-destructive scale-110" : ""}`}
-              fill={isLiked ? "currentColor" : "none"}
-            />
+            <Heart className={`h-[22px] w-[22px] transition-colors ${isLiked ? "text-destructive" : ""}`} fill={isLiked ? "currentColor" : "none"} />
           </Button>
-          <div className="flex-shrink-0">
+          <div className="min-w-0 flex-shrink">
             <LikesDisplay likes={likes} followerIds={followerIds} totalLikes={likesCount} />
           </div>
           <Button
             variant="ghost"
             size="icon"
-            className="h-10 w-10 rounded-full shrink-0 ml-auto"
+            className="ml-auto h-10 w-10 shrink-0 rounded-[10px]"
             onClick={toggleSave}
             aria-label={isSaved ? "Fjern fra lagret" : "Lagre"}
           >
-            <Bookmark className="h-6 w-6 transition-all" fill={isSaved ? "currentColor" : "none"} />
+            <Bookmark className="h-[22px] w-[22px]" fill={isSaved ? "currentColor" : "none"} />
           </Button>
         </div>
-        <div className="grid grid-cols-2 gap-2 px-3 pb-3">
+
+        {/* Actions */}
+        <div className="grid grid-cols-2 gap-2 px-3 pb-3 pt-1">
           {Number(listing.price) > 0 && listing.user_id !== user?.id ? (
-            <Button variant="outline" className="h-11 gap-2 border-primary text-primary" onClick={(e) => { e.stopPropagation(); if (!user) { requireLogin("Logg inn for å kjøpe", "Logg inn eller lag en konto for å kjøpe leker."); return; } setShowBuy(true); }}>
-              <ShoppingCart className="h-5 w-5" />
-              Legg i kurv
+            <Button variant="outline" className="h-12 gap-2 rounded-[12px] border font-bold" onClick={(e) => { e.stopPropagation(); if (!user) { requireLogin("Logg inn for å kjøpe", "Logg inn eller lag en konto for å kjøpe leker."); return; } setShowBuy(true); }}>
+              <ShoppingCart className="h-[18px] w-[18px]" />
+              Kjøp
             </Button>
           ) : (
-            <Button variant="outline" className="h-12 gap-2 rounded-full border-2 font-bold" onClick={handleChatClick}>
-              <MessageCircle className="h-5 w-5" />
+            <Button variant="outline" className="h-12 gap-2 rounded-[12px] border font-bold" onClick={handleChatClick}>
+              <MessageCircle className="h-[18px] w-[18px]" />
               Spør eieren
             </Button>
           )}
           <Button
-            className="h-12 gap-2 rounded-full text-base font-extrabold"
+            className="h-12 gap-2 rounded-[12px] text-base font-extrabold shadow-none"
             onClick={(e) => {
               e.stopPropagation();
               handleSwapClick();
             }}
           >
-            <ArrowLeftRight className="h-5 w-5" />
-            Bytt!
+            <ArrowLeftRight className="h-[18px] w-[18px]" />
+            Bytt
           </Button>
         </div>
-
-        {/* Content */}
-        <div className="px-3 pb-3 space-y-2">
-          <div className="flex items-center gap-2 cursor-pointer" onClick={handleCardClick}>
-            <h3 className="font-bold text-base text-foreground">{listing.title}</h3>
-            {getListingTypeBadge()}
-          </div>
-          
-          {description && (
-            <p 
-              className="text-sm text-foreground cursor-pointer"
-              onClick={handleCardClick}
-            >
-              {displayDescription}
-              {shouldTruncate && !showFullDescription && (
-                <button 
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowFullDescription(true);
-                  }}
-                  className="text-muted-foreground ml-1 font-medium hover:text-foreground"
-                >
-                  se mer
-                </button>
-              )}
-             </p>
-           )}
-        </div>
-      </div>
+      </article>
 
       {/* Image Zoom Dialog */}
       <Dialog open={showImageZoom} onOpenChange={setShowImageZoom}>
