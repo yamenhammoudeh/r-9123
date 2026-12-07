@@ -6,7 +6,7 @@ import { CategoryPicker } from "@/components/CategoryPicker";
 import { AIWritingAnimation } from "@/components/AIWritingAnimation";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Camera, ArrowLeft, ArrowRight, Check, Loader2, Sparkles, MapPin } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -70,6 +70,17 @@ const AddListingPage = () => {
     t
   } = useTranslation();
   const navigate = useNavigate();
+  // Posting for a school swap day (from the swap day page): the toy is grouped on that day.
+  const [searchParams] = useSearchParams();
+  const swapDayId = searchParams.get("byttedag");
+  const { data: swapDay } = useQuery({
+    queryKey: ["swap-day-by-id", swapDayId],
+    enabled: !!swapDayId,
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("swap_days").select("id,title,school_name,join_code").eq("id", swapDayId).maybeSingle();
+      return data as { id: string; title: string; school_name: string; join_code: string } | null;
+    },
+  });
   const {
     toast
   } = useToast();
@@ -1163,8 +1174,9 @@ const AddListingPage = () => {
         latitude: pos?.lat ?? null,
         longitude: pos?.lng ?? null,
         images: allImageUrls,
-        status: 'active' // Always published immediately
-      }).select().single();
+        status: 'active', // Always published immediately
+        ...(swapDayId ? { swap_day_id: swapDayId } : {})
+      } as any).select().single();
       })();
       
       if (insertError) throw insertError;
@@ -1191,7 +1203,7 @@ const AddListingPage = () => {
   const handlePublishClick = async () => {
     const listingId = await handleSubmit();
     if (listingId) {
-      navigate(`/listing-success/${listingId}`);
+      navigate(swapDay ? `/byttedag/${swapDay.join_code}` : `/listing-success/${listingId}`);
     }
   };
   return <div className="min-h-screen bg-background pb-40">
@@ -1223,6 +1235,15 @@ const AddListingPage = () => {
         </ol>
       </div>
 
+      {swapDay && (
+        <div className="mx-3 mt-3 flex items-center gap-3 rounded-[14px] bg-[hsl(var(--sun-soft))] px-4 py-2.5">
+          <span className="text-2xl" aria-hidden="true">🏫</span>
+          <span className="min-w-0">
+            <span className="block text-xs text-muted-foreground">Legges ut til byttedagen</span>
+            <span className="block truncate text-sm font-bold">{swapDay.title} · {swapDay.school_name}</span>
+          </span>
+        </div>
+      )}
       <div className="p-3">
         {/* Step 1: Photo Upload */}
         {step === 1 && <Card className="app-wizard-panel p-4 border-none shadow-none bg-transparent space-y-3">

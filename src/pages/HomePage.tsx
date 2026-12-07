@@ -46,6 +46,7 @@ const HomePage = () => {
       let q = supabase
         .from("listings")
         .select("*, profiles:user_id(id, full_name, avatar_url, location)")
+        .is("swap_day_id" as any, null)
         .eq("status", "active")
         .order("created_at", { ascending: false })
         .limit(40);

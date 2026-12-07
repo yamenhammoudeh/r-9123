@@ -174,7 +174,8 @@ const SearchPage = () => {
       let query = supabase
         .from('listings')
         .select('*, profiles:user_id(id, full_name, avatar_url, location), likes_count')
-        .eq('status', 'active');
+        .eq('status', 'active')
+        .is('swap_day_id' as any, null);
 
       // Filter by seller if specified
       const sellerParam = searchParams.get('seller');

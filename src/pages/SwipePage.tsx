@@ -203,7 +203,7 @@ const SwipePage = () => {
   const { data: toys = [], isLoading } = useQuery({
     queryKey: ["swipe-deck", user?.id],
     queryFn: async () => {
-      let q = supabase.from("listings").select(TOY_SELECT).eq("status", "active").order("created_at", { ascending: false }).limit(300);
+      let q = supabase.from("listings").select(TOY_SELECT).eq("status", "active").is("swap_day_id" as any, null).order("created_at", { ascending: false }).limit(300);
       if (user?.id) q = q.neq("user_id", user.id);
       const { data, error } = await q;
       if (error) throw error;

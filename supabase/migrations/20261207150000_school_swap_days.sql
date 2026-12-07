@@ -147,3 +147,6 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
   );
 $$;
 GRANT EXECUTE ON FUNCTION public.swap_day_live_stats(uuid) TO anon, authenticated;
+
+-- 8. API roles can use the new tables
+GRANT ALL ON public.school_accounts, public.swap_days, public.swap_day_members, public.swap_day_views TO anon, authenticated, service_role;

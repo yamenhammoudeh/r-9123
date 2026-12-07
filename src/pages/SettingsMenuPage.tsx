@@ -44,6 +44,8 @@ export default function SettingsMenuPage() {
       rows: [
         { icon: UserRound, label: "Profil og bilde", to: "/settings#profil" },
         { icon: School, label: "Skole", value: profile?.school_name || "Velg skole", to: "/innstillinger/skole" },
+        { icon: QrCode, label: "Bli med på byttedag", to: "/byttedag" },
+        { icon: Users, label: "For skoler og lærere", to: "/skole" },
         { icon: MapPin, label: "Adresser og møtesteder", value: profile?.location || undefined, to: "/settings#info" },
         { icon: Phone, label: "Telefon og e-post", to: "/settings#kontakt" },
         { icon: KeyRound, label: "Passord", to: "/settings#passord" },

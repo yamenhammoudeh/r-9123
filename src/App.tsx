@@ -23,6 +23,9 @@ import HomePage from "./pages/HomePage";
 import LikedPage from "./pages/LikedPage";
 import AddListingPage from "./pages/AddListingPage";
 import SchoolPage from "./pages/SchoolPage";
+import SchoolHubPage from "./pages/SchoolHubPage";
+import SwapDayPage from "./pages/SwapDayPage";
+import JoinSwapDayPage from "./pages/JoinSwapDayPage";
 import EditListingPage from "./pages/EditListingPage";
 import MessagesPage from "./pages/MessagesPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -162,6 +165,9 @@ const App = () => (
               <Route path="/profile/favorites" element={<FavoritesPage />} />
               <Route path="/innstillinger" element={<SettingsMenuPage />} />
               <Route path="/innstillinger/skole" element={<SchoolPage />} />
+              <Route path="/skole" element={<SchoolHubPage />} />
+              <Route path="/byttedag" element={<JoinSwapDayPage />} />
+              <Route path="/byttedag/:code" element={<SwapDayPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/profile/settings" element={<SettingsPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
