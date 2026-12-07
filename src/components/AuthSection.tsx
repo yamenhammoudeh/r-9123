@@ -77,7 +77,7 @@ const AuthSection = () => {
         {isLogin ? "Don't have an account? " : "Already have an account? "}
         <button
           onClick={() => setIsLogin(!isLogin)}
-          className="text-blue-600 hover:underline"
+          className="text-sky-600 hover:underline"
         >
           {isLogin ? t("signup") : t("login")}
         </button>

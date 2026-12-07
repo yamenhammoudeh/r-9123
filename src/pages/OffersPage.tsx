@@ -312,7 +312,7 @@ const OffersPage = () => {
       accepted: { label: 'Godtatt', variant: 'default', className: 'bg-green-100 text-green-800' },
       rejected: { label: 'Avslått', variant: 'destructive', className: 'bg-red-100 text-red-800' },
       cancelled: { label: 'Avbrutt', variant: 'secondary', className: 'bg-gray-100 text-gray-800' },
-      archived: { label: 'Arkivert', variant: 'secondary', className: 'bg-blue-100 text-blue-800' },
+      archived: { label: 'Arkivert', variant: 'secondary', className: 'bg-sky-100 text-sky-800' },
     };
 
     const badge = badges[status] || badges.pending;
@@ -689,7 +689,7 @@ const OffersPage = () => {
                             <span className="line-clamp-2 text-sm font-semibold leading-snug">{stage.text}</span>
                             <span className="block truncate text-xs text-muted-foreground">{offer.listings?.title || "Leke"}</span>
                           </span>
-                          {stage.section === "turn" && <span className="h-3 w-3 shrink-0 rounded-full bg-[#1877F2]" aria-hidden="true" />}
+                          {stage.section === "turn" && <span className="h-3 w-3 shrink-0 rounded-full bg-[#0A9FE0]" aria-hidden="true" />}
                         </button>
                       </li>
                     );

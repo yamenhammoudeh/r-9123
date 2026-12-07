@@ -14,9 +14,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 225 50% 13%;
 
-    --primary: 226 92% 58%;            /* cobalt #3462F6 */
+    --primary: 198 91% 46%;            /* sky #0A9FE0 (same as the + button) */
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 226 92% 68%;
+    --primary-glow: 198 91% 58%;
 
     --secondary: 46 100% 69%;          /* sunny yellow #FFDA62 */
     --secondary-foreground: 225 50% 13%;
@@ -35,7 +35,7 @@
 
     --border: 30 12% 90%;
     --input: 30 12% 90%;
-    --ring: 226 92% 58%;
+    --ring: 198 91% 46%;
 
     --radius: 1.25rem;
 
@@ -139,9 +139,9 @@
     --popover: 220 13% 16%;
     --popover-foreground: 0 0% 95%;
 
-    --primary: 217 91% 60%;
+    --primary: 198 91% 52%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 217 91% 70%;
+    --primary-glow: 198 91% 64%;
 
     --secondary: 25 95% 62%;
     --secondary-foreground: 0 0% 100%;
@@ -160,7 +160,7 @@
 
     --border: 220 13% 24%;
     --input: 220 13% 24%;
-    --ring: 217 91% 60%;
+    --ring: 198 91% 52%;
     
     --coin-gold: 45 93% 58%;
     --shadow-card: 0 100% 100% / 0.05;

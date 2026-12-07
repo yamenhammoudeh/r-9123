@@ -20,7 +20,7 @@ export const VerifiedBadge = ({ verified, size = "md" }: VerifiedBadgeProps) => 
       <Tooltip>
         <TooltipTrigger>
           <BadgeCheck 
-            className={`${sizeClasses[size]} text-blue-500 fill-blue-500`}
+            className={`${sizeClasses[size]} text-sky-500 fill-sky-500`}
             aria-label="Verifisert bruker"
           />
         </TooltipTrigger>

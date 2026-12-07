@@ -1435,8 +1435,8 @@ const AddListingPage = () => {
           })} placeholder="F.eks. Figgenveien 8, 4332 Figgjo" className="h-9 text-sm" />
             </div>
 
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5">
-              <p className="text-xs text-blue-900 font-medium">
+            <div className="bg-sky-50 border border-sky-200 rounded-lg p-2.5">
+              <p className="text-xs text-sky-900 font-medium">
                 ℹ️ Foreldrene dine og admin vil bli varslet når du publiserer
               </p>
             </div>

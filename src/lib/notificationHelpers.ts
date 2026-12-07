@@ -74,8 +74,8 @@ export function notificationStatusColor(type: string, status?: string): {
     };
   }
   return {
-    edge: "bg-blue-500",
-    iconBg: "bg-blue-100",
-    iconText: "text-blue-600",
+    edge: "bg-sky-500",
+    iconBg: "bg-sky-100",
+    iconText: "text-sky-600",
   };
 }

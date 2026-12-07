@@ -413,7 +413,7 @@ const ProfilePage = () => {
 
         <Button 
           variant="outline" 
-          className="w-full justify-start h-14 text-base bg-blue-50 border-blue-300 hover:bg-blue-100" 
+          className="w-full justify-start h-14 text-base bg-sky-50 border-sky-300 hover:bg-sky-100" 
           size="lg"
           onClick={async () => {
             // Force the tour to start on next page load and persist DB flag
@@ -424,7 +424,7 @@ const ProfilePage = () => {
             navigate('/');
           }}
         >
-          <HelpCircle className="w-5 h-5 mr-3 text-blue-600" />
+          <HelpCircle className="w-5 h-5 mr-3 text-sky-600" />
           📚 Se veiledningen på nytt
         </Button>
 
@@ -441,26 +441,26 @@ const ProfilePage = () => {
 
       {/* Safety Tips */}
       <div className="px-6 mt-6">
-        <Card className="bg-blue-50 border-2 border-blue-200 p-5 border-none shadow-md">
-          <h3 className="font-bold text-blue-900 mb-3 flex items-center gap-2">
+        <Card className="bg-sky-50 border-2 border-sky-200 p-5 border-none shadow-md">
+          <h3 className="font-bold text-sky-900 mb-3 flex items-center gap-2">
             <Shield className="w-5 h-5" />
             Viktige Sikkerhetstips
           </h3>
-          <ul className="space-y-2 text-sm text-blue-800">
+          <ul className="space-y-2 text-sm text-sky-800">
             <li className="flex items-start gap-2">
-              <span className="text-blue-600 mt-0.5">•</span>
+              <span className="text-sky-600 mt-0.5">•</span>
               <span>Møt alltid på offentlige steder</span>
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-blue-600 mt-0.5">•</span>
+              <span className="text-sky-600 mt-0.5">•</span>
               <span>Ha alltid en voksen med deg</span>
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-blue-600 mt-0.5">•</span>
+              <span className="text-sky-600 mt-0.5">•</span>
               <span>Aldri del personlig informasjon</span>
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-blue-600 mt-0.5">•</span>
+              <span className="text-sky-600 mt-0.5">•</span>
               <span>Fortell foreldrene dine om alle bytter</span>
             </li>
           </ul>

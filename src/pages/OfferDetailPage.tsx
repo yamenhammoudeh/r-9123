@@ -203,13 +203,13 @@ const OfferDetailPage = () => {
 
             {/* Message Section */}
             {offer.message && (
-              <div className="bg-blue-50 rounded-xl p-4 flex gap-3">
-                <div className="bg-blue-100 p-3 rounded-full h-fit">
-                  <MessageCircle className="h-5 w-5 text-blue-600" />
+              <div className="bg-sky-50 rounded-xl p-4 flex gap-3">
+                <div className="bg-sky-100 p-3 rounded-full h-fit">
+                  <MessageCircle className="h-5 w-5 text-sky-600" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-semibold text-blue-900 mb-1">Melding</p>
-                  <p className="text-sm text-blue-800">{offer.message}</p>
+                  <p className="text-sm font-semibold text-sky-900 mb-1">Melding</p>
+                  <p className="text-sm text-sky-800">{offer.message}</p>
                 </div>
               </div>
             )}

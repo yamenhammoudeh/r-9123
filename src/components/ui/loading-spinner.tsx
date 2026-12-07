@@ -14,7 +14,7 @@ export const LoadingSpinner = ({ size = "md", className }: LoadingSpinnerProps) 
 
   return (
     <div className={cn("relative", sizeClasses[size], className)}>
-      <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-purple-500 border-r-pink-500 border-b-cyan-500 border-l-blue-500 animate-spin" 
+      <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-purple-500 border-r-pink-500 border-b-cyan-500 border-l-sky-500 animate-spin" 
            style={{ 
              background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(236, 72, 153, 0.1), rgba(6, 182, 212, 0.1))',
              filter: 'drop-shadow(0 0 15px rgba(168, 85, 247, 0.4))'

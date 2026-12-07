@@ -94,7 +94,7 @@ const AdminDashboard = () => {
       title: 'Totalt Brukere',
       value: stats?.usersCount || 0,
       icon: User,
-      color: 'text-blue-600',
+      color: 'text-sky-600',
     },
     {
       title: 'Aktive Annonser',

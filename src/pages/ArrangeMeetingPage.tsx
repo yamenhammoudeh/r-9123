@@ -12,7 +12,10 @@ import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "@/hooks/use-toast";
-import { ArrowLeft, Home, School, MapPin, Calendar as CalendarIcon, Clock, Package, Check } from "lucide-react";
+import { ArrowLeft, Home, School, MapPin, Calendar as CalendarIcon, Clock, Package, Check, Handshake, MessageCircle } from "lucide-react";
+import { nb } from "date-fns/locale";
+import { addDays, isSameDay } from "date-fns";
+import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
@@ -31,6 +34,7 @@ export default function ArrangeMeetingPage() {
   const [selectedTime, setSelectedTime] = useState('15:30');
   const [sendByPost, setSendByPost] = useState(false);
   const [shippingNote, setShippingNote] = useState('');
+  const [step, setStep] = useState(1);
 
   // Fetch offer details
   const { data: offer, isLoading } = useQuery({
@@ -53,15 +57,22 @@ export default function ArrangeMeetingPage() {
     enabled: !!offerId,
   });
 
+  // Start on the first place that actually exists for the other child.
+  useEffect(() => {
+    if (!offer) return;
+    const other = user?.id === offer.from_user_id ? offer.to_profile : offer.from_profile;
+    setLocationType(other?.home_address ? "home" : other?.school_address ? "school" : other?.meeting_address ? "meeting" : "custom");
+  }, [offer?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Create or update meeting mutation
   const createMeetingMutation = useMutation({
     mutationFn: async () => {
       if (!sendByPost && (!selectedDate || !selectedTime)) {
-        throw new Error('Please select a date and time for the meeting');
+        throw new Error('Velg dag og klokkeslett for møtet');
       }
 
       if (locationType === 'custom' && !customLocation.trim()) {
-        throw new Error('Please enter a custom location');
+        throw new Error('Skriv hvor dere skal møtes');
       }
 
       const meetingData = {
@@ -115,17 +126,10 @@ export default function ArrangeMeetingPage() {
       if (conversationId) {
         let messageContent = '';
         if (sendByPost) {
-          messageContent = `📦 Exchange will be sent by post.\n${shippingNote ? `Note: ${shippingNote}` : ''}`;
+          messageContent = `📦 Byttet sendes i posten.${shippingNote ? `\nMelding: ${shippingNote}` : ''}`;
         } else {
-          const locationText = locationType === 'home' 
-            ? `📍 ${offer?.to_profile?.full_name}'s Home: ${offer?.to_profile?.home_address || offer?.to_profile?.location || 'Address not set'}`
-            : locationType === 'school'
-            ? `🏫 ${offer?.to_profile?.full_name}'s School: ${offer?.to_profile?.school_address || offer?.to_profile?.school_name || 'School not set'}`
-            : locationType === 'meeting'
-            ? `📍 ${offer?.to_profile?.full_name}'s Meeting Place: ${offer?.to_profile?.meeting_address || 'Meeting place not set'}`
-            : `📍 ${customLocation}`;
-          
-          messageContent = `✅ Meeting arranged!\n${locationText}\n📅 ${format(selectedDate!, 'PPP')}\n⏰ ${selectedTime}`;
+          const place = placeLabel();
+          messageContent = `✅ Møte avtalt!\n📍 ${place}\n📅 ${format(selectedDate!, 'EEEE d. MMMM', { locale: nb })}\n⏰ kl. ${selectedTime}`;
         }
 
         await supabase.from('messages').insert({
@@ -139,14 +143,14 @@ export default function ArrangeMeetingPage() {
         await supabase.from('notifications').insert({
           user_id: otherUserId,
           type: 'meeting_arranged',
-          title: 'Meeting Arranged',
-          message: `${offer?.from_profile?.full_name} has arranged the exchange details`,
+          title: 'Møte avtalt',
+          message: `${user?.id === offer?.from_user_id ? offer?.from_profile?.full_name : offer?.to_profile?.full_name} har avtalt tid og sted for byttet`,
           link_url: `/messages/${conversationId}`,
         });
       }
 
       queryClient.invalidateQueries({ queryKey: ['offer', offerId] });
-      toast({ title: 'Exchange details confirmed!' });
+      toast({ title: 'Byttet er avtalt' });
       
       if (conversationId) {
         navigate(`/messages/${conversationId}`);
@@ -156,12 +160,22 @@ export default function ArrangeMeetingPage() {
     },
     onError: (error: Error) => {
       toast({ 
-        title: 'Error', 
+        title: 'Noe gikk galt', 
         description: error.message,
         variant: 'destructive' 
       });
     },
   });
+
+  /** Human words for the chosen place (used in the summary and the chat message). */
+  function placeLabel() {
+    const other = user?.id === offer?.from_user_id ? offer?.to_profile : offer?.from_profile;
+    const first = other?.full_name?.split(" ")[0] || "den andre";
+    if (locationType === "home") return `Hjemme hos ${first}: ${other?.home_address || other?.location || ""}`;
+    if (locationType === "school") return `Skolen til ${first}: ${other?.school_address || other?.school_name || ""}`;
+    if (locationType === "meeting") return `Møtestedet til ${first}: ${other?.meeting_address || ""}`;
+    return customLocation;
+  }
 
   const handleChatClick = async () => {
     // Find or create conversation
@@ -191,273 +205,216 @@ export default function ArrangeMeetingPage() {
   };
 
   if (isLoading) {
-    return <div className="p-6">Loading...</div>;
+    return <div className="p-6 text-muted-foreground">Laster …</div>;
   }
 
   if (!offer) {
-    return <div className="p-6">Offer not found</div>;
+    return <div className="p-6">Fant ikke byttet</div>;
   }
 
   const otherUser = user?.id === offer.from_user_id ? offer.to_profile : offer.from_profile;
+  const otherFirst = otherUser?.full_name?.split(" ")[0] || "den andre";
+
+  const PLACES: { type: LocationType; icon: typeof Home; title: string; sub?: string | null }[] = [
+    ...(otherUser?.home_address ? [{ type: "home" as const, icon: Home, title: `Hjemme hos ${otherFirst}`, sub: otherUser.home_address }] : []),
+    ...(otherUser?.school_address ? [{ type: "school" as const, icon: School, title: `Skolen til ${otherFirst}`, sub: otherUser.school_address }] : []),
+    ...(otherUser?.meeting_address ? [{ type: "meeting" as const, icon: MapPin, title: `Møtestedet til ${otherFirst}`, sub: otherUser.meeting_address }] : []),
+    { type: "custom", icon: MapPin, title: "Et annet sted", sub: "Skriv inn adresse" },
+  ];
+  const STEPS = sendByPost ? ["Hvordan", "Pakken", "Sjekk"] : ["Hvordan", "Hvor", "Når", "Sjekk"];
+  const last = STEPS.length;
+  const canNext =
+    step === 1 ||
+    (!sendByPost && step === 2 && (locationType !== "custom" || customLocation.trim().length > 2)) ||
+    (sendByPost && step === 2) ||
+    (!sendByPost && step === 3 && !!selectedDate && !!selectedTime);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i));
+  const TIMES = ["12:00", "14:00", "15:30", "17:00", "18:00"];
+
+  const Choice = ({ active, onClick, icon: Icon, title, sub }: { active: boolean; onClick: () => void; icon: typeof Home; title: string; sub?: string | null }) => (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "flex w-full items-center gap-3 rounded-[12px] border-2 bg-card p-4 text-left transition-colors",
+        active ? "border-primary bg-primary/5" : "border-border hover:border-primary/40",
+      )}
+    >
+      <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-[10px]", active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+        <Icon className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-bold">{title}</span>
+        {sub && <span className="block truncate text-sm text-muted-foreground">{sub}</span>}
+      </span>
+      {active && <Check className="h-5 w-5 shrink-0 text-primary" strokeWidth={3} />}
+    </button>
+  );
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      {/* Header */}
-      <div className="bg-primary text-primary-foreground p-4 sticky top-0 z-10 shadow-sm">
-        <div className="flex items-center gap-3">
-          <Button 
-            variant="ghost" 
+    <div className="min-h-screen bg-background pb-[calc(var(--app-nav-space,0px)+96px)]">
+      {/* Header with step progress */}
+      <div className="app-header sticky top-0 z-10 px-3 pb-3 pt-2">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
             size="icon"
-            className="text-primary-foreground hover:bg-primary-foreground/10"
-            onClick={() => navigate(-1)}
+            aria-label="Tilbake"
+            className="app-header-btn h-11 w-11 rounded-full bg-transparent"
+            onClick={() => (step > 1 ? setStep(step - 1) : navigate(-1))}
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="text-xl font-bold">Arrange Meeting</h1>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-extrabold leading-tight">Avtal byttet</h1>
+            <p className="app-header-muted text-xs">Steg {step} av {last} · {STEPS[step - 1]}</p>
+          </div>
+        </div>
+        <div className="mt-3 flex gap-1.5 px-1" aria-hidden="true">
+          {STEPS.map((_, i) => (
+            <span key={i} className={cn("h-1.5 flex-1 rounded-full transition-colors", i < step ? "bg-primary" : "bg-border")} />
+          ))}
         </div>
       </div>
 
-      <div className="p-4 space-y-6">
-        {/* Info */}
-        <p className="text-muted-foreground">
-          Your swap for the <span className="font-semibold text-foreground">{offer.listing?.title}</span> has been approved! Let's arrange the exchange with <span className="font-semibold text-foreground">{otherUser?.full_name}</span>.
-        </p>
-
-        {/* Select Pickup Location */}
-        <div className="space-y-3">
-          <h2 className="font-semibold text-lg">Select Pickup Location</h2>
-          
-          <div className="space-y-2">
-            {/* Home Option */}
-            {otherUser?.home_address && (
-              <Card
-                className={cn(
-                  "p-4 cursor-pointer transition-all border-2",
-                  locationType === 'home' && !sendByPost
-                    ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20"
-                    : "border-border hover:border-blue-300"
-                )}
-                onClick={() => {
-                  setLocationType('home');
-                  setSendByPost(false);
-                }}
-              >
-                <div className="flex items-start gap-3">
-                  <Home className={cn(
-                    "w-6 h-6 mt-0.5",
-                    locationType === 'home' && !sendByPost ? "text-blue-500" : "text-muted-foreground"
-                  )} />
-                  <div className="flex-1">
-                    <div className="font-medium">{otherUser?.full_name}'s Hjemmeadresse</div>
-                    <div className="text-sm text-muted-foreground">
-                      {otherUser?.home_address}
-                    </div>
-                  </div>
-                  {locationType === 'home' && !sendByPost && (
-                    <Check className="w-5 h-5 text-blue-500" />
-                  )}
-                </div>
-              </Card>
-            )}
-
-            {/* School Option */}
-            {otherUser?.school_address && (
-              <Card
-                className={cn(
-                  "p-4 cursor-pointer transition-all border-2",
-                  locationType === 'school' && !sendByPost
-                    ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20"
-                    : "border-border hover:border-blue-300"
-                )}
-                onClick={() => {
-                  setLocationType('school');
-                  setSendByPost(false);
-                }}
-              >
-                <div className="flex items-start gap-3">
-                  <School className={cn(
-                    "w-6 h-6 mt-0.5",
-                    locationType === 'school' && !sendByPost ? "text-blue-500" : "text-muted-foreground"
-                  )} />
-                  <div className="flex-1">
-                    <div className="font-medium">{otherUser?.full_name}'s Skole</div>
-                    <div className="text-sm text-muted-foreground">
-                      {otherUser?.school_address}
-                    </div>
-                  </div>
-                  {locationType === 'school' && !sendByPost && (
-                    <Check className="w-5 h-5 text-blue-500" />
-                  )}
-                </div>
-              </Card>
-            )}
-
-            {/* Meeting Place Option */}
-            {otherUser?.meeting_address && (
-              <Card
-                className={cn(
-                  "p-4 cursor-pointer transition-all border-2",
-                  locationType === 'meeting' && !sendByPost
-                    ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20"
-                    : "border-border hover:border-blue-300"
-                )}
-                onClick={() => {
-                  setLocationType('meeting');
-                  setSendByPost(false);
-                }}
-              >
-                <div className="flex items-start gap-3">
-                  <MapPin className={cn(
-                    "w-6 h-6 mt-0.5",
-                    locationType === 'meeting' && !sendByPost ? "text-blue-500" : "text-muted-foreground"
-                  )} />
-                  <div className="flex-1">
-                    <div className="font-medium">{otherUser?.full_name}'s Møtested</div>
-                    <div className="text-sm text-muted-foreground">
-                      {otherUser?.meeting_address}
-                    </div>
-                  </div>
-                  {locationType === 'meeting' && !sendByPost && (
-                    <Check className="w-5 h-5 text-blue-500" />
-                  )}
-                </div>
-              </Card>
-            )}
-
-            {/* Custom Location Option */}
-            <Card
-              className={cn(
-                "p-4 cursor-pointer transition-all border-2",
-                locationType === 'custom' && !sendByPost
-                  ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20"
-                  : "border-border hover:border-blue-300"
-              )}
-              onClick={() => {
-                setLocationType('custom');
-                setSendByPost(false);
-              }}
-            >
-              <div className="flex items-start gap-3">
-                <MapPin className={cn(
-                  "w-6 h-6 mt-0.5",
-                  locationType === 'custom' && !sendByPost ? "text-blue-500" : "text-muted-foreground"
-                )} />
-                <div className="flex-1 space-y-2">
-                  <div className="font-medium">Agree on a location</div>
-                  {locationType === 'custom' && !sendByPost && (
-                    <GooglePlacesAutocomplete
-                      value={customLocation}
-                      onChange={setCustomLocation}
-                      placeholder="Enter custom location..."
-                      className="bg-background"
-                      onClick={(e) => e.stopPropagation()}
-                    />
-                  )}
-                </div>
-                {locationType === 'custom' && !sendByPost && (
-                  <Check className="w-5 h-5 text-blue-500" />
-                )}
-              </div>
-            </Card>
-          </div>
-        </div>
-
-        {/* Select Date & Time */}
-        {!sendByPost && (
-          <div className="space-y-3">
-            <h2 className="font-semibold text-lg">Select Date & Time</h2>
-            
-            <div className="grid grid-cols-2 gap-3">
-              {/* Date Picker */}
-              <div className="space-y-2">
-                <Label>Date</Label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "w-full justify-start text-left font-normal",
-                        !selectedDate && "text-muted-foreground"
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {selectedDate ? format(selectedDate, "PP") : "Pick date"}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={selectedDate}
-                      onSelect={setSelectedDate}
-                      disabled={(date) => date < new Date()}
-                      initialFocus
-                      className="pointer-events-auto"
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
-
-              {/* Time Picker */}
-              <div className="space-y-2">
-                <Label>Time</Label>
-                <div className="relative">
-                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    type="time"
-                    value={selectedTime}
-                    onChange={(e) => setSelectedTime(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Send by Post */}
-        <Card className="p-4 bg-muted/50">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <Checkbox
-                id="send-by-post"
-                checked={sendByPost}
-                onCheckedChange={(checked) => setSendByPost(checked as boolean)}
-              />
-              <Label htmlFor="send-by-post" className="font-medium cursor-pointer flex items-center gap-2">
-                <Package className="w-5 h-5" />
-                Send via Post (if shippable)
-              </Label>
-            </div>
-            
-            {sendByPost && (
-              <Textarea
-                placeholder="Add a shipping note..."
-                value={shippingNote}
-                onChange={(e) => setShippingNote(e.target.value)}
-                className="bg-background"
-                rows={3}
-              />
-            )}
-          </div>
-        </Card>
-
-        {/* Action Buttons */}
-        <div className="space-y-3 pt-4">
-          <Button
-            className="w-full bg-blue-500 hover:bg-blue-600 text-white h-12 text-base font-semibold"
-            onClick={() => createMeetingMutation.mutate()}
-            disabled={createMeetingMutation.isPending}
+      <div className="mx-auto max-w-xl px-4 pt-4">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${step}-${sendByPost}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="space-y-3"
           >
-            {createMeetingMutation.isPending ? 'Confirming...' : 'Confirm Exchange Details'}
-          </Button>
-          
-          <Button
-            variant="outline"
-            className="w-full h-12 text-base font-semibold border-blue-500 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/20"
-            onClick={handleChatClick}
-          >
-            Chat with {otherUser?.full_name}
-          </Button>
+            {step === 1 && (
+              <>
+                <h2 className="text-2xl font-extrabold">Hvordan vil dere bytte?</h2>
+                <p className="text-muted-foreground">
+                  Byttet av <span className="font-semibold text-foreground">{offer.listing?.title}</span> med <span className="font-semibold text-foreground">{otherFirst}</span> er godtatt.
+                </p>
+                <Choice active={!sendByPost} onClick={() => setSendByPost(false)} icon={Handshake} title="Vi møtes" sub="Bytt leker ansikt til ansikt" />
+                <Choice active={sendByPost} onClick={() => setSendByPost(true)} icon={Package} title="Send i posten" sub="Hvis leken tåler å sendes" />
+              </>
+            )}
+
+            {step === 2 && !sendByPost && (
+              <>
+                <h2 className="text-2xl font-extrabold">Hvor møtes dere?</h2>
+                {PLACES.map((p) => (
+                  <Choice key={p.type} active={locationType === p.type} onClick={() => setLocationType(p.type)} icon={p.icon} title={p.title} sub={p.type === "custom" && customLocation ? customLocation : p.sub} />
+                ))}
+                {locationType === "custom" && (
+                  <GooglePlacesAutocomplete value={customLocation} onChange={setCustomLocation} placeholder="Adresse eller sted, f.eks. lekeplassen" className="h-12 rounded-[10px] bg-card" />
+                )}
+              </>
+            )}
+
+            {step === 2 && sendByPost && (
+              <>
+                <h2 className="text-2xl font-extrabold">Melding om pakken</h2>
+                <p className="text-muted-foreground">Skriv gjerne når dere sender, og hvordan. Dette er valgfritt.</p>
+                <Textarea placeholder="F.eks. Jeg sender i morgen med Posten" value={shippingNote} onChange={(e) => setShippingNote(e.target.value)} className="rounded-[10px] bg-card text-base" rows={4} />
+              </>
+            )}
+
+            {step === 3 && !sendByPost && (
+              <>
+                <h2 className="text-2xl font-extrabold">Når passer det?</h2>
+                <Label className="text-sm font-bold">Dag</Label>
+                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+                  {days.map((d, i) => {
+                    const active = !!selectedDate && isSameDay(selectedDate, d);
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setSelectedDate(d)}
+                        className={cn("flex h-[72px] w-16 shrink-0 flex-col items-center justify-center rounded-[10px] border-2 transition-colors", active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card")}
+                      >
+                        <span className="text-xs font-semibold capitalize">{i === 0 ? "I dag" : i === 1 ? "I morgen" : format(d, "EEE", { locale: nb })}</span>
+                        <span className="text-xl font-extrabold tabular-nums">{format(d, "d")}</span>
+                      </button>
+                    );
+                  })}
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button type="button" className="flex h-[72px] w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-[10px] border-2 border-dashed border-border bg-card text-muted-foreground">
+                        <CalendarIcon className="h-5 w-5" />
+                        <span className="text-xs font-semibold">Annen</span>
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="end">
+                      <Calendar mode="single" locale={nb} selected={selectedDate} onSelect={setSelectedDate} disabled={(date) => date < addDays(new Date(), -1)} initialFocus className="pointer-events-auto" />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                {selectedDate && <p className="text-sm text-muted-foreground">Valgt: <span className="font-semibold capitalize text-foreground">{format(selectedDate, "EEEE d. MMMM", { locale: nb })}</span></p>}
+
+                <Label className="pt-2 text-sm font-bold">Klokkeslett</Label>
+                <div className="flex flex-wrap gap-2">
+                  {TIMES.map((t) => (
+                    <button key={t} type="button" onClick={() => setSelectedTime(t)} className={cn("h-11 rounded-[10px] border-2 px-4 font-bold tabular-nums transition-colors", selectedTime === t ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card")}>
+                      {t}
+                    </button>
+                  ))}
+                  <div className="relative">
+                    <Clock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input type="time" value={selectedTime} onChange={(e) => setSelectedTime(e.target.value)} aria-label="Velg eget klokkeslett" className="h-11 w-[120px] rounded-[10px] border-2 pl-9 font-bold" />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {step === last && (
+              <>
+                <h2 className="text-2xl font-extrabold">Ser det riktig ut?</h2>
+                <div className="divide-y rounded-[12px] border bg-card">
+                  <div className="flex items-center gap-3 p-4">
+                    {sendByPost ? <Package className="h-5 w-5 text-muted-foreground" /> : <Handshake className="h-5 w-5 text-muted-foreground" />}
+                    <span className="font-semibold">{sendByPost ? "Sendes i posten" : `Dere møtes, ${otherFirst} og du`}</span>
+                  </div>
+                  {!sendByPost && (
+                    <>
+                      <div className="flex items-center gap-3 p-4">
+                        <MapPin className="h-5 w-5 text-muted-foreground" />
+                        <span className="font-semibold">{placeLabel()}</span>
+                      </div>
+                      <div className="flex items-center gap-3 p-4">
+                        <CalendarIcon className="h-5 w-5 text-muted-foreground" />
+                        <span className="font-semibold capitalize">{selectedDate ? format(selectedDate, "EEEE d. MMMM", { locale: nb }) : "—"} kl. {selectedTime}</span>
+                      </div>
+                    </>
+                  )}
+                  {sendByPost && shippingNote && <p className="p-4 text-sm text-muted-foreground">«{shippingNote}»</p>}
+                </div>
+                <Button variant="outline" onClick={handleChatClick} className="h-12 w-full rounded-[10px] border-2 font-bold">
+                  <MessageCircle className="mr-2 h-5 w-5" /> Skriv til {otherFirst} først
+                </Button>
+              </>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Sticky actions above the tab bar */}
+      <div className="app-wizard-actions fixed inset-x-0 z-20 border-t bg-background/95 px-4 py-3 backdrop-blur">
+        <div className="mx-auto flex max-w-xl gap-2">
+          {step > 1 && (
+            <Button variant="outline" onClick={() => setStep(step - 1)} className="h-14 flex-1 rounded-[10px] border-2 text-base font-bold">
+              Tilbake
+            </Button>
+          )}
+          {step < last ? (
+            <Button onClick={() => setStep(step + 1)} disabled={!canNext} className="h-14 flex-[1.6] rounded-[10px] text-lg font-extrabold">
+              Neste
+            </Button>
+          ) : (
+            <Button onClick={() => createMeetingMutation.mutate()} disabled={createMeetingMutation.isPending} className="h-14 flex-[1.6] rounded-[10px] text-lg font-extrabold">
+              {createMeetingMutation.isPending ? "Lagrer …" : "Bekreft byttet"}
+            </Button>
+          )}
         </div>
       </div>
     </div>

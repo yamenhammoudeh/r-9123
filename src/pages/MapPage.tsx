@@ -137,7 +137,7 @@ const MapPage = () => {
           // Add user location marker
           const userIcon = L.divIcon({
             className: "user-location",
-            html: '<div style="background:#3b82f6;width:20px;height:20px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3)"></div>',
+            html: '<div style="background:#0A9FE0;width:20px;height:20px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3)"></div>',
             iconSize: [20, 20],
             iconAnchor: [10, 10],
           });
@@ -362,7 +362,7 @@ const MapPage = () => {
         const el = L.divIcon({
           className: "user-location",
           html:
-            '<div style="background:#3b82f6;width:20px;height:20px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3)"></div>',
+            '<div style="background:#0A9FE0;width:20px;height:20px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3)"></div>',
           iconSize: [20, 20],
           iconAnchor: [10, 10],
         });

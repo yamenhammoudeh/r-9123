@@ -67,8 +67,8 @@ const MapView = ({ center, radius }: MapViewProps) => {
     // Add circle if radius is specified
     if (radius) {
       circleRef.current = L.circle([center.lat, center.lng], {
-        color: '#3b82f6',
-        fillColor: '#3b82f6',
+        color: '#0A9FE0',
+        fillColor: '#0A9FE0',
         fillOpacity: 0.2,
         radius: radius * 1000, // Convert km to meters
       }).addTo(mapRef.current);

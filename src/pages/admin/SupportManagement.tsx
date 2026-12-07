@@ -109,7 +109,7 @@ const SupportManagement = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'open': return 'bg-yellow-500';
-      case 'in_progress': return 'bg-blue-500';
+      case 'in_progress': return 'bg-sky-500';
       case 'resolved': return 'bg-green-500';
       case 'closed': return 'bg-gray-500';
       default: return 'bg-gray-500';
