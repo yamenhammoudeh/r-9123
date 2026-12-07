@@ -2,23 +2,16 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { ArrowRight, Search, Heart, ChevronRight, Sparkles, MessageCircle } from "lucide-react";
+import { ArrowRight, Search, Heart, Sparkles, MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Icon3D, categoryIcon, type Icon3DName } from "@/components/fun/Icon3D";
+import { Icon3D, categoryIcon } from "@/components/fun/Icon3D";
 import { ToyListRow, type RowToy, type RowAction } from "@/components/ToyListRow";
 import ListingDetailModal from "@/components/ListingDetailModal";
 import { ReadAloudButton } from "@/components/fun/ReadAloudButton";
 import { cn } from "@/lib/utils";
 
 const BUBBLES = ["hsl(var(--sun-soft))", "hsl(var(--peach-soft))", "hsl(var(--sky-soft))", "hsl(152 60% 92%)", "hsl(268 80% 95%)"];
-
-const START: { icon: Icon3DName; label: string; to: string }[] = [
-  { icon: "heart", label: "Sveip", to: "/sveip" },
-  { icon: "camera", label: "Legg ut", to: "/add" },
-  { icon: "swap", label: "Bytter", to: "/offers" },
-  { icon: "star", label: "Slik gjør du", to: "/hjelp" },
-];
 
 /** Home ("Hjem"): light, playful start page in the style of the chosen kids design. */
 const HomePage = () => {
@@ -126,24 +119,6 @@ const HomePage = () => {
         >
           {hero ? <img src={hero.images![0]} alt="" className="h-full w-full object-cover" /> : <Icon3D name="teddy" size={150} />}
         </motion.div>
-      </section>
-
-      {/* Start panel (like "Play by age") */}
-      <section className="mx-5 mt-5 rounded-[26px] bg-[hsl(var(--peach-soft))] p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[17px] font-extrabold">Kom i gang</h2>
-          <ChevronRight className="h-5 w-5 text-muted-foreground" />
-        </div>
-        <div className="grid grid-cols-4 gap-2">
-          {START.map((s) => (
-            <motion.button key={s.label} type="button" onClick={() => navigate(s.to)} whileTap={{ scale: 0.88 }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.15 + START.indexOf(s) * 0.07 }} className="flex flex-col items-center gap-1.5">
-              <motion.span whileHover={{ rotate: [0, -8, 8, 0] }} className="grid h-[68px] w-[68px] place-items-center rounded-full bg-card shadow-sm">
-                <Icon3D name={s.icon} size={36} />
-              </motion.span>
-              <span className="text-center text-xs font-bold leading-tight">{s.label}</span>
-            </motion.button>
-          ))}
-        </div>
       </section>
 
       {/* New toys */}
