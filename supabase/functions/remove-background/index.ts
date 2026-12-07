@@ -13,7 +13,7 @@ const corsHeaders = {
 const REMBG_URL = Deno.env.get('REMBG_URL') || 'http://lekebytte-rembg:7000';
 // isnet-general-use: clean cut-outs on CPU within the 2 GB rembg container (birefnet runs out of memory there).
 const MODEL = Deno.env.get('REMBG_MODEL') || 'isnet-general-use';
-const ALLOWED_MODELS = ['birefnet-general-lite', 'birefnet-general', 'isnet-general-use', 'u2net'];
+const ALLOWED_MODELS = ['birefnet-massive', 'bria-rmbg', 'birefnet-general-lite', 'birefnet-general', 'isnet-general-use', 'u2net'];
 const MAX_BYTES = 12 * 1024 * 1024;
 
 const json = (body: unknown, status = 200) =>
@@ -37,7 +37,7 @@ serve(async (req) => {
     // ?model= lets us compare models without redeploying.
     const asked = new URL(req.url).searchParams.get('model') || '';
     fd.append('model', ALLOWED_MODELS.includes(asked) ? asked : MODEL);
-    fd.append('ppm', 'true'); // post-process mask: smoother, cleaner edges
+    // No ppm: rembg's post-processing hardens the mask and makes jagged edges; the app refines edges itself.
 
     const resp = await fetch(`${REMBG_URL}/api/remove`, { method: 'POST', body: fd });
     if (!resp.ok || !resp.body) {
