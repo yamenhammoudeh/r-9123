@@ -61,22 +61,22 @@ const HomePage = () => {
     <div className="min-h-screen bg-background pb-6">
       {/* Header */}
       <header className="flex items-center justify-between px-5 pb-2 pt-3">
-        <div className="flex items-center gap-2.5">
-          <img src="/icon-192.png" alt="" className="h-10 w-10 rounded-xl shadow-sm" />
-          <h1 className="text-[26px] font-extrabold leading-none tracking-tight">Lekebytte.</h1>
+        <div className="flex min-w-0 items-center gap-2">
+          <img src="/icon-192.png" alt="" className="h-8 w-8 rounded-[10px] shadow-sm" />
+          <h1 className="text-[20px] font-extrabold leading-none tracking-tight">Lekebytte</h1>
         </div>
         <div className="flex items-center">
           <ReadAloudButton className="hidden min-[390px]:grid" text="Hei! Her kan du bytte leker med andre barn. Trykk på Sveip for å se leker, eller Legg ut for å vise frem din egen leke." />
-          <button type="button" aria-label="Søk i alle leker" onClick={() => navigate("/utforsk")} className="grid h-11 w-11 place-items-center rounded-full">
+          <button type="button" aria-label="Søk i alle leker" onClick={() => navigate("/utforsk")} className="grid h-10 w-10 place-items-center rounded-full">
             <Search className="h-6 w-6" />
           </button>
-          <button type="button" aria-label="Likte leker" onClick={() => navigate("/likte")} className="grid h-11 w-11 place-items-center rounded-full">
+          <button type="button" aria-label="Likte leker" onClick={() => navigate("/likte")} className="grid h-10 w-10 place-items-center rounded-full">
             <Heart className="h-6 w-6" />
           </button>
-          <button type="button" aria-label="Innstillinger" onClick={() => navigate("/innstillinger")} className="grid h-11 w-11 place-items-center rounded-full">
+          <button type="button" aria-label="Innstillinger" onClick={() => navigate("/innstillinger")} className="grid h-10 w-10 place-items-center rounded-full">
             <Settings className="h-6 w-6" />
           </button>
-          <button type="button" aria-label="Meg – mine leker og profil" onClick={() => navigate(user ? "/my-listings" : "/auth")} className="ml-1 grid h-11 w-11 place-items-center rounded-full">
+          <button type="button" aria-label="Meg – mine leker og profil" onClick={() => navigate(user ? "/my-listings" : "/auth")} className="grid h-10 w-10 place-items-center rounded-full">
             <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-[hsl(var(--sky-soft))] text-sm font-extrabold ring-2 ring-primary/30">
               {profileAvatar ? <img src={profileAvatar} alt="" className="h-full w-full object-cover" /> : <UserRound className="h-5 w-5" />}
             </span>

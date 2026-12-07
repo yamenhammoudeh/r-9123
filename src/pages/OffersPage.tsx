@@ -34,8 +34,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Clock, Package, Coins, MoreVertical, Trash2, X, Archive, CheckCircle2, ArrowRightLeft, Sparkles, Bell, Check, Timer } from "lucide-react";
+import { ArrowLeft, Clock, Package, Coins, MoreVertical, Trash2, X, Archive, CheckCircle2, ArrowRightLeft, Sparkles, Bell, Check, Timer, HelpCircle, OctagonX } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { StopSwapSheet } from "@/components/StopSwapSheet";
+import { SwapHelpSheet } from "@/components/SwapHelpSheet";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
@@ -92,6 +94,8 @@ const OffersPage = () => {
   const { location: userLocation } = useUserLocation();
   const [sortBy, setSortBy] = useState<'date' | 'type'>('date');
   const [deleteOfferId, setDeleteOfferId] = useState<string | null>(null);
+  const [stopFor, setStopFor] = useState<{ offer: any; isSent: boolean; name: string } | null>(null);
+  const [helpFor, setHelpFor] = useState<{ step: number; text: string } | null>(null);
   const [selectedOffer, setSelectedOffer] = useState<any>(null);
   const [offerDialogType, setOfferDialogType] = useState<"received" | "sent">("received");
 
@@ -476,6 +480,7 @@ const OffersPage = () => {
     const give = isSent ? offered : { ...target, extra: 0, coins: 0 };
     const get = isSent ? { ...target, extra: 0, coins: 0 } : offered;
     const first = profile?.full_name?.split(" ")[0] || "Noen";
+    const canStop = isPending || ((offer.status === "accepted" || offer.status === "confirmed") && stage.section !== "done");
 
     return (
       <motion.article
@@ -502,6 +507,14 @@ const OffersPage = () => {
               {timeAgo(offer.created_at)}{profile?.location ? ` · ${profile.location}` : ""}
             </p>
           </div>
+          <button
+            type="button"
+            aria-label="Hjelp: hva skal jeg gjøre?"
+            onClick={(e) => { e.stopPropagation(); setHelpFor({ step: stage.step, text: stage.text }); }}
+            className="flex h-9 items-center gap-1 rounded-[8px] bg-muted px-2.5 text-xs font-bold active:scale-95"
+          >
+            <HelpCircle className="h-4 w-4" /> Hjelp
+          </button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
               <Button size="icon" variant="ghost" aria-label="Flere valg" className="-mr-2 h-10 w-10 rounded-full">
@@ -509,10 +522,10 @@ const OffersPage = () => {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-              {isSent && isPending && (
+              {canStop && (
                 <>
-                  <DropdownMenuItem onClick={() => cancelMutation.mutate(offer.id)}>
-                    <X className="mr-2 h-4 w-4" /> Trekk tilbake
+                  <DropdownMenuItem onClick={() => setStopFor({ offer, isSent, name: first })} className="text-destructive focus:text-destructive">
+                    <OctagonX className="mr-2 h-4 w-4" /> Stopp byttet
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                 </>
@@ -550,9 +563,15 @@ const OffersPage = () => {
 
         {/* What happens now – in one sentence, with a 4-step track */}
         <div
-          className={`mt-4 flex items-center gap-3 rounded-[12px] px-4 py-3 ${stage.tone === "turn" ? "bg-[hsl(var(--sun-soft))]" : stage.tone === "good" ? "bg-[hsl(152_60%_92%)]" : stage.tone === "wait" ? "bg-[hsl(var(--sky-soft))]" : "bg-muted"}`}
+          className={`${stage.mine ? "turn-banner" : ""} mt-4 flex items-center gap-3 rounded-[12px] px-4 py-3 ${stage.tone === "turn" ? "bg-[hsl(var(--sun-soft))]" : stage.tone === "good" ? "bg-[hsl(152_60%_92%)]" : stage.tone === "wait" ? "bg-[hsl(var(--sky-soft))]" : "bg-muted"}`}
         >
-          <Icon3D name={stage.tone === "turn" ? "wave" : stage.tone === "good" ? (stage.step === 4 ? "party" : "handshake") : stage.tone === "wait" ? "package" : "smile"} size={30} />
+          <motion.span
+            className="shrink-0"
+            animate={stage.mine ? { rotate: [0, 18, -8, 18, 0] } : {}}
+            transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 1.6 }}
+          >
+            <Icon3D name={stage.tone === "turn" ? "wave" : stage.tone === "good" ? (stage.step === 4 ? "party" : "handshake") : stage.tone === "wait" ? "package" : "smile"} size={30} />
+          </motion.span>
           <div className="min-w-0">
             <p className="text-[12px] font-semibold text-foreground/60">{stage.mine ? "Din tur" : stage.tone === "wait" ? "Venter" : stage.section === "meeting" ? "Avtalt" : "Status"}</p>
             <p className="text-[15px] font-extrabold leading-snug">{stage.text}</p>
@@ -567,15 +586,26 @@ const OffersPage = () => {
             <Button variant="outline" onClick={() => declineMutation.mutate(offer.id)} disabled={declineMutation.isPending} className="h-12 rounded-[10px] border-2 font-bold">
               Nei takk
             </Button>
-            <Button onClick={() => acceptMutation.mutate(offer.id)} disabled={acceptMutation.isPending} className="h-12 rounded-[10px] text-base font-extrabold">
+            <Button onClick={() => acceptMutation.mutate(offer.id)} disabled={acceptMutation.isPending} className="cta-glow relative h-12 rounded-[10px] text-base font-extrabold">
               Godta byttet
+              <span aria-hidden="true" className="cta-hand absolute -bottom-3 right-3 text-2xl">👆</span>
             </Button>
           </div>
         ) : (offer.status === "accepted" || offer.status === "confirmed") && !meetingByOffer.get(offer.id) ? (
-          <Button onClick={(e) => { e.stopPropagation(); navigate(`/arrange-meeting/${offer.id}`); }} className="mt-4 h-12 w-full rounded-[10px] text-base font-extrabold">
+          <Button onClick={(e) => { e.stopPropagation(); navigate(`/arrange-meeting/${offer.id}`); }} className="cta-glow relative mt-4 h-12 w-full rounded-[10px] text-base font-extrabold">
             <Icon3D name="handshake" size={24} className="mr-2" /> Avtal møte
+            <span aria-hidden="true" className="cta-hand absolute -bottom-3 right-6 text-2xl">👆</span>
           </Button>
         ) : null}
+        {canStop && (
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setStopFor({ offer, isSent, name: first }); }}
+            className="mt-2 w-full py-2 text-center text-sm font-semibold text-muted-foreground underline-offset-2 hover:underline"
+          >
+            Kan ikke likevel? Stopp byttet
+          </button>
+        )}
       </motion.article>
     );
   };
@@ -741,6 +771,10 @@ const OffersPage = () => {
         )}
       </div>
 
+      {stopFor && (
+        <StopSwapSheet open={!!stopFor} onOpenChange={(o) => !o && setStopFor(null)} offer={stopFor.offer} isSent={stopFor.isSent} otherName={stopFor.name} />
+      )}
+      {helpFor && <SwapHelpSheet open={!!helpFor} onOpenChange={(o) => !o && setHelpFor(null)} step={helpFor.step} nextText={helpFor.text} />}
       <AlertDialog open={!!deleteOfferId} onOpenChange={() => setDeleteOfferId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
