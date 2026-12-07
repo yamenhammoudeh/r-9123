@@ -33,10 +33,16 @@ serve(async (req) => {
     }
 
     const buyerId = user.id;
-    const { listingId, sellerId } = await req.json();
+    // sellerId: the listing owner (caller is the buyer).
+    // otherUserId: the other person in a swap, when the caller may be the owner (e.g. arranging a meeting).
+    const { listingId, sellerId: sellerIdIn, otherUserId } = await req.json();
+    const sellerId = otherUserId || sellerIdIn;
 
     if (!listingId || !sellerId) {
       throw new Error('Missing listingId or sellerId');
+    }
+    if (sellerId === buyerId) {
+      throw new Error('Kan ikke starte en samtale med deg selv');
     }
 
     console.log('Creating/getting conversation for:', { buyerId, sellerId, listingId });
@@ -53,7 +59,8 @@ serve(async (req) => {
       throw new Error('Listing not found');
     }
 
-    if (listing.user_id !== sellerId) {
+    // One of the two must own the toy the chat is about.
+    if (listing.user_id !== sellerId && !(otherUserId && listing.user_id === buyerId)) {
       console.error('Listing does not belong to seller');
       throw new Error('Invalid seller for this listing');
     }

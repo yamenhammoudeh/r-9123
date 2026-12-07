@@ -19,16 +19,31 @@ const BottomNav = () => {
     queryKey: ['pending-offers-count', user?.id],
     queryFn: async () => {
       if (!user) return 0;
-      const { count, error } = await supabase
-        .from('offers')
-        .select('*', { count: 'exact', head: true })
-        .eq('to_user_id', user.id)
-        .eq('status', 'pending')
-        .gt('expires_at', new Date().toISOString());
-
-      if (error) throw error;
-      return count || 0;
+      // Swaps waiting for MY action (same as "Din tur" on the Bytter page):
+      // 1) requests to me that I have not answered, 2) accepted swaps with no meeting arranged yet.
+      const [{ count: toAnswer }, { data: accepted }] = await Promise.all([
+        supabase
+          .from('offers')
+          .select('id', { count: 'exact', head: true })
+          .eq('to_user_id', user.id)
+          .eq('status', 'pending')
+          .gt('expires_at', new Date().toISOString()),
+        supabase
+          .from('offers')
+          .select('id')
+          .in('status', ['accepted', 'confirmed'])
+          .or(`from_user_id.eq.${user.id},to_user_id.eq.${user.id}`),
+      ]);
+      let toArrange = 0;
+      const ids = (accepted || []).map((o) => o.id);
+      if (ids.length) {
+        const { data: meetings } = await supabase.from('exchange_meetings').select('offer_id').in('offer_id', ids);
+        const done = new Set((meetings || []).map((m) => m.offer_id));
+        toArrange = ids.filter((id) => !done.has(id)).length;
+      }
+      return (toAnswer || 0) + toArrange;
     },
+    refetchInterval: 30_000,
     enabled: !!user
   });
 
@@ -135,7 +150,7 @@ const BottomNav = () => {
             fill="none"
           />
           {item.badge !== undefined && item.badge > 0 && (
-            <Badge className="absolute -top-1.5 -right-2.5 h-[18px] min-w-[18px] px-1 flex items-center justify-center text-[10px] font-bold bg-[#FF4D6D] text-white border-2 border-card hover:bg-[#FF4D6D]">
+            <Badge className="absolute -top-2 -right-3 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-card bg-[#E41E3F] px-1 text-[11px] font-bold leading-none text-white tabular-nums hover:bg-[#E41E3F]">
               {item.badge > 9 ? "9+" : item.badge}
             </Badge>
           )}

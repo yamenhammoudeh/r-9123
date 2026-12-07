@@ -14,6 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, DialogContent, DialogOverlay } from "@/components/ui/dialog";
 import SwapOfferWizard from "@/components/SwapOfferWizard";
 import { BuyWizard } from "@/components/BuyWizard";
+import { openConversation } from "@/lib/chat";
 import ReportDialog from "@/components/ReportDialog";
 import ReviewDialog from "@/components/ReviewDialog";
 import { ZoomableImage } from "@/components/ZoomableImage";
@@ -151,36 +152,13 @@ const ListingDetailModal = ({ open, onOpenChange, listingId, initialAction }: Li
     
     if (!listing) return;
     
-    // Create conversation or navigate to existing
-    const { data: existingConv } = await supabase
-      .from('conversations')
-      .select('id')
-      .eq('listing_id', listing.id)
-      .single();
-
-    if (existingConv) {
-      navigate(`/messages/${existingConv.id}`);
+    // Find or create the chat with the owner (server side, so it always works)
+    try {
+      const id = await openConversation(listing.id, listing.user_id);
+      navigate(`/messages/${id}`);
       onOpenChange(false);
-    } else {
-      const { data: newConv, error } = await supabase
-        .from('conversations')
-        .insert({ listing_id: listing.id })
-        .select()
-        .single();
-
-      if (error) {
-        toast({ title: "Feil", description: "Kunne ikke starte samtale", variant: "destructive" });
-        return;
-      }
-
-      // Add participants
-      await supabase.from('conversation_participants').insert([
-        { conversation_id: newConv.id, user_id: user.id },
-        { conversation_id: newConv.id, user_id: listing.user_id }
-      ]);
-
-      navigate(`/messages/${newConv.id}`);
-      onOpenChange(false);
+    } catch (e) {
+      toast({ title: "Kunne ikke åpne chatten", description: e instanceof Error ? e.message : "Prøv igjen", variant: "destructive" });
     }
   };
 

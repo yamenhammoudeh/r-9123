@@ -19,6 +19,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { GooglePlacesAutocomplete } from "@/components/GooglePlacesAutocomplete";
+import { openConversation } from "@/lib/chat";
 
 type LocationType = 'home' | 'school' | 'meeting' | 'custom' | 'post';
 
@@ -95,31 +96,13 @@ export default function ArrangeMeetingPage() {
       return data;
     },
     onSuccess: async () => {
-      // Create or get conversation
-      const { data: existingConversation } = await supabase
-        .from('conversations')
-        .select('id')
-        .eq('listing_id', offer?.listing_id)
-        .single();
-
-      let conversationId = existingConversation?.id;
-
-      if (!conversationId) {
-        const { data: newConversation } = await supabase
-          .from('conversations')
-          .insert({ listing_id: offer?.listing_id })
-          .select()
-          .single();
-
-        conversationId = newConversation?.id;
-
-        // Add participants
-        if (conversationId) {
-          await supabase.from('conversation_participants').insert([
-            { conversation_id: conversationId, user_id: offer?.from_user_id },
-            { conversation_id: conversationId, user_id: offer?.to_user_id },
-          ]);
-        }
+      // The chat between the two children about this toy
+      const otherId = user?.id === offer?.from_user_id ? offer?.to_user_id : offer?.from_user_id;
+      let conversationId: string | null = null;
+      try {
+        if (offer?.listing_id && otherId) conversationId = await openConversation(offer.listing_id, otherId);
+      } catch (e) {
+        console.error("Could not open chat", e);
       }
 
       // Send automatic message with meeting details
@@ -150,6 +133,7 @@ export default function ArrangeMeetingPage() {
       }
 
       queryClient.invalidateQueries({ queryKey: ['offer', offerId] });
+      queryClient.invalidateQueries({ queryKey: ['pending-offers-count'] });
       toast({ title: 'Byttet er avtalt' });
       
       if (conversationId) {
@@ -177,30 +161,18 @@ export default function ArrangeMeetingPage() {
     return customLocation;
   }
 
+  const [openingChat, setOpeningChat] = useState(false);
   const handleChatClick = async () => {
-    // Find or create conversation
-    const { data: existingConversation } = await supabase
-      .from('conversations')
-      .select('id')
-      .eq('listing_id', offer?.listing_id)
-      .single();
-
-    if (existingConversation) {
-      navigate(`/messages/${existingConversation.id}`);
-    } else {
-      const { data: newConversation } = await supabase
-        .from('conversations')
-        .insert({ listing_id: offer?.listing_id })
-        .select()
-        .single();
-
-      if (newConversation) {
-        await supabase.from('conversation_participants').insert([
-          { conversation_id: newConversation.id, user_id: offer?.from_user_id },
-          { conversation_id: newConversation.id, user_id: offer?.to_user_id },
-        ]);
-        navigate(`/messages/${newConversation.id}`);
-      }
+    const otherId = user?.id === offer?.from_user_id ? offer?.to_user_id : offer?.from_user_id;
+    if (!offer?.listing_id || !otherId) return;
+    setOpeningChat(true);
+    try {
+      const id = await openConversation(offer.listing_id, otherId);
+      navigate(`/messages/${id}`);
+    } catch (e) {
+      toast({ title: "Kunne ikke åpne chatten", description: e instanceof Error ? e.message : "Prøv igjen", variant: "destructive" });
+    } finally {
+      setOpeningChat(false);
     }
   };
 
@@ -389,8 +361,8 @@ export default function ArrangeMeetingPage() {
                   )}
                   {sendByPost && shippingNote && <p className="p-4 text-sm text-muted-foreground">«{shippingNote}»</p>}
                 </div>
-                <Button variant="outline" onClick={handleChatClick} className="h-12 w-full rounded-[10px] border-2 font-bold">
-                  <MessageCircle className="mr-2 h-5 w-5" /> Skriv til {otherFirst} først
+                <Button variant="outline" onClick={handleChatClick} disabled={openingChat} className="h-12 w-full rounded-[10px] border-2 font-bold">
+                  <MessageCircle className="mr-2 h-5 w-5" /> {openingChat ? "Åpner chatten …" : `Skriv til ${otherFirst} først`}
                 </Button>
               </>
             )}

@@ -182,6 +182,7 @@ const OffersPage = () => {
       if (error) throw error;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pending-offers-count'] });
       queryClient.invalidateQueries({ queryKey: ['offers-received'] });
     },
   });
@@ -196,6 +197,7 @@ const OffersPage = () => {
       if (error) throw error;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pending-offers-count'] });
       queryClient.invalidateQueries({ queryKey: ['offers-received'] });
       queryClient.invalidateQueries({ queryKey: ['offers-sent'] });
       toast({
@@ -216,6 +218,7 @@ const OffersPage = () => {
       if (error) throw error;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pending-offers-count'] });
       queryClient.invalidateQueries({ queryKey: ['offers-sent'] });
       toast({
         title: "Avbrutt!",
@@ -234,6 +237,7 @@ const OffersPage = () => {
       if (error) throw error;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pending-offers-count'] });
       queryClient.invalidateQueries({ queryKey: ['offers-received'] });
       queryClient.invalidateQueries({ queryKey: ['offers-sent'] });
       toast({
@@ -253,6 +257,7 @@ const OffersPage = () => {
       if (error) throw error;
     },
     onSuccess: (_, offerId) => {
+      queryClient.invalidateQueries({ queryKey: ['pending-offers-count'] });
       queryClient.invalidateQueries({ queryKey: ['offers-received'] });
       toast({
         title: "Godtatt!",
@@ -272,6 +277,7 @@ const OffersPage = () => {
       if (error) throw error;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pending-offers-count'] });
       queryClient.invalidateQueries({ queryKey: ['offers-received'] });
       toast({
         title: "Avslått",
