@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { ArrowRight, Search, Heart, Sparkles, MessageCircle } from "lucide-react";
+import { ArrowRight, Search, Heart, Sparkles, UserRound, Settings } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Icon3D, categoryIcon } from "@/components/fun/Icon3D";
@@ -20,6 +20,15 @@ const HomePage = () => {
   const [cat, setCat] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [detailAction, setDetailAction] = useState<RowAction | undefined>();
+
+  const { data: profileAvatar } = useQuery({
+    queryKey: ["my-avatar", user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => {
+      const { data } = await supabase.from("profiles").select("avatar_url").eq("id", user!.id).maybeSingle();
+      return (data?.avatar_url as string | null) || null;
+    },
+  });
 
   const { data: categories = [] } = useQuery({
     queryKey: ["categories"],
@@ -64,8 +73,13 @@ const HomePage = () => {
           <button type="button" aria-label="Likte leker" onClick={() => navigate("/likte")} className="grid h-11 w-11 place-items-center rounded-full">
             <Heart className="h-6 w-6" />
           </button>
-          <button type="button" aria-label="Meldinger" onClick={() => navigate("/messages")} className="grid h-11 w-11 place-items-center rounded-full">
-            <MessageCircle className="h-6 w-6" />
+          <button type="button" aria-label="Innstillinger" onClick={() => navigate("/innstillinger")} className="grid h-11 w-11 place-items-center rounded-full">
+            <Settings className="h-6 w-6" />
+          </button>
+          <button type="button" aria-label="Meg – mine leker og profil" onClick={() => navigate(user ? "/my-listings" : "/auth")} className="ml-1 grid h-11 w-11 place-items-center rounded-full">
+            <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-[hsl(var(--sky-soft))] text-sm font-extrabold ring-2 ring-primary/30">
+              {profileAvatar ? <img src={profileAvatar} alt="" className="h-full w-full object-cover" /> : <UserRound className="h-5 w-5" />}
+            </span>
           </button>
         </div>
       </header>

@@ -611,3 +611,29 @@ h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
     font-size: 0.9rem !important;
   }
 }
+/* Magic countdown bar on swap requests: flowing rainbow, a light sweep and a sparkle at the tip */
+.magic-bar {
+  background: linear-gradient(90deg, #0A9FE0, #7C5CFF, #FF4FA3, #FF8A3D, #FFD23F, #2BD4A4, #0A9FE0);
+  background-size: 300% 100%;
+  animation: magic-flow 4s linear infinite;
+  box-shadow: 0 0 10px rgba(124, 92, 255, 0.45);
+  overflow: visible;
+}
+.magic-bar::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.75) 45%, transparent 60%);
+  background-size: 200% 100%;
+  animation: magic-sweep 1.8s ease-in-out infinite;
+}
+.magic-bar-urgent {
+  background: linear-gradient(90deg, #E41E3F, #FF4FA3, #FF8A3D, #FFD23F, #E41E3F);
+  background-size: 300% 100%;
+  animation: magic-flow 1.6s linear infinite, magic-pulse 1s ease-in-out infinite;
+  box-shadow: 0 0 12px rgba(228, 30, 63, 0.55);
+}
+.magic-spark { animation: magic-twinkle 1.2s ease-in-out infinite; filter: drop-shadow(0 0 4px rgba(255, 210, 63, 0.9)); }
+@keyframes magic-flow { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
+@keyframes magic-sweep { 0% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+@keyframes magic-pulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
+@keyframes magic-twinkle { 0%, 100% { transform: translateY(-50%) scale(0.8) rotate(0deg); opacity: 0.8; } 50% { transform: translateY(-50%) scale(1.25) rotate(20deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .magic-bar, .magic-bar::after, .magic-spark { animation: none; } }

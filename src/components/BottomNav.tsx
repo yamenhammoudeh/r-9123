@@ -1,7 +1,7 @@
 import { requireLogin } from "@/lib/loginPrompt";
 import { useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Home, Search, Plus, ArrowLeftRight, UserRound } from "lucide-react";
+import { Home, Search, Plus, ArrowLeftRight, MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Badge } from "./ui/badge";
@@ -118,7 +118,7 @@ const BottomNav = () => {
     { to: "/", icon: Home, label: "Hjem", tourId: "home-tab", requiresAuth: false, badge: undefined },
     { to: "/utforsk", icon: Search, label: "Leker", tourId: "search-button", requiresAuth: false, badge: undefined },
     { to: "/offers", icon: ArrowLeftRight, label: "Bytter", badge: offerCount, tourId: "offers-button", requiresAuth: true },
-    { to: "/my-listings", icon: UserRound, label: "Meg", badge: messageCount, tourId: "home-button", requiresAuth: true },
+    { to: "/messages", icon: MessageCircle, label: "Meldinger", badge: messageCount, tourId: "messages-button", requiresAuth: true },
   ];
 
   const handleNavClick = (to: string, requiresAuth: boolean) => {

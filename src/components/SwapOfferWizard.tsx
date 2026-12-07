@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, ArrowLeft, Plus, Minus, ArrowRightLeft, Check, Info, Sparkles, Camera, Coins } from "lucide-react";
+import { ArrowRight, ArrowLeft, Plus, Minus, ArrowRightLeft, Check, Info, Sparkles, Camera, Coins, ArrowDown, Pointer } from "lucide-react";
+import { motion, useAnimationControls } from "framer-motion";
 import { toast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,8 @@ const SwapOfferWizard = ({
   const [coinAmount, setCoinAmount] = useState(0);
   const [message, setMessage] = useState("");
   const [deadlineHours, setDeadlineHours] = useState(24);
+  const gridShake = useAnimationControls();
+  const nudge = () => gridShake.start({ x: [0, -10, 10, -8, 8, -4, 4, 0], transition: { duration: 0.5 } });
   const [viewingListingId, setViewingListingId] = useState<string | null>(null);
   const [showGoalAnimation, setShowGoalAnimation] = useState(false);
   const [showExtras, setShowExtras] = useState(false);
@@ -198,11 +201,7 @@ const SwapOfferWizard = ({
 
   const handleSubmit = () => {
     if (selectedListings.length === 0) {
-      toast({
-        title: "Feil",
-        description: "Velg minst en leke",
-        variant: "destructive",
-      });
+      nudge();
       return;
     }
 
@@ -260,12 +259,19 @@ const SwapOfferWizard = ({
               {/* You give */}
               <div className="relative aspect-square overflow-hidden rounded-[10px] bg-muted">
                 {selectedListingsData.length === 0 ? (
-                  <div className="grid h-full w-full place-items-center border-2 border-dashed border-primary/40 rounded-[10px] bg-primary/5">
+                  <motion.div
+                    className="grid h-full w-full place-items-center rounded-[10px] border-2 border-dashed border-primary/50 bg-primary/5"
+                    animate={{ backgroundColor: ["hsl(var(--primary) / 0.05)", "hsl(var(--primary) / 0.14)", "hsl(var(--primary) / 0.05)"] }}
+                    transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                  >
                     <div className="flex flex-col items-center gap-1 text-primary">
                       <Plus className="h-8 w-8" strokeWidth={2.5} />
-                      <span className="text-sm font-bold">Velg under</span>
+                      <span className="text-sm font-bold">Velg en leke</span>
+                      <motion.span animate={{ y: [0, 6, 0] }} transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}>
+                        <ArrowDown className="h-5 w-5" strokeWidth={2.75} />
+                      </motion.span>
                     </div>
-                  </div>
+                  </motion.div>
                 ) : (
                   <>
                     <img key={selectedListingsData[0].id} src={selectedListingsData[0].images?.[0] || '/placeholder.svg'} alt={selectedListingsData[0].title} className="h-full w-full object-cover animate-scale-in" />
@@ -320,8 +326,8 @@ const SwapOfferWizard = ({
             </div>
           ) : (
             <>
-              <p className="mb-2 text-sm font-bold text-muted-foreground">Trykk på lekene du vil gi</p>
-              <div className="grid grid-cols-2 gap-3">
+              <p className={cn("mb-2 text-sm font-bold transition-colors", selectedListings.length ? "text-muted-foreground" : "text-primary")}>Trykk på lekene du vil gi</p>
+              <motion.div animate={gridShake} className="grid grid-cols-2 gap-3">
                 {userListings.map((listing, i) => {
                   const isSelected = selectedListings.includes(listing.id);
                   return (
@@ -329,6 +335,29 @@ const SwapOfferWizard = ({
                       className={cn("group relative aspect-square overflow-hidden rounded-[10px] text-left animate-fade-in transition-[transform,box-shadow] active:scale-95",
                         isSelected ? "ring-[3px] ring-primary shadow-xl" : "ring-1 ring-border")}>
                       <img src={listing.images?.[0] || '/placeholder.svg'} alt={listing.title} className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-500", isSelected && "scale-110")} />
+                      {selectedListings.length === 0 && (
+                        <>
+                          {/* Glow that travels from toy to toy until one is chosen */}
+                          <motion.span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 z-10 rounded-[10px] ring-[3px] ring-inset ring-primary"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: [0, 1, 0] }}
+                            transition={{ duration: 1.2, repeat: Infinity, repeatDelay: Math.max(0, Math.min(userListings.length, 4) - 1) * 1.2, delay: (i % 4) * 1.2 }}
+                          />
+                          {i === 0 && (
+                            <motion.span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute left-1/2 top-1/2 z-20 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
+                              initial={{ opacity: 0, x: 20, y: 30 }}
+                              animate={{ opacity: [0, 1, 1, 1, 0], x: [20, 0, 0, 0, 0], y: [30, 0, 0, 0, 0], scale: [1, 1, 0.8, 1, 1] }}
+                              transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 1.4, times: [0, 0.35, 0.5, 0.65, 1] }}
+                            >
+                              <Pointer className="h-10 w-10 fill-white text-foreground" strokeWidth={1.5} />
+                            </motion.span>
+                          )}
+                        </>
+                      )}
                       <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/70 to-transparent" />
                       <span className="absolute left-2 top-2 rounded-[6px] bg-white/90 px-1.5 py-0.5 text-[11px] font-bold shadow-sm">{listing.price || 0} 💰</span>
                       <span className={cn("absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full shadow-lg transition-all",
@@ -339,7 +368,7 @@ const SwapOfferWizard = ({
                     </button>
                   );
                 })}
-              </div>
+              </motion.div>
             </>
           ))}
 
@@ -402,7 +431,7 @@ const SwapOfferWizard = ({
                 </button>
               ))}
             </div>
-            <Button onClick={handleSubmit} disabled={selectedListings.length === 0 || createOfferMutation.isPending} className="flex-1 h-14 rounded-[10px] text-lg font-extrabold shadow-lg">
+            <Button onClick={handleSubmit} disabled={createOfferMutation.isPending} className={cn("flex-1 h-14 rounded-[10px] text-lg font-extrabold shadow-lg", selectedListings.length === 0 && "opacity-60 shadow-none")}>
               {createOfferMutation.isPending ? "Sender…" : selectedListings.length === 0 ? "Trykk på en leke først 👆" : <>Send bytte! 🚀</>}
             </Button>
           </div>

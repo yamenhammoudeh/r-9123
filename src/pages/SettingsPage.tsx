@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -20,6 +20,13 @@ import { ThemePicker } from "@/components/ThemePicker";
 
 const SettingsPage = () => {
   const navigate = useNavigate();
+  const { hash } = useLocation();
+  // Opened from the settings menu: jump to the right section.
+  useEffect(() => {
+    if (!hash) return;
+    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+    return () => clearTimeout(t);
+  }, [hash]);
   const { user, updatePassword, signOut } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -206,7 +213,7 @@ const SettingsPage = () => {
         {/* Profile Picture */}
         <ThemePicker />
 
-        <Card>
+        <Card id="profil" className="scroll-mt-24">
           <CardHeader>
             <CardTitle>Profilbilde</CardTitle>
             <CardDescription>Velg en avatar fra maler eller last opp ditt eget bilde</CardDescription>
@@ -234,7 +241,7 @@ const SettingsPage = () => {
         />
 
         {/* Profile Information */}
-        <Card>
+        <Card id="info" className="scroll-mt-24">
           <CardHeader>
             <CardTitle>Profilinformasjon</CardTitle>
             <CardDescription>Oppdater din personlige informasjon</CardDescription>
@@ -337,7 +344,7 @@ const SettingsPage = () => {
         </Card>
 
         {/* Contact Information */}
-        <Card>
+        <Card id="kontakt" className="scroll-mt-24">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Phone className="h-5 w-5" />
@@ -388,7 +395,7 @@ const SettingsPage = () => {
         </Card>
 
         {/* Notifications */}
-        <Card>
+        <Card id="varsler" className="scroll-mt-24">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Bell className="h-5 w-5" />
@@ -438,7 +445,7 @@ const SettingsPage = () => {
         </Card>
 
         {/* Friends & Invites */}
-        <Card>
+        <Card id="venner" className="scroll-mt-24">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Users className="h-5 w-5" />
@@ -462,7 +469,7 @@ const SettingsPage = () => {
         </Card>
 
         {/* Change Password */}
-        <Card>
+        <Card id="passord" className="scroll-mt-24">
           <CardHeader>
             <CardTitle>Endre passord</CardTitle>
             <CardDescription>Oppdater ditt passord</CardDescription>
@@ -499,7 +506,7 @@ const SettingsPage = () => {
         </Card>
 
         {/* Delete Account */}
-        <Card className="border-destructive">
+        <Card id="slett" className="scroll-mt-24 border-destructive">
           <CardHeader>
             <CardTitle className="text-destructive">Slett konto</CardTitle>
             <CardDescription>

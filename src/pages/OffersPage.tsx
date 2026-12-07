@@ -71,11 +71,14 @@ function Countdown({ from, to, mine }: { from: string; to: string; mine: boolean
         </span>
         <span className={`font-bold tabular-nums ${urgent ? "text-[#C8102E]" : ""}`} aria-live="off">{text}</span>
       </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-border">
+      <div className="relative mt-2 h-3 rounded-full bg-muted shadow-inner">
         <div
-          className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${urgent ? "bg-[#E41E3F]" : "bg-primary"}`}
-          style={{ width: `${share * 100}%` }}
-        />
+          className={`magic-bar relative h-full rounded-full transition-[width] duration-1000 ease-linear ${urgent ? "magic-bar-urgent" : ""}`}
+          style={{ width: `${Math.max(share * 100, 4)}%` }}
+        >
+          {/* Sparkle riding on the tip of the bar */}
+          <span aria-hidden="true" className="magic-spark absolute -right-2 top-1/2 -translate-y-1/2 text-[14px] leading-none">✨</span>
+        </div>
       </div>
     </div>
   );

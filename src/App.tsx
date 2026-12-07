@@ -34,6 +34,7 @@ import MyListingsPage from "./pages/MyListingsPage";
 import FavoritesPage from "./pages/FavoritesPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import SettingsPage from "./pages/SettingsPage";
+import SettingsMenuPage from "./pages/SettingsMenuPage";
 import OffersPage from "./pages/OffersPage";
 import OfferDetailPage from "./pages/OfferDetailPage";
 import ArrangeMeetingPage from "./pages/ArrangeMeetingPage";
@@ -158,6 +159,7 @@ const App = () => (
               <Route path="/profile/listings" element={<MyListingsPage />} />
               <Route path="/favorites" element={<FavoritesPage />} />
               <Route path="/profile/favorites" element={<FavoritesPage />} />
+              <Route path="/innstillinger" element={<SettingsMenuPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/profile/settings" element={<SettingsPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
